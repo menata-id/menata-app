@@ -138,7 +138,17 @@ func TestNoRouteBreaksInAWorkspaceThatDidNotInstallItsApplication(t *testing.T) 
 		if err != nil {
 			t.Fatal(err)
 		}
-		entries = append(entries, got...)
+		for _, e := range got {
+			// metadata/workspaces/ is a developer's own data and git-ignored except default
+			// (CLAUDE.md): sweeping it made this test cost grow with every Workspace made in the
+			// UI (measured 2026-11-25: 52 manifests, 74 s of a 235 s package) and differ from CI,
+			// which has only the tracked ones. MENATA_SWEEP_LOCAL_WORKSPACES=1 sweeps them all.
+			if dir == "workspaces" && os.Getenv("MENATA_SWEEP_LOCAL_WORKSPACES") == "" &&
+				e.Name() != "default.yaml" {
+				continue
+			}
+			entries = append(entries, e)
+		}
 	}
 	owned := applicationOwnedRoutes(allInstalledWorkspaces(t), realLibraryApplications(t))
 	routes := authenticatedGetRoutes(t)

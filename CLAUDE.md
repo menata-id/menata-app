@@ -364,7 +364,7 @@ it). **Re-measure every number you inherit** — that is the protocol, not distr
 - **Never `git checkout` to restore during mutation testing** — copy to the scratchpad instead. After cp-restore
   mutations, run `go test -race -a <pkg>` before pushing (stale race objects).
 - An untracked file that is not yours: don't commit it; ask.
-- **`pre-push` runs the whole suite**: if another session's test is red, wait — never `--no-verify`. A duplicate-key
+- **`pre-push` runs the whole suite** (every package once, `-race` on the concurrent ones; `FULL_RACE=1 git push` for everything; a docs-only push runs nothing and says so): if another session's test is red, wait — never `--no-verify`. A duplicate-key
   Postgres failure may be a concurrent-run artifact; re-run it alone.
 - **Lanes** (only when two sessions are active; `audits/2026-10-10-pembagian-dua-sesi-roadmap.md` §10.5): lane A
   owns runtime packages, lane B owns `internal/rendering`, `ir`, `composition`, screen handlers and Application
@@ -377,7 +377,8 @@ it). **Re-measure every number you inherit** — that is the protocol, not distr
 
 - `make generate` — regenerate `*_templ.go` and `static/css/app.css` (needed after any `.templ` edit).
 - `make build` — generate + `go build ./cmd/server`.
-- `make test` — `go test -race ./...` (the pre-push hook runs this).
+- `make test` — `go test -race ./...` (CI runs this; `FULL_RACE=1 git push` makes pre-push run it). `make test-fast` / `make test-race-core` are what pre-push runs.
+- A gate must not read `metadata/workspaces/` beyond `default`: that is a developer's own data (`MENATA_SWEEP_LOCAL_WORKSPACES=1` opts a sweep in).
 - `make tokens` — regenerate the DTCG export in `design-system/dtcg/default/`.
 - `go test ./...` with `DATABASE_URL` set runs the Postgres-backed tests (they clean up via `t.Cleanup`; safe on the
   shared dev database).

@@ -11,7 +11,7 @@ TAILWIND_VERSION = v4.3.3
 TAILWIND_SHA256  = dc61b3ac6b8c9ca874c0cc4c57b2409791a64c5540404ca5f5367360babc313a
 TAILWIND         = bin/tailwindcss
 
-.PHONY: deploy generate css build run test conformance threshold aieval vet tidy migrate-up migrate-down migrate-status check-generated install-hooks tokens audit
+.PHONY: test-fast test-race-core deploy generate css build run test conformance threshold aieval vet tidy migrate-up migrate-down migrate-status check-generated install-hooks tokens audit
 
 # Builds the committed HEAD (not the working tree), restarts menata-app.service, checks the running
 # process executes the binary just built, and smokes five routes. scripts/deploy.sh says why it does not
@@ -46,6 +46,16 @@ run: build
 # (measured 2026-10-27: 794 s, of which the slowest test is 56 s); it passed the pre-push gate only while it stayed under the default.
 test:
 	go test -race -timeout 30m ./...
+
+# What pre-push runs: every package once without the race detector (its 3.4x cost is measured, 2026-11-25), then
+# -race only on packages that start goroutines or hold locks. internal/web is left to CI's full -race run: it is
+# the one package that costs minutes under -race. `make test` is the full thing (FULL_RACE=1 git push).
+test-fast:
+	go test -timeout 30m ./...
+
+RACE_CORE = ./internal/pdf/... ./internal/execution/... ./internal/data/... ./internal/builder/... ./cmd/...
+test-race-core:
+	go test -race -timeout 30m $(RACE_CORE)
 
 # internal/conformance's own executable checks for architectural obligations 001-007 and
 # CLAUDE.md state in prose (plane boundaries, handler size, and -- since this session -- that

@@ -22,11 +22,15 @@ if [ -n "$staged_go" ]; then
 	fi
 fi
 
-echo "==> pre-commit: vet"
-go vet ./...
-
-echo "==> pre-commit: composable-runtime conformance"
-make conformance
+# vet is NOT run here: pre-push runs it once, and conformance below compiles the same packages. Measured
+# 2026-11-25 (audits/2026-11-25-audit-waktu-gerbang-commit-dan-push.md): vet 11 s, conformance 58 s.
+# conformance runs only when a staged file can change its verdict; a docs-only commit skips it.
+if git diff --cached --name-only --diff-filter=ACMRD | grep -qE "$(cat "$(git rev-parse --show-toplevel)/.githooks/gated-paths")"; then
+	echo "==> pre-commit: composable-runtime conformance"
+	make conformance
+else
+	echo "==> pre-commit: conformance SKIPPED (no staged file can change it), not passed"
+fi
 
 # The cross-repo doc-split check, and it is deliberately NOT a gate.
 #

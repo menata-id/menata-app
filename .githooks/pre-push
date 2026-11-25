@@ -1,20 +1,54 @@
 #!/usr/bin/env bash
 # Local gate that runs before `git push`. Since this repo pushes straight to main with no
-# PR gate in between, this is what actually stops broken code from landing -- CI is the
-# safety net after the fact, not the primary gate. Enable with `make install-hooks`.
+# PR gate in between, this is what stops broken code from landing; CI is the safety net after
+# the fact (and runs the full -race suite). Enable with `make install-hooks`.
+#
+# Shape (audits/2026-11-25-audit-waktu-gerbang-commit-dan-push.md in menata-app-document): each check
+# runs ONCE, in order of cost, and a push that cannot change any verdict runs none of them.
+#   FULL_RACE=1 git push   -- also run `go test -race ./...` (everything, what CI runs)
+#   SKIP_PREPUSH_FILTER=1  -- ignore the changed-files filter and run every check
 set -euo pipefail
 
-echo "==> pre-push: build"
-make build
+gated=$(cat "$(git rev-parse --show-toplevel)/.githooks/gated-paths")
+
+# Files this push would add: remote_sha..local_sha per ref git hands us on stdin. Any doubt
+# (new branch, unreadable range) means "run everything" -- never "skip".
+changed=""
+unknown=0
+zero=0000000000000000000000000000000000000000
+while read -r _lref lsha _rref rsha; do
+	[ -z "${lsha:-}" ] && continue
+	[ "$lsha" = "$zero" ] && continue # a deletion pushes no code
+	if [ "$rsha" = "$zero" ] || ! files=$(git diff --name-only "$rsha" "$lsha" 2>/dev/null); then
+		unknown=1
+		continue
+	fi
+	changed+="$files"$'\n'
+done
+
+if [ -z "${SKIP_PREPUSH_FILTER:-}" ] && [ "$unknown" = 0 ] && ! printf '%s' "$changed" | grep -qE "$gated"; then
+	echo "==> pre-push: nothing in this push can change a check (docs only) -- ALL CHECKS SKIPPED, not passed"
+	exit 0
+fi
+
+# One generate: it also builds the templates' Go, and the diff is the staleness check. (Was: `make build`
+# generating, then `make check-generated` generating again; the build is covered by vet and test.)
+echo "==> pre-push: generated code up to date"
+make check-generated
 
 echo "==> pre-push: vet"
 make vet
 
-echo "==> pre-push: test (-race)"
-make test
+echo "==> pre-push: test (all packages, no -race)"
+make test-fast
 
-echo "==> pre-push: generated code up to date"
-make check-generated
+if [ -n "${FULL_RACE:-}" ]; then
+	echo "==> pre-push: test (-race, all packages)"
+	make test
+else
+	echo "==> pre-push: test (-race, packages with concurrency; the rest runs under -race in CI)"
+	make test-race-core
+fi
 
 if command -v golangci-lint >/dev/null 2>&1; then
 	echo "==> pre-push: golangci-lint"
