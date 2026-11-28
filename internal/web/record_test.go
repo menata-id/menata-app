@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/go-chi/chi/v5"
@@ -178,13 +179,23 @@ func loadRealMachines(t *testing.T) (map[string]*domain.Machine, domain.Workspac
 	return loadRealMachinesFrom(t, "default")
 }
 
-// loadRealMachinesFrom loads one installed Workspace's manifest by file stem.
+// loadRealMachinesFrom loads one installed Workspace's manifest by file stem. Each manifest is parsed once per test
+// binary (17 callers, including routerSetupFor: ~6.7 s of the package's ~42 s CPU, profiled 2026-11-28); the Machines map
+// is a fresh copy per call, the *Machine values and the Workspace's slices are shared, which no caller writes to.
 func loadRealMachinesFrom(t *testing.T, manifest string) (map[string]*domain.Machine, domain.Workspace) {
 	t.Helper()
-	app, err := metadata.LoadApplication(installedManifest(manifest))
-	if err != nil {
-		t.Fatalf("LoadApplication: %v", err)
+	realMachinesMu.Lock()
+	app, ok := realMachinesCache[manifest]
+	if !ok {
+		var err error
+		app, err = metadata.LoadApplication(installedManifest(manifest))
+		if err != nil {
+			realMachinesMu.Unlock()
+			t.Fatalf("LoadApplication: %v", err)
+		}
+		realMachinesCache[manifest] = app
 	}
+	realMachinesMu.Unlock()
 
 	machines := make(map[string]*domain.Machine, len(app.Machines))
 	for _, m := range app.Machines {
@@ -192,6 +203,11 @@ func loadRealMachinesFrom(t *testing.T, manifest string) (map[string]*domain.Mac
 	}
 	return machines, app.Workspace
 }
+
+var (
+	realMachinesMu    sync.Mutex
+	realMachinesCache = map[string]*metadata.App{}
+)
 
 // TestShowRecordRow_documentDetailIncludesInlineSignaturePlacement is the Fase 0 regression test
 // (composable-runtime kajian): signaturePlacementBlock must render inline on a Document's own

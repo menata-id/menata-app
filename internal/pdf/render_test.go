@@ -13,6 +13,10 @@ import (
 func TestPrintMakesAPDFOfTheHTML(t *testing.T) {
 	browser, err := FindBrowser(os.Getenv("PDF_BROWSER"))
 	if err != nil || browser == "" {
+		// CI sets REQUIRE_PDF_BROWSER: a runner that lost its browser must be red, not "skipped" (a skip reads as a pass).
+		if os.Getenv("REQUIRE_PDF_BROWSER") != "" {
+			t.Fatalf("REQUIRE_PDF_BROWSER is set but no headless browser was found (%v)", err)
+		}
 		t.Skip("no headless browser on this host")
 	}
 	p := NewPrinter(browser, 1)

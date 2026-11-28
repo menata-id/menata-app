@@ -63,6 +63,20 @@ jobs:
       - name: Run migrations
         run: goose -dir migrations postgres "$DATABASE_URL" up
 
+      # The PDF test prints through a headless browser. The runner's own Chrome is the full browser: it hangs at start
+      # without a display (the test was killed at its 30 s timeout in 13 runs, 2026-10-19..11-21; reproduced
+      # 2026-11-28 with the same Chrome for Testing build, even `--dump-dom` never returned). The product's own first
+      # choice is chrome-headless-shell (internal/pdf browserNames), which prints the test page in 0.5 s, so CI installs
+      # that: the version is pinned to the one the developer host uses. REQUIRE_PDF_BROWSER makes the test fail rather
+      # than skip if the browser is ever missing here.
+      - name: Install chrome-headless-shell
+        run: |
+          npx --yes @puppeteer/browsers@2.13.2 install chrome-headless-shell@148.0.7778.96 --path "$RUNNER_TEMP/browsers"
+          browser=$(find "$RUNNER_TEMP/browsers" -type f -name chrome-headless-shell | head -1)
+          test -x "$browser"
+          echo "PDF_BROWSER=$browser" >> "$GITHUB_ENV"
+          echo "REQUIRE_PDF_BROWSER=1" >> "$GITHUB_ENV"
+
       - name: Test
         run: go test -race ./...
 

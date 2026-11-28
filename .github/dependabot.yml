@@ -4,6 +4,11 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    ignore:
+      # templ's version is written in five places (go.mod, the Makefile pin, both CI jobs, every generated header) and has to
+      # move together; Dependabot bumps go.mod alone and the PR cannot build (internal/conformance TestTemplIsOneVersion;
+      # 3 of the 5 failed Build runs, 2026-11). A real upgrade is done by hand. GitHub documents that `ignore` does not apply to security updates; confirm on the first advisory.
+      - dependency-name: "github.com/a-h/templ"
 
   - package-ecosystem: "github-actions"
     directory: "/"
