@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 
 	"menata.app/internal/authorization"
@@ -17,17 +18,40 @@ import (
 	"menata.app/internal/rendering"
 )
 
-// allInstalledWorkspaces loads every manifest under metadata/workspaces/, keyed by slug -- the
-// population Deps.Workspaces holds in production.
+// allInstalledWorkspaces is every manifest under metadata/workspaces/ and metadata/samples/, keyed by slug -- the
+// population Deps.Workspaces holds in production --, parsed once per test binary: routerSetupFor
+// calls it for every test that builds a router (~370), and re-reading every manifest each time was ~85% of such a
+// test's cost (profiled 2026-11-28: ~0.75 s of ~0.9 s, almost all YAML decoding). The map is a copy; a caller may add
+// its own Workspace to it, as routerSetupFor does.
 func allInstalledWorkspaces(t *testing.T) map[string]domain.Workspace {
 	t.Helper()
+	installedWorkspacesOnce.Do(func() {
+		installedWorkspaces, installedWorkspacesErr = loadAllInstalledWorkspaces()
+	})
+	if installedWorkspacesErr != nil {
+		t.Fatalf("loading installed Workspaces: %v", installedWorkspacesErr)
+	}
+	out := make(map[string]domain.Workspace, len(installedWorkspaces)+1)
+	for slug, ws := range installedWorkspaces {
+		out[slug] = ws
+	}
+	return out
+}
+
+var (
+	installedWorkspacesOnce sync.Once
+	installedWorkspaces     map[string]domain.Workspace
+	installedWorkspacesErr  error
+)
+
+func loadAllInstalledWorkspaces() (map[string]domain.Workspace, error) {
 	installed, err := metadata.LoadWorkspaces(filepath.Join("..", "..", "metadata", "workspaces"))
 	if err != nil {
-		t.Fatalf("LoadWorkspaces: %v", err)
+		return nil, fmt.Errorf("LoadWorkspaces: %w", err)
 	}
 	samples, err := metadata.LoadWorkspaces(filepath.Join("..", "..", "metadata", "samples"))
 	if err != nil {
-		t.Fatalf("LoadWorkspaces (samples): %v", err)
+		return nil, fmt.Errorf("LoadWorkspaces (samples): %w", err)
 	}
 	for slug, ws := range samples {
 		installed[slug] = ws
@@ -36,7 +60,7 @@ func allInstalledWorkspaces(t *testing.T) map[string]domain.Workspace {
 	for slug, ws := range installed {
 		out[slug] = ws.Workspace
 	}
-	return out
+	return out, nil
 }
 
 func realLibraryApplications(t *testing.T) []domain.Application {

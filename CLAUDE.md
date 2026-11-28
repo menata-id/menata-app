@@ -378,6 +378,7 @@ it). **Re-measure every number you inherit** — that is the protocol, not distr
 - `make generate` — regenerate `*_templ.go` and `static/css/app.css` (needed after any `.templ` edit).
 - `make build` — generate + `go build ./cmd/server`.
 - `make test` — `go test -race ./...` (CI runs this; `FULL_RACE=1 git push` makes pre-push run it). `make test-fast` / `make test-race-core` are what pre-push runs.
+- `make hook-times` — per-step durations of the commit/push hooks (`.git/hook-times.log`); `make clean-cache` frees Go's build cache (the hooks warn when the disk or cache is large, and never run it).
 - A gate must not read `metadata/workspaces/` beyond `default`: that is a developer's own data (`MENATA_SWEEP_LOCAL_WORKSPACES=1` opts a sweep in).
 - `make tokens` — regenerate the DTCG export in `design-system/dtcg/default/`.
 - `go test ./...` with `DATABASE_URL` set runs the Postgres-backed tests (they clean up via `t.Cleanup`; safe on the

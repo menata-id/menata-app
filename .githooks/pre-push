@@ -9,6 +9,10 @@
 #   SKIP_PREPUSH_FILTER=1  -- ignore the changed-files filter and run every check
 set -euo pipefail
 
+# shellcheck source=lib.sh
+. "$(dirname "$0")/lib.sh"
+started=$SECONDS
+
 gated=$(cat "$(git rev-parse --show-toplevel)/.githooks/gated-paths")
 
 # Files this push would add: remote_sha..local_sha per ref git hands us on stdin. Any doubt
@@ -34,27 +38,29 @@ fi
 # One generate: it also builds the templates' Go, and the diff is the staleness check. (Was: `make build`
 # generating, then `make check-generated` generating again; the build is covered by vet and test.)
 echo "==> pre-push: generated code up to date"
-make check-generated
+timed pre-push generate make check-generated
 
 echo "==> pre-push: vet"
-make vet
+timed pre-push vet make vet
 
 echo "==> pre-push: test (all packages, no -race)"
-make test-fast
+timed pre-push test-fast make test-fast
 
 if [ -n "${FULL_RACE:-}" ]; then
 	echo "==> pre-push: test (-race, all packages)"
-	make test
+	timed pre-push test-race-full make test
 else
 	echo "==> pre-push: test (-race, packages with concurrency; the rest runs under -race in CI)"
-	make test-race-core
+	timed pre-push test-race-core make test-race-core
 fi
 
 if command -v golangci-lint >/dev/null 2>&1; then
 	echo "==> pre-push: golangci-lint"
-	golangci-lint run --timeout 5m
+	timed pre-push lint golangci-lint run --timeout 5m
 else
 	echo "==> pre-push: golangci-lint not installed locally, skipping (CI still runs it)"
 fi
 
+disk_note
+budget_note pre-push $((SECONDS - started)) "${HOOK_BUDGET_S:-480}"
 echo "==> pre-push: all checks passed"

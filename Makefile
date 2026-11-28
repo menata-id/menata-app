@@ -11,7 +11,7 @@ TAILWIND_VERSION = v4.3.3
 TAILWIND_SHA256  = dc61b3ac6b8c9ca874c0cc4c57b2409791a64c5540404ca5f5367360babc313a
 TAILWIND         = bin/tailwindcss
 
-.PHONY: test-fast test-race-core deploy generate css build run test conformance threshold aieval vet tidy migrate-up migrate-down migrate-status check-generated install-hooks tokens audit
+.PHONY: clean-cache hook-times test-fast test-race-core deploy generate css build run test conformance threshold aieval vet tidy migrate-up migrate-down migrate-status check-generated install-hooks tokens audit
 
 # Builds the committed HEAD (not the working tree), restarts menata-app.service, checks the running
 # process executes the binary just built, and smokes five routes. scripts/deploy.sh says why it does not
@@ -46,6 +46,17 @@ run: build
 # (measured 2026-10-27: 794 s, of which the slowest test is 56 s); it passed the pre-push gate only while it stayed under the default.
 test:
 	go test -race -timeout 30m ./...
+
+# Frees Go's build cache (the hooks warn when the disk or the cache is large). Safe: it only makes the next build and test
+# run slow. Not run by any hook or timer; the owner decides when.
+clean-cache:
+	go clean -cache
+
+# Per-step durations of the commit and push hooks (.git/hook-times.log, written by .githooks/lib.sh): runs, mean, max and
+# failures per hook and step, so a slow step is seen when it appears rather than felt later.
+hook-times:
+	@test -f .git/hook-times.log || { echo "no .git/hook-times.log yet: it is written by the next commit or push"; exit 0; }
+	@awk '/^HOOK-TIME/ { h=""; st=""; s=0; rc=0; for (i=2;i<=NF;i++) { split($$i,kv,"="); if (kv[1]=="hook") h=kv[2]; else if (kv[1]=="step") st=kv[2]; else if (kv[1]=="s") s=kv[2]+0; else if (kv[1]=="rc") rc=kv[2]+0 } k=h" "st; n[k]++; sum[k]+=s; if (s>mx[k]) mx[k]=s; if (rc!=0) bad[k]++ } END { printf "%-12s %-16s %5s %7s %6s %6s\n","hook","step","runs","mean_s","max_s","failed"; for (k in n) { split(k,a," "); printf "%-12s %-16s %5d %7.1f %6d %6d\n",a[1],a[2],n[k],sum[k]/n[k],mx[k],bad[k] } }' .git/hook-times.log | sort
 
 # What pre-push runs: every package once without the race detector (its 3.4x cost is measured, 2026-11-25), then
 # -race only on packages that start goroutines or hold locks. internal/web is left to CI's full -race run: it is

@@ -65,6 +65,9 @@ func FindBrowser(configured string) (string, error) {
 type Printer struct {
 	Browser string
 	slots   chan struct{}
+	// queueWait is how long Print waits for a slot: queueTimeout, except where a test shortens it so the "busy" path
+	// does not cost its full wait on every run (it was a 10 s sleep in the pre-push suite).
+	queueWait time.Duration
 }
 
 // NewPrinter returns a Printer for the browser at path; limit < 1 means one at a time.
@@ -72,7 +75,7 @@ func NewPrinter(browser string, limit int) *Printer {
 	if limit < 1 {
 		limit = 1
 	}
-	return &Printer{Browser: browser, slots: make(chan struct{}, limit)}
+	return &Printer{Browser: browser, slots: make(chan struct{}, limit), queueWait: queueTimeout}
 }
 
 // Available says whether this host can print.
@@ -89,7 +92,7 @@ func (p *Printer) Print(ctx context.Context, html []byte) ([]byte, error) {
 		defer func() { <-p.slots }()
 	case <-ctx.Done():
 		return nil, ctx.Err()
-	case <-time.After(queueTimeout):
+	case <-time.After(p.queueWait):
 		return nil, ErrBusy
 	}
 	dir, err := os.MkdirTemp("", "menata-pdf-")

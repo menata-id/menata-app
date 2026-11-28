@@ -8,6 +8,9 @@
 # caught before it's even committed. Enable with `make install-hooks` (same hookspath as
 # pre-push).
 set -euo pipefail
+# shellcheck source=lib.sh
+. "$(dirname "$0")/lib.sh"
+started=$SECONDS
 
 staged_go=$(git diff --cached --name-only --diff-filter=ACM -- '*.go')
 if [ -n "$staged_go" ]; then
@@ -26,7 +29,7 @@ fi
 # conformance runs only when a staged file can change its verdict; a docs-only commit skips it.
 if git diff --cached --name-only --diff-filter=ACMRD | grep -qE "$(cat "$(git rev-parse --show-toplevel)/.githooks/gated-paths")"; then
 	echo "==> pre-commit: composable-runtime conformance"
-	make conformance
+	timed pre-commit conformance make conformance
 else
 	echo "==> pre-commit: conformance SKIPPED (no staged file can change it), not passed"
 fi
@@ -60,4 +63,5 @@ else
 	fi
 fi
 
+budget_note pre-commit $((SECONDS - started)) "${HOOK_BUDGET_S:-90}"
 echo "==> pre-commit: all checks passed"

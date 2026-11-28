@@ -55,9 +55,13 @@ func TestAStuckBrowserIsKilledWithItsChildren(t *testing.T) {
 	}
 }
 
-// TestAFullHostAnswersBusyInsteadOfQueueing: with every slot taken, a print waits at most queueTimeout and then says so.
+// TestAFullHostAnswersBusyInsteadOfQueueing: with every slot taken, a print waits at most its queue wait and then says so.
+// The wait is shortened here (the production value is checked on its own below); the lower bound keeps the test honest --
+// a Print that answered busy at once, without waiting for a slot, would pass an upper bound alone.
 func TestAFullHostAnswersBusyInsteadOfQueueing(t *testing.T) {
+	const wait = 300 * time.Millisecond
 	p := NewPrinter("/bin/true", 1)
+	p.queueWait = wait
 	p.slots <- struct{}{}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
@@ -65,7 +69,18 @@ func TestAFullHostAnswersBusyInsteadOfQueueing(t *testing.T) {
 	if _, err := p.Print(ctx, []byte("<p>x")); !errors.Is(err, ErrBusy) {
 		t.Fatalf("got %v, want ErrBusy", err)
 	}
-	if took := time.Since(start); took > queueTimeout+3*time.Second {
+	took := time.Since(start)
+	if took < wait {
+		t.Errorf("answered busy after %v, before the %v it should have waited for a slot", took, wait)
+	}
+	if took > wait+3*time.Second {
 		t.Errorf("waited %v", took)
+	}
+}
+
+// TestAPrinterWaitsQueueTimeoutByDefault: the shortened wait above is a test's, not the product's.
+func TestAPrinterWaitsQueueTimeoutByDefault(t *testing.T) {
+	if got := NewPrinter("/bin/true", 1).queueWait; got != queueTimeout {
+		t.Errorf("queueWait = %v, want queueTimeout %v", got, queueTimeout)
 	}
 }
