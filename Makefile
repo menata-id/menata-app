@@ -53,9 +53,13 @@ test:
 test-fast:
 	go test -timeout 30m ./...
 
-RACE_CORE = ./internal/pdf/... ./internal/execution/... ./internal/data/... ./internal/builder/... ./cmd/...
+# internal/rendering (assetFingerprints is an atomic.Pointer because tests render pages while a router is built) is
+# cheap under -race; internal/web is not, so only the tests that touch its locks run here (write lock, rate limiter).
+RACE_CORE = ./internal/pdf/... ./internal/execution/... ./internal/data/... ./internal/builder/... ./internal/rendering/... ./cmd/...
+RACE_WEB  = WriteLock|RateLimit|Limiter
 test-race-core:
 	go test -race -timeout 30m $(RACE_CORE)
+	go test -race -timeout 30m -run '$(RACE_WEB)' ./internal/web
 
 # internal/conformance's own executable checks for architectural obligations 001-007 and
 # CLAUDE.md state in prose (plane boundaries, handler size, and -- since this session -- that
