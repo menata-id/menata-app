@@ -63,7 +63,7 @@ func TestShutdownLetsARequestInFlightFinish(t *testing.T) {
 			got <- result{err: err}
 			return
 		}
-		defer resp.Body.Close()
+		defer func() { _ = resp.Body.Close() }()
 		b, _ := io.ReadAll(resp.Body)
 		got <- result{body: string(b)}
 	}()
@@ -77,7 +77,7 @@ func TestShutdownLetsARequestInFlightFinish(t *testing.T) {
 		t.Fatalf("serve returned %v after a clean shutdown", err)
 	}
 	if c, err := net.DialTimeout("tcp", ln.Addr().String(), time.Second); err == nil {
-		c.Close()
+		_ = c.Close()
 		t.Error("the listener still accepts connections after shutdown")
 	}
 }
@@ -112,7 +112,7 @@ func TestShutdownGivesUpAfterTheGrace(t *testing.T) {
 // TestServeReportsAListenerFailure: a Serve error that is not a shutdown (the listener died) is returned, not swallowed.
 func TestServeReportsAListenerFailure(t *testing.T) {
 	ln := listenLocal(t)
-	ln.Close()
+	_ = ln.Close()
 	err := serve(context.Background(), &http.Server{Handler: http.NotFoundHandler()}, ln, time.Second)
 	if err == nil {
 		t.Fatal("serve on a closed listener returned nil")
