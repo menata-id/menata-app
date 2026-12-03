@@ -287,8 +287,8 @@ func queryDiagnostics(next http.Handler) http.Handler {
 		ww := chimw.NewWrapResponseWriter(w, req.ProtoMajor)
 		started := time.Now()
 		completed := false
-		// The line is written from a defer so a request that panics is still reported: chi's
-		// Recoverer sits above this and turns the panic into a 500, but by then this frame has
+		// The line is written from a defer so a request that panics is still reported: recoverRequest
+		// (requestid.go) sits above this and turns the panic into a 500, but by then this frame has
 		// unwound, so without the defer the most broken request of all was the one line missing.
 		defer func() {
 			status := strconv.Itoa(ww.Status())
@@ -338,17 +338,17 @@ func logRequest(req *http.Request, reads *data.ReadLog, status string, elapsed t
 	// a periodic review parses by position (count fields, then the path) stays where it was. db is the
 	// summed statement time, total is the handler's wall time; total minus db is what the page spent
 	// outside the database.
-	// ws= follows route= and is printed only when the request reached a Workspace, so a pre-auth line
+	// rid= closes the line (requestid.go) and is the id the person was shown in X-Request-Id. ws= follows route= and is printed only when the request reached a Workspace, so a pre-auth line
 	// is as short as it was. Without it a slow or failing route cannot be attributed to a Workspace
 	// from the log, though every Workspace has its own copy of the metadata behind that route.
 	ws := ""
 	if slug := reads.Workspace(); slug != "" {
 		ws = " ws=" + slug
 	}
-	log.Printf("%squeries=%d reads=%d repeated=%d%s %s [%s] writes=%d db=%s total=%s method=%s status=%s route=%s%s",
+	log.Printf("%squeries=%d reads=%d repeated=%d%s %s [%s] writes=%d db=%s total=%s method=%s status=%s route=%s%s%s",
 		anomalyPrefix(req.Method, status, reads.Repeated(), gap),
 		reads.Queries(), reads.Total(), reads.Repeated(), unnamed, req.URL.Path, strings.Join(parts, ", "), reads.Writes(),
-		formatMillis(reads.DBTime()), formatMillis(elapsed), req.Method, status, route, ws)
+		formatMillis(reads.DBTime()), formatMillis(elapsed), req.Method, status, route, ws, requestIDField(req.Context()))
 }
 
 // logHealthyPolls turns quietPoll off. Only a test sets it: the query budget of a badge poll is measured from the

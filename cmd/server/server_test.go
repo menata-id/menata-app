@@ -1,6 +1,9 @@
 package main
 
 import (
+	"context"
+	"io"
+	"net"
 	"net/http"
 	"testing"
 	"time"
@@ -21,5 +24,114 @@ func TestServerTimeoutsOutlastTheAIClient(t *testing.T) {
 	const geminiClientTimeout = 60 * time.Second // internal/aiassist.NewClientFromConfig
 	if s.WriteTimeout <= geminiClientTimeout {
 		t.Errorf("WriteTimeout %v does not outlast the %v Gemini client timeout", s.WriteTimeout, geminiClientTimeout)
+	}
+}
+
+// listenLocal opens the loopback listener a serve test hands to serve.
+func listenLocal(t *testing.T) net.Listener {
+	t.Helper()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return ln
+}
+
+// TestShutdownLetsARequestInFlightFinish: SIGTERM (systemctl restart, a deploy) stops accepting new connections but the
+// request already running is answered. Until 2026-12-03 main called ListenAndServe and nothing else, so a restart cut
+// every request that was mid-answer, a Gemini call among them.
+func TestShutdownLetsARequestInFlightFinish(t *testing.T) {
+	started := make(chan struct{})
+	srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		close(started)
+		time.Sleep(300 * time.Millisecond)
+		_, _ = w.Write([]byte("done"))
+	})}
+	ln := listenLocal(t)
+	ctx, stop := context.WithCancel(context.Background())
+	served := make(chan error, 1)
+	go func() { served <- serve(ctx, srv, ln, 5*time.Second) }()
+
+	type result struct {
+		body string
+		err  error
+	}
+	got := make(chan result, 1)
+	go func() {
+		resp, err := http.Get("http://" + ln.Addr().String())
+		if err != nil {
+			got <- result{err: err}
+			return
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		got <- result{body: string(b)}
+	}()
+
+	<-started
+	stop() // the signal arrives while the handler is running
+	if r := <-got; r.err != nil || r.body != "done" {
+		t.Fatalf("the request in flight was not answered: body %q err %v", r.body, r.err)
+	}
+	if err := <-served; err != nil {
+		t.Fatalf("serve returned %v after a clean shutdown", err)
+	}
+	if c, err := net.DialTimeout("tcp", ln.Addr().String(), time.Second); err == nil {
+		c.Close()
+		t.Error("the listener still accepts connections after shutdown")
+	}
+}
+
+// TestShutdownGivesUpAfterTheGrace: a request that outlives the grace must not hold the process (and the restart)
+// forever; serve cuts it and says so.
+func TestShutdownGivesUpAfterTheGrace(t *testing.T) {
+	release := make(chan struct{})
+	defer close(release)
+	started := make(chan struct{})
+	srv := &http.Server{Handler: http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		close(started)
+		<-release
+	})}
+	ln := listenLocal(t)
+	ctx, stop := context.WithCancel(context.Background())
+	served := make(chan error, 1)
+	go func() { served <- serve(ctx, srv, ln, 100*time.Millisecond) }()
+	go func() { _, _ = http.Get("http://" + ln.Addr().String()) }()
+	<-started
+	stop()
+	select {
+	case err := <-served:
+		if err == nil {
+			t.Error("serve reported a clean shutdown although a request was cut")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("serve did not return after the grace ran out")
+	}
+}
+
+// TestServeReportsAListenerFailure: a Serve error that is not a shutdown (the listener died) is returned, not swallowed.
+func TestServeReportsAListenerFailure(t *testing.T) {
+	ln := listenLocal(t)
+	ln.Close()
+	err := serve(context.Background(), &http.Server{Handler: http.NotFoundHandler()}, ln, time.Second)
+	if err == nil {
+		t.Fatal("serve on a closed listener returned nil")
+	}
+}
+
+// TestSchedulerStopsWhenTheContextEnds: runScheduler's loop was `for range ticker.C`, which cannot be stopped; the
+// process could only be killed, and a tick in progress was cut mid-write with it.
+func TestSchedulerStopsWhenTheContextEnds(t *testing.T) {
+	ctx, stop := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() {
+		runScheduler(ctx, nil, nil, time.Hour) // never ticks: dh and store are not touched
+		close(done)
+	}()
+	stop()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("runScheduler kept running after its context ended")
 	}
 }

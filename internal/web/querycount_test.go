@@ -21,7 +21,6 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/go-chi/chi/v5"
-	chimw "github.com/go-chi/chi/v5/middleware"
 	"menata.app/internal/authorization"
 	"menata.app/internal/config"
 	"menata.app/internal/data"
@@ -553,7 +552,7 @@ func TestNoGetRouteVariantRepeatsAReadOrLeavesOneUnnamed(t *testing.T) {
 	}
 }
 
-var queryTimingPattern = regexp.MustCompile(`\] writes=\d+ db=([0-9.]+)ms total=([0-9.]+)ms method=[A-Z]+ status=(\d+|panic) route=\S+( ws=\S+)?$`)
+var queryTimingPattern = regexp.MustCompile(`\] writes=\d+ db=([0-9.]+)ms total=([0-9.]+)ms method=[A-Z]+ status=(\d+|panic) route=\S+( ws=\S+)?( rid=\S+)?$`)
 
 // TestDiagnosticLineReportsDurations holds the two timing fields the log review of 2026-10-05 found
 // missing (it could say how many statements a page ran but never how long it took). db must be
@@ -608,7 +607,8 @@ func TestAWriteRequestIsNotReportedUnnamed(t *testing.T) {
 func diagnosticLineFor(t *testing.T, pattern string, h http.HandlerFunc, method, target string) string {
 	t.Helper()
 	r := chi.NewRouter()
-	r.Use(chimw.Recoverer)
+	r.Use(requestID) // the production pair, not chi's Recoverer: the harness once passed against a safety net production lacked
+	r.Use(recoverRequest)
 	r.Group(func(g chi.Router) {
 		g.Use(queryDiagnostics)
 		g.MethodFunc(method, pattern, h)
@@ -659,7 +659,7 @@ func TestDiagnosticLineNamesTheWorkspace(t *testing.T) {
 	in := diagnosticLineFor(t, "/w", func(w http.ResponseWriter, r *http.Request) {
 		data.NoteWorkspace(r.Context(), "acme")
 	}, http.MethodGet, "/w")
-	if !strings.HasSuffix(in, " route=/w ws=acme") {
+	if !strings.HasSuffix(withoutRID(in), " route=/w ws=acme") {
 		t.Errorf("a request inside a Workspace does not name it:\n  %s", in)
 	}
 	if !queryTimingPattern.MatchString(in) {
@@ -671,7 +671,7 @@ func TestDiagnosticLineNamesTheWorkspace(t *testing.T) {
 		r = r.WithContext(context.WithValue(r.Context(), identityKey{}, id))
 		currentWorkspace(nil, map[string]domain.Workspace{})(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})).ServeHTTP(w, r)
 	}, http.MethodGet, "/w")
-	if !strings.HasSuffix(wired, " route=/w ws=acme") {
+	if !strings.HasSuffix(withoutRID(wired), " route=/w ws=acme") {
 		t.Errorf("currentWorkspace does not report the Workspace to the diagnostic line:\n  %s", wired)
 	}
 	out := diagnosticLineFor(t, "/w", func(http.ResponseWriter, *http.Request) {}, http.MethodGet, "/w")
@@ -740,4 +740,13 @@ func pdfStatus() int {
 		return http.StatusOK
 	}
 	return http.StatusNotFound
+}
+
+// withoutRID drops the closing " rid=<id>" field (requestid.go), so a test of the fields before it keeps asserting the
+// tail it documents: rid= was added after them and does not move them.
+func withoutRID(line string) string {
+	if i := strings.LastIndex(line, " rid="); i >= 0 && !strings.Contains(line[i+1:], " ") {
+		return line[:i]
+	}
+	return line
 }

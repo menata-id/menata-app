@@ -14,10 +14,13 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"os"
+	"os/signal"
 	"path/filepath"
 	"strings"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"time"
 
 	"github.com/joho/godotenv"
@@ -46,7 +49,10 @@ func main() {
 
 	_ = godotenv.Load()
 	cfg := config.Load()
-	ctx := context.Background()
+	// SIGTERM (systemctl restart/stop, a deploy) and Ctrl+C end ctx: serve stops taking connections and lets the running
+	// requests finish, and every background loop below returns, so a restart no longer cuts an answer in half.
+	ctx, stopSignals := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stopSignals()
 
 	if cfg.AdminUsername == "" || cfg.AdminPassword == "" || cfg.SessionSecret == "" {
 		log.Fatal("ADMIN_USERNAME, ADMIN_PASSWORD, and SESSION_SECRET must all be set -- no safe default exists for a credential")
@@ -61,7 +67,10 @@ func main() {
 	}
 	defer pool.Close()
 	store := data.NewStore(pool)
-	go db.ReportPool(ctx, pool, poolReportInterval)
+	// The process's three background loops. bg is waited for after serve returns, so a tick in progress finishes (or
+	// sees its ctx end) before the pool closes under it.
+	var bg sync.WaitGroup
+	bg.Go(func() { db.ReportPool(ctx, pool, poolReportInterval) })
 
 	files, err := storage.NewStore(cfg.UploadsDir)
 	if err != nil {
@@ -73,14 +82,50 @@ func main() {
 		log.Fatalf("failed to load metadata: %v", err)
 	}
 
-	go runScheduler(ctx, dh, store, time.Duration(cfg.ScheduleIntervalMinutes)*time.Minute)
-	go sweepExtractions(ctx, store, files, extractionKeepFor, extractionSweepEvery)
+	bg.Go(func() { runScheduler(ctx, dh, store, time.Duration(cfg.ScheduleIntervalMinutes)*time.Minute) })
+	bg.Go(func() { sweepExtractions(ctx, store, files, extractionKeepFor, extractionSweepEvery) })
 
 	addr := net.JoinHostPort(cfg.ListenHost, cfg.Port)
 	log.Printf("menata-app listening on %s (metadata: %s)", addr, cfg.MetadataPath)
-	if err := newServer(addr, dh).ListenAndServe(); err != nil {
+	ln, err := net.Listen("tcp", addr)
+	if err != nil {
 		log.Fatal(err)
 	}
+	err = serve(ctx, newServer(addr, dh), ln, shutdownGrace)
+	bg.Wait()
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Print("menata-app stopped")
+}
+
+// shutdownGrace is how long a restart waits for requests already running. It sits well under systemd's default 90 s
+// stop timeout (so the process exits on its own, not by SIGKILL) and well under WriteTimeout: a Gemini answer that is
+// two minutes in is cut at the grace, which is the trade a restart makes; the ones that finish sooner are kept.
+const shutdownGrace = 25 * time.Second
+
+// serve runs srv on ln until it fails or ctx ends. On ctx ending it stops accepting, waits up to grace for requests in
+// flight, and returns nil when they all finished; requests still running at the grace are cut and reported. A Serve
+// failure that is not the shutdown itself (a dead listener) is returned as it was.
+func serve(ctx context.Context, srv *http.Server, ln net.Listener, grace time.Duration) error {
+	failed := make(chan error, 1)
+	go func() { failed <- srv.Serve(ln) }()
+	select {
+	case err := <-failed:
+		return err
+	case <-ctx.Done():
+	}
+	log.Printf("menata-app stopping: waiting up to %s for requests in flight", grace)
+	stopCtx, cancel := context.WithTimeout(context.Background(), grace)
+	defer cancel()
+	if err := srv.Shutdown(stopCtx); err != nil {
+		_ = srv.Close()
+		return fmt.Errorf("shutdown: requests still running after %s were cut: %w", grace, err)
+	}
+	if err := <-failed; err != nil && !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
 }
 
 // newServer is the http.Server with every timeout set (K20, 007 §18.8). http.ListenAndServe sets none, so a
@@ -160,7 +205,12 @@ func sweepExtractions(ctx context.Context, store *data.Store, files *storage.Sto
 func runScheduler(ctx context.Context, dh *dynamicHandler, store *data.Store, interval time.Duration) {
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
-	for range ticker.C {
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
 		for slug, installed := range dh.metadataSnapshot() {
 			ws, err := store.WorkspaceBySlug(ctx, slug)
 			if err != nil {

@@ -138,6 +138,9 @@ const (
 func Routes(d Deps) http.Handler {
 	r := chi.NewRouter()
 	ownedRoutes := ownedApplicationRoutes(d)
+	// requestID then recoverRequest stay the first two: a panic in any later middleware is answered and carries an id.
+	r.Use(requestID)
+	r.Use(recoverRequest)
 	r.Use(secureHeaders)
 	r.Use(csrfProtect(d.Cfg))
 	proxies, err := parseTrustedProxies(d.Cfg.TrustedProxies)
