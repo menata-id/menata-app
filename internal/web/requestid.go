@@ -9,19 +9,18 @@ import (
 	"runtime/debug"
 
 	chimw "github.com/go-chi/chi/v5/middleware"
+
+	"menata.app/internal/applog"
 )
 
 // requestIDHeader names the request on the wire. Caddy (or any proxy) may send one; the response always carries one,
 // so a person who reports an error can quote it and the log line for that request is one grep away.
 const requestIDHeader = "X-Request-Id"
 
-type requestIDKey struct{}
-
 // RequestIDFrom is the id of the request ctx belongs to, "" outside a request. It reads ctx and nothing else, so
 // code that is handed only a context (a store, a service) can put the id in what it logs.
 func RequestIDFrom(ctx context.Context) string {
-	id, _ := ctx.Value(requestIDKey{}).(string)
-	return id
+	return applog.RequestID(ctx)
 }
 
 // maxRequestIDLength bounds an id taken from outside: it is copied into every log line of the request.
@@ -64,7 +63,7 @@ func requestID(next http.Handler) http.Handler {
 			id = newRequestID()
 		}
 		w.Header().Set(requestIDHeader, id)
-		next.ServeHTTP(w, req.WithContext(context.WithValue(req.Context(), requestIDKey{}, id)))
+		next.ServeHTTP(w, req.WithContext(applog.WithRequestID(req.Context(), id)))
 	})
 }
 

@@ -19,6 +19,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"menata.app/internal/aiassist"
+	"menata.app/internal/applog"
 	"menata.app/internal/data"
 )
 
@@ -82,10 +83,10 @@ func contractLines() []contractLine {
 			regexp.MustCompile(`AI-EXTRACT nav=nav_x machine=mch_x extraction=ext_1 bytes=1200 values=7 rows=3 took=2s$`)},
 		// log-review.md: rid= closes the line, after the counts
 		{"ASSISTANT-LIMIT", func() {
-			logAssistantLimit(context.WithValue(ctx, requestIDKey{}, "abc"), "ws_a", "usr_1", 41, 40, 7, 120)
+			logAssistantLimit(applog.WithRequestID(ctx, "abc"), "ws_a", "usr_1", 41, 40, 7, 120)
 		},
 			regexp.MustCompile(`ASSISTANT-LIMIT ws=ws_a user=usr_1 turns_user=41/40 turns_workspace=7/120 rid=abc$`)},
-		{"READY-FAIL", func() { logReadyFail(context.WithValue(ctx, requestIDKey{}, "abc"), errors.New("dial refused")) },
+		{"READY-FAIL", func() { logReadyFail(applog.WithRequestID(ctx, "abc"), errors.New("dial refused")) },
 			regexp.MustCompile(`READY-FAIL: dial refused rid=abc$`)},
 	}
 }

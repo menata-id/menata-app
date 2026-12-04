@@ -53,6 +53,11 @@ var rules = []rule{
 		because:   "004 §Domain Plane: the Domain Plane declares business meaning; physical storage, transport and presentation are other planes' concerns",
 	},
 	{
+		pkg:       "applog",
+		forbidden: []string{postgres, sqlPkg, httpPkg, templ, module + "/internal"},
+		because:   "internal/applog is the shape of a log line and nothing else: every package that logs (data, db, execution, web) must be able to import it, so it may import none of them",
+	},
+	{
 		pkg:       "expression",
 		forbidden: []string{postgres, sqlPkg, httpPkg, templ, module + "/internal"},
 		because:   "internal/expression is a pure evaluator -- no I/O, and no dependency on any other plane",
