@@ -57,3 +57,26 @@ func TestSessionKeyProblem(t *testing.T) {
 		}
 	}
 }
+
+// TestAssistantTurnLimitsDefaultAndOverride: the assistant's hourly caps. The defaults come from the measured use
+// (2026-12-04: 26 person-hours, median 4 turns, p95 18, max 24), so no ordinary conversation meets them; an unset, zero
+// or negative value falls back, because a cap of nothing would refuse every turn.
+func TestAssistantTurnLimitsDefaultAndOverride(t *testing.T) {
+	var zero Config
+	if zero.AssistantTurnsPerUserHour() != 40 || zero.AssistantTurnsPerWorkspaceHour() != 120 {
+		t.Errorf("defaults are %d and %d, want 40 and 120", zero.AssistantTurnsPerUserHour(), zero.AssistantTurnsPerWorkspaceHour())
+	}
+	c := Config{MaxAssistantTurnsPerUserHour: 5, MaxAssistantTurnsPerWorkspaceHour: 9}
+	if c.AssistantTurnsPerUserHour() != 5 || c.AssistantTurnsPerWorkspaceHour() != 9 {
+		t.Errorf("an explicit cap was not honoured: %d, %d", c.AssistantTurnsPerUserHour(), c.AssistantTurnsPerWorkspaceHour())
+	}
+	if (Config{MaxAssistantTurnsPerUserHour: -3}).AssistantTurnsPerUserHour() != 40 {
+		t.Error("a negative cap did not fall back to the default")
+	}
+	t.Setenv("MAX_ASSISTANT_TURNS_PER_USER_HOUR", "7")
+	t.Setenv("MAX_ASSISTANT_TURNS_PER_WORKSPACE_HOUR", "11")
+	t.Setenv("SESSION_SECRET", goodKey)
+	if l := Load(); l.AssistantTurnsPerUserHour() != 7 || l.AssistantTurnsPerWorkspaceHour() != 11 {
+		t.Errorf("Load did not read the environment: %d, %d", l.AssistantTurnsPerUserHour(), l.AssistantTurnsPerWorkspaceHour())
+	}
+}

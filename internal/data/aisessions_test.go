@@ -191,3 +191,53 @@ func TestStore_AIApplicationOrigin_namesItsRead(t *testing.T) {
 		t.Errorf("the origin read did not name itself: %v", rl.byTarget)
 	}
 }
+
+// TestStore_CountAssistantTurns: the figure the assistant's hourly cap reads. Only turns a person sent count (a model
+// reply costs nothing a second time), a turn is attributed to the conversation's own person, another Workspace's turns
+// are never in it, and a turn older than the window is not.
+func TestStore_CountAssistantTurns(t *testing.T) {
+	pool := storePool(t)
+	store := NewStore(pool)
+	ctx := context.Background()
+	ws := newAISessionTestWorkspace(t, store)
+	other, err := store.CreateWorkspace(ctx, "AI Session Other", "ai-session-other-workspace")
+	if err != nil {
+		t.Fatalf("CreateWorkspace(other): %v", err)
+	}
+	t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM workspaces WHERE id = $1`, other.ID) })
+
+	add := func(workspaceID, actor string, userTurns int) *AISession {
+		s, err := store.CreateAISession(ctx, workspaceID, actor, KindNewApplicationForTest)
+		if err != nil {
+			t.Fatalf("CreateAISession: %v", err)
+		}
+		for i := 0; i < userTurns; i++ {
+			if err := store.AppendAISessionTurn(ctx, s.ID, "user", "m"); err != nil {
+				t.Fatal(err)
+			}
+			if err := store.AppendAISessionTurn(ctx, s.ID, "model", "reply"); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return s
+	}
+	add(ws, "usr_a", 3)
+	old := add(ws, "usr_a", 2)
+	add(ws, "usr_b", 4)
+	add(other.ID, "usr_a", 9) // somebody else's Workspace, same person id: never counted here
+
+	if _, err := pool.Exec(ctx, `UPDATE ai_session_turns SET created_at = NOW() - interval '2 hours' WHERE session_id = $1`, old.ID); err != nil {
+		t.Fatal(err)
+	}
+
+	byActor, byWorkspace, err := store.CountAssistantTurns(ctx, ws, "usr_a", time.Now().Add(-time.Hour))
+	if err != nil {
+		t.Fatalf("CountAssistantTurns: %v", err)
+	}
+	if byActor != 3 || byWorkspace != 7 {
+		t.Errorf("counted %d for the person and %d for the Workspace, want 3 and 7 (3 + 4 inside the hour; replies, the 2-hour-old turns and the other Workspace's 9 excluded)", byActor, byWorkspace)
+	}
+	if a, w, _ := store.CountAssistantTurns(ctx, ws, "usr_nobody", time.Now().Add(-time.Hour)); a != 0 || w != 7 {
+		t.Errorf("a person with no conversations counted %d (Workspace %d), want 0 (and 7)", a, w)
+	}
+}

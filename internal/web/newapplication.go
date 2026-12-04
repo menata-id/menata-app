@@ -109,6 +109,9 @@ func postNewApplicationMessage(store *data.Store, aiClient aiassist.Client, cfg 
 			http.Error(w, "message is required", http.StatusUnprocessableEntity)
 			return
 		}
+		if overAssistantBudget(w, req, store, cfg, workspaceID, "") {
+			return
+		}
 
 		var session *data.AISession
 		var err error
@@ -461,6 +464,10 @@ func returnToConversation(ctx context.Context, w http.ResponseWriter, req *http.
 	// has for "here is what happened when we tried": a model turn would claim the assistant said
 	// it, and the schema has no third voice.
 	logAIReject(ctx, session.ID, "publish", "returned", 1, problem)
+	workspaceID, _ := data.WorkspaceScope(ctx)
+	if overAssistantBudget(w, req, store, cfg, workspaceID, "Publishing failed with:\n\n"+problem.Error()) {
+		return
+	}
 	report := "Publishing this failed with:\n\n" + problem.Error() +
 		"\n\nPlease correct the metadata so it passes, staying inside what you can actually generate."
 	if err := store.AppendAISessionTurn(ctx, session.ID, "user", report); err != nil {
@@ -468,7 +475,6 @@ func returnToConversation(ctx context.Context, w http.ResponseWriter, req *http.
 		return
 	}
 	session.Turns = append(session.Turns, data.AISessionTurn{Role: "user", Content: report})
-	workspaceID, _ := data.WorkspaceScope(ctx)
 	if err := store.UpdateAISessionStatus(ctx, workspaceID, session.ID, data.AISessionStatusOpen); err != nil {
 		serverError(w, err)
 		return

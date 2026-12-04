@@ -110,6 +110,11 @@ type Config struct {
 	// MaxReadingsPerHour is how many documents one Workspace may send to the document reader in an hour (MAX_READINGS_PER_HOUR;
 	// 60 by default): a ceiling against a loop, until a usage quota says otherwise. Zero or negative means the default.
 	MaxReadingsPerHour int
+	// MaxAssistantTurnsPerUserHour and MaxAssistantTurnsPerWorkspaceHour cap the messages people send the AI assistant in an
+	// hour (MAX_ASSISTANT_TURNS_PER_USER_HOUR, MAX_ASSISTANT_TURNS_PER_WORKSPACE_HOUR): each one is a Gemini call of up to a
+	// minute that the host pays for. Read them through AssistantTurnsPerUserHour/PerWorkspaceHour, which apply the defaults.
+	MaxAssistantTurnsPerUserHour      int
+	MaxAssistantTurnsPerWorkspaceHour int
 
 	// BackupDir is where installer.SnapshotWorkspace writes a Workspace's installation before an install or an
 	// assistant publish rewrites it (K10). Empty disables snapshots.
@@ -120,34 +125,36 @@ type Config struct {
 func Load() Config {
 	port := getenv("PORT", "8080")
 	return Config{
-		Port:                    port,
-		ListenHost:              getenv("LISTEN_HOST", "127.0.0.1"),
-		DatabaseURL:             getenv("DATABASE_URL", ""),
-		MetadataPath:            getenv("METADATA_PATH", "metadata/workspaces"),
-		TemplatePath:            getenv("TEMPLATE_PATH", "metadata"),
-		AdminUsername:           getenv("ADMIN_USERNAME", ""),
-		AdminPassword:           getenv("ADMIN_PASSWORD", ""),
-		SessionSecret:           getenv("SESSION_SECRET", ""),
-		SessionSecretsPrevious:  splitList(os.Getenv("SESSION_SECRET_PREVIOUS")),
-		AdminUserID:             getenv("ADMIN_USER_ID", "admin"),
-		SecureCookies:           getenv("SECURE_COOKIES", "true") == "true",
-		UploadsDir:              getenv("UPLOADS_DIR", "uploads"),
-		SMTPHost:                getenv("SMTP_HOST", ""),
-		SMTPPort:                getenv("SMTP_PORT", "587"),
-		SMTPUsername:            getenv("SMTP_USERNAME", ""),
-		SMTPPassword:            getenv("SMTP_PASSWORD", ""),
-		SMTPFrom:                getenv("SMTP_FROM", ""),
-		AppBaseURL:              getenv("APP_BASE_URL", "http://localhost:"+port),
-		GeminiAPIKey:            getenv("GEMINI_API_KEY", ""),
-		PDFBrowser:              getenv("PDF_BROWSER", ""),
-		AndroidPackageName:      getenv("ANDROID_PACKAGE_NAME", ""),
-		AndroidCertFingerprints: splitList(getenv("ANDROID_CERT_FINGERPRINTS", "")),
-		TrustedProxies:          splitList(getenv("TRUSTED_PROXIES", "127.0.0.1,::1")),
-		BackupDir:               getenv("BACKUP_DIR", "backups/metadata"),
-		StatementTimeoutSeconds: getenvInt("STATEMENT_TIMEOUT_SECONDS", 20),
-		ScheduleIntervalMinutes: getenvInt("SCHEDULE_INTERVAL_MINUTES", 15),
-		MaxUploadMB:             getenvInt("MAX_UPLOAD_MB", DefaultMaxUploadMB),
-		MaxReadingsPerHour:      getenvInt("MAX_READINGS_PER_HOUR", DefaultMaxReadingsPerHour),
+		Port:                              port,
+		ListenHost:                        getenv("LISTEN_HOST", "127.0.0.1"),
+		DatabaseURL:                       getenv("DATABASE_URL", ""),
+		MetadataPath:                      getenv("METADATA_PATH", "metadata/workspaces"),
+		TemplatePath:                      getenv("TEMPLATE_PATH", "metadata"),
+		AdminUsername:                     getenv("ADMIN_USERNAME", ""),
+		AdminPassword:                     getenv("ADMIN_PASSWORD", ""),
+		SessionSecret:                     getenv("SESSION_SECRET", ""),
+		SessionSecretsPrevious:            splitList(os.Getenv("SESSION_SECRET_PREVIOUS")),
+		AdminUserID:                       getenv("ADMIN_USER_ID", "admin"),
+		SecureCookies:                     getenv("SECURE_COOKIES", "true") == "true",
+		UploadsDir:                        getenv("UPLOADS_DIR", "uploads"),
+		SMTPHost:                          getenv("SMTP_HOST", ""),
+		SMTPPort:                          getenv("SMTP_PORT", "587"),
+		SMTPUsername:                      getenv("SMTP_USERNAME", ""),
+		SMTPPassword:                      getenv("SMTP_PASSWORD", ""),
+		SMTPFrom:                          getenv("SMTP_FROM", ""),
+		AppBaseURL:                        getenv("APP_BASE_URL", "http://localhost:"+port),
+		GeminiAPIKey:                      getenv("GEMINI_API_KEY", ""),
+		PDFBrowser:                        getenv("PDF_BROWSER", ""),
+		AndroidPackageName:                getenv("ANDROID_PACKAGE_NAME", ""),
+		AndroidCertFingerprints:           splitList(getenv("ANDROID_CERT_FINGERPRINTS", "")),
+		TrustedProxies:                    splitList(getenv("TRUSTED_PROXIES", "127.0.0.1,::1")),
+		BackupDir:                         getenv("BACKUP_DIR", "backups/metadata"),
+		StatementTimeoutSeconds:           getenvInt("STATEMENT_TIMEOUT_SECONDS", 20),
+		ScheduleIntervalMinutes:           getenvInt("SCHEDULE_INTERVAL_MINUTES", 15),
+		MaxUploadMB:                       getenvInt("MAX_UPLOAD_MB", DefaultMaxUploadMB),
+		MaxReadingsPerHour:                getenvInt("MAX_READINGS_PER_HOUR", DefaultMaxReadingsPerHour),
+		MaxAssistantTurnsPerUserHour:      getenvInt("MAX_ASSISTANT_TURNS_PER_USER_HOUR", DefaultMaxAssistantTurnsPerUserHour),
+		MaxAssistantTurnsPerWorkspaceHour: getenvInt("MAX_ASSISTANT_TURNS_PER_WORKSPACE_HOUR", DefaultMaxAssistantTurnsPerWorkspaceHour),
 	}
 }
 
@@ -157,6 +164,30 @@ const DefaultMaxUploadMB = 20
 
 // DefaultMaxReadingsPerHour is MaxReadingsPerHour when unset.
 const DefaultMaxReadingsPerHour = 60
+
+// The assistant's defaults come from measured use (2026-12-04, 29 days: 26 person-hours with a median of 4 turns, p95 18
+// and a maximum of 24 in one hour), so they sit well above any ordinary conversation: a safety net against a runaway
+// loop or an abusive session, not a rationing of normal use. Revisit with the ASSISTANT-LIMIT log lines.
+const (
+	DefaultMaxAssistantTurnsPerUserHour      = 40
+	DefaultMaxAssistantTurnsPerWorkspaceHour = 120
+)
+
+// AssistantTurnsPerUserHour is MaxAssistantTurnsPerUserHour with the default standing in for an unset, zero or negative value.
+func (c Config) AssistantTurnsPerUserHour() int {
+	if c.MaxAssistantTurnsPerUserHour < 1 {
+		return DefaultMaxAssistantTurnsPerUserHour
+	}
+	return c.MaxAssistantTurnsPerUserHour
+}
+
+// AssistantTurnsPerWorkspaceHour is MaxAssistantTurnsPerWorkspaceHour with the default standing in likewise.
+func (c Config) AssistantTurnsPerWorkspaceHour() int {
+	if c.MaxAssistantTurnsPerWorkspaceHour < 1 {
+		return DefaultMaxAssistantTurnsPerWorkspaceHour
+	}
+	return c.MaxAssistantTurnsPerWorkspaceHour
+}
 
 // ReadingsPerHour is MaxReadingsPerHour with the default standing in for an unset, zero or negative value.
 func (c Config) ReadingsPerHour() int {

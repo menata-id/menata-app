@@ -188,3 +188,21 @@ func (s *Store) RecordAICapabilityGap(ctx context.Context, sessionID, workspaceI
 	}
 	return nil
 }
+
+// CountAssistantTurns is how many messages people have sent the assistant since the given time: byActor in the conversations
+// actorUserID started, byWorkspace across the whole Workspace. Only turns a person sent count (role "user", which includes
+// the automatic report a failed publish hands back); the model's replies are the cost those turns already caused. Both
+// figures are read from the stored conversations, so they survive a restart and a metadata reload, and the Workspace
+// predicate means another Workspace's turns are never in them. These are the figures the assistant's hourly caps read.
+func (s *Store) CountAssistantTurns(ctx context.Context, workspaceID, actorUserID string, since time.Time) (byActor, byWorkspace int, err error) {
+	readLogFrom(ctx).record("ai turns")
+	err = s.pool.QueryRow(ctx, `
+		SELECT COUNT(*) FILTER (WHERE s.actor_user_id = $2), COUNT(*)
+		FROM ai_session_turns t JOIN ai_sessions s ON s.id = t.session_id
+		WHERE s.workspace_id = $1 AND t.role = 'user' AND t.created_at >= $3
+	`, workspaceID, actorUserID, since).Scan(&byActor, &byWorkspace)
+	if err != nil {
+		return 0, 0, fmt.Errorf("count assistant turns: %w", err)
+	}
+	return byActor, byWorkspace, nil
+}
