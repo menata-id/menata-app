@@ -117,6 +117,7 @@ func TestRoutesRegistersCSRFProtect(t *testing.T) {
 // exists to catch: a route meant to sit behind requireAuth, accidentally added to r instead of pr.
 var knownPublicRoutes = map[string]bool{
 	"/health":                      true,
+	"/ready":                       true,
 	"/manifest.json":               true,
 	"/sw.js":                       true,
 	"/.well-known/assetlinks.json": true,

@@ -1,6 +1,7 @@
 package web
 
 import (
+	"context"
 	"net/http"
 	"time"
 
@@ -100,6 +101,10 @@ type Deps struct {
 	// Mailer already uses for a capability this package must invoke but not implement. Nil in any
 	// test/fixture Deps that never exercises the AI assistant's publish path.
 	ReloadMetadata func(slug string) error
+
+	// Ready is what GET /ready asks (see readiness): nil when the process can serve now. cmd/server builds it from the
+	// pool, which this package must not hold; nil in a Deps that has nothing to ask.
+	Ready func(ctx context.Context) error
 }
 
 // Routes builds the application's complete route table.
@@ -157,6 +162,7 @@ func Routes(d Deps) http.Handler {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("ok")) // liveness probe body; a failed write here isn't actionable
 	})
+	r.Get("/ready", readiness(d.Ready))
 	r.Get("/manifest.json", serveManifest)
 	r.Get("/sw.js", serveServiceWorker)
 	r.Get("/.well-known/assetlinks.json", serveAssetLinks(d.Cfg))

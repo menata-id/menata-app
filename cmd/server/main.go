@@ -81,7 +81,7 @@ func main() {
 		log.Fatalf("failed to set up uploads directory: %v", err)
 	}
 
-	dh, err := newDynamicHandler(cfg, store, files, defaultWorkspaceID(ctx, store))
+	dh, err := newDynamicHandler(cfg, store, files, defaultWorkspaceID(ctx, store), readyCheck(ctx, pool))
 	if err != nil {
 		log.Fatalf("failed to load metadata: %v", err)
 	}
@@ -130,6 +130,18 @@ func serve(ctx context.Context, srv *http.Server, ln net.Listener, grace time.Du
 		return err
 	}
 	return nil
+}
+
+// readyCheck is what /ready asks: the process has not begun stopping (ctx is the signal context, so the answer turns
+// 503 the moment SIGTERM arrives, before Shutdown, and a proxy that polls it stops sending new requests while the
+// ones in flight finish), and the database answers.
+func readyCheck(ctx context.Context, pool interface{ Ping(context.Context) error }) func(context.Context) error {
+	return func(probe context.Context) error {
+		if ctx.Err() != nil {
+			return errors.New("stopping")
+		}
+		return pool.Ping(probe)
+	}
 }
 
 // newServer is the http.Server with every timeout set (K20, 007 §18.8). http.ListenAndServe sets none, so a
@@ -269,6 +281,8 @@ type dynamicHandler struct {
 	printer            *pdf.Printer
 	extractor          aiassist.Extractor
 	defaultWorkspaceID string
+	// ready is what GET /ready asks (web.Deps.Ready); see readyCheck.
+	ready func(context.Context) error
 }
 
 // schedulerSnapshot is the slice of Reload()'s own state runScheduler needs: every installed
@@ -287,7 +301,7 @@ func (dh *dynamicHandler) metadataSnapshot() map[string]domain.Workspace {
 	return dh.schedulerState.Load().workspaces
 }
 
-func newDynamicHandler(cfg config.Config, store *data.Store, files *storage.Store, defaultWorkspaceID string) (*dynamicHandler, error) {
+func newDynamicHandler(cfg config.Config, store *data.Store, files *storage.Store, defaultWorkspaceID string, ready func(context.Context) error) (*dynamicHandler, error) {
 	dh := &dynamicHandler{
 		cfg: cfg, store: store, files: files,
 		mailer:             mail.NewMailerFromConfig(cfg),
@@ -295,6 +309,7 @@ func newDynamicHandler(cfg config.Config, store *data.Store, files *storage.Stor
 		printer:            newPrinter(cfg),
 		extractor:          aiassist.NewExtractorFromConfig(cfg),
 		defaultWorkspaceID: defaultWorkspaceID,
+		ready:              ready,
 	}
 	if err := dh.Reload(); err != nil {
 		return nil, err
@@ -446,6 +461,7 @@ func (dh *dynamicHandler) install(st metadataState) {
 		Printer:               dh.printer,
 		Extractor:             dh.extractor,
 		ReloadMetadata:        dh.ReloadWorkspace,
+		Ready:                 dh.ready,
 	}
 	handler := web.Routes(deps)
 	dh.current.Store(&handler)

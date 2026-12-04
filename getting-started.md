@@ -66,7 +66,8 @@ This runs `templ generate` then builds and starts `cmd/server`. The server liste
 ## 4. Confirm it's running
 
 ```sh
-curl http://localhost:4000/health
+curl http://localhost:4000/health   # alive
+curl http://localhost:4000/ready    # alive and its database answers (503 while stopping)
 ```
 
 Then open `http://localhost:4000/login` in a browser.

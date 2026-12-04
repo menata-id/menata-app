@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net"
 	"net/http"
@@ -133,5 +134,26 @@ func TestSchedulerStopsWhenTheContextEnds(t *testing.T) {
 	case <-done:
 	case <-time.After(2 * time.Second):
 		t.Fatal("runScheduler kept running after its context ended")
+	}
+}
+
+type fakePinger struct{ err error }
+
+func (f fakePinger) Ping(context.Context) error { return f.err }
+
+// /ready must turn 503 the moment the process is told to stop (before Shutdown), and while the database does not
+// answer; either alone is enough, and neither may be mistaken for the other.
+func TestReadyCheckFollowsTheDatabaseAndTheStopSignal(t *testing.T) {
+	ctx, stop := context.WithCancel(context.Background())
+	defer stop()
+	if err := readyCheck(ctx, fakePinger{})(context.Background()); err != nil {
+		t.Fatalf("a running process with a live database is not ready: %v", err)
+	}
+	if err := readyCheck(ctx, fakePinger{err: errors.New("down")})(context.Background()); err == nil {
+		t.Error("a dead database still reads as ready")
+	}
+	stop()
+	if err := readyCheck(ctx, fakePinger{})(context.Background()); err == nil {
+		t.Error("a process that has been told to stop still reads as ready")
 	}
 }

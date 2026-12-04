@@ -611,7 +611,8 @@ Workspace they write into.
 
 | Route | Purpose |
 |---|---|
-| `GET /health` | Liveness check, no auth |
+| `GET /health` | Liveness check, no auth: the process is alive; touches nothing |
+| `GET /ready` | Readiness check, no auth: 200 when the database answers and the process has not begun stopping, 503 (`not ready`, no cause in the body; the cause is logged as `READY-FAIL`) otherwise. Turns 503 on SIGTERM before the server stops accepting |
 | `GET /login`, `POST /login` | Sign in (rate-limited, 10/5min, by address+email) |
 | `GET /register`, `POST /register` | Self-service registration (rate-limited, 10/5min, by address) |
 | `GET /verify-email` | Consume an email-verification link, blocking until confirmed |
@@ -647,7 +648,7 @@ Workspace they write into.
 | `GET /uploads/*` | Download an uploaded file |
 | `GET /api/machines`, `GET /api/machines/{id}/records`, `POST /api/machines/{id}/records`, `PUT /api/machines/{id}/records/{id}`, `DELETE /api/machines/{id}/records/{id}` | JSON API — full CRUD parity with the HTML routes, including update and delete |
 
-All routes except `/health` through `/choose-workspace` above sit inside the `requireAuth` group.
+All routes except `/health`, `/ready` through `/choose-workspace` above sit inside the `requireAuth` group.
 `/workspace-members*` and `/workspace-groups*` additionally require `requireWorkspaceAdmin`.
 **That middleware used to fail open** — an absent membership row was let
 through, so the gate admitted whatever its own lookup could not identify. Narrowed 2026-09-21 to
