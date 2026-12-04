@@ -46,7 +46,7 @@ func requireAuth(store *data.Store, defaultWorkspaceID string, cfg config.Config
 				http.Redirect(w, req, "/login", http.StatusSeeOther)
 			}
 
-			userID, cookieGeneration, ok := authorization.CurrentSession(req, cfg.SessionSecret)
+			userID, cookieGeneration, ok := authorization.CurrentSession(req, cfg.SessionKeys())
 			if !ok {
 				unauthorized()
 				return
@@ -91,7 +91,7 @@ func requireWorkspaceAdmin(store *data.Store, cfg config.Config) func(http.Handl
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 			ctx := req.Context()
-			userID, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+			userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 			workspaceID, _ := data.WorkspaceScope(ctx)
 
 			// membershipFor, not store.GetMembership: resolveIdentity already read this exact row
@@ -139,7 +139,7 @@ func requireWorkspaceMember(store *data.Store, cfg config.Config) func(http.Hand
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 			ctx := req.Context()
-			userID, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+			userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 			workspaceID, _ := data.WorkspaceScope(ctx)
 			membership, err := membershipFor(ctx, store, workspaceID, userID)
 			if err != nil && !errors.Is(err, data.ErrRecordNotFound) {
@@ -196,7 +196,7 @@ func requireActiveMembership(store *data.Store, cfg config.Config) func(http.Han
 			}
 
 			ctx := req.Context()
-			userID, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+			userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 			workspaceID, _ := data.WorkspaceScope(ctx)
 
 			membership, err := membershipFor(ctx, store, workspaceID, userID)

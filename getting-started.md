@@ -39,7 +39,8 @@ Open `.env` and set the values `.env.example` marks `CHANGE_ME`:
 |---|---|
 | `DATABASE_URL` | Postgres connection string. Use a dedicated role, not a shared superuser — `.env.example` explains why. |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | A bootstrap credential the process refuses to start without (see below — you likely won't use it day to day). |
-| `SESSION_SECRET` | Signs session cookies. Any long random string. |
+| `SESSION_SECRET` | Signs session cookies and the invite, password-reset and email-verification links. A random string of at least 32 characters (`openssl rand -hex 32`); the process refuses to start with it unset, shorter, or left as `CHANGE_ME`. |
+| `SESSION_SECRET_PREVIOUS` | Optional, comma-separated. Keys that no longer sign but still verify: to rotate, move the old `SESSION_SECRET` here, set a new one, restart; remove the old key after 30 days (a session cookie's lifetime). |
 
 Everything else in `.env.example` has a working default for local development (`PORT=4000`,
 `SECURE_COOKIES=true` — set to `false` only for plain `http://localhost`, since a `Secure` cookie

@@ -34,15 +34,32 @@ func encodeCookie(secret, subject string, generation int) string {
 	return payload + "." + sign(secret, payload)
 }
 
-// decodeCookie verifies value's signature and returns the subject and generation it names.
-func decodeCookie(value, secret string) (subject string, generation int, ok bool) {
+// signedBy reports whether sig is the signature of payload under any of keys. Every key is tried (no early exit on
+// the first match is needed for secrecy: each comparison is constant-time, and which key matched is not secret), and
+// a blank key is skipped: HMAC under an empty key is a valid HMAC, so one blank entry in the list would verify a
+// signature anyone can compute.
+func signedBy(keys []string, payload, sig string) bool {
+	for _, k := range keys {
+		if k == "" {
+			continue
+		}
+		if subtle.ConstantTimeCompare([]byte(sig), []byte(sign(k, payload))) == 1 {
+			return true
+		}
+	}
+	return false
+}
+
+// decodeCookie verifies value's signature under any of keys and returns the subject and generation it names. keys is
+// a ring (config.Config.SessionKeys): the first signs new values, all of them verify, which is what lets a rotated
+// key keep the sessions and links it issued until the old key is removed from the list.
+func decodeCookie(value string, keys []string) (subject string, generation int, ok bool) {
 	idx := strings.LastIndex(value, ".")
 	if idx < 0 {
 		return "", 0, false
 	}
 	payload, sig := value[:idx], value[idx+1:]
-	expected := sign(secret, payload)
-	if subtle.ConstantTimeCompare([]byte(sig), []byte(expected)) != 1 {
+	if !signedBy(keys, payload, sig) {
 		return "", 0, false
 	}
 
@@ -104,8 +121,8 @@ func ClearSessionCookie(w http.ResponseWriter, secure bool) {
 // has already confirmed the cookie's generation is still current (CurrentSession below is what it
 // uses to do that). Everywhere else just wants "who is this" for attribution, not to re-decide
 // whether the session is still trusted.
-func CurrentUserID(r *http.Request, secret string) (string, bool) {
-	subject, _, ok := CurrentSession(r, secret)
+func CurrentUserID(r *http.Request, keys []string) (string, bool) {
+	subject, _, ok := CurrentSession(r, keys)
 	return subject, ok
 }
 
@@ -113,12 +130,12 @@ func CurrentUserID(r *http.Request, secret string) (string, bool) {
 // both are needed together, requireAuth's own revocation check (security audit 2026-09-19, M2):
 // it compares generation against data.Store.CurrentSessionGeneration(ctx, subject) and treats a
 // mismatch as unauthenticated, even though the cookie's HMAC signature alone still verifies.
-func CurrentSession(r *http.Request, secret string) (subject string, generation int, ok bool) {
+func CurrentSession(r *http.Request, keys []string) (subject string, generation int, ok bool) {
 	cookie, err := r.Cookie(SessionCookieName)
 	if err != nil {
 		return "", 0, false
 	}
-	return decodeCookie(cookie.Value, secret)
+	return decodeCookie(cookie.Value, keys)
 }
 
 // IsAuthenticated reports whether the request carries a valid, signature-checked session cookie.
@@ -126,8 +143,8 @@ func CurrentSession(r *http.Request, secret string) (subject string, generation 
 // caller today (internal/web's own gate is requireAuth, built on CurrentSession instead), so if a
 // future caller means to use this as an authentication gate rather than an informational check, it
 // should call CurrentSession and compare generation the same way requireAuth does, not this.
-func IsAuthenticated(r *http.Request, secret string) bool {
-	_, ok := CurrentUserID(r, secret)
+func IsAuthenticated(r *http.Request, keys []string) bool {
+	_, ok := CurrentUserID(r, keys)
 	return ok
 }
 
@@ -171,11 +188,11 @@ func ClearPendingEmailCookie(w http.ResponseWriter, secure bool) {
 
 // PendingEmail returns the email a prior login verified, if a valid pending-choice cookie is
 // present.
-func PendingEmail(r *http.Request, secret string) (string, bool) {
+func PendingEmail(r *http.Request, keys []string) (string, bool) {
 	cookie, err := r.Cookie(PendingWorkspaceCookieName)
 	if err != nil {
 		return "", false
 	}
-	email, _, ok := decodeCookie(cookie.Value, secret)
+	email, _, ok := decodeCookie(cookie.Value, keys)
 	return email, ok
 }

@@ -25,7 +25,7 @@ func pageChrome(ctx context.Context, req *http.Request, store *data.Store, cfg c
 	if err != nil {
 		return "", rendering.Viewer{}, "", err
 	}
-	userID, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+	userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 	_, switchHref := viewerWorkspaceContext(ctx, store, userID)
 	return chrome.WorkspaceName, chrome.Viewer(), switchHref, nil
 }

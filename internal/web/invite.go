@@ -49,7 +49,7 @@ func showAcceptInvite(store *data.Store, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
 		token := req.URL.Query().Get("token")
 		heading, needsName := acceptInviteNewCredentialHeading, true
-		if email, _, ok := authorization.VerifyInviteToken(cfg.SessionSecret, token); ok {
+		if email, _, ok := authorization.VerifyInviteToken(cfg.SessionKeys(), token); ok {
 			if _, err := store.GetCredential(req.Context(), email); err == nil {
 				heading, needsName = acceptInviteExistingCredentialHeading, false
 			}
@@ -79,7 +79,7 @@ func submitAcceptInvite(userMachine *domain.Machine, store *data.Store, cfg conf
 		}
 		token := req.FormValue("token")
 
-		email, workspaceID, ok := authorization.VerifyInviteToken(cfg.SessionSecret, token)
+		email, workspaceID, ok := authorization.VerifyInviteToken(cfg.SessionKeys(), token)
 		if !ok {
 			http.Error(w, "invalid or expired invite link", http.StatusBadRequest)
 			return

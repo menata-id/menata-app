@@ -46,7 +46,7 @@ func showApprovalInbox(store *data.Store, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
 		ctx := req.Context()
 		machines := machinesFor(ctx)
-		userID, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+		userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 		tab := req.URL.Query().Get("tab")
 		// q is My Documents' and Assigned to me's own search box (Flow 2 mockup) -- the Pending
 		// tab carries none, matching its own board (Inbox.dc.html has no search input at all).
@@ -174,7 +174,7 @@ func assignedTabContent(ctx context.Context, store *data.Store, machines map[str
 // still cannot disagree, because both select through composition's own pendingStepsFor.
 func showPendingCount(store *data.Store, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
-		userID, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+		userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 		pending, err := pendingApprovalTotal(req.Context(), store, userID)
 		if err != nil {
 			serverError(w, err)

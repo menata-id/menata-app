@@ -66,7 +66,7 @@ func submitResetPassword(store *data.Store, cfg config.Config) http.HandlerFunc 
 		token := req.FormValue("token")
 		password := req.FormValue("password")
 
-		email, stamp, ok := authorization.VerifyPasswordResetToken(cfg.SessionSecret, token)
+		email, stamp, ok := authorization.VerifyPasswordResetToken(cfg.SessionKeys(), token)
 		if !ok {
 			http.Error(w, "invalid or expired reset link", http.StatusBadRequest)
 			return

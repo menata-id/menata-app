@@ -92,7 +92,7 @@ func resolveChrome(ctx context.Context, req *http.Request, store *data.Store, cf
 	// to whoever owns the login rather than to one Workspace. The membership row is what ties this
 	// session's record id to that identity, so it is the first hop.
 	userName, userEmail, userRole := "", "", ""
-	userID, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+	userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 	if membership, err := store.GetMembership(ctx, workspaceID, userID); err == nil && membership != nil {
 		userEmail, userRole = membership.Email, membership.WorkspaceRole
 		cred, _ := store.GetCredential(ctx, membership.Email)

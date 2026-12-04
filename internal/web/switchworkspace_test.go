@@ -103,7 +103,7 @@ func TestSwitchWorkspace(t *testing.T) {
 	}
 	verifyReq := &http.Request{Header: http.Header{}}
 	verifyReq.AddCookie(newCookies[0])
-	gotUserID, ok := authorization.CurrentUserID(verifyReq, cfg.SessionSecret)
+	gotUserID, ok := authorization.CurrentUserID(verifyReq, cfg.SessionKeys())
 	if !ok || gotUserID != user2.ID {
 		t.Errorf("session after switch = (%q, %v), want (%q, true)", gotUserID, ok, user2.ID)
 	}

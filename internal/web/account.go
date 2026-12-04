@@ -24,7 +24,7 @@ func showProfile(store *data.Store, cfg config.Config) http.HandlerFunc {
 			serverError(w, err)
 			return
 		}
-		userID, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+		userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 		_, switchHref := viewerWorkspaceContext(ctx, store, userID)
 		render(ctx, w, rendering.ProfilePage(chrome.Name, chrome.Email, chrome.WorkspaceName, chrome.Viewer(), switchHref, ""))
 	}
@@ -51,7 +51,7 @@ func submitProfile(store *data.Store, cfg config.Config) http.HandlerFunc {
 			return
 		}
 		name := strings.TrimSpace(req.FormValue("name"))
-		userID, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+		userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 
 		if name == "" {
 			chrome, err := resolveChrome(ctx, req, store, cfg)
@@ -104,7 +104,7 @@ func showAccountNotifications(store *data.Store, cfg config.Config) http.Handler
 		if cred != nil {
 			notifyAssigned, notifyDecided, notifySLABreach = cred.NotifyAssigned, cred.NotifyDecided, cred.NotifySLABreach
 		}
-		userID, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+		userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 		_, switchHref := viewerWorkspaceContext(ctx, store, userID)
 		render(ctx, w, rendering.AccountNotificationsPage(notifyAssigned, notifyDecided, notifySLABreach, chrome.WorkspaceName, chrome.Viewer(), switchHref))
 	}
@@ -146,7 +146,7 @@ func showSecurity(store *data.Store, cfg config.Config) http.HandlerFunc {
 			serverError(w, err)
 			return
 		}
-		userID, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+		userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 		_, switchHref := viewerWorkspaceContext(ctx, store, userID)
 		render(ctx, w, rendering.SecurityPage(chrome.WorkspaceName, chrome.Viewer(), switchHref, "", "", ""))
 	}
@@ -161,7 +161,7 @@ func securityPageAfter(store *data.Store, cfg config.Config, req *http.Request, 
 	if err != nil {
 		return nil, err
 	}
-	userID, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+	userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 	_, switchHref := viewerWorkspaceContext(ctx, store, userID)
 	return rendering.SecurityPage(chrome.WorkspaceName, chrome.Viewer(), switchHref, passwordErr, passwordOK, signOutOK), nil
 }
@@ -206,7 +206,7 @@ func submitChangePassword(store *data.Store, cfg config.Config) http.HandlerFunc
 			http.Error(w, "invalid form body", http.StatusBadRequest)
 			return
 		}
-		userID, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+		userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 		email, ok := currentUserEmail(ctx, store, req, cfg)
 		if !ok {
 			http.Error(w, "no workspace membership for this identity", http.StatusForbidden)
@@ -241,7 +241,7 @@ func submitChangePassword(store *data.Store, cfg config.Config) http.HandlerFunc
 func submitSignOutOtherDevices(store *data.Store, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
 		ctx := req.Context()
-		userID, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+		userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 		email, ok := currentUserEmail(ctx, store, req, cfg)
 		if !ok {
 			http.Error(w, "no workspace membership for this identity", http.StatusForbidden)

@@ -2,7 +2,6 @@ package authorization
 
 import (
 	"crypto/sha256"
-	"crypto/subtle"
 	"encoding/hex"
 	"strconv"
 	"strings"
@@ -18,14 +17,14 @@ func newSignedToken(secret, value string, ttl time.Duration) string {
 	return payload + "." + sign(secret, payload)
 }
 
-// verifySignedToken checks token's signature and expiry, returning the value it names.
-func verifySignedToken(secret, token string) (value string, ok bool) {
+// verifySignedToken checks token's signature under any of keys, and its expiry, returning the value it names.
+func verifySignedToken(keys []string, token string) (value string, ok bool) {
 	idx := strings.LastIndex(token, ".")
 	if idx < 0 {
 		return "", false
 	}
 	payload, sig := token[:idx], token[idx+1:]
-	if subtle.ConstantTimeCompare([]byte(sig), []byte(sign(secret, payload))) != 1 {
+	if !signedBy(keys, payload, sig) {
 		return "", false
 	}
 
@@ -57,8 +56,8 @@ func NewEmailVerificationToken(secret, email string) string {
 }
 
 // VerifyEmailVerificationToken returns the email a verification token names, if valid and unexpired.
-func VerifyEmailVerificationToken(secret, token string) (email string, ok bool) {
-	value, ok := verifySignedToken(secret, token)
+func VerifyEmailVerificationToken(keys []string, token string) (email string, ok bool) {
+	value, ok := verifySignedToken(keys, token)
 	if !ok || !strings.HasPrefix(value, tokenTagVerify) {
 		return "", false
 	}
@@ -83,8 +82,8 @@ func NewPasswordResetToken(secret, email, passwordHash string) string {
 // VerifyPasswordResetToken returns the email a reset token names and the stamp of the password it was issued
 // against, if valid and unexpired. The caller must compare stamp with PasswordResetStamp of the credential's
 // current hash; a token whose stamp differs has already been used (or the password changed since).
-func VerifyPasswordResetToken(secret, token string) (email, stamp string, ok bool) {
-	value, ok := verifySignedToken(secret, token)
+func VerifyPasswordResetToken(keys []string, token string) (email, stamp string, ok bool) {
+	value, ok := verifySignedToken(keys, token)
 	if !ok || !strings.HasPrefix(value, tokenTagReset) {
 		return "", "", false
 	}
@@ -107,8 +106,8 @@ func NewInviteToken(secret, email, workspaceID string) string {
 }
 
 // VerifyInviteToken returns the email and Workspace an invite token names, if valid and unexpired.
-func VerifyInviteToken(secret, token string) (email, workspaceID string, ok bool) {
-	value, ok := verifySignedToken(secret, token)
+func VerifyInviteToken(keys []string, token string) (email, workspaceID string, ok bool) {
+	value, ok := verifySignedToken(keys, token)
 	if !ok || !strings.HasPrefix(value, tokenTagInvite) {
 		return "", "", false
 	}

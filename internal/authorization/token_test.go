@@ -7,7 +7,7 @@ import (
 
 func TestSignedToken_roundTrip(t *testing.T) {
 	token := newSignedToken("s3cret", "hello", time.Hour)
-	value, ok := verifySignedToken("s3cret", token)
+	value, ok := verifySignedToken([]string{"s3cret"}, token)
 	if !ok || value != "hello" {
 		t.Errorf("verifySignedToken() = (%q, %v), want (hello, true)", value, ok)
 	}
@@ -15,21 +15,21 @@ func TestSignedToken_roundTrip(t *testing.T) {
 
 func TestSignedToken_expired(t *testing.T) {
 	token := newSignedToken("s3cret", "hello", -time.Minute)
-	if _, ok := verifySignedToken("s3cret", token); ok {
+	if _, ok := verifySignedToken([]string{"s3cret"}, token); ok {
 		t.Error("verifySignedToken(expired) ok = true, want false")
 	}
 }
 
 func TestSignedToken_wrongSecret(t *testing.T) {
 	token := newSignedToken("s3cret", "hello", time.Hour)
-	if _, ok := verifySignedToken("different-secret", token); ok {
+	if _, ok := verifySignedToken([]string{"different-secret"}, token); ok {
 		t.Error("verifySignedToken(wrong secret) ok = true, want false")
 	}
 }
 
 func TestSignedToken_malformed(t *testing.T) {
 	for _, bad := range []string{"", "garbage", "no-dot-here.", ".", "value-no-expiry.abcdef"} {
-		if _, ok := verifySignedToken("s3cret", bad); ok {
+		if _, ok := verifySignedToken([]string{"s3cret"}, bad); ok {
 			t.Errorf("verifySignedToken(%q) ok = true, want false", bad)
 		}
 	}
@@ -37,7 +37,7 @@ func TestSignedToken_malformed(t *testing.T) {
 
 func TestEmailVerificationToken_roundTrip(t *testing.T) {
 	token := NewEmailVerificationToken("s3cret", "person@example.com")
-	email, ok := VerifyEmailVerificationToken("s3cret", token)
+	email, ok := VerifyEmailVerificationToken([]string{"s3cret"}, token)
 	if !ok || email != "person@example.com" {
 		t.Errorf("VerifyEmailVerificationToken() = (%q, %v), want (person@example.com, true)", email, ok)
 	}
@@ -45,7 +45,7 @@ func TestEmailVerificationToken_roundTrip(t *testing.T) {
 
 func TestPasswordResetToken_roundTrip(t *testing.T) {
 	token := NewPasswordResetToken("s3cret", "person@example.com", "hash-1")
-	email, stamp, ok := VerifyPasswordResetToken("s3cret", token)
+	email, stamp, ok := VerifyPasswordResetToken([]string{"s3cret"}, token)
 	if !ok || email != "person@example.com" || stamp != PasswordResetStamp("hash-1") {
 		t.Errorf("VerifyPasswordResetToken() = (%q, %q, %v), want (person@example.com, stamp of hash-1, true)", email, stamp, ok)
 	}
@@ -56,27 +56,27 @@ func TestPasswordResetToken_roundTrip(t *testing.T) {
 
 func TestTokenTags_notInterchangeable(t *testing.T) {
 	verifyToken := NewEmailVerificationToken("s3cret", "person@example.com")
-	if _, _, ok := VerifyPasswordResetToken("s3cret", verifyToken); ok {
+	if _, _, ok := VerifyPasswordResetToken([]string{"s3cret"}, verifyToken); ok {
 		t.Error("VerifyPasswordResetToken(a verification token) ok = true, want false -- tokens must not be interchangeable")
 	}
 
 	resetToken := NewPasswordResetToken("s3cret", "person@example.com", "hash-1")
-	if _, ok := VerifyEmailVerificationToken("s3cret", resetToken); ok {
+	if _, ok := VerifyEmailVerificationToken([]string{"s3cret"}, resetToken); ok {
 		t.Error("VerifyEmailVerificationToken(a reset token) ok = true, want false -- tokens must not be interchangeable")
 	}
 
 	inviteToken := NewInviteToken("s3cret", "person@example.com", "wsp_1")
-	if _, ok := VerifyEmailVerificationToken("s3cret", inviteToken); ok {
+	if _, ok := VerifyEmailVerificationToken([]string{"s3cret"}, inviteToken); ok {
 		t.Error("VerifyEmailVerificationToken(an invite token) ok = true, want false -- tokens must not be interchangeable")
 	}
-	if _, _, ok := VerifyInviteToken("s3cret", verifyToken); ok {
+	if _, _, ok := VerifyInviteToken([]string{"s3cret"}, verifyToken); ok {
 		t.Error("VerifyInviteToken(a verification token) ok = true, want false -- tokens must not be interchangeable")
 	}
 }
 
 func TestInviteToken_roundTrip(t *testing.T) {
 	token := NewInviteToken("s3cret", "person@example.com", "wsp_1")
-	email, workspaceID, ok := VerifyInviteToken("s3cret", token)
+	email, workspaceID, ok := VerifyInviteToken([]string{"s3cret"}, token)
 	if !ok || email != "person@example.com" || workspaceID != "wsp_1" {
 		t.Errorf("VerifyInviteToken() = (%q, %q, %v), want (person@example.com, wsp_1, true)", email, workspaceID, ok)
 	}

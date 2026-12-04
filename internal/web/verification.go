@@ -32,7 +32,7 @@ func sendVerificationEmail(ctx context.Context, mailer mail.Mailer, cfg config.C
 // in, the same way a normal login would.
 func showVerifyEmail(store *data.Store, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
-		email, ok := authorization.VerifyEmailVerificationToken(cfg.SessionSecret, req.URL.Query().Get("token"))
+		email, ok := authorization.VerifyEmailVerificationToken(cfg.SessionKeys(), req.URL.Query().Get("token"))
 		if !ok {
 			http.Error(w, "invalid or expired verification link", http.StatusBadRequest)
 			return

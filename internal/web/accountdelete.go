@@ -47,7 +47,7 @@ func deleteAccountPageAfter(store *data.Store, cfg config.Config, req *http.Requ
 	if err != nil {
 		return nil, err
 	}
-	userID, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+	userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 	_, switchHref := viewerWorkspaceContext(ctx, store, userID)
 	return rendering.DeleteAccountPage(chrome.WorkspaceName, chrome.Viewer(), switchHref, blockers, passwordErr), nil
 }

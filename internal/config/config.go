@@ -3,6 +3,8 @@
 package config
 
 import (
+	"errors"
+	"fmt"
 	"os"
 	"strconv"
 	"strings"
@@ -30,6 +32,10 @@ type Config struct {
 	AdminUsername string
 	AdminPassword string
 	SessionSecret string
+	// SessionSecretsPrevious are keys that no longer sign but still verify (SESSION_SECRET_PREVIOUS, comma-separated):
+	// the rotation window. SESSION_SECRET signs the session cookie, the pending-Workspace cookie and the invite, reset and
+	// verification links; putting the old key here keeps every one of them readable until it is removed.
+	SessionSecretsPrevious []string
 	// AdminUserID is the mch_user record the shared admin credential resolves to (ROADMAP.md
 	// Phase 7) -- the session cookie signs this real identity, not a hardcoded literal. Defaults
 	// to the placeholder "admin" before a real mch_user record exists (bootstrap: log in with
@@ -122,6 +128,7 @@ func Load() Config {
 		AdminUsername:           getenv("ADMIN_USERNAME", ""),
 		AdminPassword:           getenv("ADMIN_PASSWORD", ""),
 		SessionSecret:           getenv("SESSION_SECRET", ""),
+		SessionSecretsPrevious:  splitList(os.Getenv("SESSION_SECRET_PREVIOUS")),
 		AdminUserID:             getenv("ADMIN_USER_ID", "admin"),
 		SecureCookies:           getenv("SECURE_COOKIES", "true") == "true",
 		UploadsDir:              getenv("UPLOADS_DIR", "uploads"),
@@ -196,4 +203,48 @@ func getenvInt(key string, fallback int) int {
 		return fallback
 	}
 	return n
+}
+
+// SessionKeys is the key ring for verifying what SessionSecret signed: the active key first, then the previous ones.
+// Signing uses SessionSecret alone; every verifier takes this list (authorization.TestRotatedKeyStillVerifiesWhatItSigned,
+// web.TestNoVerifierIsHandedASingleSecret).
+func (c Config) SessionKeys() []string {
+	if len(c.SessionSecretsPrevious) == 0 {
+		return []string{c.SessionSecret}
+	}
+	return append([]string{c.SessionSecret}, c.SessionSecretsPrevious...)
+}
+
+// minSessionKeyLength is the shortest key the server starts with. HMAC-SHA256 is only as strong as its key; one shorter
+// than the 32-byte hash output can be guessed offline from a single cookie, since the signature is right there in it.
+const minSessionKeyLength = 32
+
+// sessionKeyPlaceholder is the value .env.example ships. A copied file that was never edited would otherwise run
+// with a key anyone can read in the repository.
+const sessionKeyPlaceholder = "CHANGE_ME"
+
+// SessionKeyProblem says why the keys cannot be used, or nil. A previous key is held to the same bar as the active
+// one: it verifies, so a weak one lets a forged cookie in as surely as a weak active key would.
+func (c Config) SessionKeyProblem() error {
+	if c.SessionSecret == "" {
+		return errors.New("SESSION_SECRET is not set: no safe default exists for a signing key")
+	}
+	check := func(name, k string) error {
+		switch {
+		case k == sessionKeyPlaceholder:
+			return fmt.Errorf("%s is still the %s placeholder from .env.example: set a random value of at least %d characters", name, sessionKeyPlaceholder, minSessionKeyLength)
+		case len(k) < minSessionKeyLength:
+			return fmt.Errorf("%s is %d characters: it must be at least %d", name, len(k), minSessionKeyLength)
+		}
+		return nil
+	}
+	if err := check("SESSION_SECRET", c.SessionSecret); err != nil {
+		return err
+	}
+	for _, k := range c.SessionSecretsPrevious {
+		if err := check("SESSION_SECRET_PREVIOUS", k); err != nil {
+			return err
+		}
+	}
+	return nil
 }

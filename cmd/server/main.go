@@ -54,8 +54,12 @@ func main() {
 	ctx, stopSignals := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stopSignals()
 
-	if cfg.AdminUsername == "" || cfg.AdminPassword == "" || cfg.SessionSecret == "" {
-		log.Fatal("ADMIN_USERNAME, ADMIN_PASSWORD, and SESSION_SECRET must all be set -- no safe default exists for a credential")
+	if cfg.AdminUsername == "" || cfg.AdminPassword == "" {
+		log.Fatal("ADMIN_USERNAME and ADMIN_PASSWORD must both be set -- no safe default exists for a credential")
+	}
+	// The signing key, and any previous ones that still verify, must be strong enough and not the .env.example placeholder.
+	if err := cfg.SessionKeyProblem(); err != nil {
+		log.Fatal(err)
 	}
 
 	// The tracer is paired with the pool here because it is the one place that may hold both:

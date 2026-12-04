@@ -41,7 +41,7 @@ func showApplicationSettings(store *data.Store, cfg config.Config) http.HandlerF
 			serverError(w, err)
 			return
 		}
-		userID, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+		userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 		_, switchHref := viewerWorkspaceContext(ctx, store, userID)
 		isAdmin := chrome.WorkspaceRole != domain.WorkspaceRoleMember
 

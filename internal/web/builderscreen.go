@@ -319,7 +319,7 @@ func builderMode(store *data.Store, cfg config.Config) func(http.Handler) http.H
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 			if req.Method == http.MethodGet && req.URL.Query().Get("builder") == "1" {
-				userID, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+				userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 				workspaceID, _ := data.WorkspaceScope(req.Context())
 				m, err := membershipFor(req.Context(), store, workspaceID, userID)
 				// The same admission as requireWorkspaceAdmin: an admin's membership, or the configured admin identity that has none.

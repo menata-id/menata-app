@@ -167,7 +167,7 @@ func normalizeEmail(s string) string {
 // cookie has nothing to choose between and goes back to /login.
 func showChooseWorkspace(store *data.Store, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
-		email, ok := authorization.PendingEmail(req, cfg.SessionSecret)
+		email, ok := authorization.PendingEmail(req, cfg.SessionKeys())
 		if !ok {
 			http.Redirect(w, req, "/login", http.StatusSeeOther)
 			return
@@ -186,7 +186,7 @@ func showChooseWorkspace(store *data.Store, cfg config.Config) http.HandlerFunc 
 // directly, so a tampered value can't sign someone into a Workspace they don't belong to.
 func submitChooseWorkspace(store *data.Store, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
-		email, ok := authorization.PendingEmail(req, cfg.SessionSecret)
+		email, ok := authorization.PendingEmail(req, cfg.SessionKeys())
 		if !ok {
 			http.Redirect(w, req, "/login", http.StatusSeeOther)
 			return
@@ -292,7 +292,7 @@ func submitSwitchWorkspace(store *data.Store, cfg config.Config) http.HandlerFun
 // the shared admin credential's placeholder identity (predates real Workspace membership), which
 // this treats as "nothing to switch between" rather than an error.
 func currentUserEmail(ctx context.Context, store *data.Store, req *http.Request, cfg config.Config) (string, bool) {
-	userID, ok := authorization.CurrentUserID(req, cfg.SessionSecret)
+	userID, ok := authorization.CurrentUserID(req, cfg.SessionKeys())
 	if !ok {
 		return "", false
 	}
@@ -408,7 +408,7 @@ func submitRestoreWorkspace(w http.ResponseWriter, req *http.Request, store *dat
 // uses.
 func submitRestoreWorkspaceFromChoose(store *data.Store, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
-		email, ok := authorization.PendingEmail(req, cfg.SessionSecret)
+		email, ok := authorization.PendingEmail(req, cfg.SessionKeys())
 		if !ok {
 			http.Redirect(w, req, "/login", http.StatusSeeOther)
 			return
@@ -439,7 +439,7 @@ func submitRestoreWorkspaceFromSwitch(store *data.Store, cfg config.Config) http
 // handling already takes for a non-critical side effect of an otherwise-successful action.
 func logout(store *data.Store, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
-		if subject, ok := authorization.CurrentUserID(req, cfg.SessionSecret); ok {
+		if subject, ok := authorization.CurrentUserID(req, cfg.SessionKeys()); ok {
 			if err := store.BumpSessionGeneration(req.Context(), subject); err != nil {
 				log.Printf("bump session generation on logout for %s: %v", subject, err)
 			}

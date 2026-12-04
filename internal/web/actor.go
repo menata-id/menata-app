@@ -71,7 +71,7 @@ func asPreviewRole(ctx context.Context, actor domain.Actor, cfg config.Config) d
 }
 
 func resolveActor(req *http.Request, store *data.Store, cfg config.Config) domain.Actor {
-	id, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+	id, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 	if id == "" {
 		return domain.Actor{}
 	}

@@ -147,7 +147,7 @@ func resolveIdentity(store *data.Store, cfg config.Config) func(http.Handler) ht
 		return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 			ctx := req.Context()
 			workspaceID, _ := data.WorkspaceScope(ctx)
-			userID, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+			userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 
 			id := &requestIdentity{store: store, workspaceID: workspaceID, userID: userID}
 			if ws, err := store.GetWorkspace(ctx, workspaceID); err == nil {

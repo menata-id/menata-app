@@ -36,7 +36,7 @@ func sessionUserIDFromResponse(rec *httptest.ResponseRecorder, secret string) (s
 	for _, c := range rec.Result().Cookies() {
 		req.AddCookie(c)
 	}
-	return authorization.CurrentUserID(req, secret)
+	return authorization.CurrentUserID(req, []string{secret})
 }
 
 func TestShowVerifyEmail_validToken_marksVerifiedAndLogsIn(t *testing.T) {

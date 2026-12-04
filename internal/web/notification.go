@@ -15,7 +15,7 @@ import (
 func showUnreadNotificationCount(store *data.Store, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
 		machines := machinesFor(req.Context())
-		userID, _ := authorization.CurrentUserID(req, cfg.SessionSecret)
+		userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 		count, err := composition.UnreadNotificationCount(req.Context(), composition.NewLoader(store, machines), userID)
 		if err != nil {
 			serverError(w, err)
