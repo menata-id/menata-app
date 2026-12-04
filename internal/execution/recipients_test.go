@@ -80,7 +80,7 @@ func TestSendNotification_toARole(t *testing.T) {
 	machine := &domain.Machine{ID: "mch_role_fixture", ApplicationID: "app_x"}
 	record := &data.Record{ID: "rec_fixture", Values: map[string]any{}}
 	machines := map[string]*domain.Machine{machine.ID: machine}
-	sendNotification(wsCtx, store, &spyMailer{}, machines, machine, record, domain.Notify{RecipientRole: "koordinator", PreferenceKey: "assigned"}, "Request baru")
+	sendNotification(wsCtx, store, machines, machine, record, domain.Notify{RecipientRole: "koordinator", PreferenceKey: "assigned"}, "Request baru")
 
 	notes, err := store.ListRecords(wsCtx, "mch_notification")
 	if err != nil {
@@ -104,13 +104,13 @@ func TestSendNotification_toARole(t *testing.T) {
 	before := len(notes)
 	gm := &domain.Machine{ID: "mch_group_fixture", ApplicationID: "app_x"}
 	grec := &data.Record{ID: "rec_g", Values: map[string]any{"fld_tim": g.ID}}
-	sendNotification(wsCtx, store, &spyMailer{}, map[string]*domain.Machine{gm.ID: gm}, gm, grec, domain.Notify{RecipientGroupField: "fld_tim", PreferenceKey: "assigned"}, "Untuk tim")
+	sendNotification(wsCtx, store, map[string]*domain.Machine{gm.ID: gm}, gm, grec, domain.Notify{RecipientGroupField: "fld_tim", PreferenceKey: "assigned"}, "Untuk tim")
 	notes, _ = store.ListRecords(wsCtx, "mch_notification")
 	if got := len(notes) - before; got != 2 {
 		t.Errorf("a group notification told %d people, want its 2 members", got)
 	}
 	foreign := &data.Record{ID: "rec_f", Values: map[string]any{"fld_tim": g.ID}}
-	sendNotification(otherCtx, store, &spyMailer{}, map[string]*domain.Machine{gm.ID: gm}, gm, foreign, domain.Notify{RecipientGroupField: "fld_tim", PreferenceKey: "assigned"}, "Lintas")
+	sendNotification(otherCtx, store, map[string]*domain.Machine{gm.ID: gm}, gm, foreign, domain.Notify{RecipientGroupField: "fld_tim", PreferenceKey: "assigned"}, "Lintas")
 	if foreignNotes, _ := store.ListRecords(otherCtx, "mch_notification"); len(foreignNotes) != 0 {
 		t.Errorf("a Group of another Workspace told %d people", len(foreignNotes))
 	}

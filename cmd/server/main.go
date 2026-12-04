@@ -34,6 +34,7 @@ import (
 	"menata.app/internal/ir"
 	"menata.app/internal/mail"
 	"menata.app/internal/metadata"
+	"menata.app/internal/outbox"
 	"menata.app/internal/pdf"
 	"menata.app/internal/registry"
 	"menata.app/internal/storage"
@@ -86,6 +87,10 @@ func main() {
 		log.Fatalf("failed to load metadata: %v", err)
 	}
 
+	// Every email is queued (data.Store.EnqueueEmail) and delivered from here, so one relay shared by all Workspaces is paced and none is lost.
+	// The server's Store never relays mail to a domain that cannot exist (RFC 2606): the test fixtures that share this database write to them.
+	store.SkipReservedRecipients()
+	bg.Go(func() { outbox.Run(ctx, store, mail.NewMailerFromConfig(cfg), outbox.DefaultOptions()) })
 	bg.Go(func() { runScheduler(ctx, dh, store, time.Duration(cfg.ScheduleIntervalMinutes)*time.Minute) })
 	bg.Go(func() { sweepExtractions(ctx, store, files, extractionKeepFor, extractionSweepEvery) })
 

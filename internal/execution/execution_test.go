@@ -31,6 +31,9 @@ func cleanupTest(t *testing.T, pool *pgxpool.Pool, workspaceID, email string) {
 	t.Helper()
 	t.Cleanup(func() {
 		ctx := context.Background()
+		if _, err := pool.Exec(ctx, `DELETE FROM outbox_emails WHERE workspace_id = $1`, workspaceID); err != nil {
+			t.Errorf("cleanup outbox_emails: %v", err)
+		}
 		if _, err := pool.Exec(ctx, `DELETE FROM workspace_member_app_roles WHERE workspace_id = $1`, workspaceID); err != nil {
 			t.Errorf("cleanup workspace_member_app_roles: %v", err)
 		}

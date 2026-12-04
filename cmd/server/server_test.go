@@ -176,3 +176,18 @@ func TestWorkspaceUnavailableLineKeepsItsShape(t *testing.T) {
 		t.Errorf("the line no longer matches %s:\n%q", shape, buf.String())
 	}
 }
+
+// TestTheServerRunsTheOutboxWorkerAndSkipsReservedDomains: queued mail is only delivered if main starts the worker, and the server's Store must be
+// the one that leaves RFC 2606 addresses alone (the test fixtures sharing the database write to them). Neither is visible to a unit test of the
+// worker, so the wiring is held here.
+func TestTheServerRunsTheOutboxWorkerAndSkipsReservedDomains(t *testing.T) {
+	src, err := os.ReadFile("main.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"outbox.Run(ctx, store,", "store.SkipReservedRecipients()"} {
+		if !bytes.Contains(src, []byte(want)) {
+			t.Errorf("cmd/server/main.go no longer contains %q", want)
+		}
+	}
+}

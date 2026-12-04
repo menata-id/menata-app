@@ -87,14 +87,14 @@ func logActivity(ctx context.Context, store *data.Store, machines map[string]*do
 // own doc comment: no cross-record resolution built yet). Empty is a normal outcome, not an error
 // -- a Group-held Approval Step (CAP-F24) has no single person to notify, named and skipped here
 // rather than solved.
-func sendNotification(ctx context.Context, store *data.Store, mailer mail.Mailer, machines map[string]*domain.Machine, machine *domain.Machine, record *data.Record, notify domain.Notify, message string) {
+func sendNotification(ctx context.Context, store *data.Store, machines map[string]*domain.Machine, machine *domain.Machine, record *data.Record, notify domain.Notify, message string) {
 	recipients := notificationRecipients(ctx, store, machine, record, notify)
 	if len(recipients) == 0 {
 		nothingToDo(ctx, "nobody to tell: %s", noRecipientWords(notify))
 		return
 	}
 	for _, recipientID := range recipients {
-		notifyOne(ctx, store, mailer, machines, machine, record, notify, message, recipientID)
+		notifyOne(ctx, store, machines, machine, record, notify, message, recipientID)
 	}
 	did(ctx, "told %d %s", len(recipients), map[bool]string{true: "person", false: "people"}[len(recipients) == 1])
 }
@@ -141,7 +141,7 @@ func notificationRecipients(ctx context.Context, store *data.Store, machine *dom
 }
 
 // notifyOne writes one person's in-app notification and, when their own preference allows it, sends the email.
-func notifyOne(ctx context.Context, store *data.Store, mailer mail.Mailer, machines map[string]*domain.Machine, machine *domain.Machine, record *data.Record, notify domain.Notify, message, recipientID string) {
+func notifyOne(ctx context.Context, store *data.Store, machines map[string]*domain.Machine, machine *domain.Machine, record *data.Record, notify domain.Notify, message, recipientID string) {
 	values := map[string]any{
 		"fld_recipient": recipientID,
 		"fld_message":   message,
@@ -177,8 +177,10 @@ func notifyOne(ctx context.Context, store *data.Store, mailer mail.Mailer, machi
 	if !wantsEmail {
 		return
 	}
-	if err := mailer.Send(ctx, email, "Menata App", message); err != nil {
-		fail(ctx, "notify %s: sending email to %s: %v", notify.PreferenceKey, email, err)
+	// Queued, not sent: delivery is the outbox worker's (internal/outbox), so a relay that is down, slow or rate-limiting, or a restart, cannot
+	// lose this email. A queue failure is the only thing that can fail here.
+	if _, err := store.EnqueueEmail(ctx, email, "Menata App", message, ""); err != nil {
+		fail(ctx, "notify %s: queueing email to %s: %v", notify.PreferenceKey, email, err)
 	}
 }
 
@@ -260,7 +262,7 @@ func init() {
 			did(ctx, "wrote an activity entry")
 		},
 		domain.ServiceSendNotification: func(ctx context.Context, in serviceInput) {
-			sendNotification(ctx, in.svc.Store, in.svc.Mailer, in.machines, in.machine, in.record, *in.event.Then.Notify, in.summary)
+			sendNotification(ctx, in.svc.Store, in.machines, in.machine, in.record, *in.event.Then.Notify, in.summary)
 		},
 		domain.ServiceRollupParentStatus: func(ctx context.Context, in serviceInput) {
 			rollUpParentStatus(ctx, in.svc, in.machines, in.machine, in.record, in.actorID, in.event.On, *in.event.Then.Rollup)

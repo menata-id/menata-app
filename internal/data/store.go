@@ -38,7 +38,8 @@ var errNotScoped = errors.New("data: context has no Workspace scope -- call With
 // (Phase 21 Step 4) -- a struct-field-scoped Store was tried first and rejected because it would
 // have needed a change at every one of the ~20 handler entry points instead of this one place.
 type Store struct {
-	pool *pgxpool.Pool
+	pool         *pgxpool.Pool
+	skipReserved bool // see SkipReservedRecipients
 }
 
 // NewStore wraps an existing connection pool.

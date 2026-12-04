@@ -143,6 +143,11 @@ var rules = []rule{
 		because:   "internal/config doc.go: carries no business or Runtime Metadata concerns",
 	},
 	{
+		pkg:       "outbox",
+		forbidden: []string{httpPkg, templ, internalPkg("web"), internalPkg("rendering"), internalPkg("composition"), internalPkg("execution"), internalPkg("domain")},
+		because:   "internal/outbox delivers queued mail from the database through a Mailer; it knows nothing of requests, screens or Machines, so a caller (a handler, an event) can only enqueue and never reach into delivery",
+	},
+	{
 		pkg:       "mail",
 		forbidden: []string{postgres, sqlPkg, templ, internalPkg("data"), internalPkg("rendering")},
 		because:   "internal/mail doc.go: sends bytes over SMTP; it has no business touching the database or the renderer",

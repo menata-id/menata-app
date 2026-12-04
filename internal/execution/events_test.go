@@ -2,6 +2,7 @@ package execution
 
 import (
 	"context"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"testing"
 	"time"
 
@@ -22,6 +23,28 @@ func (m *spyMailer) Send(ctx context.Context, to, subject, body string) error {
 }
 
 var _ mail.Mailer = (*spyMailer)(nil)
+
+// flush delivers what the Workspace on ctx has queued through the spy, the way the outbox worker would (a notification is queued, not sent): the
+// spy then holds exactly what reached the relay. It touches only that Workspace's rows, so tests of other packages running against the same
+// database at the same time are not disturbed.
+func (m *spyMailer) flush(t *testing.T, pool *pgxpool.Pool, ctx context.Context) {
+	t.Helper()
+	workspaceID, _ := data.WorkspaceScope(ctx)
+	rows, err := pool.Query(context.Background(), `UPDATE outbox_emails SET status = 'sent', sent_at = now() WHERE workspace_id = $1 AND status = 'pending' RETURNING recipient, subject, body`, workspaceID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var to, subject, body string
+		if err := rows.Scan(&to, &subject, &body); err != nil {
+			t.Fatal(err)
+		}
+		if err := m.Send(ctx, to, subject, body); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
 
 // notificationTestMachine is a minimal stand-in for whichever Machine an Event fires on -- these
 // tests exercise sendNotification/rollUpParentStatus directly (same package), not a full HTTP
@@ -52,7 +75,8 @@ func TestSendNotification_groupHeldStepIsANoop(t *testing.T) {
 	record := &data.Record{ID: "rec_fixture", Values: map[string]any{"fld_assignee": ""}}
 
 	spy := &spyMailer{}
-	sendNotification(wsCtx, store, spy, nil, machine, record, domain.Notify{RecipientField: "fld_assignee", PreferenceKey: "assigned"}, "You have a new approval request")
+	sendNotification(wsCtx, store, nil, machine, record, domain.Notify{RecipientField: "fld_assignee", PreferenceKey: "assigned"}, "You have a new approval request")
+	spy.flush(t, pool, wsCtx)
 
 	notifications, err := store.ListRecords(wsCtx, "mch_notification")
 	if err != nil {
@@ -99,7 +123,8 @@ func TestSendNotification_respectsEmailPreference(t *testing.T) {
 	// notify_decided = false: the in-app row still appears, no email goes out.
 	record := &data.Record{ID: "rec_doc_1", Values: map[string]any{"fld_submitted_by": recipient.ID}}
 	spy := &spyMailer{}
-	sendNotification(wsCtx, store, spy, nil, machine, record, notify, "Your document was rejected")
+	sendNotification(wsCtx, store, nil, machine, record, notify, "Your document was rejected")
+	spy.flush(t, pool, wsCtx)
 
 	notifications, err := store.ListRecordsBy(wsCtx, "mch_notification", "fld_recipient", recipient.ID)
 	if err != nil {
@@ -117,7 +142,8 @@ func TestSendNotification_respectsEmailPreference(t *testing.T) {
 		t.Fatalf("UpdateNotificationPreferences: %v", err)
 	}
 	record2 := &data.Record{ID: "rec_doc_2", Values: map[string]any{"fld_submitted_by": recipient.ID}}
-	sendNotification(wsCtx, store, spy, nil, machine, record2, notify, "Your document was approved")
+	sendNotification(wsCtx, store, nil, machine, record2, notify, "Your document was approved")
+	spy.flush(t, pool, wsCtx)
 	if len(spy.sent) != 1 || spy.sent[0] != email {
 		t.Errorf("sendNotification(notify_decided=true) sent to %v, want exactly [%q]", spy.sent, email)
 	}
@@ -211,7 +237,8 @@ func TestSendNotification_respectsSLABreachPreference(t *testing.T) {
 	notify := domain.Notify{RecipientField: "fld_submitted_by", PreferenceKey: "sla_breach"}
 	record := &data.Record{ID: "rec_doc_sla_1", Values: map[string]any{"fld_submitted_by": recipient.ID}}
 	spy := &spyMailer{}
-	sendNotification(wsCtx, store, spy, nil, machine, record, notify, "Your submitted document is overdue for approval")
+	sendNotification(wsCtx, store, nil, machine, record, notify, "Your submitted document is overdue for approval")
+	spy.flush(t, pool, wsCtx)
 
 	notifications, err := store.ListRecordsBy(wsCtx, "mch_notification", "fld_recipient", recipient.ID)
 	if err != nil {
@@ -310,6 +337,7 @@ func TestRollUpParentStatus_dispatchesParentEvents(t *testing.T) {
 	}
 	spy := &spyMailer{}
 	rollUpParentStatus(wsCtx, Services{Store: store, Mailer: spy}, machines, stepMachine, step, submitter.ID, "fld_decision", rollup)
+	spy.flush(t, pool, wsCtx)
 
 	updatedDocument, err := store.GetRecord(wsCtx, "mch_document_fixture", document.ID)
 	if err != nil {
@@ -404,6 +432,7 @@ func TestRunScheduledEvents_detectsAndDedupesOverdueDocument(t *testing.T) {
 	if err := RunScheduledEvents(wsCtx, store, spy, []*domain.Machine{machine}, now); err != nil {
 		t.Fatalf("RunScheduledEvents (first tick): %v", err)
 	}
+	spy.flush(t, pool, wsCtx)
 
 	activities, err := store.ListRecordsBy(wsCtx, "mch_activity", "fld_record_id", document.ID)
 	if err != nil {
@@ -427,6 +456,7 @@ func TestRunScheduledEvents_detectsAndDedupesOverdueDocument(t *testing.T) {
 	if err := RunScheduledEvents(wsCtx, store, spy, []*domain.Machine{machine}, now); err != nil {
 		t.Fatalf("RunScheduledEvents (second tick): %v", err)
 	}
+	spy.flush(t, pool, wsCtx)
 	activities, err = store.ListRecordsBy(wsCtx, "mch_activity", "fld_record_id", document.ID)
 	if err != nil {
 		t.Fatalf("ListRecordsBy(mch_activity) after second tick: %v", err)
@@ -486,6 +516,7 @@ func TestRunScheduledEvents_skipsNotOverdueAndDecided(t *testing.T) {
 	if err := RunScheduledEvents(wsCtx, store, spy, []*domain.Machine{machine}, now); err != nil {
 		t.Fatalf("RunScheduledEvents: %v", err)
 	}
+	spy.flush(t, pool, wsCtx)
 
 	for _, rec := range []*data.Record{notYetDue, alreadyApproved} {
 		activities, err := store.ListRecordsBy(wsCtx, "mch_activity", "fld_record_id", rec.ID)
