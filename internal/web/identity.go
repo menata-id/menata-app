@@ -3,7 +3,8 @@ package web
 import (
 	"context"
 	"errors"
-	"log"
+	"fmt"
+	"log/slog"
 	"net/http"
 	"sync"
 
@@ -90,7 +91,7 @@ func (i *requestIdentity) resolveMembership(ctx context.Context) {
 		} else if !errors.Is(err, data.ErrRecordNotFound) {
 			// Worth a log line and nothing more: see resolveIdentity's own doc comment for why an
 			// unreadable membership degrades rather than fails.
-			log.Printf("resolve membership for %s: %v", i.userID, err)
+			logFault(ctx, slog.LevelWarn, fmt.Sprintf("resolve membership for %s: %v", i.userID, err))
 		}
 		i.actor = actorFromMembership(i.userID, i.membership)
 		if i.membership != nil && i.membership.Email != "" {

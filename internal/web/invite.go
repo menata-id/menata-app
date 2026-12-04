@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"strings"
@@ -27,7 +27,7 @@ func sendInviteEmail(ctx context.Context, mailer mail.Mailer, cfg config.Config,
 	link := cfg.AppBaseURL + "/accept-invite?token=" + url.QueryEscape(token)
 	body := fmt.Sprintf("You've been invited to join a Menata App workspace. Set your password to accept (link valid 7 days):\n\n%s\n\nIf you weren't expecting this, you can ignore this email.", link)
 	if err := mailer.Send(ctx, email, "You've been invited - Menata App", body); err != nil {
-		log.Printf("failed to send invite email to %s: %v", email, err)
+		logFault(ctx, slog.LevelWarn, fmt.Sprintf("failed to send invite email to %s: %v", email, err))
 	}
 }
 

@@ -2,7 +2,8 @@ package web
 
 import (
 	"context"
-	"log"
+	"fmt"
+	"log/slog"
 	"net/http"
 
 	"menata.app/internal/authorization"
@@ -82,7 +83,7 @@ func resolveActor(req *http.Request, store *data.Store, cfg config.Config) domai
 	workspaceID, _ := data.WorkspaceScope(ctx)
 	groups, direct, workspaceRole, err := store.ActorMembership(ctx, workspaceID, id)
 	if err != nil {
-		log.Printf("resolve membership for actor %s: %v", id, err)
+		logFault(req.Context(), slog.LevelWarn, fmt.Sprintf("resolve membership for actor %s: %v", id, err))
 		return domain.Actor{ID: id}
 	}
 	ids := make(map[string]bool, len(groups))

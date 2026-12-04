@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 	"strings"
 
@@ -212,7 +212,7 @@ func generateReply(ctx context.Context, aiClient aiassist.Client, prompt string,
 		fault := aiassist.FaultOf(err)
 		// One line a script can read by name (guides/log-review.md): what failed, with which status, for which session.
 		logAIProvider(fault, aiassist.FaultStatus(err), session.ID)
-		log.Printf("assistant turn failed, showing a message instead of an error page: %v", err)
+		logFault(ctx, slog.LevelWarn, fmt.Sprintf("assistant turn failed, showing a message instead of an error page: %v", err))
 		reply = aiassist.Reply{Message: aiassist.FaultMessage(fault)}
 	}
 	return reply, nil
@@ -437,7 +437,7 @@ func failPublish(ctx context.Context, w http.ResponseWriter, req *http.Request, 
 // reached the model as a mistake to correct and the model answered "please try again", which could
 // never succeed.
 func publishEnvironmentError(w http.ResponseWriter, err error) {
-	log.Printf("publish failed on the server, not on the proposal: %v", err)
+	logFault(responseCtx(w), slog.LevelError, fmt.Sprintf("publish failed on the server, not on the proposal: %v", err))
 	http.Error(w, "Publishing failed on the server, not because of the proposed application: "+err.Error()+
 		"\n\nYour proposal is kept. Go back and press Publish again once this is fixed.", http.StatusInternalServerError)
 }

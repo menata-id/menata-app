@@ -2,7 +2,8 @@ package web
 
 import (
 	"context"
-	"log"
+	"fmt"
+	"log/slog"
 	"net/http"
 	"strings"
 
@@ -441,7 +442,7 @@ func logout(store *data.Store, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
 		if subject, ok := authorization.CurrentUserID(req, cfg.SessionKeys()); ok {
 			if err := store.BumpSessionGeneration(req.Context(), subject); err != nil {
-				log.Printf("bump session generation on logout for %s: %v", subject, err)
+				logFault(req.Context(), slog.LevelWarn, fmt.Sprintf("bump session generation on logout for %s: %v", subject, err))
 			}
 		}
 		authorization.ClearSessionCookie(w, cfg.SecureCookies)

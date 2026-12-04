@@ -2,7 +2,8 @@ package web
 
 import (
 	"context"
-	"log"
+	"fmt"
+	"log/slog"
 	"net/http"
 	"sync"
 
@@ -52,7 +53,7 @@ func discardRefusedUploads(files *storage.Store) func(http.Handler) http.Handler
 			}
 			for _, key := range ledger.keys {
 				if err := files.Remove(key); err != nil {
-					log.Printf("upload cleanup: removing %q after a refused write: %v", key, err)
+					logFault(req.Context(), slog.LevelWarn, fmt.Sprintf("upload cleanup: removing %q after a refused write: %v", key, err))
 				}
 			}
 		})

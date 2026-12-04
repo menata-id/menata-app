@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 	"path/filepath"
 	"slices"
@@ -312,9 +312,9 @@ func runReloadWorkspace(w http.ResponseWriter, req *http.Request, env actionEnv,
 	}
 	if manifestPath, _, err := workspaceInstallation(req.Context(), env.store, env.cfg); err == nil && env.cfg.BackupDir != "" {
 		if out, err := installer.SnapshotWorkspaceIfChanged(manifestPath, env.cfg.BackupDir, time.Now()); err != nil {
-			log.Printf("snapshot before reloading %s failed: %v", filepath.Base(manifestPath), err)
+			logFault(req.Context(), slog.LevelWarn, fmt.Sprintf("snapshot before reloading %s failed: %v", filepath.Base(manifestPath), err))
 		} else if out != "" {
-			log.Printf("snapshot %s", out)
+			logFault(req.Context(), slog.LevelInfo, fmt.Sprintf("snapshot %s", out))
 		}
 	}
 	if err := reloadCurrentWorkspace(req.Context(), env.store, env.reload); err != nil {

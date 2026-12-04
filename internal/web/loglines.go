@@ -3,9 +3,12 @@ package web
 import (
 	"context"
 	"log"
+	"log/slog"
+	"net/http"
 	"time"
 
 	"menata.app/internal/aiassist"
+	"menata.app/internal/applog"
 )
 
 // The lines below are read by name by a person's script or by a test (guides/log-review.md; internal/web/logcontract_test.go
@@ -55,4 +58,16 @@ func logAssistantLimit(ctx context.Context, workspaceID, userID string, turnsUse
 // logReadyFail keeps the cause in the log; the probe's body never carries it.
 func logReadyFail(ctx context.Context, cause error) {
 	log.Printf("READY-FAIL: %v%s", cause, requestIDField(ctx))
+}
+
+// logFault writes one free-text failure line through applog: the message is the words the line always had (log-review.md
+// §2.1 greps them as phrases), and the level and the request's id are appended after it (`lvl=ERROR rid=<id>`).
+func logFault(ctx context.Context, level slog.Level, msg string) {
+	applog.L.Log(ctx, level, msg)
+}
+
+// responseCtx carries the request id a handler that only holds the ResponseWriter can still read: the requestID
+// middleware put it on the response before any handler ran.
+func responseCtx(w http.ResponseWriter) context.Context {
+	return applog.WithRequestID(context.Background(), w.Header().Get(requestIDHeader))
 }

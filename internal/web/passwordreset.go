@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 	"net/url"
 
@@ -46,7 +46,7 @@ func sendPasswordResetEmail(ctx context.Context, mailer mail.Mailer, cfg config.
 	link := cfg.AppBaseURL + "/reset-password?token=" + url.QueryEscape(token)
 	body := fmt.Sprintf("Reset your Menata App password by clicking this link (valid 30 minutes, one use):\n\n%s\n\nIf you didn't request this, you can ignore this email -- your password won't change.", link)
 	if err := mailer.Send(ctx, email, "Reset your password - Menata App", body); err != nil {
-		log.Printf("failed to send password reset email to %s: %v", email, err)
+		logFault(ctx, slog.LevelWarn, fmt.Sprintf("failed to send password reset email to %s: %v", email, err))
 	}
 }
 

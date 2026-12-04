@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -264,7 +264,7 @@ func saveDefaultApprovalFlow(ctx context.Context, store *data.Store, values map[
 	documentType := toDisplayString(values[action.FlowTemplateFields(template).KeyField])
 	mode := toDisplayString(values[modeFieldFor(approvalMachine(ctx, domain.WorkflowRoleStep))])
 	if err := saveApprovalFlowTemplate(ctx, store, template, templateStep, documentType, mode, rows); err != nil {
-		log.Printf("save default approval flow for document type %q: %v", documentType, err)
+		logFault(ctx, slog.LevelWarn, fmt.Sprintf("save default approval flow for document type %q: %v", documentType, err))
 	}
 }
 
@@ -888,7 +888,7 @@ func documentSignaturePlacementView(ctx context.Context, ld *composition.Loader,
 	}
 	document, steps, relations, totalPages, err := loadSignaturePlacementData(ctx, ld, files, machines, recordID)
 	if err != nil {
-		log.Printf("signature placement inline view for document %s: %v", recordID, err)
+		logFault(ctx, slog.LevelWarn, fmt.Sprintf("signature placement inline view for document %s: %v", recordID, err))
 		return nil
 	}
 	// Page 1, because this embed has no pager of its own -- a step placed on page 6 has its card
@@ -898,7 +898,7 @@ func documentSignaturePlacementView(ctx context.Context, ld *composition.Loader,
 	view, err := composition.SignaturePlacement(ctx, ld,
 		machineForStep(ctx), machine, document, steps, relations, 1, totalPages, actor)
 	if err != nil {
-		log.Printf("signature placement inline view for document %s: %v", recordID, err)
+		logFault(ctx, slog.LevelWarn, fmt.Sprintf("signature placement inline view for document %s: %v", recordID, err))
 		return nil
 	}
 	return &rendering.DocumentSignaturePlacement{View: view}
@@ -953,7 +953,7 @@ func servePDFPreview(store *data.Store, files *storage.Store) http.HandlerFunc {
 		}
 		w.Header().Set("Content-Type", "image/png")
 		if _, err := w.Write(png); err != nil {
-			log.Printf("write PNG preview failed: %v", err)
+			logFault(req.Context(), slog.LevelWarn, fmt.Sprintf("write PNG preview failed: %v", err))
 		}
 	}
 }

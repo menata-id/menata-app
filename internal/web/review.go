@@ -2,7 +2,8 @@ package web
 
 import (
 	"context"
-	"log"
+	"fmt"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -94,12 +95,12 @@ func documentPageCount(ctx context.Context, ld *composition.Loader, files *stora
 	}
 	_, fileBytes, err := loadDocumentPDF(ctx, ld, files, documentID)
 	if err != nil {
-		log.Printf("review page count for document %s: %v", documentID, err)
+		logFault(ctx, slog.LevelWarn, fmt.Sprintf("review page count for document %s: %v", documentID, err))
 		return 0
 	}
 	pages, err := pdf.PageCount(fileBytes)
 	if err != nil {
-		log.Printf("review page count for document %s: %v", documentID, err)
+		logFault(ctx, slog.LevelWarn, fmt.Sprintf("review page count for document %s: %v", documentID, err))
 		return 0
 	}
 	return pages

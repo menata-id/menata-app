@@ -3,7 +3,7 @@ package web
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 	"net/url"
 
@@ -23,7 +23,7 @@ func sendVerificationEmail(ctx context.Context, mailer mail.Mailer, cfg config.C
 	link := cfg.AppBaseURL + "/verify-email?token=" + url.QueryEscape(token)
 	body := fmt.Sprintf("Verify your email to finish setting up your Menata App workspace (link valid 24 hours):\n\n%s\n\nIf you didn't request this, you can ignore this email.", link)
 	if err := mailer.Send(ctx, email, "Verify your email - Menata App", body); err != nil {
-		log.Printf("failed to send verification email to %s: %v", email, err)
+		logFault(ctx, slog.LevelWarn, fmt.Sprintf("failed to send verification email to %s: %v", email, err))
 	}
 }
 

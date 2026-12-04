@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 
 	"github.com/a-h/templ"
@@ -110,7 +110,7 @@ func removeSavedSignatures(ctx context.Context, store *data.Store, files *storag
 			for _, r := range records {
 				if key, _ := r.Values[fields.ImageField].(string); key != "" && files != nil {
 					if err := files.Remove(key); err != nil {
-						log.Printf("account deletion: removing signature file %q: %v", key, err)
+						logFault(ctx, slog.LevelWarn, fmt.Sprintf("account deletion: removing signature file %q: %v", key, err))
 					}
 				}
 				if err := store.DeleteRecord(wsCtx, sm.ID, r.ID); err != nil {

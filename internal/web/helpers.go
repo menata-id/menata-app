@@ -4,7 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"log"
+	"fmt"
+	"log/slog"
 	"net/http"
 	"strconv"
 
@@ -57,13 +58,18 @@ func recordError(w http.ResponseWriter, err error) {
 // happens before the response starts.
 func serverError(w http.ResponseWriter, err error) {
 	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
-		log.Printf("request abandoned by client: %v", err)
+		logFault(responseCtx(w), slog.LevelWarn, "request abandoned by client: "+err.Error())
 		// Still a 5xx on the wire: nobody is reading it, but a handler must not fall through to
 		// writing a success body after its work was cut short.
 		http.Error(w, "request cancelled", http.StatusServiceUnavailable)
 		return
 	}
-	log.Printf("internal error: %v", err)
+	logFault(responseCtx(w), slog.LevelError, "internal error: "+err.Error())
+	// The id the log line carries is the one the person can quote: the same pairing recoverRequest gives a panic.
+	if id := w.Header().Get(requestIDHeader); id != "" {
+		http.Error(w, "internal error (request "+id+")", http.StatusInternalServerError)
+		return
+	}
 	http.Error(w, "internal error", http.StatusInternalServerError)
 }
 
@@ -73,7 +79,7 @@ func serverError(w http.ResponseWriter, err error) {
 // nothing more.
 func render(ctx context.Context, w http.ResponseWriter, c templ.Component) {
 	if err := c.Render(ctx, w); err != nil {
-		log.Printf("render failed: %v", err)
+		logFault(ctx, slog.LevelError, "render failed: "+err.Error())
 	}
 }
 
@@ -81,7 +87,7 @@ func render(ctx context.Context, w http.ResponseWriter, c templ.Component) {
 // response has already started, so there's nothing left to do but note it happened.
 func writeJSON(w http.ResponseWriter, v any) {
 	if err := json.NewEncoder(w).Encode(v); err != nil {
-		log.Printf("write JSON response failed: %v", err)
+		logFault(responseCtx(w), slog.LevelError, "write JSON response failed: "+err.Error())
 	}
 }
 
@@ -104,7 +110,7 @@ func logActivity(ctx context.Context, store *data.Store, machineID, recordID, ac
 		values["fld_application_id"] = m.ApplicationID
 	}
 	if _, err := store.CreateRecord(ctx, "mch_activity", values); err != nil {
-		log.Printf("failed to log activity (%s %s): %v", machineID, recordID, err)
+		logFault(ctx, slog.LevelWarn, fmt.Sprintf("failed to log activity (%s %s): %v", machineID, recordID, err))
 	}
 }
 

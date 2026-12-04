@@ -248,19 +248,41 @@ func TestNoSourceReplacesTheLoggerWithoutTheContract(t *testing.T) {
 	}
 }
 
-// TestTheFailurePhrasesTheReviewGrepsForStayWritten: log-review.md §2.1 greps these as phrases, not as fields.
+// TestTheFailurePhrasesTheReviewGrepsForStayWritten: log-review.md §2.1 greps these as phrases, not as fields. The phrase
+// stays first on the line; the level and the request id follow it (`lvl=ERROR rid=<id>`), the id being the one the
+// response carried, which is also the one the person is shown on the 500 page.
 func TestTheFailurePhrasesTheReviewGrepsForStayWritten(t *testing.T) {
 	cases := map[string]struct {
 		err  error
 		want string
 	}{
-		"fault":     {errors.New("boom"), "internal error: boom\n"},
-		"abandoned": {context.Canceled, "request abandoned by client: context canceled\n"},
+		"fault":     {errors.New("boom"), "internal error: boom lvl=ERROR rid=r-1\n"},
+		"abandoned": {context.Canceled, "request abandoned by client: context canceled lvl=WARN rid=r-1\n"},
 	}
 	for name, c := range cases {
-		out := captured(t, func() { serverError(httptest.NewRecorder(), c.err) })
+		rec := httptest.NewRecorder()
+		rec.Header().Set(requestIDHeader, "r-1")
+		out := captured(t, func() { serverError(rec, c.err) })
 		if !datePrefix.MatchString(out) || !strings.HasSuffix(out, " "+c.want) {
 			t.Errorf("%s: want a dated line ending %q, got %q", name, c.want, out)
 		}
+	}
+}
+
+// TestTheErrorPageNamesTheIdTheLogLineCarries: a person reporting "it failed" can quote the id, and the same id is on the log line.
+func TestTheErrorPageNamesTheIdTheLogLineCarries(t *testing.T) {
+	rec := httptest.NewRecorder()
+	rec.Header().Set(requestIDHeader, "r-9")
+	line := captured(t, func() { serverError(rec, errors.New("boom")) })
+	if got := rec.Body.String(); got != "internal error (request r-9)\n" || rec.Code != 500 {
+		t.Errorf("500 page = %d %q", rec.Code, got)
+	}
+	if !strings.HasSuffix(line, " rid=r-9\n") {
+		t.Errorf("log line lacks the id the page shows: %q", line)
+	}
+	bare := httptest.NewRecorder() // outside the middleware there is no id; the page keeps its old words
+	_ = captured(t, func() { serverError(bare, errors.New("boom")) })
+	if bare.Body.String() != "internal error\n" {
+		t.Errorf("without an id the page changed: %q", bare.Body.String())
 	}
 }
