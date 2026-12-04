@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log"
 	"net/http"
 	"net/url"
 	"slices"
@@ -145,7 +144,7 @@ func applyBuilderOperations(store *data.Store, cfg config.Config, reload func(sl
 			return
 		}
 		workspaceID, _ := data.WorkspaceScope(ctx)
-		log.Printf("BUILDER-APPLY app=%s workspace=%s ops=%d", appID, workspaceID, len(body.Ops))
+		logBuilderApply(appID, workspaceID, len(body.Ops))
 		if reload == nil {
 			serverError(w, errors.New("builder: written, but this process has no reload hook -- a restart will pick it up"))
 			return
@@ -434,7 +433,7 @@ func commitBuilderOpsAt(w http.ResponseWriter, req *http.Request, env actionEnv,
 		return "", false
 	}
 	workspaceID, _ := data.WorkspaceScope(ctx)
-	log.Printf("BUILDER-APPLY app=%s workspace=%s ops=%d", appID, workspaceID, len(ops))
+	logBuilderApply(appID, workspaceID, len(ops))
 	if afterWrite != nil {
 		if err := afterWrite(); err != nil {
 			serverError(w, err)

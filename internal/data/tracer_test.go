@@ -5,6 +5,7 @@ import (
 	"context"
 	"log"
 	"os"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -113,5 +114,22 @@ func TestSlowStatementTextIsTruncated(t *testing.T) {
 	long := "SELECT " + strings.Repeat("a, ", 200) + "z FROM t"
 	if got := squeezeSQL(long); len([]rune(got)) > slowSQLMax+1 {
 		t.Errorf("a %d-rune statement logged as %d runes", len(long), len([]rune(got)))
+	}
+}
+
+// TestSlowStatementLineKeepsTheShapeItsReadersDependOn: behind the date prefix, "SLOW-QUERY <ms> <METHOD> <path> sql="…"" and
+// nothing after the closing quote (guides/log-review.md §1; the logging migration must leave it as it is).
+func TestSlowStatementLineKeepsTheShapeItsReadersDependOn(t *testing.T) {
+	flags := log.Flags()
+	var buf bytes.Buffer
+	log.SetOutput(&buf)
+	log.SetFlags(log.LstdFlags)
+	t.Cleanup(func() { log.SetOutput(os.Stderr); log.SetFlags(flags) })
+	ctx, rl := WithReadLog(context.Background())
+	rl.SetRequest("GET", "/approval-inbox")
+	runStatement(&QueryTracer{SlowThreshold: time.Millisecond}, ctx, "SELECT 1", nil, 5*time.Millisecond)
+	shape := regexp.MustCompile(`^\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2} SLOW-QUERY [0-9.]+(ms|s) GET /approval-inbox sql="SELECT 1"\n$`)
+	if !shape.MatchString(buf.String()) {
+		t.Errorf("the slow line no longer matches %s:\n%q", shape, buf.String())
 	}
 }

@@ -357,7 +357,7 @@ func (dh *dynamicHandler) Reload() error {
 	unavailable := make(map[string]bool, len(failures))
 	for _, f := range failures {
 		unavailable[f.Slug] = true
-		log.Printf("WORKSPACE UNAVAILABLE %q: %v", f.Slug, f.Err)
+		logWorkspaceUnavailable(f.Slug, f.Err)
 	}
 	dh.install(metadataState{userMachine: userMachine, workspaces: workspaces, unavailable: unavailable})
 	for slug, ws := range workspaces {
@@ -535,4 +535,10 @@ func newPrinter(cfg config.Config) *pdf.Printer {
 	}
 	log.Printf("PDF output prints with %s", browser)
 	return pdf.NewPrinter(browser, 2)
+}
+
+// logWorkspaceUnavailable is the line a Workspace that did not load leaves (guides/log-review.md names it; its test is
+// TestWorkspaceUnavailableLineKeepsItsShape). The slug is quoted, the cause follows a colon.
+func logWorkspaceUnavailable(slug string, cause error) {
+	log.Printf("WORKSPACE UNAVAILABLE %q: %v", slug, cause)
 }

@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
 	"net/http"
 	"net/url"
 	"slices"
@@ -129,14 +128,14 @@ func extractDocument(store *data.Store, cfg config.Config, files *storage.Store,
 		if err != nil {
 			_ = files.Remove(key)
 			_ = store.FailExtraction(ctx, workspaceID, attempt.ID)
-			log.Printf("AI-EXTRACT-FAIL nav=%s machine=%s bytes=%d after=%s: %q", navID, source.ID, len(content), time.Since(started).Round(time.Millisecond), err.Error())
+			logExtractFailed(navID, source.ID, len(content), time.Since(started), err)
 			http.Error(w, "the document could not be read -- try again, or fill the form by hand", http.StatusBadGateway)
 			return
 		}
 		if proposal.Empty() {
 			_ = files.Remove(key)
 			_ = store.FailExtraction(ctx, workspaceID, attempt.ID)
-			log.Printf("AI-EXTRACT-EMPTY nav=%s machine=%s extraction=%s bytes=%d took=%s", navID, source.ID, attempt.ID, len(content), time.Since(started).Round(time.Millisecond))
+			logExtractEmpty(navID, source.ID, attempt.ID, len(content), time.Since(started))
 			http.Error(w, "nothing for this form could be found in the document -- is it the right kind of document? You can fill the form by hand.", http.StatusUnprocessableEntity)
 			return
 		}
@@ -151,8 +150,7 @@ func extractDocument(store *data.Store, cfg config.Config, files *storage.Store,
 			return
 		}
 		saved := attempt
-		log.Printf("AI-EXTRACT nav=%s machine=%s extraction=%s bytes=%d values=%d rows=%d took=%s", navID, source.ID, saved.ID, len(content),
-			len(proposal.Values), proposedRowCount(proposal), time.Since(started).Round(time.Millisecond))
+		logExtractSaved(navID, source.ID, saved.ID, len(content), len(proposal.Values), proposedRowCount(proposal), time.Since(started))
 		w.Header().Set("HX-Redirect", "/pages/"+navID+"?"+url.Values{domain.ExtractParam: {saved.ID}}.Encode())
 	}
 }

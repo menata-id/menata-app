@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -54,7 +53,7 @@ func switchApplication(w http.ResponseWriter, req *http.Request, env actionEnv, 
 		return "", true
 	}
 	workspaceID, _ := data.WorkspaceScope(ctx)
-	log.Printf("APP-SWITCH app=%s workspace=%s inactive=%v", appID, workspaceID, inactive)
+	logAppSwitch(appID, workspaceID, inactive)
 	if err := reloadCurrentWorkspace(ctx, env.store, env.reload); err != nil {
 		serverError(w, errors.New("the switch was written but the live reload failed -- a process restart will pick it up: "+err.Error()))
 		return "", false
@@ -162,7 +161,7 @@ func runUndoPublish(w http.ResponseWriter, req *http.Request, env actionEnv, app
 		serverError(w, err)
 		return "", false
 	}
-	log.Printf("APP-UNDO app=%s workspace=%s", appID, workspaceID)
+	logAppUndo(appID, workspaceID)
 	if err := env.store.ForgetPublishedApplication(ctx, workspaceID, appID); err != nil {
 		serverError(w, fmt.Errorf("the application was taken out but clearing its roles failed: %w", err))
 		return "", false

@@ -255,7 +255,8 @@ test's own doc comment is the authoritative explanation; read it before changing
 - **Diagnostics**: `TestQueryDiagnosticsRunsBeforeAuth`, `TestPoolInstallsQueryTracer`,
   `TestDiagnosticLineSurvivesAPanicAndMarksIt`, `TestDiagnosticLineCarriesMethodStatusAndRoutePattern`,
   `TestAnomalyPrefixMarksFailedRequests`, `TestSlowStatementIsLoggedByTextAndNeverByArguments`. Log scripts pick
-  fields **by name** (`guides/log-review.md`).
+  fields **by name** (`guides/log-review.md`). **The log's shape is a contract**: `TestEveryContractLineKeepsItsShape`,
+  `TestTheReportScriptsReadTheLinesTheRuntimeWrites` (runs the real scripts), `TestNoSourceReplacesTheLoggerWithoutTheContract`.
 - **Case corpus & capability catalogue**: `TestCaseCorpusOnlyAdvances`, `TestAIGrammarGapIsMeasured`
   (`internal/web/testdata/cases/<case>/`; `registry.Capabilities` one row per loader key with `AIWritable` or a
   reason). **New capability pattern: write the case red first, build until it passes, then put real metadata in a

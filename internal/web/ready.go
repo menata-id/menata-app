@@ -2,7 +2,6 @@ package web
 
 import (
 	"context"
-	"log"
 	"net/http"
 	"time"
 )
@@ -24,7 +23,7 @@ func readiness(check func(context.Context) error) http.HandlerFunc {
 			ctx, cancel := context.WithTimeout(req.Context(), readyTimeout)
 			defer cancel()
 			if err := check(ctx); err != nil {
-				log.Printf("READY-FAIL: %v%s", err, requestIDField(req.Context()))
+				logReadyFail(req.Context(), err)
 				http.Error(w, "not ready", http.StatusServiceUnavailable)
 				return
 			}

@@ -1,6 +1,7 @@
 package db
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -64,5 +65,19 @@ func TestIdlePoolIntervalsPrintOnlyEverySixth(t *testing.T) {
 	gave.canceled = 1
 	if !poolLineDue(idle, gave, 0) {
 		t.Error("a canceled acquire must always print, it carries the ANOMALY marker")
+	}
+}
+
+// TestPoolLineKeepsTheShapeItsReadersDependOn: the whole line, not its pieces. guides/log-review.md §1 documents this order and
+// the optional ANOMALY(pool_canceled) prefix; a script that reads it picks fields by name but anchors on the word POOL.
+func TestPoolLineKeepsTheShapeItsReadersDependOn(t *testing.T) {
+	shape := regexp.MustCompile(`^(ANOMALY\(pool_canceled\) )?POOL conns=\d+/\d+ idle=\d+ acquired=\d+ acquires=\+\d+ empty=\+\d+ canceled=\+\d+ avg_wait=[0-9.]+ms goroutines=\d+ heap=[0-9.]+MB$`)
+	for name, got := range map[string]string{
+		"healthy":  formatPoolLine(poolSample{}, poolSample{total: 4, idle: 3, acquired: 1, max: 10, acquires: 20}, 31, 20<<20),
+		"canceled": formatPoolLine(poolSample{}, poolSample{max: 10, canceled: 2}, 1, 0),
+	} {
+		if !shape.MatchString(got) {
+			t.Errorf("%s: the pool line no longer matches %s:\n%s", name, shape, got)
+		}
 	}
 }

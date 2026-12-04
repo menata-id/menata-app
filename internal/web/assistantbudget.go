@@ -2,7 +2,6 @@ package web
 
 import (
 	"fmt"
-	"log"
 	"net/http"
 	"time"
 
@@ -34,7 +33,7 @@ func overAssistantBudget(w http.ResponseWriter, req *http.Request, store *data.S
 		return false
 	}
 	// One line a review can count and attribute: who, where, how far over which cap.
-	log.Printf("ASSISTANT-LIMIT ws=%s user=%s turns_user=%d/%d turns_workspace=%d/%d%s", workspaceID, actor.ID, byActor, userCap, byWorkspace, workspaceCap, requestIDField(ctx))
+	logAssistantLimit(ctx, workspaceID, actor.ID, byActor, userCap, byWorkspace, workspaceCap)
 	msg := "the assistant has been asked a lot this hour -- try again in a few minutes, or make the change by hand in the builder"
 	if detail != "" {
 		msg += "\n\n" + detail

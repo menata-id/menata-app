@@ -1,11 +1,15 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"io"
+	"log"
 	"net"
 	"net/http"
+	"os"
+	"regexp"
 	"testing"
 	"time"
 )
@@ -155,5 +159,20 @@ func TestReadyCheckFollowsTheDatabaseAndTheStopSignal(t *testing.T) {
 	stop()
 	if err := readyCheck(ctx, fakePinger{})(context.Background()); err == nil {
 		t.Error("a process that has been told to stop still reads as ready")
+	}
+}
+
+// TestWorkspaceUnavailableLineKeepsItsShape: guides/log-review.md names this line ("WORKSPACE UNAVAILABLE"); the slug is quoted
+// and the cause follows a colon, so a reader can take the slug whole and everything after the colon as the reason.
+func TestWorkspaceUnavailableLineKeepsItsShape(t *testing.T) {
+	var buf bytes.Buffer
+	flags := log.Flags()
+	log.SetOutput(&buf)
+	log.SetFlags(log.LstdFlags)
+	defer func() { log.SetOutput(os.Stderr); log.SetFlags(flags) }()
+	logWorkspaceUnavailable("acme", errors.New("mch_x: unknown field type"))
+	shape := regexp.MustCompile(`^\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2} WORKSPACE UNAVAILABLE "acme": mch_x: unknown field type\n$`)
+	if !shape.MatchString(buf.String()) {
+		t.Errorf("the line no longer matches %s:\n%q", shape, buf.String())
 	}
 }

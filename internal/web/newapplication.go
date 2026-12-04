@@ -211,7 +211,7 @@ func generateReply(ctx context.Context, aiClient aiassist.Client, prompt string,
 		}
 		fault := aiassist.FaultOf(err)
 		// One line a script can read by name (guides/log-review.md): what failed, with which status, for which session.
-		log.Printf("AI-PROVIDER fault=%s status=%d session=%s", fault, aiassist.FaultStatus(err), session.ID)
+		logAIProvider(fault, aiassist.FaultStatus(err), session.ID)
 		log.Printf("assistant turn failed, showing a message instead of an error page: %v", err)
 		reply = aiassist.Reply{Message: aiassist.FaultMessage(fault)}
 	}
@@ -244,8 +244,7 @@ func recordCapabilityGaps(ctx context.Context, store *data.Store, workspaceID, s
 		}); err != nil {
 			return err
 		}
-		log.Printf("AI-GAP kind=%s workspace=%s session=%s requested=%q note=%q key=%s class=%s ideal=%q shape=%q where=%q intent=%q benchmark=%q",
-			g.Kind, workspaceID, sessionID, g.Requested, g.Note, g.CapabilityKey, g.Class, g.IdealCapability, g.WantedShape, g.Where, g.Intent, g.Benchmark)
+		logAIGap(workspaceID, sessionID, g)
 	}
 	return nil
 }
