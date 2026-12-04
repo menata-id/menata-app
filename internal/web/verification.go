@@ -10,20 +10,19 @@ import (
 	"menata.app/internal/authorization"
 	"menata.app/internal/config"
 	"menata.app/internal/data"
-	"menata.app/internal/mail"
 	"menata.app/internal/rendering"
 )
 
-// sendVerificationEmail builds and sends (or, via mail.LogMailer, logs) email's verification
-// link. Best-effort: a failed send is logged, not returned as an error -- the account already
+// sendVerificationEmail builds email's verification link and queues it (internal/outbox delivers it, retrying until it arrives or its attempts run out).
+// Best-effort: a failure to queue is logged, not returned as an error -- the account already
 // exists and registration/resend must not fail just because the mailer had a bad moment, the same
 // posture logActivity's own writes already take elsewhere.
-func sendVerificationEmail(ctx context.Context, mailer mail.Mailer, cfg config.Config, email string) {
+func sendVerificationEmail(ctx context.Context, store *data.Store, cfg config.Config, email string) {
 	token := authorization.NewEmailVerificationToken(cfg.SessionSecret, email)
 	link := cfg.AppBaseURL + "/verify-email?token=" + url.QueryEscape(token)
 	body := fmt.Sprintf("Verify your email to finish setting up your Menata App workspace (link valid 24 hours):\n\n%s\n\nIf you didn't request this, you can ignore this email.", link)
-	if err := mailer.Send(ctx, email, "Verify your email - Menata App", body); err != nil {
-		logFault(ctx, slog.LevelWarn, fmt.Sprintf("failed to send verification email to %s: %v", email, err))
+	if _, err := store.EnqueueEmail(ctx, email, "Verify your email - Menata App", body, ""); err != nil {
+		logFault(ctx, slog.LevelWarn, fmt.Sprintf("failed to queue verification email to %s: %v", email, err))
 	}
 }
 
@@ -55,7 +54,7 @@ func showResendVerification(w http.ResponseWriter, req *http.Request) {
 // email exists or is already verified -- a different response would let a caller enumerate
 // registered emails, cheap to avoid at design time (the same reasoning Step E's forgot-password
 // flow uses).
-func submitResendVerification(store *data.Store, mailer mail.Mailer, cfg config.Config) http.HandlerFunc {
+func submitResendVerification(store *data.Store, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
 		if err := req.ParseForm(); err != nil {
 			http.Error(w, "invalid form body", http.StatusBadRequest)
@@ -63,7 +62,7 @@ func submitResendVerification(store *data.Store, mailer mail.Mailer, cfg config.
 		}
 		email := normalizeEmail(req.FormValue("email"))
 		if cred, err := store.GetCredential(req.Context(), email); err == nil && !cred.EmailVerified {
-			sendVerificationEmail(req.Context(), mailer, cfg, email)
+			sendVerificationEmail(req.Context(), store, cfg, email)
 		}
 		render(req.Context(), w, rendering.ResendVerificationPage("If that email needs verifying, we've sent a new link."))
 	}

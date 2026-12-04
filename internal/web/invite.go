@@ -13,21 +13,20 @@ import (
 	"menata.app/internal/config"
 	"menata.app/internal/data"
 	"menata.app/internal/domain"
-	"menata.app/internal/mail"
 	"menata.app/internal/rendering"
 )
 
-// sendInviteEmail builds and sends (or, via mail.LogMailer, logs) email's invite-acceptance link,
+// sendInviteEmail builds email's invite-acceptance link and queues it (internal/outbox delivers it),
 // binding workspaceID into the token itself (security audit 2026-09-19, H1) -- mirrors
 // sendVerificationEmail's shape (verification.go), a 7-day validity since an invite commonly sits
 // unread over a weekend, longer than the other two tokens' shorter-lived, more time-sensitive
 // flows.
-func sendInviteEmail(ctx context.Context, mailer mail.Mailer, cfg config.Config, email, workspaceID string) {
+func sendInviteEmail(ctx context.Context, store *data.Store, cfg config.Config, email, workspaceID string) {
 	token := authorization.NewInviteToken(cfg.SessionSecret, email, workspaceID)
 	link := cfg.AppBaseURL + "/accept-invite?token=" + url.QueryEscape(token)
 	body := fmt.Sprintf("You've been invited to join a Menata App workspace. Set your password to accept (link valid 7 days):\n\n%s\n\nIf you weren't expecting this, you can ignore this email.", link)
-	if err := mailer.Send(ctx, email, "You've been invited - Menata App", body); err != nil {
-		logFault(ctx, slog.LevelWarn, fmt.Sprintf("failed to send invite email to %s: %v", email, err))
+	if _, err := store.EnqueueEmail(ctx, email, "You've been invited - Menata App", body, ""); err != nil {
+		logFault(ctx, slog.LevelWarn, fmt.Sprintf("failed to queue invite email to %s: %v", email, err))
 	}
 }
 

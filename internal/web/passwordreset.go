@@ -11,7 +11,6 @@ import (
 	"menata.app/internal/authorization"
 	"menata.app/internal/config"
 	"menata.app/internal/data"
-	"menata.app/internal/mail"
 	"menata.app/internal/rendering"
 )
 
@@ -24,7 +23,7 @@ func showForgotPassword(w http.ResponseWriter, req *http.Request) {
 // the same reasoning Step D's resend-verification already applies. Sent for any existing
 // credential regardless of EmailVerified: completing a reset is itself proof of inbox ownership
 // (see submitResetPassword), so there's no reason to withhold it from an unverified account.
-func submitForgotPassword(store *data.Store, mailer mail.Mailer, cfg config.Config) http.HandlerFunc {
+func submitForgotPassword(store *data.Store, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
 		if err := req.ParseForm(); err != nil {
 			http.Error(w, "invalid form body", http.StatusBadRequest)
@@ -32,21 +31,21 @@ func submitForgotPassword(store *data.Store, mailer mail.Mailer, cfg config.Conf
 		}
 		email := normalizeEmail(req.FormValue("email"))
 		if cred, err := store.GetCredential(req.Context(), email); err == nil {
-			sendPasswordResetEmail(req.Context(), mailer, cfg, email, cred.PasswordHash)
+			sendPasswordResetEmail(req.Context(), store, cfg, email, cred.PasswordHash)
 		}
 		render(req.Context(), w, rendering.ForgotPasswordPage("If that email has an account, we've sent a link to reset your password."))
 	}
 }
 
-// sendPasswordResetEmail builds and sends (or, via mail.LogMailer, logs) email's reset link.
-// Best-effort, same posture as sendVerificationEmail: a failed send is logged, not returned as an
+// sendPasswordResetEmail builds email's reset link and queues it (internal/outbox delivers it).
+// Best-effort, same posture as sendVerificationEmail: a failure to queue is logged, not returned as an
 // error.
-func sendPasswordResetEmail(ctx context.Context, mailer mail.Mailer, cfg config.Config, email, passwordHash string) {
+func sendPasswordResetEmail(ctx context.Context, store *data.Store, cfg config.Config, email, passwordHash string) {
 	token := authorization.NewPasswordResetToken(cfg.SessionSecret, email, passwordHash)
 	link := cfg.AppBaseURL + "/reset-password?token=" + url.QueryEscape(token)
 	body := fmt.Sprintf("Reset your Menata App password by clicking this link (valid 30 minutes, one use):\n\n%s\n\nIf you didn't request this, you can ignore this email -- your password won't change.", link)
-	if err := mailer.Send(ctx, email, "Reset your password - Menata App", body); err != nil {
-		logFault(ctx, slog.LevelWarn, fmt.Sprintf("failed to send password reset email to %s: %v", email, err))
+	if _, err := store.EnqueueEmail(ctx, email, "Reset your password - Menata App", body, ""); err != nil {
+		logFault(ctx, slog.LevelWarn, fmt.Sprintf("failed to queue password reset email to %s: %v", email, err))
 	}
 }
 

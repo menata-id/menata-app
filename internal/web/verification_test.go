@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -17,6 +18,24 @@ import (
 // whether an email would have gone out without needing real SMTP or the log-based fallback.
 type fakeMailer struct {
 	sent []struct{ to, subject, body string }
+}
+
+// flush delivers, through the fake, what has been queued for to (every email is queued now: internal/outbox sends it), and removes the rows so a
+// test leaves nothing in the shared database. A rows-by-recipient pick is enough: these tests use an address of their own.
+func (m *fakeMailer) flush(t *testing.T, pool *pgxpool.Pool, to string) {
+	t.Helper()
+	rows, err := pool.Query(context.Background(), `DELETE FROM outbox_emails WHERE recipient = $1 RETURNING recipient, subject, body`, to)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var rcpt, subject, body string
+		if err := rows.Scan(&rcpt, &subject, &body); err != nil {
+			t.Fatal(err)
+		}
+		_ = m.Send(context.Background(), rcpt, subject, body)
+	}
 }
 
 func (m *fakeMailer) Send(_ context.Context, to, subject, body string) error {
@@ -159,7 +178,8 @@ func TestSubmitResendVerification_unverifiedEmail_sendsEmail(t *testing.T) {
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	rec := httptest.NewRecorder()
 
-	submitResendVerification(store, mailer, cfg)(rec, req)
+	submitResendVerification(store, cfg)(rec, req)
+	mailer.flush(t, pool, email)
 
 	if len(mailer.sent) != 1 {
 		t.Fatalf("mailer.sent = %d messages, want 1", len(mailer.sent))
@@ -209,7 +229,8 @@ func TestSubmitResendVerification_noEnumeration(t *testing.T) {
 			req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 			rec := httptest.NewRecorder()
 
-			submitResendVerification(store, mailer, cfg)(rec, req)
+			submitResendVerification(store, cfg)(rec, req)
+			mailer.flush(t, pool, c.email)
 
 			if len(mailer.sent) != 0 {
 				t.Errorf("mailer.sent = %d messages, want 0", len(mailer.sent))

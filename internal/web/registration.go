@@ -11,7 +11,6 @@ import (
 	"menata.app/internal/config"
 	"menata.app/internal/data"
 	"menata.app/internal/domain"
-	"menata.app/internal/mail"
 	"menata.app/internal/rendering"
 )
 
@@ -28,7 +27,7 @@ func showRegistration(w http.ResponseWriter, req *http.Request) {
 // is exactly the gap that made self-service password reset worth doing carefully -- proving email
 // ownership has to happen somewhere, and registration is the one place a brand-new, unverified
 // identity is created. `CheckYourEmailPage` is rendered instead of a redirect to /home.
-func submitRegistration(userMachine *domain.Machine, store *data.Store, mailer mail.Mailer, cfg config.Config) http.HandlerFunc {
+func submitRegistration(userMachine *domain.Machine, store *data.Store, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
 		if err := req.ParseForm(); err != nil {
 			http.Error(w, "invalid form body", http.StatusBadRequest)
@@ -66,7 +65,7 @@ func submitRegistration(userMachine *domain.Machine, store *data.Store, mailer m
 			serverError(w, err)
 			return
 		}
-		sendVerificationEmail(req.Context(), mailer, cfg, email)
+		sendVerificationEmail(req.Context(), store, cfg, email)
 		render(req.Context(), w, rendering.CheckYourEmailPage(email))
 	}
 }

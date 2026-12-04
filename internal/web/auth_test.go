@@ -32,6 +32,9 @@ func cleanupAuthTest(t *testing.T, pool *pgxpool.Pool, workspaceID, email string
 	t.Helper()
 	t.Cleanup(func() {
 		ctx := context.Background()
+		if _, err := pool.Exec(ctx, `DELETE FROM outbox_emails WHERE workspace_id = $1 OR recipient = $2`, workspaceID, email); err != nil {
+			t.Errorf("cleanup outbox_emails: %v", err)
+		}
 		// Before workspace_members, and before workspaces: workspace_member_app_roles references
 		// workspaces, so leaving its rows behind makes the final DELETE fail on a foreign key
 		// rather than leaving harmless residue (Fase 3b, migration 008).

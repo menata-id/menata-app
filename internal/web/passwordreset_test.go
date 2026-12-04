@@ -38,7 +38,8 @@ func TestSubmitForgotPassword_existingEmail_sendsEmail(t *testing.T) {
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	rec := httptest.NewRecorder()
 
-	submitForgotPassword(store, mailer, cfg)(rec, req)
+	submitForgotPassword(store, cfg)(rec, req)
+	mailer.flush(t, pool, email)
 
 	if len(mailer.sent) != 1 {
 		t.Fatalf("mailer.sent = %d messages, want 1", len(mailer.sent))
@@ -77,7 +78,8 @@ func TestSubmitForgotPassword_unknownEmail_sameResponseNoEmail(t *testing.T) {
 		req := httptest.NewRequest(http.MethodPost, "/forgot-password", strings.NewReader(url.Values{"email": {email}}.Encode()))
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		rec := httptest.NewRecorder()
-		submitForgotPassword(store, mailer, cfg)(rec, req)
+		submitForgotPassword(store, cfg)(rec, req)
+		mailer.flush(t, pool, email)
 		return rec.Code, rec.Body.String(), len(mailer.sent)
 	}
 

@@ -114,7 +114,7 @@ func TestRunArchiveWorkspace(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/runtime-actions/archive_workspace", nil)
 	req = req.WithContext(data.WithWorkspaceScope(req.Context(), ws.ID))
 	rec := httptest.NewRecorder()
-	actionRouter(runtimeAction(store, nil, cfg, nil))(rec, req)
+	actionRouter(runtimeAction(store, cfg, nil))(rec, req)
 
 	if rec.Code != http.StatusSeeOther {
 		t.Fatalf("archive_workspace status = %d, want 303; body=%s", rec.Code, rec.Body.String())
@@ -164,7 +164,7 @@ func TestSubmitArchiveWorkspace_authenticatedAdminStaysSignedIn(t *testing.T) {
 	req = req.WithContext(data.WithWorkspaceScope(req.Context(), ws.ID))
 	req.AddCookie(sessionCookie)
 	rec := httptest.NewRecorder()
-	actionRouter(runtimeAction(store, nil, cfg, nil))(rec, req)
+	actionRouter(runtimeAction(store, cfg, nil))(rec, req)
 
 	if rec.Code != http.StatusSeeOther {
 		t.Fatalf("archive_workspace status = %d, want 303; body=%s", rec.Code, rec.Body.String())
@@ -266,7 +266,7 @@ func TestRunReloadWorkspace_saysWhenTheProcessHasNoReloadHook(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/runtime-actions/reload_workspace", nil)
 	req = req.WithContext(data.WithWorkspaceScope(req.Context(), ws.ID))
 	rec := httptest.NewRecorder()
-	actionRouter(runtimeAction(store, nil, config.Config{}, nil))(rec, req)
+	actionRouter(runtimeAction(store, config.Config{}, nil))(rec, req)
 	if rec.Code != http.StatusInternalServerError {
 		t.Errorf("reload with no hook = %d, want 500 saying so", rec.Code)
 	}

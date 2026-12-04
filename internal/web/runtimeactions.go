@@ -18,7 +18,6 @@ import (
 	"menata.app/internal/data"
 	"menata.app/internal/domain"
 	"menata.app/internal/installer"
-	"menata.app/internal/mail"
 	"menata.app/internal/registry"
 	"menata.app/internal/rendering"
 )
@@ -27,12 +26,11 @@ import (
 // success it returns where the person goes next ("" means: stay, with the page re-read).
 type actionRunner func(w http.ResponseWriter, req *http.Request, env actionEnv, record string) (next string, ok bool)
 
-// actionEnv is what a runner may use of the process: the store, and the mailer and configuration an invitation needs. The
+// actionEnv is what a runner may use of the process: the store, and the configuration an invitation's link needs. The
 // runner is handed no more than this, so what an action can reach is what is listed here.
 type actionEnv struct {
-	store  *data.Store
-	mailer mail.Mailer
-	cfg    config.Config
+	store *data.Store
+	cfg   config.Config
 	// reload re-reads one Workspace's manifest from disk and swaps its routes (web.Deps.ReloadMetadata); nil in a process
 	// with no hook, which an action that needs it reports rather than ignores.
 	reload func(slug string) error
@@ -86,8 +84,8 @@ var runtimeActionRunners = map[string]actionRunner{
 // The route holds no logic of any operation: it looks the name up in the closed set, checks that a record is named
 // exactly when the action is about one, and hands over. What an action may do is what its runner does, and nothing a page
 // said.
-func runtimeAction(store *data.Store, mailer mail.Mailer, cfg config.Config, reload func(slug string) error) http.HandlerFunc {
-	env := actionEnv{store: store, mailer: mailer, cfg: cfg, reload: reload}
+func runtimeAction(store *data.Store, cfg config.Config, reload func(slug string) error) http.HandlerFunc {
+	env := actionEnv{store: store, cfg: cfg, reload: reload}
 	return func(w http.ResponseWriter, req *http.Request) {
 		id := chi.URLParam(req, "action")
 		a, known := registry.RuntimeActions[id]
@@ -216,7 +214,7 @@ func runInviteMember(w http.ResponseWriter, req *http.Request, env actionEnv, _ 
 		serverError(w, err)
 		return "", false
 	}
-	sendInviteEmail(ctx, env.mailer, env.cfg, email, workspaceID)
+	sendInviteEmail(ctx, env.store, env.cfg, email, workspaceID)
 	return "", true
 }
 
