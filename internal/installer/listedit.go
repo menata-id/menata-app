@@ -55,93 +55,12 @@ type SortKey struct {
 // still loads, and puts the file back when it does not. It reports whether anything changed; asking for the state the list is
 // already in writes nothing. Only the Workspace's own copies are edited: a Dataset in a file shared by every Workspace is refused.
 func EditList(workspaceManifestPath string, e ListEdit) (changed bool, err error) {
-	if e.Where == nil && e.Limit == nil && e.Sort == nil && e.Columns == nil {
-		return false, Rejected(errors.New("the edit names nothing to change"))
+	if err := validateListEdit(e); err != nil {
+		return false, err
 	}
-	if e.Limit != nil && *e.Limit < 1 {
-		return false, Rejected(errors.New("a list reads at least one record"))
-	}
-	if e.Sort != nil && len(e.Sort) == 0 {
-		return false, Rejected(errors.New("an order needs at least one key"))
-	}
-	for _, k := range e.Sort {
-		if k.Field == "" || (k.Direction != "" && k.Direction != "asc" && k.Direction != "desc") {
-			return false, Rejected(errors.New("an order key needs a Field and asc or desc"))
-		}
-	}
-	if e.Columns != nil {
-		seen := map[int]bool{}
-		for _, c := range e.Columns {
-			if c < 0 || seen[c] {
-				return false, Rejected(errors.New("the columns to keep must be distinct positions"))
-			}
-			seen[c] = true
-		}
-		if len(e.Columns) == 0 {
-			return false, Rejected(errors.New("a list needs at least one column"))
-		}
-	}
-	var wh WhereEdit
-	if e.Where != nil {
-		wh = *e.Where
-	}
-	for _, c := range append(append([]Condition{}, wh.All...), wh.Any...) {
-		if c.Field == "" || c.Op == "" {
-			return false, Rejected(errors.New("a condition needs a Field and an operator"))
-		}
-	}
-	files := map[string][]byte{}
-	checks := map[string]func(string, []byte) error{}
-	if e.Where != nil || e.Limit != nil || e.Sort != nil {
-		path, check, err := datasetFile(workspaceManifestPath, e.Dataset)
-		if err != nil {
-			return false, err
-		}
-		src, err := os.ReadFile(path)
-		if err != nil {
-			return false, err
-		}
-		steps := []func([]byte) ([]byte, error){}
-		if e.Where != nil {
-			steps = append(steps, func(b []byte) ([]byte, error) { return editWhere(b, e.Dataset, *e.Where) })
-		}
-		if e.Limit != nil {
-			steps = append(steps, func(b []byte) ([]byte, error) { return editLimit(b, e.Dataset, *e.Limit) })
-		}
-		if e.Sort != nil {
-			steps = append(steps, func(b []byte) ([]byte, error) { return editSort(b, e.Dataset, e.Sort) })
-		}
-		next := src
-		for _, step := range steps {
-			out, err := step(next)
-			if err != nil {
-				return false, Rejected(fmt.Errorf("%s: %w", filepath.Base(path), err))
-			}
-			if out != nil {
-				next = out
-			}
-		}
-		if string(next) != string(src) {
-			files[path], checks[path] = next, check
-		}
-	}
-	if e.Columns != nil {
-		path, err := tableFile(workspaceManifestPath, e.Dataset)
-		if err != nil {
-			return false, err
-		}
-		src, err := os.ReadFile(path)
-		if err != nil {
-			return false, err
-		}
-		out, err := editColumns(src, e.Dataset, e.Columns)
-		if err != nil {
-			return false, Rejected(fmt.Errorf("%s: %w", filepath.Base(path), err))
-		}
-		if out != nil {
-			files[path] = out
-			checks[path] = func(p string, b []byte) error { return WriteFileStrict[FullApplicationCheckDoc](p, b) }
-		}
+	files, checks, err := listEditFiles(workspaceManifestPath, e)
+	if err != nil {
+		return false, err
 	}
 	if len(files) == 0 {
 		return false, nil
@@ -163,6 +82,104 @@ func EditList(workspaceManifestPath string, e ListEdit) (changed bool, err error
 		return false, Rejected(fmt.Errorf("the change was written but the Workspace does not load, so it has been put back: %w", err))
 	}
 	return true, nil
+}
+
+// validateListEdit refuses an edit that asks for something no list can be, before any file is read.
+func validateListEdit(e ListEdit) error {
+	if e.Where == nil && e.Limit == nil && e.Sort == nil && e.Columns == nil {
+		return Rejected(errors.New("the edit names nothing to change"))
+	}
+	if e.Limit != nil && *e.Limit < 1 {
+		return Rejected(errors.New("a list reads at least one record"))
+	}
+	if e.Sort != nil && len(e.Sort) == 0 {
+		return Rejected(errors.New("an order needs at least one key"))
+	}
+	for _, k := range e.Sort {
+		if k.Field == "" || (k.Direction != "" && k.Direction != "asc" && k.Direction != "desc") {
+			return Rejected(errors.New("an order key needs a Field and asc or desc"))
+		}
+	}
+	if e.Columns != nil {
+		seen := map[int]bool{}
+		for _, c := range e.Columns {
+			if c < 0 || seen[c] {
+				return Rejected(errors.New("the columns to keep must be distinct positions"))
+			}
+			seen[c] = true
+		}
+		if len(e.Columns) == 0 {
+			return Rejected(errors.New("a list needs at least one column"))
+		}
+	}
+	var wh WhereEdit
+	if e.Where != nil {
+		wh = *e.Where
+	}
+	for _, c := range append(append([]Condition{}, wh.All...), wh.Any...) {
+		if c.Field == "" || c.Op == "" {
+			return Rejected(errors.New("a condition needs a Field and an operator"))
+		}
+	}
+	return nil
+}
+
+// listEditFiles is what e would write, file by file, and how each file is checked: nothing is written. An empty answer is an edit that changes nothing.
+func listEditFiles(workspaceManifestPath string, e ListEdit) (map[string][]byte, map[string]func(string, []byte) error, error) {
+	files := map[string][]byte{}
+	checks := map[string]func(string, []byte) error{}
+	if e.Where != nil || e.Limit != nil || e.Sort != nil {
+		path, check, err := datasetFile(workspaceManifestPath, e.Dataset)
+		if err != nil {
+			return nil, nil, err
+		}
+		src, err := os.ReadFile(path)
+		if err != nil {
+			return nil, nil, err
+		}
+		steps := []func([]byte) ([]byte, error){}
+		if e.Where != nil {
+			steps = append(steps, func(b []byte) ([]byte, error) { return editWhere(b, e.Dataset, *e.Where) })
+		}
+		if e.Limit != nil {
+			steps = append(steps, func(b []byte) ([]byte, error) { return editLimit(b, e.Dataset, *e.Limit) })
+		}
+		if e.Sort != nil {
+			steps = append(steps, func(b []byte) ([]byte, error) { return editSort(b, e.Dataset, e.Sort) })
+		}
+		next := src
+		for _, step := range steps {
+			out, err := step(next)
+			if err != nil {
+				return nil, nil, Rejected(fmt.Errorf("%s: %w", filepath.Base(path), err))
+			}
+			if out != nil {
+				next = out
+			}
+		}
+		if string(next) != string(src) {
+			files[path], checks[path] = next, check
+		}
+	}
+	if e.Columns != nil {
+		path, err := tableFile(workspaceManifestPath, e.Dataset)
+		if err != nil {
+			return nil, nil, err
+		}
+		src, err := os.ReadFile(path)
+		if err != nil {
+			return nil, nil, err
+		}
+		out, err := editColumns(src, e.Dataset, e.Columns)
+		if err != nil {
+			return nil, nil, Rejected(fmt.Errorf("%s: %w", filepath.Base(path), err))
+		}
+		if out != nil {
+			files[path] = out
+			checks[path] = func(p string, b []byte) error { return WriteFileStrict[FullApplicationCheckDoc](p, b) }
+		}
+	}
+	return files, checks, nil
 }
 
 // datasetFile finds the one file of this Workspace that declares the Dataset. The Workspace's own copies live under a directory
