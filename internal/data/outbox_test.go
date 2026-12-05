@@ -174,14 +174,14 @@ func TestTheServersStoreSkipsReservedDomains(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if _, err := store.EnqueueEmail(ctx, "real@gmail.com", "s", "b", ""); err != nil {
+	if _, err := store.EnqueueEmail(ctx, "real@mail.example.com", "s", "b", ""); err != nil {
 		t.Fatal(err)
 	}
 	server := NewStore(pool)
 	server.SkipReservedRecipients()
 	got := ownClaims(mustClaim(t, server, 100))
-	if len(got) != 1 || got[0].Recipient != "real@gmail.com" {
-		t.Fatalf("the server's store claimed %+v, want only real@gmail.com", got)
+	if len(got) != 1 || got[0].Recipient != "real@mail.example.com" {
+		t.Fatalf("the server's store claimed %+v, want only real@mail.example.com", got)
 	}
 	if rest := ownClaims(mustClaim(t, store, 100)); len(rest) != 4 {
 		t.Fatalf("a test's store claimed %d of the reserved rows, want 4", len(rest))

@@ -37,7 +37,7 @@ func TestChooseWorkspacePage_archivedSectionOnlyForAdmin(t *testing.T) {
 		{ID: "ws_old", Name: "Old Co", Role: "admin", Archived: true, ArchivedAt: "12 Jul 2026"},
 	}
 	var buf bytes.Buffer
-	if err := ChooseWorkspacePage(adminChoices, "", "/switch-workspace", "/home", "Back to Menata", false, "silvia@menata.id").Render(context.Background(), &buf); err != nil {
+	if err := ChooseWorkspacePage(adminChoices, "", "/switch-workspace", "/home", "Back to Menata", false, "silvia@example.com").Render(context.Background(), &buf); err != nil {
 		t.Fatalf("Render() error = %v", err)
 	}
 	html := buf.String()
@@ -56,7 +56,7 @@ func TestChooseWorkspacePage_archivedSectionOnlyForAdmin(t *testing.T) {
 		{ID: "ws_old", Name: "Old Co", Role: "member", Archived: true, ArchivedAt: "12 Jul 2026"},
 	}
 	buf.Reset()
-	if err := ChooseWorkspacePage(memberChoices, "", "/switch-workspace", "/home", "Back to Menata", false, "silvia@menata.id").Render(context.Background(), &buf); err != nil {
+	if err := ChooseWorkspacePage(memberChoices, "", "/switch-workspace", "/home", "Back to Menata", false, "silvia@example.com").Render(context.Background(), &buf); err != nil {
 		t.Fatalf("Render() error = %v", err)
 	}
 	memberHTML := buf.String()
@@ -77,15 +77,15 @@ func TestChooseWorkspacePage_chooseWorkspaceMockupGaps(t *testing.T) {
 		{ID: "ws_old", Name: "Old Co", Role: "admin", Archived: true, ArchivedAt: "12 Jul 2026"},
 	}
 	var buf bytes.Buffer
-	if err := ChooseWorkspacePage(choices, "", "/switch-workspace", "/home", "Back to Menata", false, "silvia@menata.id").Render(context.Background(), &buf); err != nil {
+	if err := ChooseWorkspacePage(choices, "", "/switch-workspace", "/home", "Back to Menata", false, "silvia@example.com").Render(context.Background(), &buf); err != nil {
 		t.Fatalf("Render() error = %v", err)
 	}
 	html := buf.String()
 	for _, want := range []string{
-		"dokter-kecil · 24 members",     // 2a: slug + member count line
-		"Admin",                         // 2b: capitalized role badge, not lower-case "admin"
-		"Signed in as silvia@menata.id", // 2c: footer identity line
-		"M9 6l6 6-6 6",                  // 2d: archived-section chevron-right icon's own path data
+		"dokter-kecil · 24 members",       // 2a: slug + member count line
+		"Admin",                           // 2b: capitalized role badge, not lower-case "admin"
+		"Signed in as silvia@example.com", // 2c: footer identity line
+		"M9 6l6 6-6 6",                    // 2d: archived-section chevron-right icon's own path data
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("rendered page missing %q; html=%s", want, html)

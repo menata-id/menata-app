@@ -390,7 +390,5 @@ it). **Re-measure every number you inherit** — that is the protocol, not distr
 
 Other sessions may use this checkout concurrently: check `git status`/`git log` before a long refactor.
 
-The dev server is the systemd unit `menata-app.service` (`bin/server`, port 4000, log
-`/var/log/menata-app/app.log`). After `make build`, `systemctl restart menata-app` — never `kill`/`nohup` it by
-hand. Check `systemctl status menata-app` first. Every app on this host runs under its own unit behind
-`caddy.service`.
+How the dev server runs on a given host is written in `CLAUDE.local.md` (git-ignored). Read it before restarting
+anything.

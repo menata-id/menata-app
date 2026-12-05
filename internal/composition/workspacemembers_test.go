@@ -8,7 +8,7 @@ import (
 
 func TestFilterMembers(t *testing.T) {
 	members := []data.Membership{
-		{UserRecordID: "u1", Email: "silvia@menata.id"},
+		{UserRecordID: "u1", Email: "silvia@example.com"},
 		{UserRecordID: "u2", Email: "rina.nur@gmail.com"},
 		{UserRecordID: "u3", Email: "maya.puspita@yahoo.com"},
 	}
@@ -55,7 +55,7 @@ func TestFilterMembers(t *testing.T) {
 
 func TestFilterPendingInvites(t *testing.T) {
 	pending := []data.PendingInvite{
-		{Email: "budi.santoso@menata.id"},
+		{Email: "budi.santoso@example.com"},
 		{Email: "siti.wulandari@gmail.com"},
 	}
 
@@ -63,8 +63,8 @@ func TestFilterPendingInvites(t *testing.T) {
 		t.Errorf("empty query = %v, want both invites unchanged", got)
 	}
 	got := FilterPendingInvites(pending, "budi")
-	if len(got) != 1 || got[0].Email != "budi.santoso@menata.id" {
-		t.Errorf("FilterPendingInvites(..., \"budi\") = %+v, want just budi.santoso@menata.id", got)
+	if len(got) != 1 || got[0].Email != "budi.santoso@example.com" {
+		t.Errorf("FilterPendingInvites(..., \"budi\") = %+v, want just budi.santoso@example.com", got)
 	}
 	if got := FilterPendingInvites(pending, "nobody"); len(got) != 0 {
 		t.Errorf("no-match query = %v, want an empty slice", got)
