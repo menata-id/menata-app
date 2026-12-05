@@ -4,9 +4,11 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
+	"menata.app/internal/domain"
 	"menata.app/internal/metadata"
 )
 
@@ -283,6 +285,120 @@ func TestEditListRefusesAnImpossibleLimitOrOrder(t *testing.T) {
 		"bad direction": {Dataset: "ds_other", Sort: []SortKey{{Field: "fld_t", Direction: "sideways"}}},
 	} {
 		if changed, err := EditList(manifest, e); err == nil || changed {
+			t.Errorf("%s: changed=%v err=%v, want a refusal", name, changed, err)
+		}
+	}
+	if after, _ := os.ReadFile(file); string(after) != string(before) {
+		t.Error("a refused edit changed the file")
+	}
+}
+
+const tableApp = `# The Notes application. A comment the edit must not lose.
+id: app_notes
+name: Notes
+machines: [mch_note]
+navigation:
+  - id: nav_notes
+    label: Notes
+    title: Notes
+    route: /pages/nav_notes
+    page:
+      layout: stack
+      gap: default
+      children:
+        - component: Table
+          label: Notes
+          empty: Nothing yet.
+          framed: true
+          columns:
+            - { header: Title, field: fld_t, href: record, total: count, total_label: notes }
+            # between the first and the second column
+            - { header: Due, field: fld_due, align: end }
+            - header: Status
+              field: fld_s
+          binding: { dataset: ds_open_notes, rows: records }
+`
+
+func tableFixture(t *testing.T) (manifest, appFile string) {
+	t.Helper()
+	manifest, _ = editFixture(t)
+	appFile = filepath.Join(filepath.Dir(manifest), "acme", "applications", "notes.yaml")
+	if err := os.WriteFile(appFile, []byte(tableApp), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := metadata.LoadApplication(manifest); err != nil {
+		t.Fatalf("the Table fixture does not load: %v", err)
+	}
+	return manifest, appFile
+}
+
+func headersAfterLoad(t *testing.T, manifest string) []string {
+	t.Helper()
+	loaded, err := metadata.LoadApplication(manifest)
+	if err != nil {
+		t.Fatalf("does not load: %v", err)
+	}
+	var out []string
+	var walk func(n *domain.PageNode)
+	walk = func(n *domain.PageNode) {
+		if n.Type == string(domain.ComponentTable) {
+			for _, c := range n.Columns {
+				out = append(out, c.Header)
+			}
+		}
+		for i := range n.Children {
+			walk(&n.Children[i])
+		}
+	}
+	for _, a := range loaded.Workspace.Applications {
+		for i := range a.Navigation {
+			if a.Navigation[i].Page != nil {
+				walk(a.Navigation[i].Page)
+			}
+		}
+	}
+	return out
+}
+
+// Columns are reordered and dropped by moving their text: a column keeps its alignment, total and block layout, the comment between columns stays where it was,
+// and a second call asking for the same order writes nothing.
+func TestEditListMovesAndDropsColumnsAsWritten(t *testing.T) {
+	manifest, file := tableFixture(t)
+	changed, err := EditList(manifest, ListEdit{Dataset: "ds_open_notes", Columns: []int{2, 0}})
+	if err != nil || !changed {
+		t.Fatalf("changed=%v err=%v", changed, err)
+	}
+	if got := headersAfterLoad(t, manifest); !reflect.DeepEqual(got, []string{"Status", "Title"}) {
+		t.Fatalf("the columns after the edit are %v, want [Status Title]", got)
+	}
+	b, _ := os.ReadFile(file)
+	text := string(b)
+	// The comment sat between the first and the second column; it is still between the two columns now at the front and the back.
+	const moved = "              field: fld_s\n            # between the first and the second column\n            - { header: Title,"
+	if !strings.Contains(text, moved) {
+		t.Errorf("the comment between the columns did not stay between them:\n%s", text)
+	}
+	for _, want := range []string{"total: count, total_label: notes", "- header: Status\n              field: fld_s\n", "# The Notes application. A comment the edit must not lose."} {
+		if !strings.Contains(text, want) {
+			t.Errorf("the edit lost %q:\n%s", want, text)
+		}
+	}
+	// Two columns remain, so keeping both in their present order is the state it is already in.
+	again, err := EditList(manifest, ListEdit{Dataset: "ds_open_notes", Columns: []int{0, 1}})
+	if err != nil || again {
+		t.Fatalf("asking for the present order: changed=%v err=%v, want no change", again, err)
+	}
+	if after, _ := os.ReadFile(file); string(after) != text {
+		t.Error("an edit that changes nothing rewrote the file")
+	}
+}
+
+// A position the Table does not have, a repeated one and an empty list are refused and leave the file as it was.
+func TestEditListRefusesColumnsThatCannotBe(t *testing.T) {
+	manifest, file := tableFixture(t)
+	before, _ := os.ReadFile(file)
+	for name, cols := range map[string][]int{"past the end": {0, 5}, "repeated": {1, 1}, "negative": {-1}, "none": {}} {
+		if changed, err := EditList(manifest, ListEdit{Dataset: "ds_open_notes", Columns: cols}); err == nil || changed {
 			t.Errorf("%s: changed=%v err=%v, want a refusal", name, changed, err)
 		}
 	}

@@ -4,6 +4,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 
@@ -200,4 +201,155 @@ func otherKeys(t *testing.T, src []byte, id string, drop ...string) string {
 	}
 	b, _ := yaml.Marshal(m)
 	return string(b)
+}
+
+// TestAColumnEditTouchesOnlyTheColumns runs a reversal and a removal of the last column on every sample Table bound to a list: the lines outside the columns' own are
+// byte-identical, the same column lines remain (a reversal loses and gains none), no comment goes, and the Workspace loads (EditList verifies). A Table whose Dataset another
+// Table also draws is refused as unclear, which is allowed; any other refusal is a regression.
+func TestAColumnEditTouchesOnlyTheColumns(t *testing.T) {
+	root := t.TempDir()
+	samples := filepath.Join("..", "..", "metadata", "samples")
+	shared, _ := filepath.Glob(filepath.Join("..", "..", "metadata", "*.yaml"))
+	for _, p := range shared {
+		b, _ := os.ReadFile(p)
+		if err := os.WriteFile(filepath.Join(root, filepath.Base(p)), b, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	dst := filepath.Join(root, "workspaces")
+	if err := filepath.WalkDir(samples, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(samples, p)
+		if d.IsDir() {
+			return os.MkdirAll(filepath.Join(dst, rel), 0o755)
+		}
+		if !strings.HasSuffix(p, ".yaml") {
+			return nil
+		}
+		b, _ := os.ReadFile(p)
+		return os.WriteFile(filepath.Join(dst, rel), b, 0o644)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	manifests, _ := filepath.Glob(filepath.Join(dst, "sample-*.yaml"))
+	reversed, dropped, unclear := 0, 0, 0
+	for _, manifest := range manifests {
+		var doc struct {
+			Applications []string `yaml:"applications"`
+		}
+		raw, _ := os.ReadFile(manifest)
+		if err := yaml.Unmarshal(raw, &doc); err != nil {
+			t.Fatal(err)
+		}
+		own := strings.TrimSuffix(filepath.Base(manifest), ".yaml") + "/"
+		for _, rel := range doc.Applications {
+			if !strings.HasPrefix(rel, own) {
+				continue
+			}
+			file := filepath.Join(filepath.Dir(manifest), rel)
+			orig, _ := os.ReadFile(file)
+			var n yaml.Node
+			if yaml.Unmarshal(orig, &n) != nil {
+				continue
+			}
+			lines := strings.Split(string(orig), "\n")
+			var tables []*yaml.Node
+			var find func(*yaml.Node)
+			find = func(x *yaml.Node) {
+				if x.Kind == yaml.MappingNode {
+					if _, c := yamlGet(x, "component"); c != nil && c.Value == "Table" {
+						if _, b := yamlGet(x, "binding"); b != nil {
+							if _, r := yamlGet(b, "rows"); r != nil && r.Value == "records" {
+								tables = append(tables, x)
+							}
+						}
+					}
+				}
+				for _, c := range x.Content {
+					find(c)
+				}
+			}
+			find(&n)
+			for _, tb := range tables {
+				_, b := yamlGet(tb, "binding")
+				_, ds := yamlGet(b, "dataset")
+				_, cols := yamlGet(tb, "columns")
+				if ds == nil || cols == nil || cols.Kind != yaml.SequenceNode || len(cols.Content) < 2 {
+					continue
+				}
+				count := len(cols.Content)
+				first, last := cols.Content[0].Line, yamlLastLine(cols.Content[count-1], lines)
+				for name, keep := range map[string][]int{"reverse": reverse(count), "drop last": ascending(count - 1)} {
+					changed, err := EditList(manifest, ListEdit{Dataset: ds.Value, Columns: keep})
+					after, _ := os.ReadFile(file)
+					if err != nil {
+						if strings.Contains(err.Error(), "Tables draw") {
+							unclear++
+						} else {
+							t.Errorf("%s %s (%s): refused: %v", rel, ds.Value, name, err)
+						}
+						if string(after) != string(orig) {
+							t.Errorf("%s %s (%s): refused but the file changed", rel, ds.Value, name)
+						}
+						continue
+					}
+					if !changed {
+						t.Errorf("%s %s (%s): reported no change", rel, ds.Value, name)
+					}
+					al := strings.Split(string(after), "\n")
+					for i := 0; i < first-1; i++ {
+						if lines[i] != al[i] {
+							t.Errorf("%s %s (%s): line %d before the columns changed", rel, ds.Value, name, i+1)
+							break
+						}
+					}
+					for i := 1; i <= len(lines)-last; i++ {
+						if lines[len(lines)-i] != al[len(al)-i] {
+							t.Errorf("%s %s (%s): a line after the columns changed", rel, ds.Value, name)
+							break
+						}
+					}
+					if name == "reverse" {
+						a, c := append([]string{}, lines[first-1:last]...), append([]string{}, al[first-1:first-1+(last-first+1)]...)
+						sort.Strings(a)
+						sort.Strings(c)
+						if strings.Join(a, "\n") != strings.Join(c, "\n") {
+							t.Errorf("%s %s: a reversal lost or gained a column line", rel, ds.Value)
+						}
+						reversed++
+					} else {
+						dropped++
+					}
+					if cc, d := commentCount(string(orig)), commentCount(string(after)); name == "reverse" && cc != d {
+						t.Errorf("%s %s: comments %d -> %d", rel, ds.Value, cc, d)
+					}
+					if err := os.WriteFile(file, orig, 0o644); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+		}
+	}
+	if reversed < 5 || dropped < 5 {
+		t.Fatalf("only %d reversals and %d removals ran; the gate is not looking at the samples", reversed, dropped)
+	}
+	t.Logf("%d reversals and %d removals held to the contract, %d refused as unclear", reversed, dropped, unclear)
+}
+
+func reverse(n int) []int {
+	out := make([]int, n)
+	for i := range out {
+		out[i] = n - 1 - i
+	}
+	return out
+}
+
+func ascending(n int) []int {
+	out := make([]int, n)
+	for i := range out {
+		out[i] = i
+	}
+	return out
 }

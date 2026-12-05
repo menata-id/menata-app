@@ -39,6 +39,10 @@ type ListEdit struct {
 	Limit *int
 	// Sort replaces the order of the list (nil leaves it alone); at least one key.
 	Sort []SortKey
+	// Columns says which of the Table's columns stay and in what order: the positions (0-based, as the list shows them now) in their new order, so
+	// {2, 0} keeps the third column first and the first second and drops every other (nil leaves the columns alone). A column keeps everything it was
+	// written with -- its header, alignment, total, cell template -- because its text moves as it is.
+	Columns []int
 }
 
 // SortKey is one key of a list's order. Direction is "asc" or "desc"; empty leaves the loader's default.
@@ -51,7 +55,7 @@ type SortKey struct {
 // still loads, and puts the file back when it does not. It reports whether anything changed; asking for the state the list is
 // already in writes nothing. Only the Workspace's own copies are edited: a Dataset in a file shared by every Workspace is refused.
 func EditList(workspaceManifestPath string, e ListEdit) (changed bool, err error) {
-	if e.Where == nil && e.Limit == nil && e.Sort == nil {
+	if e.Where == nil && e.Limit == nil && e.Sort == nil && e.Columns == nil {
 		return false, Rejected(errors.New("the edit names nothing to change"))
 	}
 	if e.Limit != nil && *e.Limit < 1 {
@@ -65,6 +69,18 @@ func EditList(workspaceManifestPath string, e ListEdit) (changed bool, err error
 			return false, Rejected(errors.New("an order key needs a Field and asc or desc"))
 		}
 	}
+	if e.Columns != nil {
+		seen := map[int]bool{}
+		for _, c := range e.Columns {
+			if c < 0 || seen[c] {
+				return false, Rejected(errors.New("the columns to keep must be distinct positions"))
+			}
+			seen[c] = true
+		}
+		if len(e.Columns) == 0 {
+			return false, Rejected(errors.New("a list needs at least one column"))
+		}
+	}
 	var wh WhereEdit
 	if e.Where != nil {
 		wh = *e.Where
@@ -74,44 +90,73 @@ func EditList(workspaceManifestPath string, e ListEdit) (changed bool, err error
 			return false, Rejected(errors.New("a condition needs a Field and an operator"))
 		}
 	}
-	path, check, err := datasetFile(workspaceManifestPath, e.Dataset)
-	if err != nil {
-		return false, err
+	files := map[string][]byte{}
+	checks := map[string]func(string, []byte) error{}
+	if e.Where != nil || e.Limit != nil || e.Sort != nil {
+		path, check, err := datasetFile(workspaceManifestPath, e.Dataset)
+		if err != nil {
+			return false, err
+		}
+		src, err := os.ReadFile(path)
+		if err != nil {
+			return false, err
+		}
+		steps := []func([]byte) ([]byte, error){}
+		if e.Where != nil {
+			steps = append(steps, func(b []byte) ([]byte, error) { return editWhere(b, e.Dataset, *e.Where) })
+		}
+		if e.Limit != nil {
+			steps = append(steps, func(b []byte) ([]byte, error) { return editLimit(b, e.Dataset, *e.Limit) })
+		}
+		if e.Sort != nil {
+			steps = append(steps, func(b []byte) ([]byte, error) { return editSort(b, e.Dataset, e.Sort) })
+		}
+		next := src
+		for _, step := range steps {
+			out, err := step(next)
+			if err != nil {
+				return false, Rejected(fmt.Errorf("%s: %w", filepath.Base(path), err))
+			}
+			if out != nil {
+				next = out
+			}
+		}
+		if string(next) != string(src) {
+			files[path], checks[path] = next, check
+		}
 	}
-	src, err := os.ReadFile(path)
-	if err != nil {
-		return false, err
-	}
-	next := src
-	steps := []func([]byte) ([]byte, error){}
-	if e.Where != nil {
-		steps = append(steps, func(b []byte) ([]byte, error) { return editWhere(b, e.Dataset, *e.Where) })
-	}
-	if e.Limit != nil {
-		steps = append(steps, func(b []byte) ([]byte, error) { return editLimit(b, e.Dataset, *e.Limit) })
-	}
-	if e.Sort != nil {
-		steps = append(steps, func(b []byte) ([]byte, error) { return editSort(b, e.Dataset, e.Sort) })
-	}
-	for _, step := range steps {
-		out, err := step(next)
+	if e.Columns != nil {
+		path, err := tableFile(workspaceManifestPath, e.Dataset)
+		if err != nil {
+			return false, err
+		}
+		src, err := os.ReadFile(path)
+		if err != nil {
+			return false, err
+		}
+		out, err := editColumns(src, e.Dataset, e.Columns)
 		if err != nil {
 			return false, Rejected(fmt.Errorf("%s: %w", filepath.Base(path), err))
 		}
 		if out != nil {
-			next = out
+			files[path] = out
+			checks[path] = func(p string, b []byte) error { return WriteFileStrict[FullApplicationCheckDoc](p, b) }
 		}
 	}
-	if string(next) == string(src) {
+	if len(files) == 0 {
 		return false, nil
 	}
 	written := NewWriteSet()
-	if err := written.Note(path); err != nil {
-		return false, err
+	for path := range files {
+		if err := written.Note(path); err != nil {
+			return false, err
+		}
 	}
-	if err := check(path, next); err != nil {
-		written.Rollback()
-		return false, err
+	for path, next := range files {
+		if err := checks[path](path, next); err != nil {
+			written.Rollback()
+			return false, err
+		}
 	}
 	if _, err := metadata.LoadApplication(workspaceManifestPath); err != nil {
 		written.Rollback()
@@ -693,4 +738,138 @@ func setFlowEntry(lines []string, at int, key string, exists bool, text string) 
 	}
 	lines[at-1] = line[:start] + text + gap + line[i:]
 	return joinLines(lines), nil
+}
+
+// tableNodes lists the Table nodes of src bound to dataset as the rows of a list (`binding: {dataset: X, rows: records}`).
+func tableNodes(root *yaml.Node, dataset string) []*yaml.Node {
+	var out []*yaml.Node
+	var walk func(*yaml.Node)
+	walk = func(n *yaml.Node) {
+		if n.Kind == yaml.MappingNode {
+			if _, c := yamlGet(n, "component"); c != nil && c.Value == "Table" {
+				if _, b := yamlGet(n, "binding"); b != nil {
+					_, d := yamlGet(b, "dataset")
+					_, r := yamlGet(b, "rows")
+					if d != nil && d.Value == dataset && (r == nil || r.Value == "records") {
+						out = append(out, n)
+					}
+				}
+			}
+		}
+		for _, c := range n.Content {
+			walk(c)
+		}
+	}
+	walk(root)
+	return out
+}
+
+// tableFile is the one Application file of this Workspace that draws the list's Table.
+func tableFile(manifestPath, dataset string) (string, error) {
+	raw, err := os.ReadFile(manifestPath)
+	if err != nil {
+		return "", err
+	}
+	var doc struct {
+		Applications []string `yaml:"applications"`
+	}
+	if err := yaml.Unmarshal(raw, &doc); err != nil {
+		return "", err
+	}
+	dir := filepath.Dir(manifestPath)
+	own := strings.TrimSuffix(filepath.Base(manifestPath), ".yaml") + "/"
+	var hits []string
+	tables := 0
+	for _, rel := range doc.Applications {
+		b, err := os.ReadFile(filepath.Join(dir, rel))
+		if err != nil {
+			return "", err
+		}
+		var root yaml.Node
+		if yaml.Unmarshal(b, &root) != nil {
+			continue
+		}
+		if n := len(tableNodes(&root, dataset)); n > 0 {
+			tables += n
+			if strings.HasPrefix(filepath.ToSlash(rel), own) {
+				hits = append(hits, filepath.Join(dir, rel))
+			}
+		}
+	}
+	switch {
+	case tables == 0:
+		return "", Rejected(fmt.Errorf("no Table of this Workspace draws %s", dataset))
+	case tables > 1:
+		return "", Rejected(fmt.Errorf("%d Tables draw %s, so which one to change is not clear; use the code view", tables, dataset))
+	case len(hits) != 1:
+		return "", Rejected(fmt.Errorf("the Table that draws %s is in a file every Workspace shares", dataset))
+	}
+	return hits[0], nil
+}
+
+// editColumns keeps the Table's columns at keep, in that order, moving each column's text as written; nil when that is already how they are.
+func editColumns(src []byte, dataset string, keep []int) ([]byte, error) {
+	var root yaml.Node
+	if err := yaml.Unmarshal(src, &root); err != nil {
+		return nil, err
+	}
+	if bytesHaveCR(src) {
+		return nil, errors.New("the file uses CRLF line ends, which this edit does not handle yet; use the code view")
+	}
+	tables := tableNodes(&root, dataset)
+	if len(tables) != 1 {
+		return nil, fmt.Errorf("no single Table of %s in this file", dataset)
+	}
+	_, cols := yamlGet(tables[0], "columns")
+	if cols == nil || cols.Kind != yaml.SequenceNode || cols.Style&yaml.FlowStyle != 0 {
+		return nil, errors.New("the columns are not a block list this edit can move")
+	}
+	n := len(cols.Content)
+	identity := len(keep) == n
+	for i, k := range keep {
+		if k >= n {
+			return nil, fmt.Errorf("the Table has %d columns; there is no column %d", n, k+1)
+		}
+		if k != i {
+			identity = false
+		}
+	}
+	if identity {
+		return nil, nil
+	}
+	lines := strings.Split(string(src), "\n")
+	type span struct{ a, b int }
+	spans := make([]span, n)
+	for i, it := range cols.Content {
+		a, b := it.Line, yamlLastLine(it, lines)
+		if i+1 < n && b >= cols.Content[i+1].Line {
+			return nil, errors.New("two columns share a line; use the code view")
+		}
+		spans[i] = span{a, b}
+	}
+	// Each item's own lines, and the lines between items (comments, blanks), which stay where they are.
+	var item [][]string
+	for _, sp := range spans {
+		item = append(item, append([]string{}, lines[sp.a-1:sp.b]...))
+	}
+	var gaps [][]string
+	for i := 0; i+1 < n; i++ {
+		gaps = append(gaps, append([]string{}, lines[spans[i].b:spans[i+1].a-1]...))
+	}
+	if len(keep) != n {
+		for _, g := range gaps[len(keep)-1:] {
+			if hasCommentLine(g, 1, len(g)) {
+				return nil, errors.New("a comment sits between columns that would be removed; use the code view")
+			}
+		}
+	}
+	var out []string
+	for j, k := range keep {
+		out = append(out, item[k]...)
+		if j+1 < len(keep) {
+			out = append(out, gaps[j]...)
+		}
+	}
+	first, last := spans[0].a, spans[n-1].b
+	return joinLines(append(append(append([]string{}, lines[:first-1]...), out...), lines[last:]...)), nil
 }
