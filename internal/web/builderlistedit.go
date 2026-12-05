@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -18,27 +19,83 @@ import (
 
 // tableListOf is the Machine and Dataset of the first Table a page draws, "" when it draws none or its Dataset is on no Machine of machines. It is how the builder
 // finds the list a screen shows when the assistant's pattern cannot read it (aiassist.ListOf says nil): the text-edit pattern needs the Dataset, not the model.
-func tableListOf(n *domain.PageNode, machines map[string]*domain.Machine) (machineID, dataset string) {
+func tableListOf(n *domain.PageNode, machines map[string]*domain.Machine) (machineID, dataset string, table *domain.PageNode) {
 	if n.Kind == "component" && n.Type == string(domain.ComponentTable) && n.Binding != nil && n.Binding.Dataset != "" {
 		for id, m := range machines {
 			for _, d := range m.Datasets {
 				if d.ID == n.Binding.Dataset {
-					return id, d.ID
+					return id, d.ID, n
 				}
 			}
 		}
 	}
 	for i := range n.Children {
-		if machineID, dataset = tableListOf(&n.Children[i], machines); dataset != "" {
-			return machineID, dataset
+		if machineID, dataset, table = tableListOf(&n.Children[i], machines); dataset != "" {
+			return machineID, dataset, table
 		}
 	}
-	return "", ""
+	return "", "", nil
+}
+
+// columnLabels names the columns of a Table the way the form lists them, one a line: the column's header, else its Field's name, else "Column N"; a name that comes twice
+// gets its place after it ("Title (2)"). The form is drawn and read with the same names, so a line always points at one column.
+func columnLabels(table *domain.PageNode, machine *domain.Machine) []string {
+	names := map[string]string{}
+	for _, f := range machine.Fields {
+		names[f.ID] = f.Name
+	}
+	seen := map[string]int{}
+	labels := make([]string, len(table.Columns))
+	for i, c := range table.Columns {
+		label := strings.TrimSpace(c.Header)
+		if label == "" {
+			label = names[c.Field]
+		}
+		if label == "" {
+			label = "Column " + strconv.Itoa(i+1)
+		}
+		seen[label]++
+		if seen[label] > 1 {
+			label += " (" + strconv.Itoa(seen[label]) + ")"
+		}
+		labels[i] = label
+	}
+	return labels
+}
+
+// columnsFromForm reads the form's columns box against the Table's own: the positions to keep, in their new order, nil when the box is not in the form or already
+// says the columns as they are. A refusal says which line it is and which columns the list has.
+func columnsFromForm(form url.Values, labels []string) (keep []int, status int, message string) {
+	lines, present := form["columns"]
+	if !present {
+		return nil, 0, ""
+	}
+	for _, line := range strings.Split(strings.Join(lines, "\n"), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		at := slices.Index(labels, line)
+		switch {
+		case at < 0:
+			return nil, http.StatusUnprocessableEntity, fmt.Sprintf("%q is not a column of this list; its columns are: %s", line, strings.Join(labels, ", "))
+		case slices.Contains(keep, at):
+			return nil, http.StatusBadRequest, fmt.Sprintf("%q is named twice: a column is drawn once", line)
+		}
+		keep = append(keep, at)
+	}
+	if len(keep) == 0 {
+		return nil, http.StatusBadRequest, "a list needs at least one column"
+	}
+	if len(keep) == len(labels) && slices.IsSorted(keep) {
+		return nil, 0, ""
+	}
+	return keep, 0, ""
 }
 
 // listEditFromForm is what the View tab of a list the assistant's pattern cannot read asks for, read from the form: the condition (a Field, how it compares, the value), how many
 // rows the list reads, and how it is ordered. A refusal is in words and names what the person typed. Nothing is written here.
-func listEditFromForm(form url.Values, machine *domain.Machine, dataset string) (installer.ListEdit, int, string) {
+func listEditFromForm(form url.Values, machine *domain.Machine, dataset string, labels []string) (installer.ListEdit, int, string) {
 	e := installer.ListEdit{Dataset: dataset}
 	fieldOf := func(name string, extra ...string) (string, bool) {
 		name = strings.TrimSpace(name)
@@ -93,15 +150,20 @@ func listEditFromForm(form url.Values, machine *domain.Machine, dataset string) 
 		}
 		e.Sort = []installer.SortKey{{Field: id, Direction: direction}}
 	}
-	if e.Where == nil && e.Limit == nil && e.Sort == nil {
-		return e, http.StatusBadRequest, "there is nothing to change: ask for a condition, a number of rows or an order"
+	keep, status, message := columnsFromForm(form, labels)
+	if message != "" {
+		return e, status, message
+	}
+	e.Columns = keep
+	if e.Where == nil && e.Limit == nil && e.Sort == nil && e.Columns == nil {
+		return e, http.StatusBadRequest, "there is nothing to change: ask for a condition, a number of rows, an order or other columns"
 	}
 	return e, 0, ""
 }
 
 // ownListOf finds the list the screen "<item>" of Application appID draws, when it is one this editor changes in place. The reason it is not, said in words, is the second
 // answer: the assistant's own lists have their own form, and a screen with no Table has nothing to change.
-func ownListOf(ctx context.Context, appID, item string) (machineID, dataset, why string) {
+func ownListOf(ctx context.Context, appID, item string) (machineID, dataset string, table *domain.PageNode, why string) {
 	for _, app := range rendering.CurrentWorkspace(ctx).Applications {
 		if app.ID != appID {
 			continue
@@ -111,19 +173,19 @@ func ownListOf(ctx context.Context, appID, item string) (machineID, dataset, why
 				continue
 			}
 			if nav.Page == nil {
-				return "", "", "this screen draws no list"
+				return "", "", nil, "this screen draws no list"
 			}
 			machines := machinesFor(ctx)
 			if _, list := aiassist.ListOf(nav.ID, nav.Page, machines); list != nil {
-				return "", "", "the assistant wrote this list and keeps it in its own form: change it in the View tab's list form, which is the one offered for it"
+				return "", "", nil, "the assistant wrote this list and keeps it in its own form: change it in the View tab's list form, which is the one offered for it"
 			}
-			if machineID, dataset = tableListOf(nav.Page, machines); dataset == "" {
-				return "", "", "this screen draws no table over a list of records"
+			if machineID, dataset, table = tableListOf(nav.Page, machines); dataset == "" {
+				return "", "", nil, "this screen draws no table over a list of records"
 			}
-			return machineID, dataset, ""
+			return machineID, dataset, table, ""
 		}
 	}
-	return "", "", "this screen is not part of this Workspace"
+	return "", "", nil, "this screen is not part of this Workspace"
 }
 
 // runEditListText is the View tab of a list that carries its own condition, or that the assistant's pattern cannot read for another reason: the record is
@@ -142,13 +204,13 @@ func runEditListText(w http.ResponseWriter, req *http.Request, env actionEnv, re
 		serverError(w, errors.New("builder: this process has no reload hook configured"))
 		return "", false
 	}
-	machineID, dataset, why := ownListOf(ctx, appID, item)
+	machineID, dataset, table, why := ownListOf(ctx, appID, item)
 	machine := machinesFor(ctx)[machineID]
 	if dataset == "" || machine == nil {
 		http.Error(w, why, http.StatusNotFound)
 		return "", false
 	}
-	edit, status, message := listEditFromForm(req.PostForm, machine, dataset)
+	edit, status, message := listEditFromForm(req.PostForm, machine, dataset, columnLabels(table, machine))
 	if message != "" {
 		http.Error(w, message, status)
 		return "", false

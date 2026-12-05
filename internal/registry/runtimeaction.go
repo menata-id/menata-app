@@ -176,8 +176,9 @@ var RuntimeActions = map[string]RuntimeAction{
 		{Name: "limit", Label: "How many rows it reads (empty: as it is)"},
 		{Name: "sort", Label: "Ordered by", Kind: ActionInputMachineFields, Field: "fld_nobody", Machine: "fld_list_machine", Extra: []string{"created_at\tWhen it was added", "updated_at\tWhen it last changed"}, None: "Keep the order"},
 		{Name: "direction", Label: "Order", Kind: ActionInputChoice, Field: "fld_nobody", Extra: []string{"asc\tOldest or smallest first", "desc\tNewest or largest first"}},
+		{Name: "columns", Label: "Columns, one header a line, in order (a line taken away takes its column away)", Kind: ActionInputRecordLines, Field: "fld_columns"},
 		{Name: "version", Label: "Drawn from version (leave as it is)", Kind: ActionInputRecordLine, Field: "fld_version"}},
-		Doc: "changes a list's own condition, how many rows it reads and its order in the Workspace's own file, in place, as the text-edit pattern (installer.EditList) behind builder's one fence -- reviewed, refused when the installation changed since the form was drawn, snapshotted, load-verified; about a part of the builder tree that is a screen with a table the assistant's own list form cannot read"},
+		Doc: "changes a list's own condition, how many rows it reads, its order and which columns it draws in which order in the Workspace's own file, in place, as the text-edit pattern (installer.EditList) behind builder's one fence -- reviewed, refused when the installation changed since the form was drawn, snapshotted, load-verified; about a part of the builder tree that is a screen with a table the assistant's own list form cannot read"},
 	"edit_workflow": {ID: "edit_workflow", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
 		{Name: "status", Label: "A new status (leave empty for none)"},
 		{Name: "meaning", Label: "What the new status means", Kind: ActionInputChoice, Field: "fld_meaning", Extra: []string{"active\tIn progress", "attention\tNeeds someone's attention", "start\tWhere a record begins", "done\tFinished", "stopped\tStopped without finishing"}},

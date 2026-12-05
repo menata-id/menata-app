@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -18,19 +19,7 @@ import (
 // anyone else wrote is refused as stale and nothing is written. A refusal says why in words. A save writes the Workspace's own file in place and the screen the runtime
 // draws still loads. (audits/2026-12-05-t1b-desain-operasi-sunting-daftar.md, §4 step 4.)
 func TestBuilderViewTabEditsAListThatCarriesItsOwnCondition(t *testing.T) {
-	s := newInstallTestSetup(t, "bviewtext")
-	app := "app_document_tracking"
-	dir := filepath.Join(filepath.Dir(s.manifestPath), s.slug)
-	doc, _ := os.ReadFile(filepath.Join(dir, "document.yaml"))
-	writeTestFile(t, filepath.Join(dir, "document.yaml"), string(doc)+
-		"  - id: fld_stage\n    name: Stage\n    type: status\n    options: [Open, Closed]\n"+
-		"card_fields:\n  - { field: fld_title, role: title }\ndatasets:\n  - id: ds_listing_list\n    select: records\n"+
-		"    where:\n      all:\n        - { field: fld_stage, op: not_equals, value: Closed }\n"+
-		"    sort: [{ field: created_at, direction: desc }]\n    limit: 50\n")
-	appFile := filepath.Join(dir, "applications", "tracking.yaml")
-	live, _ := os.ReadFile(appFile)
-	writeTestFile(t, appFile, string(live)+"  - id: nav_listing\n    label: Listing\n    route: /pages/nav_listing\n    icon: board\n    page:\n      layout: stack\n      gap: default\n      children:\n        - component: Table\n          label: Listing\n          empty: Nothing yet.\n          framed: true\n          columns:\n            - { header: Title, field: fld_title, href: record }\n          binding: { dataset: ds_listing_list, rows: records }\n")
-	s.reloadWorkspace(t)
+	s, app, dir := newOwnListSetup(t, "bviewtext", "            - { header: Title, field: fld_title, href: record }\n")
 	node := app + "/navigation/nav_listing"
 	machineFile := filepath.Join(dir, "document.yaml")
 	s.deps.Cfg.BackupDir = t.TempDir()
@@ -117,5 +106,84 @@ func TestBuilderViewTabEditsAListThatCarriesItsOwnCondition(t *testing.T) {
 	}
 	if rec := save(url.Values{"version": {version}, "limit": {"5"}}); rec.Code != http.StatusConflict {
 		t.Errorf("a save on the version from before the last write: %d, want %d", rec.Code, http.StatusConflict)
+	}
+}
+
+// newOwnListSetup installs a Workspace whose screen "nav_listing" draws a Table with the given column lines over a Dataset that carries its own condition, so the
+// assistant's pattern cannot read it. The Machine has the Fields Title, Note and Stage.
+func newOwnListSetup(t *testing.T, name, columnLines string) (s *installTestSetup, app, dir string) {
+	t.Helper()
+	s = newInstallTestSetup(t, name)
+	app = "app_document_tracking"
+	dir = filepath.Join(filepath.Dir(s.manifestPath), s.slug)
+	doc, _ := os.ReadFile(filepath.Join(dir, "document.yaml"))
+	writeTestFile(t, filepath.Join(dir, "document.yaml"), string(doc)+
+		"  - id: fld_note\n    name: Note\n    type: text\n"+
+		"  - id: fld_stage\n    name: Stage\n    type: status\n    options: [Open, Closed]\n"+
+		"card_fields:\n  - { field: fld_title, role: title }\ndatasets:\n  - id: ds_listing_list\n    select: records\n"+
+		"    where:\n      all:\n        - { field: fld_stage, op: not_equals, value: Closed }\n"+
+		"    sort: [{ field: created_at, direction: desc }]\n    limit: 50\n")
+	appFile := filepath.Join(dir, "applications", "tracking.yaml")
+	live, _ := os.ReadFile(appFile)
+	writeTestFile(t, appFile, string(live)+"  - id: nav_listing\n    label: Listing\n    route: /pages/nav_listing\n    icon: board\n    page:\n      layout: stack\n      gap: default\n      children:\n        - component: Table\n          label: Listing\n          empty: Nothing yet.\n          framed: true\n          columns:\n"+columnLines+"          binding: { dataset: ds_listing_list, rows: records }\n")
+	s.reloadWorkspace(t)
+	return s, app, dir
+}
+
+// The columns of a list that carries its own condition are edited as the text of the page's Table: one header a line, in the order drawn. Taking a line away takes the
+// column away, moving a line moves the column with all it carries, and a header that is no column of the list is refused in words with the ones it has. A form that
+// does not mention the columns leaves them as they are.
+func TestBuilderViewTabKeepsAndOrdersTheColumnsOfAListThatCarriesItsOwnCondition(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "bviewcols",
+		"            - { header: Title, field: fld_title, href: record }\n            - { header: Stage, field: fld_stage, align: end }\n            - { header: Note, field: fld_note }\n")
+	node := app + "/navigation/nav_listing"
+	appFile := filepath.Join(dir, "applications", "tracking.yaml")
+	version, err := builder.Version(s.manifestPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String()
+	if !strings.Contains(body, `name="columns"`) || !regexp.MustCompile(`>\s*Title\nStage\nNote\s*</textarea>`).MatchString(body) {
+		t.Errorf("the form does not offer the columns as they are drawn, one header a line:\n%s", body)
+	}
+	save := func(form url.Values) *httptest.ResponseRecorder {
+		return s.postBuilder(t, "/runtime-actions/edit_list_text?record="+url.QueryEscape(node), form)
+	}
+	before, _ := os.ReadFile(appFile)
+	for name, c := range map[string]struct {
+		form url.Values
+		code int
+		say  string
+	}{
+		"a header that is no column": {url.Values{"version": {version}, "columns": {"Title\nNowhere"}}, http.StatusUnprocessableEntity, "Title, Stage, Note"},
+		"no column at all":           {url.Values{"version": {version}, "columns": {"  \n"}}, http.StatusBadRequest, "at least one column"},
+		"a column named twice":       {url.Values{"version": {version}, "columns": {"Title\nTitle"}}, http.StatusBadRequest, "twice"},
+		"the form as it was drawn":   {url.Values{"version": {version}, "columns": {"Title\nStage\nNote"}}, http.StatusBadRequest, "nothing to change"},
+	} {
+		if rec := save(c.form); rec.Code != c.code || !strings.Contains(rec.Body.String(), c.say) {
+			t.Errorf("%s: %d %q, want %d naming %q", name, rec.Code, rec.Body.String(), c.code, c.say)
+		}
+	}
+	if after, _ := os.ReadFile(appFile); string(after) != string(before) {
+		t.Error("a refused save wrote the file")
+	}
+	if rec := save(url.Values{"version": {version}, "columns": {"Note\nTitle"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("saving the columns: %d %s", rec.Code, rec.Body.String())
+	}
+	written, _ := os.ReadFile(appFile)
+	note, title := strings.Index(string(written), "header: Note"), strings.Index(string(written), "header: Title")
+	if note < 0 || title < 0 || note > title || strings.Contains(string(written), "header: Stage") || strings.Contains(string(written), "align: end") {
+		t.Errorf("the columns are not Note then Title with Stage gone:\n%s", written)
+	}
+	if page := s.getAs(t, "/pages/nav_listing"); page.Code != http.StatusOK {
+		t.Errorf("the list the runtime draws after the save: %d", page.Code)
+	}
+	again, _ := builder.Version(s.manifestPath)
+	untouched, _ := os.ReadFile(appFile)
+	if rec := save(url.Values{"version": {again}, "limit": {"9"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("a save that does not mention the columns: %d %s", rec.Code, rec.Body.String())
+	}
+	if after, _ := os.ReadFile(appFile); string(after) != string(untouched) {
+		t.Error("a save that did not mention the columns changed them")
 	}
 }
