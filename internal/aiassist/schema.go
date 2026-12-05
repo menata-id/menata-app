@@ -457,11 +457,11 @@ var generatedMenuItemSchema = geminiSchema{
 var generatedListConditionSchema = geminiSchema{
 	PropertyOrdering: []string{"field", "op", "value"},
 	Type:             "OBJECT",
-	Required:         []string{"field", "op", "value"},
+	Required:         []string{"field", "op"},
 	Properties: map[string]geminiSchema{
 		"field": {Type: "STRING", Description: "A field of that list's machine, by its name as the person sees it or by its id."},
-		"op":    {Type: "STRING", Enum: []string{"equals", "not_equals", "contains"}},
-		"value": {Type: "STRING", Description: "What the field is compared with, written as the person would (a status option as it is spelled there)."},
+		"op":    {Type: "STRING", Enum: []string{"equals", "not_equals", "contains", "is_empty", "lt", "lte", "gt", "gte"}, Description: "equals / not_equals: is / is not. contains: text only. is_empty: has no value (leave value out). lt / lte / gt / gte: before / on or before / after / on or after for a date, less than / at most / more than / at least for a number."},
+		"value": {Type: "STRING", Description: "What the field is compared with, as the person would say it: \"me\" for a person field; for a date, \"today\", \"today + 3\", \"today - 7\" or 2031-01-31; for a status field one of its own options, or \"done\" when the person means finished; a number for a number; words for text. Leave out for is_empty."},
 	},
 }
 

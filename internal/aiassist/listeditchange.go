@@ -202,7 +202,7 @@ func describeListNow(machine *domain.Machine, dataset string) string {
 			if c.Optional || c.IfParam != "" {
 				continue // the screen's own: its chips and its search box
 			}
-			parts = append(parts, "only where "+name(c.Field)+" "+opWords(string(c.Op))+" "+c.Value)
+			parts = append(parts, "only where "+conditionWords(machine, c.Field, string(c.Op), c.Value))
 		}
 	}
 	return strings.Join(parts, "; ")

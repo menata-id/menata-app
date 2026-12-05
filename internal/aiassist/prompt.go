@@ -171,7 +171,9 @@ func composableSurface() string {
   what order, and a link under it that opens the whole list ("See all"). Use kind "update_application" with target_app_id and "list_edit", and leave "application"
   out. Change one list per change; ask which list when the person has not said. Name the list by its menu item id,
   a field by its name as the person sees it, and a column exactly as the list's columns are named in the
-  lists below. Say what you will do in "message" first; the person reviews the files before anything is
+  lists below. In a condition, say a value as a person would: "me" for a person field; "today", "today + 3" or a date for
+  a date field; one of the field's own options, or "done" for finished, for a status field; ask for "is_empty" when there is
+  no value. Say what you will do in "message" first; the person reviews the files before anything is
   written. To change anything else about the application, make a separate change.
 
 What you may NEVER generate, because it would need new Go code to work, not metadata:

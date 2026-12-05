@@ -171,8 +171,8 @@ var RuntimeActions = map[string]RuntimeAction{
 		Doc: "changes what a list the assistant wrote shows -- its columns and their order, how it is ordered, the status its chips count by and the text fields its search looks in -- as the set_list_* operations a conversation uses (the page and its Datasets are written again from the list); about a part of the builder tree that is such a list"},
 	"edit_list_text": {ID: "edit_list_text", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
 		{Name: "only_field", Label: "Only the ones whose", Kind: ActionInputMachineFields, Field: "fld_nobody", Machine: "fld_list_machine", None: "No change to the condition"},
-		{Name: "only_op", Label: "Is", Kind: ActionInputChoice, Field: "fld_nobody", Extra: []string{"equals\tequal to", "not_equals\tnot equal to", "contains\tcontaining", "none\tNo condition of my own (take mine away)"}},
-		{Name: "only_value", Label: "This value"},
+		{Name: "only_op", Label: "Is", Kind: ActionInputChoice, Field: "fld_nobody", Extra: []string{"equals\tis", "not_equals\tis not", "contains\tcontains (text)", "is_empty\tis empty (no value)", "lt\tis before / less than", "lte\tis on or before / at most", "gt\tis after / more than", "gte\tis on or after / at least", "none\tNo condition of my own (take mine away)"}},
+		{Name: "only_value", Label: "This value (me for a person; today, today + 3 or a date for a date; done or an option for a status; a number)"},
 		{Name: "limit", Label: "How many rows it reads (empty: as it is)"},
 		{Name: "sort", Label: "Ordered by", Kind: ActionInputMachineFields, Field: "fld_nobody", Machine: "fld_list_machine", Extra: []string{"created_at\tWhen it was added", "updated_at\tWhen it last changed"}, None: "Keep the order"},
 		{Name: "direction", Label: "Order", Kind: ActionInputChoice, Field: "fld_nobody", Extra: []string{"asc\tOldest or smallest first", "desc\tNewest or largest first"}},

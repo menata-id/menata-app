@@ -2,11 +2,14 @@ package aiassist
 
 import (
 	"fmt"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"menata.app/internal/domain"
+	"menata.app/internal/expression"
 	"menata.app/internal/installer"
 )
 
@@ -130,11 +133,11 @@ func ResolveListEdit(g GeneratedListEdit, machine *domain.Machine, dataset strin
 		if !ok {
 			return e, notAField(g.Only.Field)
 		}
-		value := strings.TrimSpace(g.Only.Value)
-		if g.Only.Op == "" || value == "" {
-			return e, &ListEditRefusal{Message: "a condition needs how it compares and the value to compare with"}
+		cond, refusal := resolveCondition(machine, id, *g.Only)
+		if refusal != nil {
+			return e, refusal
 		}
-		e.Where = &installer.WhereEdit{All: []installer.Condition{{Field: id, Op: g.Only.Op, Value: value}}}
+		e.Where = &installer.WhereEdit{All: []installer.Condition{cond}}
 	}
 	if g.Limit != nil {
 		if *g.Limit < 1 {
@@ -210,7 +213,7 @@ func DescribeListEdit(list string, e installer.ListEdit, machine *domain.Machine
 			parts = append(parts, "no condition of its own")
 		}
 		for _, c := range append(slices.Clone(e.Where.All), e.Where.Any...) {
-			parts = append(parts, "only where "+name(c.Field)+" "+opWords(c.Op)+" "+c.Value)
+			parts = append(parts, "only where "+conditionWords(machine, c.Field, c.Op, c.Value))
 		}
 	}
 	if e.Limit != nil {
@@ -242,15 +245,168 @@ func DescribeListEdit(list string, e installer.ListEdit, machine *domain.Machine
 	return "list " + list + ": " + strings.Join(parts, "; ")
 }
 
-// opWords is a comparison in the words a person reads it in; an operator it does not know is shown as written.
-func opWords(op string) string {
+// conditionOps are the comparisons a person may ask for, by the names the loader knows them under.
+var conditionOps = []string{"equals", "not_equals", "contains", "is_empty", "lt", "lte", "gt", "gte"}
+
+// resolveCondition reads one wish of a condition against the Field it is about: how it compares is one of conditionOps and suits the Field's type, and the value is read in the
+// words a person uses -- "me" for a person, a date or "today", "today + 3", "today - 7" for a date, one of its own options (in any case) or "done" for a status, a number for a
+// number -- into what the loader reads. Anything else is refused in words that say what the Field takes.
+func resolveCondition(machine *domain.Machine, fieldID string, c GeneratedCondition) (installer.Condition, *ListEditRefusal) {
+	var f *domain.Field
+	for i := range machine.Fields {
+		if machine.Fields[i].ID == fieldID {
+			f = &machine.Fields[i]
+		}
+	}
+	cannot := func(format string, args ...any) (installer.Condition, *ListEditRefusal) {
+		return installer.Condition{}, &ListEditRefusal{Unplaceable: true, Message: fmt.Sprintf(format, args...)}
+	}
+	op := strings.TrimSpace(c.Op)
+	if op == "" {
+		return installer.Condition{}, &ListEditRefusal{Message: "a condition needs how it compares and the value to compare with"}
+	}
+	if !slices.Contains(conditionOps, op) {
+		return cannot("%q is not a way to compare: it is one of %s", op, strings.Join(conditionOps, ", "))
+	}
+	typ := domain.FieldTypeText
+	if f != nil && f.Type != "" {
+		typ = f.Type // a Field with no type (a bare fixture) is read as text
+	}
+	name := fieldID
+	if f != nil {
+		name = f.Name
+	}
+	switch {
+	case op == "is_empty":
+		return installer.Condition{Field: fieldID, Op: op}, nil
+	case op == "contains" && typ != domain.FieldTypeText && typ != domain.FieldTypeLongText:
+		return cannot("contains is for text: %s is a %s field", name, typ)
+	case slices.Contains([]string{"lt", "lte", "gt", "gte"}, op) && typ != domain.FieldTypeDate && !typ.IsNumeric():
+		return cannot("before, after, at least and at most are for dates and numbers: %s is a %s field", name, typ)
+	}
+	raw := strings.TrimSpace(c.Value)
+	if raw == "" {
+		return installer.Condition{}, &ListEditRefusal{Message: "a condition needs how it compares and the value to compare with"}
+	}
+	if strings.HasPrefix(raw, "$") {
+		return cannot("%q is not words: write what the value means (me, today, done, a date, a number or a word)", raw)
+	}
+	lower := strings.ToLower(raw)
+	switch {
+	case typ == domain.FieldTypePerson:
+		if lower != "me" {
+			return cannot("a person is compared with me (is me, is not me): %q names no one the runtime can match", raw)
+		}
+		return installer.Condition{Field: fieldID, Op: op, Value: "$current_user"}, nil
+	case typ == domain.FieldTypeDate:
+		value, ok := dateValue(raw)
+		if !ok {
+			return cannot("a date is written as 2031-01-31, today, today + 3 or today - 7: %q is none of these", raw)
+		}
+		return installer.Condition{Field: fieldID, Op: op, Value: value}, nil
+	case typ.IsNumeric():
+		if _, err := strconv.ParseFloat(raw, 64); err != nil {
+			return cannot("%s is a number: %q is not one", name, raw)
+		}
+		return installer.Condition{Field: fieldID, Op: op, Value: raw}, nil
+	case typ == domain.FieldTypeStatus && f != nil:
+		if lower == "done" && machine.Completion != nil && machine.Completion.Field == f.ID {
+			return installer.Condition{Field: fieldID, Op: op, Value: "$done"}, nil
+		}
+		for _, o := range f.Options {
+			if strings.EqualFold(o, raw) {
+				return installer.Condition{Field: fieldID, Op: op, Value: o}, nil
+			}
+		}
+		if lower == "done" {
+			return cannot("this Machine does not say which %s means done: use one of %s", name, strings.Join(f.Options, ", "))
+		}
+		return cannot("%s is one of %s: %q is none of them", name, strings.Join(f.Options, ", "), raw)
+	}
+	return installer.Condition{Field: fieldID, Op: op, Value: raw}, nil
+}
+
+var todayWords = regexp.MustCompile(`^today(?:\s*([+-])\s*(\d+))?$`)
+
+// dateValue reads a date as a person writes it into what the loader compares with: "today", "today + 3" and "today - 7" are `$today`, `$today+3` and `$today-7`; a date
+// written 2031-01-31 stays as it is.
+func dateValue(raw string) (string, bool) {
+	lower := strings.ToLower(strings.TrimSpace(raw))
+	if m := todayWords.FindStringSubmatch(lower); m != nil {
+		if m[1] == "" {
+			return "$today", true
+		}
+		n, err := strconv.Atoi(m[2])
+		if err != nil || n > expression.MaxTodayOffsetDays {
+			return "", false
+		}
+		return "$today" + m[1] + strconv.Itoa(n), true
+	}
+	if _, err := time.Parse("2006-01-02", raw); err == nil {
+		return raw, true
+	}
+	return "", false
+}
+
+// conditionWords says a comparison in the words a person reads it in: "Assignee is me", "Due date is on or before today + 3 days", "Stage is not done", "Hours is at least 40".
+func conditionWords(machine *domain.Machine, fieldID, op, value string) string {
+	name, typ := fieldID, domain.FieldTypeText
+	for _, f := range machine.Fields {
+		if f.ID == fieldID {
+			name = f.Name
+			if f.Type != "" {
+				typ = f.Type
+			}
+		}
+	}
+	var how string
 	switch op {
 	case "equals":
-		return "is"
+		how = "is"
 	case "not_equals":
-		return "is not"
+		how = "is not"
 	case "contains":
-		return "contains"
+		how = "contains"
+	case "is_empty":
+		return name + " is empty"
+	case "lt", "lte", "gt", "gte":
+		words := map[string][2]string{"lt": {"is before", "is less than"}, "lte": {"is on or before", "is at most"}, "gt": {"is after", "is more than"}, "gte": {"is on or after", "is at least"}}[op]
+		how = words[1]
+		if typ == domain.FieldTypeDate {
+			how = words[0]
+		}
+	default:
+		how = strings.ReplaceAll(op, "_", " ")
 	}
-	return strings.ReplaceAll(op, "_", " ")
+	return name + " " + how + " " + valueWords(value)
+}
+
+// valueWords is a value the way a person says it: the loader's references back into words.
+func valueWords(value string) string {
+	switch {
+	case value == "$current_user":
+		return "me"
+	case value == "$done":
+		return "done"
+	case strings.HasPrefix(value, "$today"):
+		days, ok := expression.TodayOffset(value)
+		switch {
+		case !ok:
+			return value
+		case days == 0:
+			return "today"
+		case days > 0:
+			return "today + " + strconv.Itoa(days) + dayWord(days)
+		default:
+			return "today - " + strconv.Itoa(-days) + dayWord(-days)
+		}
+	}
+	return value
+}
+
+func dayWord(n int) string {
+	if n == 1 {
+		return " day"
+	}
+	return " days"
 }

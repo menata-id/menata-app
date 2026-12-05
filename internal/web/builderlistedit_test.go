@@ -80,6 +80,7 @@ func newOwnListSetup(t *testing.T, name, columnLines string) (s *installTestSetu
 	doc, _ := os.ReadFile(filepath.Join(dir, "document.yaml"))
 	writeTestFile(t, filepath.Join(dir, "document.yaml"), string(doc)+
 		"  - id: fld_note\n    name: Note\n    type: text\n"+
+		"  - id: fld_due\n    name: Due\n    type: date\n"+
 		"  - id: fld_stage\n    name: Stage\n    type: status\n    options: [Open, Closed]\n"+
 		"card_fields:\n  - { field: fld_title, role: title }\ndatasets:\n  - id: ds_listing_list\n    select: records\n"+
 		"    where:\n      all:\n        - { field: fld_stage, op: not_equals, value: Closed }\n"+
@@ -297,5 +298,63 @@ func TestBuilderViewTabGivesAndTakesAwayTheLinkToTheWholeList(t *testing.T) {
 	}
 	if read() != original {
 		t.Errorf("taking the link away did not give back the file:\n%s", read())
+	}
+}
+
+// A condition in the form is read against its Field like the assistant's: a date against today, a status against its own options in whatever case, "is empty" with no value, and
+// what a Field cannot take is refused at the form in words that say what it takes. What it stages says the condition in words.
+func TestBuilderViewTabReadsAConditionAgainstItsField(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "blistdyn", "            - { header: Title, field: fld_title, href: record }\n")
+	node := app + "/navigation/nav_listing"
+	machineFile := filepath.Join(dir, "document.yaml")
+	read := func() string { b, _ := os.ReadFile(machineFile); return string(b) }
+	bar := func() string { return s.getAs(t, "/builder/"+app).Body.String() }
+	stage := func(form url.Values) *httptest.ResponseRecorder {
+		return s.postTo(t, "/runtime-actions/edit_list_text?record="+url.QueryEscape(node), form)
+	}
+	publish := func() int { return s.postTo(t, "/runtime-actions/publish_draft?record="+app, url.Values{}).Code }
+	for _, want := range []string{`value="is_empty"`, `value="lt"`, `value="gte"`} {
+		if !strings.Contains(s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String(), want) {
+			t.Errorf("the form does not offer the comparison %s", want)
+		}
+	}
+	for name, c := range map[string]struct {
+		form url.Values
+		say  string
+	}{
+		"a date in words":           {url.Values{"only_field": {"Due"}, "only_op": {"lt"}, "only_value": {"tomorrow"}}, "today"},
+		"an option the Field lacks": {url.Values{"only_field": {"Stage"}, "only_op": {"equals"}, "only_value": {"pending"}}, "Open, Closed"},
+		"order on text":             {url.Values{"only_field": {"Title"}, "only_op": {"lt"}, "only_value": {"m"}}, "dates and numbers"},
+	} {
+		if rec := stage(c.form); rec.Code < 400 || !strings.Contains(rec.Body.String(), c.say) {
+			t.Errorf("%s: %d %q, want a refusal that says %q", name, rec.Code, rec.Body.String(), c.say)
+		}
+	}
+	if strings.Contains(bar(), "not published") {
+		t.Fatal("a refused condition was staged")
+	}
+	if rec := stage(url.Values{"only_field": {"Due"}, "only_op": {"lte"}, "only_value": {"today + 3"}}); rec.Code != http.StatusSeeOther || !strings.Contains(bar(), "Due is on or before today + 3 days") {
+		t.Fatalf("staging a date condition: %d\n%s", rec.Code, bar())
+	}
+	if code := publish(); code != http.StatusSeeOther {
+		t.Fatalf("publishing: %d", code)
+	}
+	if got := read(); !strings.Contains(got, "op: lte") || !strings.Contains(got, "$today+3") || strings.Contains(got, "today + 3") {
+		t.Errorf("the condition is not written as the loader reads it:\n%s", got)
+	}
+	if rec := stage(url.Values{"only_field": {"Due"}, "only_op": {"is_empty"}}); rec.Code != http.StatusSeeOther || !strings.Contains(bar(), "Due is empty") {
+		t.Fatalf("staging is empty: %d\n%s", rec.Code, bar())
+	}
+	if rec := publish(); rec != http.StatusSeeOther || !strings.Contains(read(), "op: is_empty") || strings.Contains(read(), "$today+3") {
+		t.Errorf("an empty-date condition replaces the one before it: %d\n%s", rec, read())
+	}
+	if rec := stage(url.Values{"only_field": {"Stage"}, "only_op": {"equals"}, "only_value": {"closed"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("an option in another case: %d", rec.Code)
+	}
+	if publish() != http.StatusSeeOther || !strings.Contains(read(), "value: Closed") {
+		t.Errorf("the option is not written as the Field spells it:\n%s", read())
+	}
+	if page := s.getAs(t, "/pages/nav_listing"); page.Code != http.StatusOK {
+		t.Errorf("the list the runtime draws after the edits: %d", page.Code)
 	}
 }
