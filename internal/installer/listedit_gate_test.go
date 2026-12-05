@@ -53,7 +53,7 @@ func TestAnEditTouchesOnlyItsTarget(t *testing.T) {
 	if len(manifests) == 0 {
 		t.Fatal("no sample Workspace found")
 	}
-	edited := 0
+	edited, limited := 0, 0
 	for _, manifest := range manifests {
 		var doc struct {
 			Machines []string `yaml:"machines"`
@@ -126,20 +126,61 @@ func TestAnEditTouchesOnlyItsTarget(t *testing.T) {
 				if err := os.WriteFile(file, orig, 0o644); err != nil {
 					t.Fatal(err)
 				}
+				// The same list again, its limit and its order changed: nothing but those two keys may differ.
+				five := 7
+				ch2, err := EditList(manifest, ListEdit{Dataset: id.Value, Limit: &five, Sort: []SortKey{{Field: fid.Value, Direction: "desc"}}})
+				after2, _ := os.ReadFile(file)
+				if err != nil {
+					// Every sample list takes a limit and an order today; a refusal is a regression, not a shape to skip.
+					t.Errorf("%s %s: limit/sort refused: %v", rel, id.Value, err)
+					if string(after2) != string(orig) {
+						t.Errorf("%s %s: limit/sort refused (%v) but the file changed", rel, id.Value, err)
+					}
+				} else {
+					limited++
+					if !ch2 {
+						t.Errorf("%s %s: a new limit and order reported no change", rel, id.Value)
+					}
+					al2 := strings.Split(string(after2), "\n")
+					for i := 0; i < first-1; i++ {
+						if lines[i] != al2[i] {
+							t.Errorf("%s %s: limit/sort changed line %d before the list", rel, id.Value, i+1)
+							break
+						}
+					}
+					for i := 1; i <= len(lines)-last; i++ {
+						if lines[len(lines)-i] != al2[len(al2)-i] {
+							t.Errorf("%s %s: limit/sort changed a line after the list", rel, id.Value)
+							break
+						}
+					}
+					if a, b := otherKeys(t, orig, id.Value, "limit", "sort"), otherKeys(t, after2, id.Value, "limit", "sort"); a != b {
+						t.Errorf("%s %s: limit/sort changed another key:\n  before %s\n  after  %s", rel, id.Value, a, b)
+					}
+					if got := otherKeys(t, after2, id.Value, "where", "id", "select", "relations", "viewer_scoped", "dimension", "measures"); !strings.Contains(got, "limit: 7") {
+						t.Errorf("%s %s: the new limit is not in the file:\n%s", rel, id.Value, got)
+					}
+					if err := os.WriteFile(file, orig, 0o644); err != nil {
+						t.Fatal(err)
+					}
+				}
 			}
 		}
 	}
 	if edited < 10 {
 		t.Fatalf("only %d lists were edited; the gate is not looking at the samples", edited)
 	}
-	t.Logf("%d lists edited and held to the contract", edited)
+	if limited < 10 {
+		t.Fatalf("only %d lists took a limit and an order; the gate is not looking at them", limited)
+	}
+	t.Logf("%d lists edited and held to the contract, %d of them also in limit and order", edited, limited)
 }
 
 func commentCount(s string) int { return strings.Count(s, "#") }
 
 // otherKeys is every key of the Dataset except where, as the loader's YAML decoder reads them, in a form two reads can be
 // compared by.
-func otherKeys(t *testing.T, src []byte, id string) string {
+func otherKeys(t *testing.T, src []byte, id string, drop ...string) string {
 	t.Helper()
 	var n yaml.Node
 	if err := yaml.Unmarshal(src, &n); err != nil {
@@ -154,6 +195,9 @@ func otherKeys(t *testing.T, src []byte, id string) string {
 		t.Fatal(err)
 	}
 	delete(m, "where")
+	for _, k := range drop {
+		delete(m, k)
+	}
 	b, _ := yaml.Marshal(m)
 	return string(b)
 }

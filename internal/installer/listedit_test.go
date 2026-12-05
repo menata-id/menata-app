@@ -248,3 +248,45 @@ func TestEditListRefusesASharedFile(t *testing.T) {
 		t.Error("the shared file was changed")
 	}
 }
+
+// A limit and an order are written where they stand, on a block Dataset and on a one-line flow map alike, and asking again for what is there writes nothing.
+func TestEditListChangesTheLimitAndTheOrderInPlace(t *testing.T) {
+	manifest, file := editFixture(t)
+	three := 3
+	for _, id := range []string{"ds_open_notes", "ds_other"} {
+		changed, after, err := editAndRead(t, manifest, file, ListEdit{Dataset: id, Limit: &three, Sort: []SortKey{{Field: "fld_due", Direction: "asc"}, {Field: "fld_t", Direction: "desc"}}})
+		if err != nil || !changed {
+			t.Fatalf("%s: changed=%v err=%v", id, changed, err)
+		}
+		if !strings.Contains(after, "limit: 3") || !strings.Contains(after, "{ field: fld_due, direction: asc }, { field: fld_t, direction: desc }") {
+			t.Errorf("%s: the new limit or order is not in the file:\n%s", id, after)
+		}
+		again, err := EditList(manifest, ListEdit{Dataset: id, Limit: &three, Sort: []SortKey{{Field: "fld_due", Direction: "asc"}, {Field: "fld_t", Direction: "desc"}}})
+		if err != nil || again {
+			t.Errorf("%s: the same edit twice: changed=%v err=%v", id, again, err)
+		}
+	}
+	b, _ := os.ReadFile(file)
+	if !strings.Contains(string(b), "optional: true") || !strings.Contains(string(b), "# Another list; the edit must not reach it.") {
+		t.Error("a limit or order edit lost the screen's condition or a comment")
+	}
+}
+
+// A zero limit, an empty order and an unknown direction are refused before any file is read.
+func TestEditListRefusesAnImpossibleLimitOrOrder(t *testing.T) {
+	manifest, file := editFixture(t)
+	before, _ := os.ReadFile(file)
+	zero := 0
+	for name, e := range map[string]ListEdit{
+		"zero limit":    {Dataset: "ds_other", Limit: &zero},
+		"empty order":   {Dataset: "ds_other", Sort: []SortKey{}},
+		"bad direction": {Dataset: "ds_other", Sort: []SortKey{{Field: "fld_t", Direction: "sideways"}}},
+	} {
+		if changed, err := EditList(manifest, e); err == nil || changed {
+			t.Errorf("%s: changed=%v err=%v, want a refusal", name, changed, err)
+		}
+	}
+	if after, _ := os.ReadFile(file); string(after) != string(before) {
+		t.Error("a refused edit changed the file")
+	}
+}

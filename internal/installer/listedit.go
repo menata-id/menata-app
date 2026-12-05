@@ -35,16 +35,41 @@ type ListEdit struct {
 	// Dataset is the id of the list's Dataset, looked up inside the Workspace the manifest names (ids repeat across Workspaces).
 	Dataset string
 	Where   *WhereEdit
+	// Limit is the most records the list reads (nil leaves it alone); it must be positive.
+	Limit *int
+	// Sort replaces the order of the list (nil leaves it alone); at least one key.
+	Sort []SortKey
+}
+
+// SortKey is one key of a list's order. Direction is "asc" or "desc"; empty leaves the loader's default.
+type SortKey struct {
+	Field     string
+	Direction string
 }
 
 // EditList applies e to the Workspace's own files as text edits (never a re-encoding of the document), verifies the Workspace
 // still loads, and puts the file back when it does not. It reports whether anything changed; asking for the state the list is
 // already in writes nothing. Only the Workspace's own copies are edited: a Dataset in a file shared by every Workspace is refused.
 func EditList(workspaceManifestPath string, e ListEdit) (changed bool, err error) {
-	if e.Where == nil {
+	if e.Where == nil && e.Limit == nil && e.Sort == nil {
 		return false, Rejected(errors.New("the edit names nothing to change"))
 	}
-	for _, c := range append(append([]Condition{}, e.Where.All...), e.Where.Any...) {
+	if e.Limit != nil && *e.Limit < 1 {
+		return false, Rejected(errors.New("a list reads at least one record"))
+	}
+	if e.Sort != nil && len(e.Sort) == 0 {
+		return false, Rejected(errors.New("an order needs at least one key"))
+	}
+	for _, k := range e.Sort {
+		if k.Field == "" || (k.Direction != "" && k.Direction != "asc" && k.Direction != "desc") {
+			return false, Rejected(errors.New("an order key needs a Field and asc or desc"))
+		}
+	}
+	var wh WhereEdit
+	if e.Where != nil {
+		wh = *e.Where
+	}
+	for _, c := range append(append([]Condition{}, wh.All...), wh.Any...) {
 		if c.Field == "" || c.Op == "" {
 			return false, Rejected(errors.New("a condition needs a Field and an operator"))
 		}
@@ -57,11 +82,27 @@ func EditList(workspaceManifestPath string, e ListEdit) (changed bool, err error
 	if err != nil {
 		return false, err
 	}
-	next, err := editWhere(src, e.Dataset, *e.Where)
-	if err != nil {
-		return false, Rejected(fmt.Errorf("%s: %w", filepath.Base(path), err))
+	next := src
+	steps := []func([]byte) ([]byte, error){}
+	if e.Where != nil {
+		steps = append(steps, func(b []byte) ([]byte, error) { return editWhere(b, e.Dataset, *e.Where) })
 	}
-	if next == nil {
+	if e.Limit != nil {
+		steps = append(steps, func(b []byte) ([]byte, error) { return editLimit(b, e.Dataset, *e.Limit) })
+	}
+	if e.Sort != nil {
+		steps = append(steps, func(b []byte) ([]byte, error) { return editSort(b, e.Dataset, e.Sort) })
+	}
+	for _, step := range steps {
+		out, err := step(next)
+		if err != nil {
+			return false, Rejected(fmt.Errorf("%s: %w", filepath.Base(path), err))
+		}
+		if out != nil {
+			next = out
+		}
+	}
+	if string(next) == string(src) {
 		return false, nil
 	}
 	written := NewWriteSet()
@@ -515,5 +556,141 @@ done:
 		return joinLines(lines), nil
 	}
 	lines[ds.Line-1] = line[:start] + text + tail
+	return joinLines(lines), nil
+}
+
+// datasetIn parses src and returns its lines and the mapping of the Dataset, refusing the files this edit does not handle.
+func datasetIn(src []byte, dataset string) ([]string, *yaml.Node, error) {
+	var root yaml.Node
+	if err := yaml.Unmarshal(src, &root); err != nil {
+		return nil, nil, err
+	}
+	ds := findDataset(&root, dataset)
+	if ds == nil {
+		return nil, nil, fmt.Errorf("no list named %s", dataset)
+	}
+	if bytesHaveCR(src) {
+		return nil, nil, errors.New("the file uses CRLF line ends, which this edit does not handle yet; use the code view")
+	}
+	return strings.Split(string(src), "\n"), ds, nil
+}
+
+// editLimit rewrites the number after `limit:` where it stands, on a block line or inside a one-line flow map alike; nil when it is already n.
+func editLimit(src []byte, dataset string, n int) ([]byte, error) {
+	lines, ds, err := datasetIn(src, dataset)
+	if err != nil {
+		return nil, err
+	}
+	_, v := yamlGet(ds, "limit")
+	if v == nil || v.Kind != yaml.ScalarNode || v.Style != 0 || v.Line != yamlLastLine(v, lines) {
+		return nil, errors.New("limit is not a plain number on one line")
+	}
+	if v.Value == fmt.Sprint(n) {
+		return nil, nil
+	}
+	rs := []rune(lines[v.Line-1])
+	at := v.Column - 1
+	if at < 0 || at+len([]rune(v.Value)) > len(rs) || string(rs[at:at+len([]rune(v.Value))]) != v.Value {
+		return nil, errors.New("the number could not be found where the file says it is")
+	}
+	lines[v.Line-1] = string(rs[:at]) + fmt.Sprint(n) + string(rs[at+len([]rune(v.Value)):])
+	return joinLines(lines), nil
+}
+
+func sortText(keys []SortKey) string {
+	var parts []string
+	for _, k := range keys {
+		p := "{ field: " + scalarText(k.Field)
+		if k.Direction != "" {
+			p += ", direction: " + k.Direction
+		}
+		parts = append(parts, p+" }")
+	}
+	return "sort: [" + strings.Join(parts, ", ") + "]"
+}
+
+// editSort replaces the Dataset's `sort:` entry by one line; nil when the order is already keys.
+func editSort(src []byte, dataset string, keys []SortKey) ([]byte, error) {
+	lines, ds, err := datasetIn(src, dataset)
+	if err != nil {
+		return nil, err
+	}
+	sk, sv := yamlGet(ds, "sort")
+	if sv != nil {
+		var have []struct {
+			Field     string `yaml:"field"`
+			Direction string `yaml:"direction"`
+			By        string `yaml:"by"`
+		}
+		if sv.Decode(&have) == nil && len(have) == len(keys) {
+			same := true
+			for i := range have {
+				if have[i].Field != keys[i].Field || have[i].Direction != keys[i].Direction || have[i].By != "" {
+					same = false
+				}
+			}
+			if same {
+				return nil, nil
+			}
+		}
+	}
+	text := sortText(keys)
+	if ds.Style&yaml.FlowStyle != 0 {
+		if yamlLastLine(ds, lines) != ds.Line {
+			return nil, errors.New("a list written as a flow map over several lines is not handled yet; use the code view")
+		}
+		return setFlowEntry(lines, ds.Line, "sort:", sv != nil, text)
+	}
+	if sv == nil {
+		anchor := ds.Content[0]
+		if _, sel := yamlGet(ds, "select"); sel != nil {
+			anchor = sel
+		}
+		at := yamlLastLine(anchor, lines)
+		ind := strings.Repeat(" ", ds.Content[0].Column-1)
+		return joinLines(append(append(append([]string{}, lines[:at]...), ind+text), lines[at:]...)), nil
+	}
+	from, to := sk.Line, yamlLastLine(sv, lines)
+	if hasCommentLine(lines, from, to) {
+		return nil, errors.New("the sort entry holds comment lines this edit would remove; use the code view")
+	}
+	ind := strings.Repeat(" ", sk.Column-1)
+	return joinLines(append(append(append([]string{}, lines[:from-1]...), ind+text), lines[to:]...)), nil
+}
+
+// setFlowEntry writes `key: value` text into a one-line flow map: over the existing entry of that key, or at the end.
+func setFlowEntry(lines []string, at int, key string, exists bool, text string) ([]byte, error) {
+	line := lines[at-1]
+	if !exists {
+		closing := strings.LastIndex(line, "}")
+		if closing < 0 {
+			return nil, errors.New("cannot find where to write the entry")
+		}
+		lines[at-1] = strings.TrimRight(line[:closing], " ") + ", " + text + " " + line[closing:]
+		return joinLines(lines), nil
+	}
+	start := strings.Index(line, key)
+	if start < 0 {
+		return nil, errors.New("cannot find the entry in its line")
+	}
+	depth, i := 0, start+len(key)
+	for ; i < len(line); i++ {
+		c := line[i]
+		if c == '{' || c == '[' {
+			depth++
+		} else if c == '}' || c == ']' {
+			if depth == 0 {
+				break
+			}
+			depth--
+		} else if c == ',' && depth == 0 {
+			break
+		}
+	}
+	gap := " "
+	if i < len(line) && line[i] == ',' {
+		gap = ""
+	}
+	lines[at-1] = line[:start] + text + gap + line[i:]
 	return joinLines(lines), nil
 }
