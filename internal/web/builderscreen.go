@@ -167,9 +167,9 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 					}
 				}
 				if list == nil && item.Page != nil {
-					if ownMachine, ownDataset, table := tableListOf(item.Page, machines); ownDataset != "" {
+					if ownMachine, ownDataset, table := aiassist.TableListOf(item.Page, machines); ownDataset != "" {
 						kind = "Own list"
-						own = append(own, [2]string{"fld_list_machine", ownMachine}, [2]string{"fld_columns", strings.Join(columnLabels(table, machines[ownMachine]), "\n")})
+						own = append(own, [2]string{"fld_list_machine", ownMachine}, [2]string{"fld_columns", strings.Join(aiassist.ColumnLabels(table, machines[ownMachine]), "\n")})
 						if id := app.ID + "/navigation/" + item.ID; id == selected && tab == "View" {
 							own = append(own, [2]string{"fld_version", installationVersion(ctx, store, cfg)})
 						}
