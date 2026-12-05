@@ -1,0 +1,172 @@
+package aiassist
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"menata.app/internal/domain"
+	"menata.app/internal/expression"
+)
+
+// The assistant door for a list edit (T1b): one change of kind update_application that carries a list_edit and no application. The model names the list by its item, a Field
+// or a column by the words a person sees, and the same rules read it as read the inspector's form (ResolveListEdit). These tests hold everything below the model: the
+// reply's decoding, the schema it is asked for, Validate, and Preview. What the model really says to a person's words can only be seen by a person using it.
+
+func listEditState() ExistingState {
+	machine := &domain.Machine{ID: "mch_doc", Name: "Document", Fields: []domain.Field{
+		{ID: "fld_title", Name: "Title", Type: domain.FieldTypeText}, {ID: "fld_stage", Name: "Stage", Type: domain.FieldTypeStatus}, {ID: "fld_note", Name: "Note", Type: domain.FieldTypeText},
+	}, Datasets: []domain.Dataset{{ID: "ds_listing"}}}
+	table := &domain.PageNode{Kind: "layout", Type: "stack", Children: []domain.PageNode{{
+		Kind: "component", Type: string(domain.ComponentTable), Binding: &domain.PageBinding{Dataset: "ds_listing"},
+		Columns: []domain.PageColumn{{Header: "Title", Field: "fld_title"}, {Header: "Stage", Field: "fld_stage"}, {Header: "Note", Field: "fld_note"}},
+	}}}
+	return ExistingState{
+		MachineIDs: map[string]bool{"mch_doc": true}, ApplicationIDs: map[string]bool{"app_x": true}, NavIDs: map[string]bool{"nav_listing": true, "nav_plain": true},
+		Applications: map[string]ExistingApplicationState{"app_x": {
+			Name: "X", Machines: map[string]*domain.Machine{"mch_doc": machine}, MachineOrder: []string{"mch_doc"},
+			Navigation: []ExistingNavItem{{ID: "nav_listing", Label: "Listing", Page: table}, {ID: "nav_plain", Label: "Plain"}},
+		}},
+	}
+}
+
+func listEditChange(edit GeneratedListEdit) GeneratedChange {
+	return GeneratedChange{Kind: KindUpdateApplication, TargetAppID: "app_x", ListEdit: &edit}
+}
+
+// A reply that carries a list edit decodes as it is written, with no application, and a reply the schema could not represent still fails to decode.
+func TestAReplyWithAListEditDecodes(t *testing.T) {
+	raw := `{"message":"Only the ones about plans.","change":{"kind":"update_application","target_app_id":"app_x","list_edit":{"item":"nav_listing","only":{"field":"Title","op":"contains","value":"Plan"},"limit":20,"sort_field":"Title","sort_direction":"desc","columns":["Note","Title"]}}}`
+	dec := json.NewDecoder(strings.NewReader(raw))
+	dec.DisallowUnknownFields()
+	var r Reply
+	if err := dec.Decode(&r); err != nil {
+		t.Fatal(err)
+	}
+	e := r.Change.ListEdit
+	if r.Change.Application != nil || e == nil || e.Item != "nav_listing" || e.Only == nil || e.Only.Value != "Plan" || e.Limit == nil || *e.Limit != 20 || e.SortField != "Title" || !slices.Equal(e.Columns, []string{"Note", "Title"}) {
+		t.Errorf("the list edit did not decode as written: %+v", r.Change)
+	}
+}
+
+// The schema the model is asked for has the list edit, and no longer insists on an application, which a list edit does not carry.
+func TestTheChangeSchemaOffersAListEditAndDoesNotRequireAnApplicationForIt(t *testing.T) {
+	props := generatedChangeSchema.Properties
+	edit, ok := props["list_edit"]
+	if !ok {
+		t.Fatal("the change schema has no list_edit")
+	}
+	for _, key := range []string{"item", "only", "clear_only", "limit", "sort_field", "sort_direction", "columns"} {
+		if _, ok := edit.Properties[key]; !ok {
+			t.Errorf("list_edit's schema lacks %q", key)
+		}
+	}
+	if !slices.Contains(edit.Required, "item") {
+		t.Error("a list edit must name its list")
+	}
+	if slices.Contains(generatedChangeSchema.Required, "application") {
+		t.Error("the change schema still requires an application, which a list edit does not carry")
+	}
+}
+
+// Validate reads a list edit with the form's own rules and refuses, in words, what cannot be placed; and a list edit stands alone, as a change of the list and nothing else.
+func TestValidateAListEdit(t *testing.T) {
+	one := 1
+	zero := 0
+	if err := Validate(listEditChange(GeneratedListEdit{Item: "nav_listing", Only: &GeneratedCondition{Field: "Title", Op: "contains", Value: "Plan"}, Limit: &one, Columns: []string{"Note", "Title"}}), listEditState()); err != nil {
+		t.Errorf("a good list edit: %v", err)
+	}
+	cases := map[string]struct {
+		change GeneratedChange
+		say    string
+	}{
+		"a list that is not in the application": {listEditChange(GeneratedListEdit{Item: "nav_gone", Limit: &one}), "nav_gone"},
+		"a screen that draws no list":           {listEditChange(GeneratedListEdit{Item: "nav_plain", Limit: &one}), "draws no"},
+		"a field the list lacks":                {listEditChange(GeneratedListEdit{Item: "nav_listing", Only: &GeneratedCondition{Field: "Colour", Op: "equals", Value: "blue"}}), "write the field's id instead"},
+		"a column the list lacks":               {listEditChange(GeneratedListEdit{Item: "nav_listing", Columns: []string{"Title", "Nope"}}), "Title, Stage, Note"},
+		"a limit of nothing":                    {listEditChange(GeneratedListEdit{Item: "nav_listing", Limit: &zero}), "at least one"},
+		"nothing asked":                         {listEditChange(GeneratedListEdit{Item: "nav_listing"}), "nothing to change"},
+		"an application that is not installed":  {GeneratedChange{Kind: KindUpdateApplication, TargetAppID: "app_nope", ListEdit: &GeneratedListEdit{Item: "nav_listing", Limit: &one}}, "app_nope"},
+		"a list edit beside an application": {GeneratedChange{Kind: KindUpdateApplication, TargetAppID: "app_x", Application: &GeneratedApplication{ID: "app_x", Name: "X"},
+			ListEdit: &GeneratedListEdit{Item: "nav_listing", Limit: &one}}, "on its own"},
+		"a list edit in a new application": {GeneratedChange{Kind: KindNewApplication, ListEdit: &GeneratedListEdit{Item: "nav_listing", Limit: &one}}, "update"},
+	}
+	for name, c := range cases {
+		err := Validate(c.change, listEditState())
+		if err == nil || !strings.Contains(err.Error(), c.say) {
+			t.Errorf("%s: err=%v, want it to say %q", name, err, c.say)
+		}
+	}
+}
+
+// Write does not carry a list edit out: a text edit is the builder's to write, behind the Workspace's lock and its staleness check, and a writer that did it here would be a
+// door past both. It refuses, and says where the edit goes.
+func TestWriteRefusesAListEditAndNamesTheBuilder(t *testing.T) {
+	manifest := installedWasteApp(t)
+	limit := 7
+	change := GeneratedChange{Kind: KindUpdateApplication, TargetAppID: "app_pengelolaan_sampah", ListEdit: &GeneratedListEdit{Item: "nav_x", Limit: &limit}}
+	before := fileTree(t, filepath.Dir(manifest))
+	if _, err := Write(manifest, change, nil); err == nil || !strings.Contains(err.Error(), "builder") {
+		t.Errorf("Write of a list edit: %v, want it refused and pointing at the builder", err)
+	}
+	if !slices.Equal(fileTree(t, filepath.Dir(manifest)), before) {
+		t.Error("a refused write changed a file")
+	}
+}
+
+func fileTree(t *testing.T, root string) []string {
+	t.Helper()
+	var out []string
+	_ = filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			b, _ := os.ReadFile(p)
+			out = append(out, p+"="+string(b))
+		}
+		return nil
+	})
+	return out
+}
+
+// The model is told of each list it may change -- its item, its name, its columns by the names a person sees, what it reads and shows now -- and taught the list edit: a
+// change of kind update_application that carries a list_edit alone, one list at a time, naming a Field or a column as a person would.
+func TestThePromptShowsEachListAndTeachesTheListEdit(t *testing.T) {
+	prompt := SystemPromptFor([]InstalledApplication{{
+		Current: GeneratedApplication{ID: "app_x", Name: "X"},
+		Lists: []InstalledList{{Item: "nav_listing", Label: "Listing", Columns: []string{"Title", "Stage", "Note"},
+			Now: "reads 50 rows; ordered by When it was added, newest first; only where Stage is not Closed"}},
+	}}, nil)
+	for _, want := range []string{"list_edit", "nav_listing", "Listing", "Title, Stage, Note", "only where Stage is not Closed", "one list"} {
+		if !strings.Contains(prompt, want) {
+			t.Errorf("the prompt lacks %q", want)
+		}
+	}
+	if strings.Contains(SystemPromptFor(nil, nil), "nav_listing") {
+		t.Error("a prompt with no installed application names a list")
+	}
+}
+
+// What the model is told a list shows leaves out the screen's own conditions (its chips and its search box) and keeps the person's own, with the same words the review uses.
+func TestDescribeListNowLeavesOutTheScreensOwnConditions(t *testing.T) {
+	machine := &domain.Machine{Fields: []domain.Field{{ID: "fld_t", Name: "Title"}, {ID: "fld_s", Name: "Stage"}}, Datasets: []domain.Dataset{{
+		ID: "ds_x", Limit: 30, Sort: []domain.SortKey{{Field: "fld_t", Direction: "desc"}},
+		Where: &expression.Predicate{
+			All: []expression.Comparison{
+				{Field: "fld_s", Op: "equals", Value: "$parameters.stage", Optional: true},
+				{Field: "fld_s", Op: "not_equals", Value: "Closed"},
+				{Field: "fld_s", Op: "equals", Value: "Late", IfParam: "view=late"},
+			},
+			Any: []expression.Comparison{{Field: "fld_t", Op: "contains", Value: "$parameters.q", Optional: true}},
+		},
+	}}}
+	got := describeListNow(machine, "ds_x")
+	want := "reads 30 rows; ordered by Title, newest or largest first; only where Stage is not Closed"
+	if got != want {
+		t.Errorf("describeListNow = %q, want %q", got, want)
+	}
+	if describeListNow(machine, "ds_missing") != "" {
+		t.Error("a Dataset the Machine lacks is described")
+	}
+}

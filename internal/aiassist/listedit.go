@@ -196,11 +196,7 @@ func DescribeListEdit(list string, e installer.ListEdit, machine *domain.Machine
 			parts = append(parts, "no condition of its own")
 		}
 		for _, c := range append(slices.Clone(e.Where.All), e.Where.Any...) {
-			how := map[string]string{"equals": "is", "not_equals": "is not", "contains": "contains"}[c.Op]
-			if how == "" {
-				how = c.Op
-			}
-			parts = append(parts, "only where "+name(c.Field)+" "+how+" "+c.Value)
+			parts = append(parts, "only where "+name(c.Field)+" "+opWords(c.Op)+" "+c.Value)
 		}
 	}
 	if e.Limit != nil {
@@ -223,4 +219,17 @@ func DescribeListEdit(list string, e installer.ListEdit, machine *domain.Machine
 		parts = append(parts, "columns "+strings.Join(shown, ", "))
 	}
 	return "list " + list + ": " + strings.Join(parts, "; ")
+}
+
+// opWords is a comparison in the words a person reads it in; an operator it does not know is shown as written.
+func opWords(op string) string {
+	switch op {
+	case "equals":
+		return "is"
+	case "not_equals":
+		return "is not"
+	case "contains":
+		return "contains"
+	}
+	return strings.ReplaceAll(op, "_", " ")
 }

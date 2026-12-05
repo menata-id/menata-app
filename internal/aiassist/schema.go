@@ -454,15 +454,42 @@ var generatedMenuItemSchema = geminiSchema{
 	},
 }
 
-var generatedChangeSchema = geminiSchema{
-	PropertyOrdering: []string{"kind", "target_app_id", "application"},
+var generatedListConditionSchema = geminiSchema{
+	PropertyOrdering: []string{"field", "op", "value"},
 	Type:             "OBJECT",
-	Required:         []string{"kind", "application"},
+	Required:         []string{"field", "op", "value"},
+	Properties: map[string]geminiSchema{
+		"field": {Type: "STRING", Description: "A field of that list's machine, by its name as the person sees it or by its id."},
+		"op":    {Type: "STRING", Enum: []string{"equals", "not_equals", "contains"}},
+		"value": {Type: "STRING", Description: "What the field is compared with, written as the person would (a status option as it is spelled there)."},
+	},
+}
+
+var generatedListEditSchema = geminiSchema{
+	PropertyOrdering: []string{"item", "only", "clear_only", "limit", "sort_field", "sort_direction", "columns"},
+	Type:             "OBJECT",
+	Required:         []string{"item"},
+	Properties: map[string]geminiSchema{
+		"item":           {Type: "STRING", Description: "The id of the menu item that opens the list, as the lists in the system prompt give it."},
+		"only":           withDescription(generatedListConditionSchema, "Optional: one condition of the person's own, so the list shows only the records that meet it (\"only the ones not Closed\"). It replaces the person's own condition the list already has."),
+		"clear_only":     {Type: "BOOLEAN", Description: "Optional: true takes the person's own condition away, so the list shows everything it showed before it had one."},
+		"limit":          {Type: "INTEGER", Description: "Optional: how many records the list reads at most, 1 or more."},
+		"sort_field":     {Type: "STRING", Description: "Optional: the field the list is ordered by, by its name or id, or created_at / updated_at."},
+		"sort_direction": {Type: "STRING", Enum: sortDirectionEnum()},
+		"columns":        {Type: "ARRAY", Items: &stringSchema, Description: "Optional: the columns the table keeps, written exactly as the list's columns are named in the system prompt, in the order they are to be drawn. A column left out is taken away. Leave out to keep the columns as they are."},
+	},
+}
+
+var generatedChangeSchema = geminiSchema{
+	PropertyOrdering: []string{"kind", "target_app_id", "application", "list_edit"},
+	Type:             "OBJECT",
+	Required:         []string{"kind"},
 	Properties: map[string]geminiSchema{
 		"kind":          {Type: "STRING", Enum: []string{KindNewApplication, KindUpdateApplication}},
 		"target_app_id": {Type: "STRING", Description: "Required when kind is \"update_application\": the id of the installed application being updated."},
 		"application": withDescription(generatedApplicationSchema,
-			"The whole application. For update_application: start from its current definition, keep every id, change what was asked, and leave everything else exactly as it is -- anything left out is read as a removal."),
+			"The whole application; leave it out when the change is a list_edit. For update_application: start from its current definition, keep every id, change what was asked, and leave everything else exactly as it is -- anything left out is read as a removal."),
+		"list_edit": withDescription(generatedListEditSchema, "Only for kind \"update_application\" that changes what one existing list shows -- a condition of the person's own, how many rows, the order, which columns -- and nothing else: set this and leave application out. One list per change. Never for a new application."),
 	},
 }
 

@@ -43,6 +43,9 @@ import (
 // that Workspace at all. Loading is not a copy of the rules -- it *is* them -- so this cannot
 // drift out of step the way a second list of checks always eventually does.
 func Write(workspaceManifestPath string, change GeneratedChange, resolve MachineFileResolver) (newAppID string, err error) {
+	if change.ListEdit != nil {
+		return "", installer.Rejected(fmt.Errorf("a list edit is written by the builder (builder.Commit), behind the Workspace's lock and its staleness check, not by this writer"))
+	}
 	written := installer.NewWriteSet()
 	defer func() {
 		if err != nil {

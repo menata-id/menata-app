@@ -111,6 +111,10 @@ func ExistingStateFrom(ws domain.Workspace) ExistingState {
 // offered on the review screen (internal/web's own handler re-asks the conversation instead) --
 // this is the mechanical half of "confirm until metadata is complete" the kajian asked for.
 func Validate(change GeneratedChange, existing ExistingState) error {
+	if change.ListEdit != nil {
+		_, err := ResolveListEditChange(change, existing)
+		return err
+	}
 	switch change.Kind {
 	case KindNewApplication:
 		return validateNewApplication(change, existing)

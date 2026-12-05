@@ -14,6 +14,9 @@ import (
 // publishedPlan is the plan of an update_application, computed before the write (afterwards the installed
 // state already contains it). It is empty for a new application.
 func publishedPlan(change aiassist.GeneratedChange, existing aiassist.ExistingState) (aiassist.Plan, bool) {
+	if change.ListEdit != nil {
+		return listEditPlan(change, existing), true
+	}
 	if change.Kind != aiassist.KindUpdateApplication || change.Application == nil {
 		return aiassist.Plan{}, false
 	}

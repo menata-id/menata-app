@@ -1,0 +1,112 @@
+package web
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"menata.app/internal/aiassist"
+	"menata.app/internal/data"
+	"menata.app/internal/installer"
+)
+
+// The assistant's door for a list edit: a conversation whose proposed change is one list edit (update_application, no application) is reviewed in words with the files'
+// diff, writes nothing until Publish, and Publish writes the Workspace's own file in place through the builder (its lock, a snapshot, all or none), once. The model's own
+// answer is a stored reply here: what a real model says to a person's words is for a person to see, and every step after it is held by this test.
+func TestAnAssistantListEditIsReviewedAndPublishedThroughTheBuilder(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "blistai",
+		"            - { header: Title, field: fld_title, href: record }\n            - { header: Stage, field: fld_stage }\n            - { header: Note, field: fld_note }\n")
+	machineFile, appFile := filepath.Join(dir, "document.yaml"), filepath.Join(dir, "applications", "tracking.yaml")
+	read := func(p string) string { b, _ := os.ReadFile(p); return string(b) }
+	s.deps.Cfg.BackupDir = t.TempDir()
+	s.handler = Routes(s.deps)
+	snapshots := func() int {
+		list, err := installer.ListSnapshots(s.manifestPath, s.deps.Cfg.BackupDir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return len(list)
+	}
+
+	limit := 20
+	change := aiassist.GeneratedChange{Kind: aiassist.KindUpdateApplication, TargetAppID: app, ListEdit: &aiassist.GeneratedListEdit{
+		Item: "nav_listing", Only: &aiassist.GeneratedCondition{Field: "Title", Op: "contains", Value: "Plan"}, Limit: &limit, Columns: []string{"Note", "Title"},
+	}}
+	content, err := json.Marshal(aiassist.Reply{Message: "Only the ones about plans, twenty rows, Note first.", Change: &change})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := data.WithWorkspaceScope(context.Background(), s.wsID)
+	session, err := s.store.CreateAISession(ctx, s.wsID, s.actorID, aiassist.KindUpdateApplication)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.store.AppendAISessionTurn(ctx, session.ID, "model", string(content)); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.store.UpdateAISessionStatus(ctx, s.wsID, session.ID, data.AISessionStatusGenerated); err != nil {
+		t.Fatal(err)
+	}
+	before := read(machineFile) + "\x00" + read(appFile)
+
+	review := s.getAs(t, "/new-application/"+session.ID+"/review")
+	body := review.Body.String()
+	if review.Code != http.StatusOK {
+		t.Fatalf("the review: %d %s", review.Code, body)
+	}
+	for _, want := range []string{"Update " + app, "list Listing", "Plan", "20", "document.yaml", "tracking.yaml"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("the review does not show %q:\n%s", want, body)
+		}
+	}
+	if read(machineFile)+"\x00"+read(appFile) != before || snapshots() != 0 {
+		t.Fatal("reviewing wrote a file or took a snapshot")
+	}
+
+	if pub := s.postTo(t, "/new-application/"+session.ID+"/publish", url.Values{}); pub.Code != http.StatusSeeOther {
+		t.Fatalf("publishing: %d %s", pub.Code, pub.Body.String())
+	}
+	for _, want := range []string{"op: contains", "value: Plan", "limit: 20"} {
+		if !strings.Contains(read(machineFile), want) {
+			t.Errorf("the Dataset lacks %q after Publish:\n%s", want, read(machineFile))
+		}
+	}
+	if cols := read(appFile); strings.Index(cols, "header: Note") > strings.Index(cols, "header: Title") || strings.Contains(cols, "header: Stage") {
+		t.Errorf("the columns are not Note then Title with Stage gone:\n%s", cols)
+	}
+	if snapshots() != 1 {
+		t.Errorf("Publish took %d snapshots, want the one before it wrote", snapshots())
+	}
+	if page := s.getAs(t, "/pages/nav_listing"); page.Code != http.StatusOK {
+		t.Errorf("the list the runtime draws after Publish: %d", page.Code)
+	}
+	after := read(machineFile) + "\x00" + read(appFile)
+	if again := s.postTo(t, "/new-application/"+session.ID+"/publish", url.Values{}); again.Code != http.StatusSeeOther || read(machineFile)+"\x00"+read(appFile) != after || snapshots() != 1 {
+		t.Errorf("a second Publish of the same conversation: %d, and it must write and snapshot nothing", again.Code)
+	}
+}
+
+// The conversation's prompt tells the model of each list it may change, read from what is installed: its menu item, its name, its columns by the names a person sees, and
+// what it reads and shows now -- the person's own condition among it, the screen's own (chips, search) not.
+func TestTheConversationPromptNamesTheInstalledLists(t *testing.T) {
+	s, _, _ := newOwnListSetup(t, "blistprompt",
+		"            - { header: Title, field: fld_title, href: record }\n            - { header: Stage, field: fld_stage }\n            - { header: Note, field: fld_note }\n")
+	ws, ok := s.workspaces[s.slug]
+	if !ok {
+		t.Fatal("the test setup holds no loaded Workspace")
+	}
+	prompt := aiassist.SystemPromptFor(installedApplicationsFor(ws), nil)
+	for _, want := range []string{"nav_listing", `"Listing"`, "columns Title, Stage, Note", "reads 50 rows", "only where Stage is not Closed", "list_edit"} {
+		if !strings.Contains(prompt, want) {
+			t.Errorf("the prompt lacks %q", want)
+		}
+	}
+	if strings.Contains(prompt, "if_param") || strings.Contains(prompt, "only where Title contains $parameters") {
+		t.Error("a condition the screen owns is described as the person's own")
+	}
+}

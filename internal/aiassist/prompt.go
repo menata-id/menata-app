@@ -166,6 +166,13 @@ func composableSurface() string {
   permission names, and make a field required, optional or computed. Keep every id exactly as it is:
   ids are how the update is matched to what exists. Change only what the person asked for: every
   other value, including an empty one, stays exactly as the current definition shows it.
+- A change to what one existing list shows, and nothing else: a condition of the person's own ("only
+  the ones not Closed"), how many rows it reads, its order, which of its table's columns it keeps and in
+  what order. Use kind "update_application" with target_app_id and "list_edit", and leave "application"
+  out. Change one list per change; ask which list when the person has not said. Name the list by its menu item id,
+  a field by its name as the person sees it, and a column exactly as the list's columns are named in the
+  lists below. Say what you will do in "message" first; the person reviews the files before anything is
+  written. To change anything else about the application, make a separate change.
 
 What you may NEVER generate, because it would need new Go code to work, not metadata:
 - A dedicated Approve/Reject workflow with sequencing, signatures, or PDF compositing. That engine is
@@ -308,6 +315,23 @@ any code.
 			b.WriteString("\n")
 		}
 		b.WriteString("\n")
+		wroteLists := false
+		for _, app := range installed {
+			for _, l := range app.Lists {
+				if !wroteLists {
+					b.WriteString("Lists a list_edit may change, one per line: the menu item id, its name, the application, its table's columns in the order they are drawn, and what it reads and shows now.\n")
+					wroteLists = true
+				}
+				b.WriteString("- " + l.Item + " \"" + l.Label + "\" (" + app.Current.ID + "): columns " + strings.Join(l.Columns, ", "))
+				if l.Now != "" {
+					b.WriteString("; " + l.Now)
+				}
+				b.WriteString("\n")
+			}
+		}
+		if wroteLists {
+			b.WriteString("\n")
+		}
 	}
 
 	// Every machine id already taken in this Workspace, not only the ones an Application claims.
@@ -369,6 +393,17 @@ type InstalledApplication struct {
 	// Current is the Application as DescribeApplication projects it: the exact shape an update
 	// returns, so the model edits it rather than reconstructing it.
 	Current GeneratedApplication
+	// Lists are the lists of the Application a list_edit may change, as a person sees them.
+	Lists []InstalledList
+}
+
+// InstalledList is one list of an installed Application as the model is told of it: the menu item that opens it, its name, its Table's columns by the names a person sees
+// (the names a list_edit's columns are written in), and what it reads and shows now, in words.
+type InstalledList struct {
+	Item    string
+	Label   string
+	Columns []string
+	Now     string
 }
 
 // ViewerRolesSection tells the model what the person it is talking to holds in each installed Application, and what each

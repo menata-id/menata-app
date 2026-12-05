@@ -28,6 +28,9 @@ type FileChange struct {
 // A removal waiting on the owner's confirmation is previewed as if confirmed, since showing the file without it
 // would hide the very thing the checkbox is for. A change the writer refuses returns the writer's error.
 func Preview(workspaceManifestPath string, change GeneratedChange) ([]FileChange, error) {
+	if change.ListEdit != nil {
+		return previewListEdit(workspaceManifestPath, change)
+	}
 	staged, cleanup, err := installer.StageWorkspace(workspaceManifestPath)
 	if err != nil {
 		return nil, err

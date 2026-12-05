@@ -1,0 +1,143 @@
+package aiassist
+
+import (
+	"fmt"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+
+	"menata.app/internal/domain"
+	"menata.app/internal/installer"
+	"menata.app/internal/metadata"
+)
+
+// ResolvedListEdit is a change's list edit read against the installed Workspace: which Application and menu item it is for, the installer.ListEdit that carries it out and
+// the edit in words. It is what Validate, the review and Publish all use, so what was checked is what is shown and what is written.
+type ResolvedListEdit struct {
+	AppID, Item string
+	Edit        installer.ListEdit
+	Summary     string
+}
+
+// ResolveListEditChange reads the list edit of an update_application against what is installed. A list edit stands on its own: the Application is left out, so nothing else
+// is changed in the same stroke (the text edit would be read against files the change had already moved). The refusal is a sentence for the person.
+func ResolveListEditChange(change GeneratedChange, existing ExistingState) (ResolvedListEdit, error) {
+	if change.ListEdit == nil {
+		return ResolvedListEdit{}, fmt.Errorf("the change carries no list edit")
+	}
+	if change.Kind != KindUpdateApplication {
+		return ResolvedListEdit{}, fmt.Errorf("a list edit changes an installed application: its kind is %q", KindUpdateApplication)
+	}
+	if change.Application != nil {
+		return ResolvedListEdit{}, fmt.Errorf("a list edit stands on its own: leave the application out, and change the application in a separate change")
+	}
+	app, ok := existing.Applications[change.TargetAppID]
+	if !ok {
+		return ResolvedListEdit{}, fmt.Errorf("application %q is not installed in this workspace", change.TargetAppID)
+	}
+	at := slices.IndexFunc(app.Navigation, func(n ExistingNavItem) bool { return n.ID == change.ListEdit.Item })
+	if at < 0 {
+		return ResolvedListEdit{}, fmt.Errorf("menu item %q is not in application %s", change.ListEdit.Item, change.TargetAppID)
+	}
+	nav := app.Navigation[at]
+	if nav.Page == nil {
+		return ResolvedListEdit{}, fmt.Errorf("the screen %q draws no list of records of its own, so there is nothing here to change", nav.Label)
+	}
+	machineID, dataset, table := TableListOf(nav.Page, app.Machines)
+	if dataset == "" {
+		return ResolvedListEdit{}, fmt.Errorf("the screen %q draws no table over a list of records, so there is nothing here to change", nav.Label)
+	}
+	machine := app.Machines[machineID]
+	labels := ColumnLabels(table, machine)
+	edit, refusal := ResolveListEdit(*change.ListEdit, machine, dataset, labels)
+	if refusal != nil {
+		return ResolvedListEdit{}, fmt.Errorf("the list %q: %s", nav.Label, refusal.Message)
+	}
+	return ResolvedListEdit{AppID: change.TargetAppID, Item: nav.ID, Edit: edit, Summary: DescribeListEdit(nav.Label, edit, machine, labels)}, nil
+}
+
+// previewListEdit is Preview for a list edit: the files the edit would change, each with its diff, and nothing written. It reads the edit against the Workspace as
+// installed and plans it the way the builder's Review does, on a copy.
+func previewListEdit(workspaceManifestPath string, change GeneratedChange) ([]FileChange, error) {
+	loaded, err := metadata.LoadApplication(workspaceManifestPath)
+	if err != nil {
+		return nil, fmt.Errorf("load workspace: %w", err)
+	}
+	resolved, err := ResolveListEditChange(change, ExistingStateFrom(loaded.Workspace))
+	if err != nil {
+		return nil, installer.Rejected(err)
+	}
+	plan, err := installer.PlanListEdit(workspaceManifestPath, resolved.Edit)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]FileChange, 0, len(plan))
+	for _, f := range plan {
+		rel, err := filepath.Rel(filepath.Dir(workspaceManifestPath), f.Path)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, FileChange{Path: filepath.ToSlash(rel), Status: "changed", Diff: installer.UnifiedDiff(f.Before, f.After)})
+	}
+	return out, nil
+}
+
+// InstalledListsOf are the lists of an installed Application a list edit may change, each as the model is told of it: its menu item, its name, its Table's columns by the
+// names a person sees, and what it reads and shows now.
+func InstalledListsOf(app ExistingApplicationState) []InstalledList {
+	var out []InstalledList
+	for _, nav := range app.Navigation {
+		if nav.Page == nil {
+			continue
+		}
+		machineID, dataset, table := TableListOf(nav.Page, app.Machines)
+		if dataset == "" {
+			continue
+		}
+		machine := app.Machines[machineID]
+		out = append(out, InstalledList{Item: nav.ID, Label: nav.Label, Columns: ColumnLabels(table, machine), Now: describeListNow(machine, dataset)})
+	}
+	return out
+}
+
+// describeListNow says what a Dataset reads and in what order, and the conditions it holds that are not the screen's own (the chips' and the search box's).
+func describeListNow(machine *domain.Machine, dataset string) string {
+	name := func(id string) string {
+		for _, f := range machine.Fields {
+			if f.ID == id {
+				return f.Name
+			}
+		}
+		return id
+	}
+	var ds *domain.Dataset
+	for i := range machine.Datasets {
+		if machine.Datasets[i].ID == dataset {
+			ds = &machine.Datasets[i]
+		}
+	}
+	if ds == nil {
+		return ""
+	}
+	var parts []string
+	if ds.Limit > 0 {
+		parts = append(parts, "reads "+strconv.Itoa(ds.Limit)+" rows")
+	}
+	for _, k := range ds.Sort {
+		dir := "oldest or smallest first"
+		if k.Direction == "desc" {
+			dir = "newest or largest first"
+		}
+		parts = append(parts, "ordered by "+name(k.Field)+", "+dir)
+	}
+	if ds.Where != nil {
+		for _, c := range append(slices.Clone(ds.Where.All), ds.Where.Any...) {
+			if c.Optional || c.IfParam != "" {
+				continue // the screen's own: its chips and its search box
+			}
+			parts = append(parts, "only where "+name(c.Field)+" "+opWords(string(c.Op))+" "+c.Value)
+		}
+	}
+	return strings.Join(parts, "; ")
+}

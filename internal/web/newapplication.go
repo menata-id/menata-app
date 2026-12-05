@@ -362,7 +362,7 @@ func publishNewApplication(store *data.Store, aiClient aiassist.Client, cfg conf
 		}
 		plan, isUpdate := publishedPlan(*change, existingStateFor(ws))
 		snapshotBeforeWrite(cfg, manifestPath)
-		newAppID, err := aiassist.Write(manifestPath, *change, aiassist.FileMachineResolver{WorkspaceManifestPath: manifestPath})
+		newAppID, err := writePublishedChange(manifestPath, *change, existingStateFor(ws))
 		if err != nil {
 			failPublish(ctx, w, req, store, aiClient, cfg, session, err)
 			return
@@ -521,7 +521,7 @@ func installedApplicationsFor(ws domain.Workspace) []aiassist.InstalledApplicati
 	state := existingStateFor(ws)
 	out := make([]aiassist.InstalledApplication, 0, len(ws.Applications))
 	for _, app := range ws.Applications {
-		out = append(out, aiassist.InstalledApplication{Current: aiassist.DescribeApplication(app.ID, state.Applications[app.ID])})
+		out = append(out, aiassist.InstalledApplication{Current: aiassist.DescribeApplication(app.ID, state.Applications[app.ID]), Lists: aiassist.InstalledListsOf(state.Applications[app.ID])})
 	}
 	return out
 }
@@ -529,6 +529,9 @@ func installedApplicationsFor(ws domain.Workspace) []aiassist.InstalledApplicati
 // reviewPlan is an update's plan against the installed Application, for the review page; empty for
 // a new Application, whose review shows the Application itself.
 func reviewPlan(change aiassist.GeneratedChange, ws domain.Workspace) aiassist.Plan {
+	if change.ListEdit != nil {
+		return listEditPlan(change, existingStateFor(ws))
+	}
 	if change.Kind != aiassist.KindUpdateApplication || change.Application == nil {
 		return aiassist.Plan{}
 	}

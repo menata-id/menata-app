@@ -38,6 +38,8 @@ type GeneratedChange struct {
 	// Application is the whole Application: a new one, or an installed one as it should be after
 	// the update. For an update, anything left out is read as a removal (PlanUpdate).
 	Application *GeneratedApplication `json:"application,omitempty"`
+	// ListEdit is one change to a list written as text (see GeneratedListEdit), carried by an update_application that has no Application.
+	ListEdit *GeneratedListEdit `json:"list_edit,omitempty"`
 	// ConfirmedRemovals are the removals the owner confirmed at review (PlanItem.Confirm). It is never part
 	// of what the model returns or sees (json:"-"): a removal the model could confirm for itself is not
 	// confirmed.

@@ -130,3 +130,39 @@ func runEditListText(w http.ResponseWriter, req *http.Request, env actionEnv, re
 	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"view"}}.Encode()
 	return stageBuilderOps(w, req, env, appID, []builder.Op{op}, back)
 }
+
+// listEditPlan is the plan of a change that is one list edit: the edit in words, as one line. Empty when the edit cannot be read against what is installed (Validate says
+// why).
+func listEditPlan(change aiassist.GeneratedChange, existing aiassist.ExistingState) aiassist.Plan {
+	r, err := aiassist.ResolveListEditChange(change, existing)
+	if err != nil {
+		return aiassist.Plan{}
+	}
+	return aiassist.Plan{Items: []aiassist.PlanItem{{Op: "change", What: r.Summary}}}
+}
+
+// writePublishedChange writes a conversation's change: a list edit through the builder (an edit_list_text operation, so the Workspace's lock, the staleness check and the
+// all-or-none restore apply), anything else through aiassist.Write. It answers the new Application's id, "" for an update.
+func writePublishedChange(manifestPath string, change aiassist.GeneratedChange, existing aiassist.ExistingState) (string, error) {
+	if change.ListEdit == nil {
+		return aiassist.Write(manifestPath, change, aiassist.FileMachineResolver{WorkspaceManifestPath: manifestPath})
+	}
+	r, err := aiassist.ResolveListEditChange(change, existing)
+	if err != nil {
+		return "", installer.Rejected(err)
+	}
+	op, err := builder.NewEditListText(manifestPath, r.Item, r.Edit, r.Summary)
+	if err != nil {
+		return "", err
+	}
+	version, err := builder.Version(manifestPath)
+	if err != nil {
+		return "", err
+	}
+	if err := builder.Commit(manifestPath, r.AppID, []builder.Op{op}, version, nil); errors.Is(err, builder.ErrStale) {
+		return "", installer.Rejected(errors.New("the list changed while this was being published: ask again"))
+	} else if err != nil {
+		return "", err
+	}
+	return "", nil
+}
