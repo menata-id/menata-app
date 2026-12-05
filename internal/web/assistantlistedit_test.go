@@ -110,3 +110,41 @@ func TestTheConversationPromptNamesTheInstalledLists(t *testing.T) {
 		t.Error("a condition the screen owns is described as the person's own")
 	}
 }
+
+// The same Dataset read by a second screen is said so wherever the edit is shown: the draft bar of the form, and the assistant's review.
+func TestAListEditSaysWhichOtherScreensReadItsDataset(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "blistshared", "            - { header: Title, field: fld_title, href: record }\n")
+	appFile := filepath.Join(dir, "applications", "tracking.yaml")
+	live, _ := os.ReadFile(appFile)
+	writeTestFile(t, appFile, string(live)+"  - id: nav_listing_copy\n    label: Listing copy\n    route: /pages/nav_listing_copy\n    icon: board\n    page:\n      layout: stack\n      gap: default\n      children:\n        - component: Table\n          label: Copy\n          empty: Nothing yet.\n          columns:\n            - { header: Title, field: fld_title, href: record }\n          binding: { dataset: ds_listing_list, rows: records }\n")
+	s.reloadWorkspace(t)
+	node := app + "/navigation/nav_listing"
+
+	if rec := s.postTo(t, "/runtime-actions/edit_list_text?record="+url.QueryEscape(node), url.Values{"limit": {"20"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("staging: %d %s", rec.Code, rec.Body.String())
+	}
+	bar := s.getAs(t, "/builder/"+app).Body.String()
+	for _, want := range []string{"also read by", "Listing copy"} {
+		if !strings.Contains(bar, want) {
+			t.Errorf("the draft bar does not say %q:\n%s", want, bar)
+		}
+	}
+	s.postTo(t, "/runtime-actions/discard_draft?record="+app, url.Values{})
+
+	limit := 15
+	change := aiassist.GeneratedChange{Kind: aiassist.KindUpdateApplication, TargetAppID: app, ListEdit: &aiassist.GeneratedListEdit{Item: "nav_listing", Limit: &limit}}
+	content, _ := json.Marshal(aiassist.Reply{Message: "Fifteen rows.", Change: &change})
+	ctx := data.WithWorkspaceScope(context.Background(), s.wsID)
+	session, err := s.store.CreateAISession(ctx, s.wsID, s.actorID, aiassist.KindUpdateApplication)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = s.store.AppendAISessionTurn(ctx, session.ID, "model", string(content))
+	_ = s.store.UpdateAISessionStatus(ctx, s.wsID, session.ID, data.AISessionStatusGenerated)
+	review := s.getAs(t, "/new-application/"+session.ID+"/review").Body.String()
+	for _, want := range []string{"also read by", "Listing copy"} {
+		if !strings.Contains(review, want) {
+			t.Errorf("the review does not say %q", want)
+		}
+	}
+}

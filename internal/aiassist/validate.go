@@ -30,6 +30,9 @@ type ExistingState struct {
 	// (does the target option/role already exist, does the target Field exist and is it a status
 	// Field) without this package depending on domain.Workspace's own richer shape.
 	Applications map[string]ExistingApplicationState
+	// WorkspaceNavigation is the Workspace's own menu (domain.Workspace.Navigation): destinations that belong to no Application, some of them pages that read a Dataset an
+	// Application's Machine declares.
+	WorkspaceNavigation []ExistingNavItem
 	// NavIDs are every navigation item id declared anywhere in this Workspace. A new one must not
 	// reuse one (metadata.validateNavigationIDsAreUnique would refuse the load).
 	NavIDs map[string]bool
@@ -78,6 +81,7 @@ func ExistingStateFrom(ws domain.Workspace) ExistingState {
 	}
 	for _, n := range ws.Navigation {
 		state.NavIDs[n.ID] = true
+		state.WorkspaceNavigation = append(state.WorkspaceNavigation, ExistingNavItem{ID: n.ID, Label: n.Label, Route: n.Route, Page: n.Page})
 	}
 	byID := make(map[string]*domain.Machine, len(ws.Machines))
 	for _, m := range ws.Machines {

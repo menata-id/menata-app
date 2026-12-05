@@ -18,6 +18,8 @@ type ResolvedListEdit struct {
 	AppID, Item string
 	Edit        installer.ListEdit
 	Summary     string
+	// AlsoReadBy are the other screens of the Workspace that read the Dataset the edit changes (see OtherReadersOf); the Summary says so.
+	AlsoReadBy []string
 }
 
 // ResolveListEditChange reads the list edit of an update_application against what is installed. A list edit stands on its own: the Application is left out, so nothing else
@@ -54,7 +56,63 @@ func ResolveListEditChange(change GeneratedChange, existing ExistingState) (Reso
 	if refusal != nil {
 		return ResolvedListEdit{}, fmt.Errorf("the list %q: %s", nav.Label, refusal.Message)
 	}
-	return ResolvedListEdit{AppID: change.TargetAppID, Item: nav.ID, Edit: edit, Summary: DescribeListEdit(nav.Label, edit, machine, labels)}, nil
+	readers := existing.OtherReadersOf(dataset, change.TargetAppID, nav.ID)
+	return ResolvedListEdit{AppID: change.TargetAppID, Item: nav.ID, Edit: edit, Summary: DescribeListEdit(nav.Label, edit, machine, labels) + AlsoReadByNote(readers), AlsoReadBy: readers}, nil
+}
+
+// OtherReadersOf are the screens of the Workspace, other than the screen item of Application appID, whose page reads the Dataset: the screens of the same and of other
+// Applications and the Workspace's own pages, each by the name a person sees (an Application's name goes before a screen of another Application). A Dataset belongs to a
+// Machine, not to a screen, so changing it changes every one of them.
+func (e ExistingState) OtherReadersOf(dataset, appID, item string) []string {
+	var out []string
+	appIDs := make([]string, 0, len(e.Applications))
+	for id := range e.Applications {
+		appIDs = append(appIDs, id)
+	}
+	slices.Sort(appIDs)
+	for _, id := range appIDs {
+		app := e.Applications[id]
+		for _, nav := range app.Navigation {
+			if (id == appID && nav.ID == item) || !pageReadsDataset(nav.Page, dataset) {
+				continue
+			}
+			if id == appID {
+				out = append(out, nav.Label)
+			} else {
+				out = append(out, app.Name+" › "+nav.Label)
+			}
+		}
+	}
+	for _, nav := range e.WorkspaceNavigation {
+		if pageReadsDataset(nav.Page, dataset) {
+			out = append(out, "Workspace › "+nav.Label)
+		}
+	}
+	return out
+}
+
+// pageReadsDataset says whether any part of the page is bound to the Dataset.
+func pageReadsDataset(n *domain.PageNode, dataset string) bool {
+	if n == nil {
+		return false
+	}
+	if n.Binding != nil && n.Binding.Dataset == dataset {
+		return true
+	}
+	for i := range n.Children {
+		if pageReadsDataset(&n.Children[i], dataset) {
+			return true
+		}
+	}
+	return false
+}
+
+// AlsoReadByNote is the sentence that says other screens read what an edit changes, or nothing when none does.
+func AlsoReadByNote(readers []string) string {
+	if len(readers) == 0 {
+		return ""
+	}
+	return " -- also read by " + strings.Join(readers, ", ") + ", which change with it"
 }
 
 // previewListEdit is Preview for a list edit: the files the edit would change, each with its diff, and nothing written. It reads the edit against the Workspace as
@@ -85,7 +143,8 @@ func previewListEdit(workspaceManifestPath string, change GeneratedChange) ([]Fi
 
 // InstalledListsOf are the lists of an installed Application a list edit may change, each as the model is told of it: its menu item, its name, its Table's columns by the
 // names a person sees, and what it reads and shows now.
-func InstalledListsOf(app ExistingApplicationState) []InstalledList {
+func InstalledListsOf(existing ExistingState, appID string) []InstalledList {
+	app := existing.Applications[appID]
 	var out []InstalledList
 	for _, nav := range app.Navigation {
 		if nav.Page == nil {
@@ -96,7 +155,11 @@ func InstalledListsOf(app ExistingApplicationState) []InstalledList {
 			continue
 		}
 		machine := app.Machines[machineID]
-		out = append(out, InstalledList{Item: nav.ID, Label: nav.Label, Columns: ColumnLabels(table, machine), Now: describeListNow(machine, dataset)})
+		now := describeListNow(machine, dataset)
+		if readers := existing.OtherReadersOf(dataset, appID, nav.ID); len(readers) > 0 {
+			now += "; also read by " + strings.Join(readers, ", ") + " (a change to this list changes them too)"
+		}
+		out = append(out, InstalledList{Item: nav.ID, Label: nav.Label, Columns: ColumnLabels(table, machine), Now: strings.TrimPrefix(now, "; ")})
 	}
 	return out
 }

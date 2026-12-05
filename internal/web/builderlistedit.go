@@ -118,7 +118,7 @@ func runEditListText(w http.ResponseWriter, req *http.Request, env actionEnv, re
 	if plan, err := builder.ReviewListEdit(manifest, edit); err == nil && len(plan) == 0 {
 		return "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"view"}}.Encode(), true
 	}
-	op, err := builder.NewEditListText(manifest, item, edit, aiassist.DescribeListEdit(list.label, edit, machine, labels))
+	op, err := builder.NewEditListText(manifest, item, edit, aiassist.DescribeListEdit(list.label, edit, machine, labels)+aiassist.AlsoReadByNote(existingStateFor(rendering.CurrentWorkspace(ctx)).OtherReadersOf(list.dataset, appID, item)))
 	var rejected *installer.RejectedError
 	if errors.As(err, &rejected) {
 		http.Error(w, rejected.Error(), http.StatusUnprocessableEntity)

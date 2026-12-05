@@ -10,6 +10,7 @@ import (
 
 	"menata.app/internal/domain"
 	"menata.app/internal/expression"
+	"menata.app/internal/metadata"
 )
 
 // The assistant door for a list edit (T1b): one change of kind update_application that carries a list_edit and no application. The model names the list by its item, a Field
@@ -168,5 +169,69 @@ func TestDescribeListNowLeavesOutTheScreensOwnConditions(t *testing.T) {
 	}
 	if describeListNow(machine, "ds_missing") != "" {
 		t.Error("a Dataset the Machine lacks is described")
+	}
+}
+
+// A Dataset is read by every screen of the Workspace that names it, so editing the list on one screen changes the others: the screens of other Applications and the
+// Workspace's own pages. The edit's words say so, and so does what the model is told about the list, so a person is not surprised by a screen they did not ask about.
+func sharedListState() ExistingState {
+	state := listEditState()
+	over := func(ds string) *domain.PageNode {
+		return &domain.PageNode{Kind: "layout", Type: "stack", Children: []domain.PageNode{
+			{Kind: "component", Type: string(domain.ComponentMetric), Binding: &domain.PageBinding{Dataset: "ds_figures", Measure: "msr_x", Rows: "total"}},
+			{Kind: "component", Type: string(domain.ComponentTable), Binding: &domain.PageBinding{Dataset: ds}, Columns: []domain.PageColumn{{Header: "Title", Field: "fld_title"}}},
+		}}
+	}
+	app := state.Applications["app_x"]
+	app.Navigation = append(app.Navigation, ExistingNavItem{ID: "nav_copy", Label: "Copy", Page: over("ds_listing")})
+	state.Applications["app_x"] = app
+	state.Applications["app_y"] = ExistingApplicationState{Name: "Other app", Navigation: []ExistingNavItem{{ID: "nav_elsewhere", Label: "Elsewhere", Page: over("ds_listing")}, {ID: "nav_unrelated", Label: "Unrelated", Page: over("ds_other")}}}
+	state.WorkspaceNavigation = []ExistingNavItem{{ID: "nav_overview", Label: "Workspace overview", Page: over("ds_listing")}}
+	return state
+}
+
+func TestAListEditNamesTheOtherScreensThatReadItsDataset(t *testing.T) {
+	one := 1
+	change := listEditChange(GeneratedListEdit{Item: "nav_listing", Limit: &one})
+	r, err := ResolveListEditChange(change, sharedListState())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"also read by", "Copy", "Other app", "Elsewhere", "Workspace overview"} {
+		if !strings.Contains(r.Summary, want) {
+			t.Errorf("the summary does not say %q: %s", want, r.Summary)
+		}
+	}
+	if strings.Contains(r.Summary, "Unrelated") || strings.Contains(r.Summary, "also read by Listing") {
+		t.Errorf("the summary names a screen that does not read this Dataset, or the screen itself: %s", r.Summary)
+	}
+	if len(r.AlsoReadBy) != 3 {
+		t.Errorf("AlsoReadBy = %v, want the three other screens", r.AlsoReadBy)
+	}
+	alone, err := ResolveListEditChange(change, listEditState())
+	if err != nil || strings.Contains(alone.Summary, "also read by") || len(alone.AlsoReadBy) != 0 {
+		t.Errorf("a Dataset only its own screen reads is called shared: %v %q", err, alone.Summary)
+	}
+	lists := InstalledListsOf(sharedListState(), "app_x")
+	if len(lists) == 0 || !strings.Contains(lists[0].Now, "also read by") || !strings.Contains(lists[0].Now, "Workspace overview") {
+		t.Errorf("the model is not told the list is shared: %+v", lists)
+	}
+}
+
+// The case the owner met (2026-12-05): the Helpdesk's All tickets list reads the Dataset the Workspace overview's table reads, in the worked-example Workspace. Editing one is
+// said to change the other.
+func TestEditingTheHelpdeskTicketsListNamesTheWorkspacesOverview(t *testing.T) {
+	loaded, err := metadata.LoadApplication("../../metadata/workspaces/default.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	status := "resolved"
+	r, err := ResolveListEditChange(GeneratedChange{Kind: KindUpdateApplication, TargetAppID: "app_helpdesk", ListEdit: &GeneratedListEdit{
+		Item: "nav_helpdesk_table", Only: &GeneratedCondition{Field: "Status", Op: "not_equals", Value: status}}}, ExistingStateFrom(loaded.Workspace))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(r.Summary, "also read by") || !strings.Contains(r.Summary, "Workspace › Overview") {
+		t.Errorf("the edit does not say the Workspace's Overview reads this Dataset too: %s", r.Summary)
 	}
 }

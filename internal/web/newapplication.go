@@ -521,7 +521,7 @@ func installedApplicationsFor(ws domain.Workspace) []aiassist.InstalledApplicati
 	state := existingStateFor(ws)
 	out := make([]aiassist.InstalledApplication, 0, len(ws.Applications))
 	for _, app := range ws.Applications {
-		out = append(out, aiassist.InstalledApplication{Current: aiassist.DescribeApplication(app.ID, state.Applications[app.ID]), Lists: aiassist.InstalledListsOf(state.Applications[app.ID])})
+		out = append(out, aiassist.InstalledApplication{Current: aiassist.DescribeApplication(app.ID, state.Applications[app.ID]), Lists: aiassist.InstalledListsOf(state, app.ID)})
 	}
 	return out
 }
