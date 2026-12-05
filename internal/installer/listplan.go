@@ -59,14 +59,14 @@ func PlanListEdit(workspaceManifestPath string, e ListEdit) ([]FileChange, error
 		plan = append(plan, FileChange{Path: path, Before: string(before), After: string(next)})
 	}
 	slices.SortFunc(plan, func(a, b FileChange) int { return strings.Compare(a.Path, b.Path) })
-	if _, err := metadata.LoadApplication(filepath.Join(scratch, "w", filepath.Base(workspaceManifestPath))); err != nil {
+	if _, err := metadata.LoadApplication(copyOf[workspaceManifestPath]); err != nil {
 		return nil, Rejected(fmt.Errorf("the change would leave the Workspace unable to load: %w", err))
 	}
 	return plan, nil
 }
 
-// scratchCopy copies the manifest and every file it names into scratch, keeping their places relative to the manifest (one level above its directory is allowed, which
-// is where the files every Workspace shares sit), and answers where each original went.
+// scratchCopy copies the manifest and every file it names into scratch, keeping their places relative to one another (under the deepest directory they all share,
+// so a file the manifest reaches by "../" or by "../../" lands where the loader will look for it), and answers where each original went, the manifest included.
 func scratchCopy(manifestPath, scratch string) (map[string]string, error) {
 	base := filepath.Dir(manifestPath)
 	raw, err := os.ReadFile(manifestPath)
@@ -80,31 +80,42 @@ func scratchCopy(manifestPath, scratch string) (map[string]string, error) {
 	if err := yaml.Unmarshal(raw, &doc); err != nil {
 		return nil, err
 	}
+	sources := []string{manifestPath}
+	for _, rel := range append(slices.Clone(doc.Machines), doc.Applications...) {
+		sources = append(sources, filepath.Join(base, rel))
+	}
+	root := base
+	for _, src := range sources {
+		for {
+			if rel, err := filepath.Rel(root, src); err == nil && !strings.HasPrefix(rel, "..") {
+				break
+			}
+			up := filepath.Dir(root)
+			if up == root {
+				return nil, errors.New("the manifest names files with no directory in common")
+			}
+			root = up
+		}
+	}
 	home := filepath.Join(scratch, "w")
 	out := map[string]string{}
-	put := func(src string) error {
-		rel, err := filepath.Rel(base, src)
-		if err != nil || strings.HasPrefix(rel, "../../") {
-			return errors.New("the manifest names a file too far from itself to copy for a check")
+	for _, src := range sources {
+		rel, err := filepath.Rel(root, src)
+		if err != nil {
+			return nil, err
 		}
 		b, err := os.ReadFile(src)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		dst := filepath.Join(home, rel)
 		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
-			return err
-		}
-		out[src] = dst
-		return os.WriteFile(dst, b, 0o644)
-	}
-	if err := put(manifestPath); err != nil {
-		return nil, err
-	}
-	for _, rel := range append(slices.Clone(doc.Machines), doc.Applications...) {
-		if err := put(filepath.Join(base, rel)); err != nil {
 			return nil, err
 		}
+		if err := os.WriteFile(dst, b, 0o644); err != nil {
+			return nil, err
+		}
+		out[src] = dst
 	}
 	return out, nil
 }

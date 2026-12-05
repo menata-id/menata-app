@@ -138,6 +138,10 @@ page:
                       submit: Save view
                       binding: { write: action, action: edit_list }
                     - component: Form
+                      when: { role: status, is: ListText }
+                      submit: Save list
+                      binding: { write: action, action: edit_list_text }
+                    - component: Form
                       when: { role: status, is: RuleTest }
                       submit: Try the rule
                       binding: { write: action, action: try_rule }

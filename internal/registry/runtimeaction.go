@@ -169,6 +169,15 @@ var RuntimeActions = map[string]RuntimeAction{
 		{Name: "group_by", Label: "Fold into groups by", Kind: ActionInputMachineFields, Field: "fld_group_by", Machine: "fld_list_machine", None: "No groups"},
 		{Name: "row_tone", Label: "Colour a row by", Kind: ActionInputChoice, Field: "fld_row_tone", Extra: []string{"\tNo colour", "date:tone\tIts date (late is red)", "status:tone\tIts status"}}},
 		Doc: "changes what a list the assistant wrote shows -- its columns and their order, how it is ordered, the status its chips count by and the text fields its search looks in -- as the set_list_* operations a conversation uses (the page and its Datasets are written again from the list); about a part of the builder tree that is such a list"},
+	"edit_list_text": {ID: "edit_list_text", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
+		{Name: "only_field", Label: "Only the ones whose", Kind: ActionInputMachineFields, Field: "fld_nobody", Machine: "fld_list_machine", None: "No change to the condition"},
+		{Name: "only_op", Label: "Is", Kind: ActionInputChoice, Field: "fld_nobody", Extra: []string{"equals\tequal to", "not_equals\tnot equal to", "contains\tcontaining", "none\tNo condition of my own (take mine away)"}},
+		{Name: "only_value", Label: "This value"},
+		{Name: "limit", Label: "How many rows it reads (empty: as it is)"},
+		{Name: "sort", Label: "Ordered by", Kind: ActionInputMachineFields, Field: "fld_nobody", Machine: "fld_list_machine", Extra: []string{"created_at\tWhen it was added", "updated_at\tWhen it last changed"}, None: "Keep the order"},
+		{Name: "direction", Label: "Order", Kind: ActionInputChoice, Field: "fld_nobody", Extra: []string{"asc\tOldest or smallest first", "desc\tNewest or largest first"}},
+		{Name: "version", Label: "Drawn from version (leave as it is)", Kind: ActionInputRecordLine, Field: "fld_version"}},
+		Doc: "changes a list's own condition, how many rows it reads and its order in the Workspace's own file, in place, as the text-edit pattern (installer.EditList) behind builder's one fence -- reviewed, refused when the installation changed since the form was drawn, snapshotted, load-verified; about a part of the builder tree that is a screen with a table the assistant's own list form cannot read"},
 	"edit_workflow": {ID: "edit_workflow", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
 		{Name: "status", Label: "A new status (leave empty for none)"},
 		{Name: "meaning", Label: "What the new status means", Kind: ActionInputChoice, Field: "fld_meaning", Extra: []string{"active\tIn progress", "attention\tNeeds someone's attention", "start\tWhere a record begins", "done\tFinished", "stopped\tStopped without finishing"}},

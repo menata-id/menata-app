@@ -13,6 +13,7 @@ import (
 
 	"menata.app/internal/aiassist"
 	"menata.app/internal/authorization"
+	"menata.app/internal/builder"
 	"menata.app/internal/composition"
 	"menata.app/internal/config"
 	"menata.app/internal/data"
@@ -96,9 +97,11 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 					tab = "Fixed"
 				case tab == "View" && kind == "List":
 					tab = "ListEdit" // a list the assistant wrote: its columns, order, chips and search
+				case tab == "View" && kind == "Own list":
+					tab = "ListText" // a list the assistant's pattern cannot read: a condition, how many rows, the order, written in the Workspace's own file
 				case tab == "View":
 					tab = "Fixed"
-				case tab == "Edit" && (kind == "Screen" || kind == "Declared page" || kind == "List"):
+				case tab == "Edit" && (kind == "Screen" || kind == "Declared page" || kind == "List" || kind == "Own list"):
 					tab = "MenuItem" // a screen the menu lists: its name, its place, taking it out
 				case tab == "Edit" && kind == "Menu":
 					tab = "MenuAdd" // the menu itself: a new item
@@ -161,6 +164,15 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 							names[f.ID] = f.Name
 						}
 						own = listValues(lm.ID, names, list)
+					}
+				}
+				if ownMachine, ownDataset := "", ""; list == nil && item.Page != nil {
+					if ownMachine, ownDataset = tableListOf(item.Page, machines); ownDataset != "" {
+						kind = "Own list"
+						own = append(own, [2]string{"fld_list_machine", ownMachine})
+						if id := app.ID + "/navigation/" + item.ID; id == selected && tab == "View" {
+							own = append(own, [2]string{"fld_version", installationVersion(ctx, store, cfg)})
+						}
 					}
 				}
 				add(builderSectionViews+"/"+builderPlaceName(item.Label), "navigation/"+item.ID, kind, item.Route, append(own,
@@ -698,4 +710,21 @@ func builderRunsProvider(store *data.Store) composition.RuntimeProvider {
 		}
 		return out, nil
 	}
+}
+
+// installationVersion is builder.Version of this Workspace's installation, "" when it cannot be read: the form of a list edited in place carries it, so a save made after
+// anyone else wrote is refused as stale. Read only for the one part the request selected.
+func installationVersion(ctx context.Context, store *data.Store, cfg config.Config) string {
+	if cfg.MetadataPath == "" {
+		return ""
+	}
+	manifest, _, err := workspaceInstallation(ctx, store, cfg)
+	if err != nil {
+		return ""
+	}
+	version, err := builder.Version(manifest)
+	if err != nil {
+		return ""
+	}
+	return version
 }

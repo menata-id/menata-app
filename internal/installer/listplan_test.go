@@ -2,6 +2,7 @@ package installer
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -64,5 +65,34 @@ func TestPlanListEditRefusesWhatWouldNotLoadAndIsEmptyWhenNothingChanges(t *test
 	}
 	if m, _ := os.ReadFile(machine); string(m) != string(machineBefore) {
 		t.Error("a refused plan changed the Machine file")
+	}
+}
+
+// A manifest may name a file any distance from itself (the shared files of a host laid out as it likes), and the check still runs on a copy that keeps their places: the
+// plan is not refused for where the files sit, and it still writes nothing.
+func TestPlanListEditCopiesFilesWhateverTheirDistanceFromTheManifest(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "hosts", "one", "workspaces")
+	manifest := filepath.Join(dir, "acme.yaml")
+	for path, body := range map[string]string{
+		filepath.Join(root, "user.yaml"):                         "id: mch_user\nname: User\nfields:\n  - id: fld_name\n    name: Name\n    type: text\n",
+		filepath.Join(dir, "acme", "note.yaml"):                  editMachine,
+		filepath.Join(dir, "acme", "applications", "notes.yaml"): switchApp,
+		manifest: "workspace: acme\nmachines:\n  - ../../../user.yaml\n  - acme/note.yaml\napplications:\n  - acme/applications/notes.yaml\n",
+	} {
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	limit := 7
+	plan, err := PlanListEdit(manifest, ListEdit{Dataset: "ds_open_notes", Limit: &limit})
+	if err != nil || len(plan) != 1 || !strings.Contains(plan[0].After, "limit: 7") {
+		t.Fatalf("plan: %+v err=%v", plan, err)
+	}
+	if after, _ := os.ReadFile(filepath.Join(dir, "acme", "note.yaml")); string(after) != editMachine {
+		t.Error("planning wrote the live file")
 	}
 }
