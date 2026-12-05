@@ -148,3 +148,28 @@ func TestAListEditSaysWhichOtherScreensReadItsDataset(t *testing.T) {
 		}
 	}
 }
+
+// The assistant gives a list the link to its whole list: the review says so, and Publish writes the three lines.
+func TestAnAssistantListEditMayGiveTheLinkToTheWholeList(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "blistaisee", "            - { header: Title, field: fld_title, href: record }\n")
+	appFile := filepath.Join(dir, "applications", "tracking.yaml")
+	change := aiassist.GeneratedChange{Kind: aiassist.KindUpdateApplication, TargetAppID: app, ListEdit: &aiassist.GeneratedListEdit{Item: "nav_listing", SeeAll: "Everything"}}
+	content, _ := json.Marshal(aiassist.Reply{Message: "A link to everything.", Change: &change})
+	ctx := data.WithWorkspaceScope(context.Background(), s.wsID)
+	session, err := s.store.CreateAISession(ctx, s.wsID, s.actorID, aiassist.KindUpdateApplication)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = s.store.AppendAISessionTurn(ctx, session.ID, "model", string(content))
+	_ = s.store.UpdateAISessionStatus(ctx, s.wsID, session.ID, data.AISessionStatusGenerated)
+	review := s.getAs(t, "/new-application/"+session.ID+"/review").Body.String()
+	if !strings.Contains(review, "to the whole list") || !strings.Contains(review, "list_of: ds_listing_list") {
+		t.Errorf("the review does not show the link and its lines:\n%s", review)
+	}
+	if pub := s.postTo(t, "/new-application/"+session.ID+"/publish", url.Values{}); pub.Code != http.StatusSeeOther {
+		t.Fatalf("publishing: %d %s", pub.Code, pub.Body.String())
+	}
+	if b, _ := os.ReadFile(appFile); !strings.Contains(string(b), "text: Everything") {
+		t.Errorf("the link is not on the page:\n%s", b)
+	}
+}

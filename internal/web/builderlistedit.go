@@ -40,6 +40,11 @@ func listEditFromForm(form url.Values, machine *domain.Machine, dataset string, 
 			g.Columns = []string{}
 		}
 	}
+	if words, present := form["see_all"]; present {
+		if g.SeeAll = strings.TrimSpace(strings.Join(words, " ")); g.SeeAll == "" {
+			g.RemoveSeeAll = true // the box is the link's words: emptied, the link goes (and nothing happens where there is none)
+		}
+	}
 	e, refusal := aiassist.ResolveListEdit(g, machine, dataset, labels)
 	switch {
 	case refusal == nil:

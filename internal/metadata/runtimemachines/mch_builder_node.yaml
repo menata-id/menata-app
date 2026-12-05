@@ -23,6 +23,7 @@ fields:
   - { id: fld_badge, name: Count, type: text }
   - { id: fld_list_machine, name: List of, type: text }
   - { id: fld_columns, name: Columns, type: long_text }
+  - { id: fld_see_all, name: Link to the whole list, type: text }
   - { id: fld_sort, name: Ordered by, type: text }
   - { id: fld_direction, name: Order, type: text }
   - { id: fld_filter, name: Chips, type: text }

@@ -244,3 +244,58 @@ func TestBuilderViewTabStagesAListEditAndPublishWritesIt(t *testing.T) {
 		t.Errorf("Publish did not write both (snapshots %d):\n%s", snapshots(), read(machineFile))
 	}
 }
+
+// The form's box for the link to the whole list: its words, staged like everything else and written on Publish as the three lines after the Table; the box starts as the link's
+// own words; saying the same words stages nothing; emptying it takes the link away; and where there is no link, an empty box asks for nothing.
+func TestBuilderViewTabGivesAndTakesAwayTheLinkToTheWholeList(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "blistseeall", "            - { header: Title, field: fld_title, href: record }\n")
+	node := app + "/navigation/nav_listing"
+	appFile := filepath.Join(dir, "applications", "tracking.yaml")
+	read := func() string { b, _ := os.ReadFile(appFile); return string(b) }
+	original := read()
+	bar := func() string { return s.getAs(t, "/builder/"+app).Body.String() }
+	view := func() string {
+		return s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String()
+	}
+	stage := func(form url.Values) *httptest.ResponseRecorder {
+		return s.postTo(t, "/runtime-actions/edit_list_text?record="+url.QueryEscape(node), form)
+	}
+	publish := func() int { return s.postTo(t, "/runtime-actions/publish_draft?record="+app, url.Values{}).Code }
+
+	if !strings.Contains(view(), `name="see_all"`) {
+		t.Fatal("the form has no box for the link to the whole list")
+	}
+	if rec := stage(url.Values{"see_all": {""}}); rec.Code != http.StatusSeeOther || strings.Contains(bar(), "not published") {
+		t.Errorf("an empty box where there is no link must ask for nothing: %d", rec.Code)
+	}
+	if rec := stage(url.Values{"see_all": {"All listings"}}); rec.Code != http.StatusSeeOther || !strings.Contains(bar(), "a link &#34;All listings&#34; to the whole list") && !strings.Contains(bar(), `a link "All listings" to the whole list`) {
+		t.Fatalf("staging the link: %d\n%s", rec.Code, bar())
+	}
+	if read() != original {
+		t.Fatal("staging wrote the file")
+	}
+	if code := publish(); code != http.StatusSeeOther {
+		t.Fatalf("publishing: %d", code)
+	}
+	if got := read(); !strings.Contains(got, "list_of: ds_listing_list") || !strings.Contains(got, "text: All listings") {
+		t.Errorf("the link is not on the page:\n%s", got)
+	}
+	if page := s.getAs(t, "/pages/nav_listing"); page.Code != http.StatusOK || !strings.Contains(page.Body.String(), "All listings") {
+		t.Errorf("the page does not show the link: %d", page.Code)
+	}
+	if !regexp.MustCompile(`name="see_all"[^>]*value="All listings"|value="All listings"[^>]*name="see_all"`).MatchString(view()) {
+		t.Error("the box does not start as the link's own words")
+	}
+	if rec := stage(url.Values{"see_all": {"All listings"}}); rec.Code != http.StatusSeeOther || strings.Contains(bar(), "not published") {
+		t.Errorf("the same words again must stage nothing: %d", rec.Code)
+	}
+	if rec := stage(url.Values{"see_all": {""}}); rec.Code != http.StatusSeeOther || !strings.Contains(bar(), "no link to the whole list") {
+		t.Fatalf("emptying the box: %d\n%s", rec.Code, bar())
+	}
+	if code := publish(); code != http.StatusSeeOther {
+		t.Fatalf("publishing the removal: %d", code)
+	}
+	if read() != original {
+		t.Errorf("taking the link away did not give back the file:\n%s", read())
+	}
+}

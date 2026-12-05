@@ -466,7 +466,7 @@ var generatedListConditionSchema = geminiSchema{
 }
 
 var generatedListEditSchema = geminiSchema{
-	PropertyOrdering: []string{"item", "only", "clear_only", "limit", "sort_field", "sort_direction", "columns"},
+	PropertyOrdering: []string{"item", "only", "clear_only", "limit", "sort_field", "sort_direction", "columns", "see_all", "remove_see_all"},
 	Type:             "OBJECT",
 	Required:         []string{"item"},
 	Properties: map[string]geminiSchema{
@@ -477,6 +477,8 @@ var generatedListEditSchema = geminiSchema{
 		"sort_field":     {Type: "STRING", Description: "Optional: the field the list is ordered by, by its name or id, or created_at / updated_at."},
 		"sort_direction": {Type: "STRING", Enum: sortDirectionEnum()},
 		"columns":        {Type: "ARRAY", Items: &stringSchema, Description: "Optional: the columns the table keeps, written exactly as the list's columns are named in the system prompt, in the order they are to be drawn. A column left out is taken away. Leave out to keep the columns as they are."},
+		"see_all":        {Type: "STRING", Description: "Optional: the words of a link under the list that opens the whole list of that machine's records (for example \"See all notes\"), in the person's language. Gives the link if the list has none, or changes its words."},
+		"remove_see_all": {Type: "BOOLEAN", Description: "Optional: true takes the link under the list away. Never together with see_all."},
 	},
 }
 

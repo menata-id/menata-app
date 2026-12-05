@@ -156,6 +156,9 @@ func InstalledListsOf(existing ExistingState, appID string) []InstalledList {
 		}
 		machine := app.Machines[machineID]
 		now := describeListNow(machine, dataset)
+		if words, ok := SeeAllOf(nav.Page, dataset); ok {
+			now += "; with a link \"" + words + "\" to the whole list"
+		}
 		if readers := existing.OtherReadersOf(dataset, appID, nav.ID); len(readers) > 0 {
 			now += "; also read by " + strings.Join(readers, ", ") + " (a change to this list changes them too)"
 		}
@@ -203,4 +206,20 @@ func describeListNow(machine *domain.Machine, dataset string) string {
 		}
 	}
 	return strings.Join(parts, "; ")
+}
+
+// SeeAllOf is the words of the link on the page that opens the Dataset's whole list (`static: link` with `list_of:` the Dataset), and whether there is one.
+func SeeAllOf(n *domain.PageNode, dataset string) (string, bool) {
+	if n == nil {
+		return "", false
+	}
+	if n.Kind == "static" && n.Type == "link" && n.ListOf == dataset {
+		return n.Props["text"], true
+	}
+	for i := range n.Children {
+		if words, ok := SeeAllOf(&n.Children[i], dataset); ok {
+			return words, true
+		}
+	}
+	return "", false
 }

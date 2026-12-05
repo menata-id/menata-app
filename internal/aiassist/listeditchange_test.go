@@ -139,7 +139,7 @@ func TestThePromptShowsEachListAndTeachesTheListEdit(t *testing.T) {
 		Lists: []InstalledList{{Item: "nav_listing", Label: "Listing", Columns: []string{"Title", "Stage", "Note"},
 			Now: "reads 50 rows; ordered by When it was added, newest first; only where Stage is not Closed"}},
 	}}, nil)
-	for _, want := range []string{"list_edit", "nav_listing", "Listing", "Title, Stage, Note", "only where Stage is not Closed", "one list"} {
+	for _, want := range []string{"list_edit", "nav_listing", "Listing", "Title, Stage, Note", "only where Stage is not Closed", "one list", "opens the whole list"} {
 		if !strings.Contains(prompt, want) {
 			t.Errorf("the prompt lacks %q", want)
 		}
@@ -233,5 +233,71 @@ func TestEditingTheHelpdeskTicketsListNamesTheWorkspacesOverview(t *testing.T) {
 	}
 	if !strings.Contains(r.Summary, "also read by") || !strings.Contains(r.Summary, "Workspace › Overview") {
 		t.Errorf("the edit does not say the Workspace's Overview reads this Dataset too: %s", r.Summary)
+	}
+}
+
+// The link under a list that opens its whole list is one more thing a wish may ask for, in the same words for the form and the assistant: its words, or taking it away, never
+// both; it counts as something asked for; and it is said in the edit's own sentence.
+func TestAWishMayAskForTheLinkToTheWholeList(t *testing.T) {
+	machine := &domain.Machine{Name: "Doc", Fields: []domain.Field{{ID: "fld_t", Name: "Title"}}}
+	labels := []string{"Title"}
+	got, refusal := ResolveListEdit(GeneratedListEdit{SeeAll: " See all notes "}, machine, "ds_x", labels)
+	if refusal != nil || got.SeeAll == nil || got.SeeAll.Text != "See all notes" || got.SeeAll.Remove {
+		t.Errorf("a link with words: %+v %v", got.SeeAll, refusal)
+	}
+	if s := DescribeListEdit("Notes", got, machine, labels); !strings.Contains(s, `a link "See all notes" to the whole list`) {
+		t.Errorf("the edit does not say the link: %s", s)
+	}
+	got, refusal = ResolveListEdit(GeneratedListEdit{RemoveSeeAll: true}, machine, "ds_x", labels)
+	if refusal != nil || got.SeeAll == nil || !got.SeeAll.Remove {
+		t.Errorf("taking the link away: %+v %v", got.SeeAll, refusal)
+	}
+	if s := DescribeListEdit("Notes", got, machine, labels); !strings.Contains(s, "no link to the whole list") {
+		t.Errorf("the edit does not say the link goes: %s", s)
+	}
+	for name, g := range map[string]GeneratedListEdit{
+		"words and removal":   {SeeAll: "x", RemoveSeeAll: true},
+		"words over a line":   {SeeAll: "one\ntwo"},
+		"words that are long": {SeeAll: strings.Repeat("a", 81)},
+	} {
+		if _, refusal := ResolveListEdit(g, machine, "ds_x", labels); refusal == nil {
+			t.Errorf("%s was accepted", name)
+		}
+	}
+}
+
+func TestTheSchemaOffersTheLinkToTheWholeList(t *testing.T) {
+	edit := generatedChangeSchema.Properties["list_edit"]
+	for _, key := range []string{"see_all", "remove_see_all"} {
+		if _, ok := edit.Properties[key]; !ok {
+			t.Errorf("list_edit's schema lacks %q", key)
+		}
+	}
+	if !slices.Contains(edit.PropertyOrdering, "see_all") || !slices.Contains(edit.PropertyOrdering, "remove_see_all") {
+		t.Errorf("the property order omits the link: %v", edit.PropertyOrdering)
+	}
+}
+
+// What the model is told about a list includes the link it has, so "see all" is asked for as a change and not offered twice.
+func TestTheModelIsToldOfTheLinkAListAlreadyHas(t *testing.T) {
+	state := listEditState()
+	app := state.Applications["app_x"]
+	for i, nav := range app.Navigation {
+		if nav.ID == "nav_listing" {
+			page := *nav.Page
+			page.Children = append(append([]domain.PageNode{}, page.Children...), domain.PageNode{Kind: "static", Type: "link", ListOf: "ds_listing", Props: map[string]string{"text": "See all"}})
+			app.Navigation[i].Page = &page
+		}
+	}
+	state.Applications["app_x"] = app
+	lists := InstalledListsOf(state, "app_x")
+	if len(lists) == 0 || !strings.Contains(lists[0].Now, `with a link "See all" to the whole list`) {
+		t.Errorf("the list's link is not in what the model is told: %+v", lists)
+	}
+	if words, ok := SeeAllOf(app.Navigation[0].Page, "ds_listing"); !ok || words != "See all" {
+		t.Errorf("SeeAllOf = %q %v", words, ok)
+	}
+	if _, ok := SeeAllOf(app.Navigation[0].Page, "ds_other"); ok {
+		t.Error("a link of another Dataset is taken for this one's")
 	}
 }

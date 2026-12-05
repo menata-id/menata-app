@@ -168,7 +168,7 @@ func composableSurface() string {
   other value, including an empty one, stays exactly as the current definition shows it.
 - A change to what one existing list shows, and nothing else: a condition of the person's own ("only
   the ones not Closed"), how many rows it reads, its order, which of its table's columns it keeps and in
-  what order. Use kind "update_application" with target_app_id and "list_edit", and leave "application"
+  what order, and a link under it that opens the whole list ("See all"). Use kind "update_application" with target_app_id and "list_edit", and leave "application"
   out. Change one list per change; ask which list when the person has not said. Name the list by its menu item id,
   a field by its name as the person sees it, and a column exactly as the list's columns are named in the
   lists below. Say what you will do in "message" first; the person reviews the files before anything is

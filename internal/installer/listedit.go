@@ -46,6 +46,15 @@ type ListEdit struct {
 	// {2, 0} keeps the third column first and the first second and drops every other (nil leaves the columns alone). A column keeps everything it was
 	// written with -- its header, alignment, total, cell template -- because its text moves as it is.
 	Columns []int
+	// SeeAll puts a "see all" link after the list's Table, or takes it away: a `static: link` with `list_of:` the Dataset, the page's own way to open the Machine's
+	// whole list (nil leaves it alone).
+	SeeAll *SeeAllEdit
+}
+
+// SeeAllEdit says what the list's "see all" link is: its words, or Remove to take it away. Exactly one of the two.
+type SeeAllEdit struct {
+	Text   string
+	Remove bool
 }
 
 // SortKey is one key of a list's order. Direction is "asc" or "desc"; empty leaves the loader's default.
@@ -89,7 +98,7 @@ func EditList(workspaceManifestPath string, e ListEdit) (changed bool, err error
 
 // validateListEdit refuses an edit that asks for something no list can be, before any file is read.
 func validateListEdit(e ListEdit) error {
-	if e.Where == nil && e.Limit == nil && e.Sort == nil && e.Columns == nil {
+	if e.Where == nil && e.Limit == nil && e.Sort == nil && e.Columns == nil && e.SeeAll == nil {
 		return Rejected(errors.New("the edit names nothing to change"))
 	}
 	if e.Limit != nil && *e.Limit < 1 {
@@ -113,6 +122,18 @@ func validateListEdit(e ListEdit) error {
 		}
 		if len(e.Columns) == 0 {
 			return Rejected(errors.New("a list needs at least one column"))
+		}
+	}
+	if e.SeeAll != nil {
+		words := strings.TrimSpace(e.SeeAll.Text)
+		if (words != "") == e.SeeAll.Remove {
+			return Rejected(errors.New("the link to the whole list needs its words, or to be taken away, and not both"))
+		}
+		if _, err := yamlScalar(words); words != "" && err != nil {
+			return err
+		}
+		if len([]rune(words)) > 80 {
+			return Rejected(errors.New("the words of the link to the whole list are at most 80 characters"))
 		}
 	}
 	var wh WhereEdit
@@ -164,7 +185,7 @@ func listEditFiles(workspaceManifestPath string, e ListEdit) (map[string][]byte,
 			files[path], checks[path] = next, check
 		}
 	}
-	if e.Columns != nil {
+	if e.Columns != nil || e.SeeAll != nil {
 		path, err := tableFile(workspaceManifestPath, e.Dataset)
 		if err != nil {
 			return nil, nil, err
@@ -173,12 +194,27 @@ func listEditFiles(workspaceManifestPath string, e ListEdit) (map[string][]byte,
 		if err != nil {
 			return nil, nil, err
 		}
-		out, err := editColumns(src, e.Dataset, e.Columns)
-		if err != nil {
-			return nil, nil, Rejected(fmt.Errorf("%s: %w", filepath.Base(path), err))
+		next := src
+		if e.Columns != nil {
+			out, err := editColumns(next, e.Dataset, e.Columns)
+			if err != nil {
+				return nil, nil, Rejected(fmt.Errorf("%s: %w", filepath.Base(path), err))
+			}
+			if out != nil {
+				next = out
+			}
 		}
-		if out != nil {
-			files[path] = out
+		if e.SeeAll != nil {
+			out, err := editSeeAll(next, e.Dataset, *e.SeeAll)
+			if err != nil {
+				return nil, nil, Rejected(fmt.Errorf("%s: %w", filepath.Base(path), err))
+			}
+			if out != nil {
+				next = out
+			}
+		}
+		if string(next) != string(src) {
+			files[path] = next
 			checks[path] = func(p string, b []byte) error { return WriteFileStrict[FullApplicationCheckDoc](p, b) }
 		}
 	}
@@ -907,7 +943,7 @@ func ListEditVersion(workspaceManifestPath string, e ListEdit) (string, error) {
 		return "", err
 	}
 	paths = append(paths, path)
-	if e.Columns != nil {
+	if e.Columns != nil || e.SeeAll != nil {
 		table, err := tableFile(workspaceManifestPath, e.Dataset)
 		if err != nil {
 			return "", err

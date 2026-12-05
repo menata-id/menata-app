@@ -29,6 +29,9 @@ type GeneratedListEdit struct {
 	// Columns are the Table's columns to keep, by the names ColumnLabels gives them, in the order they are to be drawn; one left out is taken away. A nil slice leaves the
 	// columns as they are; an empty one is refused (a list needs a column).
 	Columns []string `json:"columns,omitempty"`
+	// SeeAll is the words of a link after the list that opens the Machine's whole list ("See all notes"); RemoveSeeAll takes that link away. Not both.
+	SeeAll       string `json:"see_all,omitempty"`
+	RemoveSeeAll bool   `json:"remove_see_all,omitempty"`
 }
 
 // GeneratedCondition is one comparison of a Field with a value.
@@ -174,8 +177,19 @@ func ResolveListEdit(g GeneratedListEdit, machine *domain.Machine, dataset strin
 			e.Columns = keep // the columns as they are drawn are no change
 		}
 	}
-	if e.Where == nil && e.Limit == nil && e.Sort == nil && e.Columns == nil {
-		return e, &ListEditRefusal{Message: "there is nothing to change: ask for a condition, a number of rows, an order or other columns"}
+	switch words := strings.TrimSpace(g.SeeAll); {
+	case g.RemoveSeeAll && words != "":
+		return e, &ListEditRefusal{Message: "the link to the whole list is either given its words or taken away, not both"}
+	case g.RemoveSeeAll:
+		e.SeeAll = &installer.SeeAllEdit{Remove: true}
+	case words != "":
+		if len([]rune(words)) > 80 || strings.ContainsAny(words, "\n\r\t") {
+			return e, &ListEditRefusal{Message: "the words of the link to the whole list are one line of at most 80 characters"}
+		}
+		e.SeeAll = &installer.SeeAllEdit{Text: words}
+	}
+	if e.Where == nil && e.Limit == nil && e.Sort == nil && e.Columns == nil && e.SeeAll == nil {
+		return e, &ListEditRefusal{Message: "there is nothing to change: ask for a condition, a number of rows, an order, other columns or a link to the whole list"}
 	}
 	return e, nil
 }
@@ -217,6 +231,13 @@ func DescribeListEdit(list string, e installer.ListEdit, machine *domain.Machine
 			}
 		}
 		parts = append(parts, "columns "+strings.Join(shown, ", "))
+	}
+	if e.SeeAll != nil {
+		if e.SeeAll.Remove {
+			parts = append(parts, "no link to the whole list")
+		} else {
+			parts = append(parts, "a link \""+e.SeeAll.Text+"\" to the whole list")
+		}
 	}
 	return "list " + list + ": " + strings.Join(parts, "; ")
 }
