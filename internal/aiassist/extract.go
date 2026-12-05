@@ -121,7 +121,7 @@ func (g GeminiExtractor) Extract(ctx context.Context, req ExtractRequest) (Extra
 	}
 	hr.Header.Set("Content-Type", "application/json")
 	hr.Header.Set("x-goog-api-key", g.APIKey)
-	resp, err := g.HTTPClient.Do(hr)
+	resp, err := providerCall(g.HTTPClient, hr)
 	if err != nil {
 		return ExtractResult{}, fmt.Errorf("call gemini: %w", err)
 	}

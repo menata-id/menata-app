@@ -1,12 +1,19 @@
 package web
 
 import (
+	"fmt"
+	"log/slog"
+	"math"
 	"net"
 	"net/http"
 	"net/netip"
 	"strings"
 	"sync"
 	"time"
+
+	"menata.app/internal/config"
+	"menata.app/internal/data"
+	"menata.app/internal/limiter"
 )
 
 // loginRateLimiter is a simple in-memory sliding-window limiter, keyed by client address +
@@ -144,4 +151,41 @@ func rateLimitByAddress(limiter *loginRateLimiter, trusted trustedProxies, tooMa
 		}
 		next(w, req)
 	}
+}
+
+// rateLimitPaid paces a route that spends the model provider's money (the assistant's turns, a document reading), keyed by
+// (Workspace, person): a burst is allowed, then one call per refill, and the rest is answered 429 with the wait. It sits in
+// front of the stored hourly caps (overAssistantBudget, the readings count), which count totals and survive a restart; this
+// one stops a loop or a double-click storm before it reaches the provider, and spends nothing from those caps when it
+// refuses. route names the limit in the log line.
+func rateLimitPaid(buckets *limiter.Buckets, route string, store *data.Store, cfg config.Config, next http.HandlerFunc) http.HandlerFunc {
+	return paced(buckets, route, func(req *http.Request) (workspaceID, userID string) {
+		workspaceID, _ = data.WorkspaceScope(req.Context())
+		return workspaceID, currentActor(req, store, cfg).ID
+	}, next)
+}
+
+// paced is rateLimitPaid with who-is-asking given as a function, so the pacing can be held to its behaviour without a session.
+func paced(buckets *limiter.Buckets, route string, who func(*http.Request) (workspaceID, userID string), next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, req *http.Request) {
+		workspaceID, userID := who(req)
+		if ok, wait := buckets.Allow(workspaceID + "|" + userID); !ok {
+			secs := int(math.Ceil(wait.Seconds()))
+			logFault(req.Context(), slog.LevelWarn, fmt.Sprintf("paced %s ws=%s user=%s retry_after=%ds", route, workspaceID, userID, secs))
+			w.Header().Set("Retry-After", fmt.Sprint(secs))
+			http.Error(w, "that is coming in faster than the assistant can take it -- wait a few seconds and try again", http.StatusTooManyRequests)
+			return
+		}
+		next(w, req)
+	}
+}
+
+// PaidPace holds the buckets of the routes that spend the model provider's money (see rateLimitPaid).
+type PaidPace struct{ Assistant, Reading *limiter.Buckets }
+
+// DefaultPaidPace is the pacing production runs. Sized from the measured use (2026-12-04: a maximum of 24 assistant turns in one
+// hour, a median of 4): 6 at once and one more every 10 seconds is never felt in a conversation and stops a loop in seconds. A
+// document reading is slower than a turn and is often done in a batch, so 6 at once and one more every 20 seconds.
+func DefaultPaidPace() *PaidPace {
+	return &PaidPace{Assistant: limiter.New(6, 10*time.Second), Reading: limiter.New(6, 20*time.Second)}
 }

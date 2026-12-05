@@ -9,9 +9,11 @@ import (
 	"crypto/tls"
 	"fmt"
 	"log"
+	"net"
 	"net/mail"
 	"net/smtp"
 	"strings"
+	"time"
 
 	"menata.app/internal/config"
 )
@@ -41,10 +43,13 @@ func NewMailerFromConfig(cfg config.Config) Mailer {
 // external service dependency beyond the SMTP relay itself. Port 465 is dialed with implicit TLS
 // from the first byte (the historical SMTPS convention, still what most real mailbox providers'
 // own "outgoing server" settings list -- e.g. Hostinger's own smtp.hostinger.com:465/SSL); any
-// other port goes through net/smtp.SendMail, which negotiates STARTTLS on a plaintext connection
-// instead (port 587's own convention). These are two different handshakes, not one mechanism with
-// two port numbers -- net/smtp.SendMail alone only ever speaks the second one, so a 465 relay
-// needs its own path.
+// other port starts in plaintext and upgrades with STARTTLS when the relay offers it (port 587's
+// own convention). These are two different handshakes, not one mechanism with two port numbers.
+//
+// Both run over one connection that belongs to the caller's ctx: dialled with it, held to its deadline
+// (SendTimeout when ctx has none) and closed the moment it is cancelled, so a relay that accepts the
+// connection and then says nothing cannot hold a sender for longer than that. net/smtp.SendMail could
+// not promise this (it dials without a deadline), which is why it is no longer used.
 type SMTPMailer struct {
 	Host, Port, Username, Password, From string
 }
@@ -66,7 +71,10 @@ func validateNoCRLF(value, field string) error {
 	return nil
 }
 
-func (m SMTPMailer) Send(_ context.Context, to, subject, body string) error {
+// SendTimeout bounds one delivery when the caller's ctx carries no deadline of its own.
+const SendTimeout = 30 * time.Second
+
+func (m SMTPMailer) Send(ctx context.Context, to, subject, body string) error {
 	if err := validateNoCRLF(to, "to"); err != nil {
 		return err
 	}
@@ -84,39 +92,60 @@ func (m SMTPMailer) Send(_ context.Context, to, subject, body string) error {
 		return fmt.Errorf("mail from %q: %w", m.From, err)
 	}
 
-	addr := m.Host + ":" + m.Port
-	auth := smtp.PlainAuth("", m.Username, m.Password, m.Host)
+	if _, ok := ctx.Deadline(); !ok {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, SendTimeout)
+		defer cancel()
+	}
 	msg := []byte(fmt.Sprintf("From: %s\r\nTo: %s\r\nSubject: %s\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n%s",
 		from.String(), to, subject, body))
-
-	if m.Port == "465" {
-		err = m.sendImplicitTLS(addr, auth, from.Address, to, msg)
-	} else {
-		err = smtp.SendMail(addr, auth, from.Address, []string{to}, msg)
-	}
-	if err != nil {
+	if err := m.deliver(ctx, from.Address, to, msg); err != nil {
 		return fmt.Errorf("send email to %s: %w", to, err)
 	}
 	return nil
 }
 
-// sendImplicitTLS speaks SMTP over a connection that is already TLS from the start (port 465),
-// which net/smtp.SendMail cannot do on its own -- it only ever dials plaintext and optionally
-// upgrades via STARTTLS afterward.
-func (m SMTPMailer) sendImplicitTLS(addr string, auth smtp.Auth, from, to string, msg []byte) error {
-	conn, err := tls.Dial("tcp", addr, &tls.Config{ServerName: m.Host})
+// deliver speaks one SMTP session over a connection tied to ctx (see SMTPMailer).
+func (m SMTPMailer) deliver(ctx context.Context, from, to string, msg []byte) error {
+	addr := net.JoinHostPort(m.Host, m.Port)
+	implicitTLS := m.Port == "465"
+
+	var dialer net.Dialer
+	conn, err := dialer.DialContext(ctx, "tcp", addr)
 	if err != nil {
-		return fmt.Errorf("tls dial: %w", err)
+		return fmt.Errorf("dial: %w", err)
 	}
 	defer func() { _ = conn.Close() }()
+	if dl, ok := ctx.Deadline(); ok {
+		_ = conn.SetDeadline(dl)
+	}
+	// A cancelled ctx closes the connection, which fails whatever read or write is waiting on it.
+	defer context.AfterFunc(ctx, func() { _ = conn.Close() })()
 
+	if implicitTLS {
+		tlsConn := tls.Client(conn, &tls.Config{ServerName: m.Host})
+		if err := tlsConn.HandshakeContext(ctx); err != nil {
+			return fmt.Errorf("tls handshake: %w", err)
+		}
+		conn = tlsConn
+	}
 	client, err := smtp.NewClient(conn, m.Host)
 	if err != nil {
 		return fmt.Errorf("smtp client: %w", err)
 	}
 	defer func() { _ = client.Close() }()
 
-	if err := client.Auth(auth); err != nil {
+	if !implicitTLS {
+		if ok, _ := client.Extension("STARTTLS"); ok {
+			if err := client.StartTLS(&tls.Config{ServerName: m.Host}); err != nil {
+				return fmt.Errorf("starttls: %w", err)
+			}
+		}
+	}
+	if ok, _ := client.Extension("AUTH"); !ok && !implicitTLS {
+		return fmt.Errorf("smtp: server doesn't support AUTH")
+	}
+	if err := client.Auth(smtp.PlainAuth("", m.Username, m.Password, m.Host)); err != nil {
 		return fmt.Errorf("auth: %w", err)
 	}
 	if err := client.Mail(from); err != nil {

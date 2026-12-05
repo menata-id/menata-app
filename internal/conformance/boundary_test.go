@@ -148,6 +148,16 @@ var rules = []rule{
 		because:   "internal/outbox delivers queued mail from the database through a Mailer; it knows nothing of requests, screens or Machines, so a caller (a handler, an event) can only enqueue and never reach into delivery",
 	},
 	{
+		pkg:       "outbound",
+		forbidden: []string{postgres, sqlPkg, templ, module + "/internal"},
+		because:   "internal/outbound is a retry policy over an *http.Client; it knows nothing of the provider it calls, of Workspaces or of screens, so any service can sit behind it and no caller can reach into it",
+	},
+	{
+		pkg:       "limiter",
+		forbidden: []string{postgres, sqlPkg, httpPkg, templ, module + "/internal"},
+		because:   "internal/limiter is a token bucket over string keys; the key (who is spending) is the caller's to build, so the package cannot learn about requests, Workspaces or Machines",
+	},
+	{
 		pkg:       "mail",
 		forbidden: []string{postgres, sqlPkg, templ, internalPkg("data"), internalPkg("rendering")},
 		because:   "internal/mail doc.go: sends bytes over SMTP; it has no business touching the database or the renderer",

@@ -57,6 +57,9 @@ type Deps struct {
 	// Extractor reads a document for a page's `extract:` (aiassist.UnconfiguredExtractor when GEMINI_API_KEY is unset, and
 	// a page then draws no reader).
 	Extractor aiassist.Extractor
+	// Pace is the burst each paid route allows one person in one Workspace; nil is the production pacing (DefaultPaidPace). A
+	// scenario that drives a route faster than a person can passes a wider one.
+	Pace *PaidPace
 	// StaticDir is where static/ is, for a print to read the stylesheet from; empty is "static", the server's own
 	// working directory.
 	StaticDir string
@@ -157,6 +160,12 @@ func Routes(d Deps) http.Handler {
 	registrationLimiter := newLoginRateLimiter(registrationAttemptLimit, registrationAttemptWindow)
 	forgotPasswordLimiter := newLoginRateLimiter(forgotPasswordAttemptLimit, forgotPasswordAttemptWindow)
 	inviteAcceptLimiter := newLoginRateLimiter(inviteAcceptAttemptLimit, inviteAcceptAttemptWindow)
+	// Paid routes (the model provider): a burst, then a pace, per (Workspace, person); the sizes are DefaultPaidPace's.
+	pace := d.Pace
+	if pace == nil {
+		pace = DefaultPaidPace()
+	}
+	assistantPace, readingPace := pace.Assistant, pace.Reading
 
 	r.Get("/health", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
@@ -300,7 +309,7 @@ func Routes(d Deps) http.Handler {
 		pr.Get("/pages/{navID}/{recordID}", showDeclaredPage(d.Store, d.Cfg, d.Files, d.Printer, d.Extractor))
 		// The same two pages as a PDF file (`write: pdf`): drawn by the handler above, then printed.
 		// A page's Form that reads a document (`extract:`): the document is sent to be read, then the checked form is saved.
-		pr.Post("/pages/{navID}"+domain.ExtractRouteSuffix, extractDocument(d.Store, d.Cfg, d.Files, d.Extractor))
+		pr.Post("/pages/{navID}"+domain.ExtractRouteSuffix, rateLimitPaid(readingPace, "document-reading", d.Store, d.Cfg, extractDocument(d.Store, d.Cfg, d.Files, d.Extractor)))
 		pr.Post("/pages/{navID}"+domain.ExtractSaveSuffix, saveExtracted(d.Store, d.Files, d.Mailer, d.Cfg))
 		pr.Get("/pages/{navID}/pdf", showDeclaredPagePDF(showDeclaredPage(d.Store, d.Cfg, d.Files, d.Printer, d.Extractor), d.Printer, d.staticRoot()))
 		pr.Get("/pages/{navID}/{recordID}/pdf", showDeclaredPagePDF(showDeclaredPage(d.Store, d.Cfg, d.Files, d.Printer, d.Extractor), d.Printer, d.staticRoot()))
@@ -363,9 +372,9 @@ func Routes(d Deps) http.Handler {
 			// everything else in this group. Entry point itself is hidden from navigation when
 			// d.Cfg.GeminiAPIKey is unset (internal/rendering's own showNewApplicationEntry).
 			ar.Get("/new-application", showNewApplication(d.Store, d.AIClient, d.Cfg))
-			ar.Post("/new-application/message", postNewApplicationMessage(d.Store, d.AIClient, d.Cfg))
+			ar.Post("/new-application/message", rateLimitPaid(assistantPace, "assistant-message", d.Store, d.Cfg, postNewApplicationMessage(d.Store, d.AIClient, d.Cfg)))
 			ar.Get("/new-application/{session}/review", showNewApplicationReview(d.Store, d.Cfg))
-			ar.Post("/new-application/{session}/publish", publishNewApplication(d.Store, d.AIClient, d.Cfg, d.ReloadMetadata))
+			ar.Post("/new-application/{session}/publish", rateLimitPaid(assistantPace, "assistant-publish", d.Store, d.Cfg, publishNewApplication(d.Store, d.AIClient, d.Cfg, d.ReloadMetadata)))
 			ar.Post("/new-application/{session}/discard", discardNewApplication(d.Store))
 			// Apps Builder (Fase 1): review a list of edit operations on an installed Application. Writes nothing.
 			ar.Get("/builder/{app}", showRuntimeRecordPage(d.Store, d.Cfg, "nav_builder", "app").ServeHTTP)

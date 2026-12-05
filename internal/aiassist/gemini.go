@@ -175,7 +175,7 @@ func (c GeminiClient) Generate(ctx context.Context, systemPrompt string, turns [
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("x-goog-api-key", c.APIKey)
 
-	resp, err := c.HTTPClient.Do(req)
+	resp, err := providerCall(c.HTTPClient, req)
 	if err != nil {
 		return Reply{}, fmt.Errorf("call gemini: %w", err)
 	}

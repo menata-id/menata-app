@@ -27,6 +27,7 @@ import (
 	"menata.app/internal/data"
 	"menata.app/internal/domain"
 	"menata.app/internal/execution"
+	"menata.app/internal/limiter"
 	"menata.app/internal/mail"
 	"menata.app/internal/metadata"
 	"menata.app/internal/pdf"
@@ -654,6 +655,8 @@ func runScenario(t *testing.T, app *metadata.App, sc caseScenario) (int, []strin
 	var blank bool
 	h := Routes(Deps{UserMachine: userMachineOf(t, app), Store: store, Files: files, Cfg: cfg,
 		Extractor: caseReader{reading: sc.Reading, asked: &asked, blank: &blank},
+		// A scenario drives a route as fast as the code answers, which no person does; the pacing has its own test.
+		Pace: &PaidPace{Assistant: limiter.New(10000, time.Millisecond), Reading: limiter.New(10000, time.Millisecond)},
 		// A printer the harness only asks whether it exists: a page then draws its PDF button, and nothing is printed.
 		Printer:    pdf.NewPrinter("/bin/true", 1),
 		Workspaces: map[string]domain.Workspace{slug: installed}, DefaultWorkspaceID: ws.ID})

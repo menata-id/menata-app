@@ -6,7 +6,17 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"time"
+
+	"menata.app/internal/outbound"
 )
+
+// providerCall sends one request to the model provider through internal/outbound: a 429/502/503/504 or a refused connection
+// is tried once more after the wait the provider asked for (at most 3 seconds -- a person is watching), and every other answer, a
+// 402 and a refused key among them, comes back at once for FaultOf to name.
+func providerCall(c *http.Client, req *http.Request) (*http.Response, error) {
+	return outbound.Client{HTTP: c, Attempts: 2, MaxWait: 3 * time.Second}.Do(req)
+}
 
 // Fault is why a call to the model provider failed, said as what the person at the screen can do about it.
 //
