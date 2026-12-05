@@ -424,7 +424,7 @@ func TestCollectionHintQualifiesAHeading(t *testing.T) {
 // A Progress bar is two resolved numbers and a label: both numbers must be numbers of zero or more, and the
 // label is required so the bar is never unnamed.
 func TestValidateProgress(t *testing.T) {
-	if issues := ValidateComponentUse(domain.ComponentProgress, map[string]string{"label": "Silvia", "value": "2", "max": "3"}); len(issues) != 0 {
+	if issues := ValidateComponentUse(domain.ComponentProgress, map[string]string{"label": "Sample", "value": "2", "max": "3"}); len(issues) != 0 {
 		t.Errorf("a labelled bar of 2 of 3 was refused: %v", issues)
 	}
 	for name, in := range map[string]map[string]string{

@@ -116,7 +116,7 @@ workflow:
 // TestUnboundMachinesAreNotTheEngines is the other half, over the real installed Workspaces rather
 // than a fixture: every Machine belonging to an Application that binds no engine must answer no.
 //
-// "dokter-kecil" is why this is worth an assertion instead of an argument. It holds its own
+// "example-studio" is why this is worth an assertion instead of an argument. It holds its own
 // generated mch_document, under the same id Document Approval's template uses, and the day a bare id
 // comparison met it two pages panicked. Here it is the control: same id, no binding, correctly not
 // the engine's.

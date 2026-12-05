@@ -32,7 +32,7 @@ func TestLinkTargetsForOffersOnlyScreensTheViewerMayOpen(t *testing.T) {
 		}
 		return out
 	}
-	member := domain.Actor{ID: "usr_silvia", Roles: map[string][]string{"app_contracts": {"production_manager"}, "app_payments": {"production_manager"}}}
+	member := domain.Actor{ID: "usr_sample", Roles: map[string][]string{"app_contracts": {"production_manager"}, "app_payments": {"production_manager"}}}
 	got := ids(member)
 	if !got["nav_list"] || !got[domain.ForeignLinkID("app_payments", "nav_new_plan")] {
 		t.Errorf("a member of both Applications is offered %v, want its own screen and the other's form", got)

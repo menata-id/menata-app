@@ -1,7 +1,7 @@
 case: 22
-title: Production Contracts (Dokter Kecil)
+title: Production Contracts (Example Studio)
 actors:
-  - { name: silvia, role: production_manager }
+  - { name: sample, role: production_manager }
   - { name: fina, role: finance }
   - { name: ana, role: production_manager }
 # What the document reader answers for every document in this case (K01c): the contract and its three instalments, one value
@@ -9,7 +9,7 @@ actors:
 reading:
   values:
     fld_contract_no: { value: CTR/C/030, source: "p. 1 · title" }
-    fld_party_name: { value: Reza Anggara, source: "p. 1 · second party" }
+    fld_party_name: { value: Casey Example, source: "p. 1 · second party" }
     fld_contract_kind: { value: cast, source: "p. 1 · art. 1", inferred: true }
     fld_category: { value: lead cast, source: "inferred", inferred: true }
     fld_value: { value: "180,000,000", source: "p. 3 · art. 5(1)" }
@@ -21,62 +21,62 @@ reading:
 steps:
   # Money is a figure, not text: a value that is not a number is refused, and one that is reads back as a number.
   - id: money-must-be-a-number
-    as: silvia
+    as: sample
     create: { machine: mch_contract, values: { fld_contract_no: CTR/C/025, fld_party_name: Nobody, fld_value: "a lot" } }
     expect: refused
 
   - id: lead-cast
-    as: silvia
+    as: sample
     create: { machine: mch_category, values: { fld_category_name: Lead Cast, fld_category_kind: Cast } }
     expect: ok
 
   - id: contract
-    as: silvia
-    create: { machine: mch_contract, values: { fld_contract_no: CTR/C/026, fld_party_name: Reza Anggara, fld_value: "180000", fld_category: $lead-cast } }
+    as: sample
+    create: { machine: mch_contract, values: { fld_contract_no: CTR/C/026, fld_party_name: Casey Example, fld_value: "180000", fld_category: $lead-cast } }
     expect: ok
     record: { fld_value: "180000", fld_payment_status: In progress, fld_outstanding: "180000", fld_terms: "0", fld_serial: CTR/C/001 }
 
   # Net is computed from money fields (deductions stored negative), so it is a sum the runtime keeps.
   - id: signing
-    as: silvia
+    as: sample
     create: { machine: mch_contract_term, values: { fld_contract: $contract, fld_term_label: Signing, fld_gross: "54000", fld_wht: "2700", fld_due_date: "2026-01-05", fld_ref: INS/999 } }
     expect: ok
     record: { fld_net: "51300", fld_term_status: Scheduled, fld_ref: INS/001 }
 
   - id: first-shooting-day
-    as: silvia
+    as: sample
     create: { machine: mch_contract_term, values: { fld_contract: $contract, fld_term_label: First shooting day, fld_gross: "72000", fld_due_date: "2099-11-02" } }
     expect: ok
-    record: { fld_party: Reza Anggara, fld_contract_ref: CTR/C/026, fld_category: $lead-cast, fld_ref: INS/002 }
+    record: { fld_party: Casey Example, fld_contract_ref: CTR/C/026, fld_category: $lead-cast, fld_ref: INS/002 }
 
   # An inherited field is the related record's own, so it is never typed, and it follows the contract when that changes.
   - id: an-inherited-field-is-not-typed
-    as: silvia
+    as: sample
     update: { ref: first-shooting-day, values: { fld_party: Someone Else } }
     expect: ok
-    record: { fld_party: Reza Anggara }
+    record: { fld_party: Casey Example }
   - id: the-contracts-party-is-renamed
-    as: silvia
-    update: { ref: contract, values: { fld_party_name: Reza A. Anggara } }
+    as: sample
+    update: { ref: contract, values: { fld_party_name: Casey A. Example } }
     expect: ok
   - id: its-instalment-follows
-    as: silvia
+    as: sample
     update: { ref: first-shooting-day, values: { fld_term_label: First shooting day } }
     expect: ok
-    record: { fld_party: Reza A. Anggara }
+    record: { fld_party: Casey A. Example }
   - id: the-contract-is-renamed-back
-    as: silvia
-    update: { ref: contract, values: { fld_party_name: Reza Anggara } }
+    as: sample
+    update: { ref: contract, values: { fld_party_name: Casey Example } }
     expect: ok
 
   # The instalments of one contract may not add up past its value: this one would make 186000.
   - id: instalments-cannot-exceed-the-value
-    as: silvia
+    as: sample
     create: { machine: mch_contract_term, values: { fld_contract: $contract, fld_term_label: Wrap, fld_gross: "60000", fld_due_date: "2099-12-18" } }
     expect: refused
 
   - id: wrap
-    as: silvia
+    as: sample
     create: { machine: mch_contract_term, values: { fld_contract: $contract, fld_term_label: Wrap, fld_gross: "54000", fld_due_date: "2099-12-18" } }
     expect: ok
 
@@ -88,13 +88,13 @@ steps:
     count: { machine: mch_contract, where: { fld_payment_status: Overdue }, equals: 1 }
 
   - id: crew-contract
-    as: silvia
+    as: sample
     create: { machine: mch_contract, values: { fld_contract_no: CTR/K/031, fld_party_name: Dimas Prayoga, fld_value: "84000", fld_contract_kind: Crew } }
     expect: ok
     record: { fld_serial: CTR/K/001 }
 
   - id: a-cut-list-says-what-it-was-cut-from
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contracts_first
       shows: ["Showing the first 1 of 2"]
@@ -103,50 +103,50 @@ steps:
   # Search, chips and the category drop-down (K01b): each narrows by an optional parameter, keeps the others, and an
   # unset one lists everything.
   - id: chips-count-and-all-lists-everything
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contracts
-      shows: ['aria-current="true"', ">All", ">2<", ">Cast", ">Crew", ">Overdue", "Reza Anggara", "Dimas Prayoga", ">All categories</option>", ">Lead Cast</option>"]
+      shows: ['aria-current="true"', ">All", ">2<", ">Cast", ">Crew", ">Overdue", "Casey Example", "Dimas Prayoga", ">All categories</option>", ">Lead Cast</option>"]
     expect: ok
   - id: search-finds-by-party-ignoring-case
-    as: silvia
+    as: sample
     view:
-      path: /pages/nav_contracts?q=REZA
-      shows: ["Reza Anggara", 'value="REZA"', "?kind=Crew&amp;q=REZA"]
+      path: /pages/nav_contracts?q=CASEY
+      shows: ["Casey Example", 'value="CASEY"', "?kind=Crew&amp;q=CASEY"]
       hides: ["Dimas Prayoga"]
     expect: ok
   - id: search-finds-by-number
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contracts?q=K/031
       shows: ["Dimas Prayoga"]
-      hides: ["Reza Anggara"]
+      hides: ["Casey Example"]
     expect: ok
   - id: a-wildcard-is-searched-as-itself
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contracts?q=%25
-      hides: ["Reza Anggara", "Dimas Prayoga"]
+      hides: ["Casey Example", "Dimas Prayoga"]
     expect: ok
   - id: a-chip-narrows-and-keeps-the-search
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contracts?kind=Crew
       shows: ["Dimas Prayoga", 'name="kind" value="Crew"']
-      hides: ["Reza Anggara"]
+      hides: ["Casey Example"]
     expect: ok
   - id: the-overdue-chip
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contracts?payment=Overdue
-      shows: ["Reza Anggara"]
+      shows: ["Casey Example"]
       hides: ["Dimas Prayoga"]
     expect: ok
   - id: the-category-drop-down
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contracts?category=$lead-cast
-      shows: ["Reza Anggara", "selected>Lead Cast</option>"]
+      shows: ["Casey Example", "selected>Lead Cast</option>"]
       hides: ["Dimas Prayoga"]
     expect: ok
 
@@ -154,27 +154,27 @@ steps:
   # Copy: a link carries the record's stored values (a category's id, a figure's bare number) to a form that starts with
   # them and leaves them controls.
   - id: copy-carries-the-contracts-values
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contract/$contract
-      shows: ['>Copy<', 'fld_party_name=Reza+Anggara', 'fld_value=180000', 'fld_category=$lead-cast']
+      shows: ['>Copy<', 'fld_party_name=Casey+Example', 'fld_value=180000', 'fld_category=$lead-cast']
     expect: ok
   - id: the-copy-form-starts-with-them-and-keeps-them-editable
-    as: silvia
+    as: sample
     view:
-      path: /pages/nav_new_contract?fld_party_name=Reza+Anggara&fld_value=180000&fld_category=$lead-cast
-      shows: ['name="fld_party_name"', 'value="Reza Anggara"', 'value="180000"', "selected>Lead Cast</option>"]
+      path: /pages/nav_new_contract?fld_party_name=Casey+Example&fld_value=180000&fld_category=$lead-cast
+      shows: ['name="fld_party_name"', 'value="Casey Example"', 'value="180000"', "selected>Lead Cast</option>"]
       hides: ['type="hidden" name="fld_party_name"']
     expect: ok
 
   - id: new-contract-action-and-form
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_new_contract
       shows: ['name="fld_category"', ">Lead Cast</option>", "Save contract"]
     expect: ok
   - id: the-action-sits-in-the-header
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contracts
       shows: ['role="group" aria-label="Contract actions"', 'href="/pages/nav_new_contract"', ">+ New contract</a>"]
@@ -184,23 +184,23 @@ steps:
   # The contract list (K01b): the columns the page names by Field, the category by its label and not its id, money
   # grouped, and Overdue in the attention tone status_categories gives it -- the same tone the generic list draws.
   - id: contract-list-columns
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contracts
-      shows: [CTR/C/026, Reza Anggara, Lead Cast, ">Rp 180,000.00<", 'text-tone-warn-ink">Overdue<']
+      shows: [CTR/C/026, Casey Example, Lead Cast, ">Rp 180,000.00<", 'text-tone-warn-ink">Overdue<']
       hides: [">$lead-cast<", fld_category]
     expect: ok
 
   # A plan that is only submitted says nothing about its instalment: Overdue stays (K-15).
   - id: plan-without-proof
-    as: silvia
+    as: sample
     create: { machine: mch_payment_plan, values: { fld_term: $signing, fld_plan_no: PP-0141, fld_plan_amount: "51300" } }
     expect: ok
     record: { fld_plan_status: Submitted }
     count: { machine: mch_contract_term, where: { fld_term_status: Overdue }, equals: 1 }
 
   - id: production-cannot-approve
-    as: silvia
+    as: sample
     update: { ref: plan-without-proof, values: { fld_plan_status: Awaiting proof } }
     expect: refused
 
@@ -218,7 +218,7 @@ steps:
     expect: refused
 
   - id: plan-with-proof
-    as: silvia
+    as: sample
     create: { machine: mch_payment_plan, values: { fld_term: $signing, fld_plan_no: PP-0142, fld_plan_amount: "51300" }, files: { fld_proof: transfer.pdf } }
     expect: ok
 
@@ -245,7 +245,7 @@ steps:
     count: { machine: mch_contract_term, where: { fld_term_status: Paid }, equals: 1 }
   # The plan paid its instalment (a rollup), and the contract adds it up in the same moment: paid, outstanding, 1 of 3.
   - id: the-contract-adds-up-what-is-paid
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contracts_first
     expect: ok
@@ -253,7 +253,7 @@ steps:
 
   # Step 2 (B1, B2): a contract's own page, and creating from it.
   - id: the-contract-page
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contract/$contract
       shows: [">CTR/C/026<", 'aria-current="step"', ">Draft<", '&#34;fld_status&#34;:&#34;Active&#34;', ">Activate<", 'href="/pages/nav_new_term?contract=$contract"', ">+ Add instalment<", ">Signing<", 'text-tone-info-ink">In progress<', ">05 Jan 2026<"]
@@ -263,53 +263,53 @@ steps:
   # for dismissing a dialog; one that can be undone (Activate) asks nothing.
   # An edit form asks for what its `fields:` names and nothing else: the payment status is the rollup's, not a person's to pick.
   - id: the-edit-form-asks-only-for-its-fields
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contract/$contract
       shows: ['role="dialog" aria-label="Edit contract"', 'name="fld_party_name"', 'name="fld_value"', "Cancel</button>"]
       hides: ['name="fld_payment_status"', 'name="fld_contract_kind"']
     expect: ok
   - id: cancelling-a-contract-asks-first-and-is-not-called-cancel
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contract/$contract
       shows: [">Cancel contract<", 'hx-confirm="Cancel this contract? A cancelled contract cannot be reopened."']
       hides: ['aria-label="Cancel: ', 'hx-confirm="Activate']
     expect: ok
   - id: a-record-page-needs-a-record-of-its-machine
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contract/rec_nope
     expect: refused
   - id: a-record-page-is-not-a-list
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contract
     expect: refused
   - id: the-contract-list-opens-the-contract-page
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contracts
       shows: ['href="/pages/nav_contract/$contract"']
     expect: ok
   - id: activate-from-the-page
-    as: silvia
+    as: sample
     update: { ref: contract, values: { fld_status: Active } }
     expect: ok
     record: { fld_status: Active }
   - id: the-page-does-not-offer-a-close-its-constraint-refuses
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contract/$contract
       shows: ['aria-current="step"', ">Active<", "A contract cannot be closed while any instalment is not yet Paid."]
       hides: [">Activate<", ">Close<"]
     expect: ok
   - id: and-the-route-refuses-it
-    as: silvia
+    as: sample
     update: { ref: contract, values: { fld_status: Closed } }
     expect: refused
   - id: add-instalment-opens-a-form-bound-to-the-contract
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_new_term?contract=$contract
       shows: ['type="hidden" name="fld_contract" value="$contract"', ">CTR/C/026</p>", "Save instalment"]
@@ -370,7 +370,7 @@ steps:
       hides: [">First shooting day<"]
     expect: ok
   - id: production-does-not
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_plan/$plan-without-proof
       hides: [">Mark as paid<"]
@@ -390,56 +390,56 @@ steps:
     expect: ok
 
   - id: contract-is-in-progress-again
-    as: silvia
-    update: { ref: contract, values: { fld_party_name: Reza Anggara } }
+    as: sample
+    update: { ref: contract, values: { fld_party_name: Casey Example } }
     expect: ok
     record: { fld_payment_status: In progress, fld_paid: "54000", fld_terms_paid: "1" }
 
   # Step 4 (K01a, K01b): a Table of a Dimension's rows -- its related record's type, a fraction with a bar, a total row --
   # and a records Table whose total row reads an aggregate.
   - id: contracts-by-category
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_by_category
       shows: [">Lead Cast<", ">Cast<", 'role="progressbar"', ">1/3<", ">1 categories<", ">2 contracts<", ">Rp 264,000.00<", ">Rp 180,000.00<"]
     expect: ok
   - id: a-plan-for-the-second-instalment
-    as: silvia
+    as: sample
     create: { machine: mch_payment_plan, values: { fld_term: $first-shooting-day, fld_plan_no: PP-0150, fld_plan_amount: "72000" } }
     expect: ok
   # K02a: chips over named views counted by their Measures, the plan each instalment has, and Create plan only where none.
   - id: unpaid-instalments-and-their-plans
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_unpaid
-      shows: [">All", ">2<", ">No plan", ">1<", ">1<", ">Reza Anggara — First shooting day<", ">CTR/C/026<", ">PP-0150<", ">Submitted<", ">Reza Anggara — Wrap<", ">Create plan<"]
+      shows: [">All", ">2<", ">No plan", ">1<", ">1<", ">Casey Example — First shooting day<", ">CTR/C/026<", ">PP-0150<", ">Submitted<", ">Casey Example — Wrap<", ">Create plan<"]
     expect: ok
   - id: the-no-plan-view
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_unpaid?view=noplan
-      shows: [">Reza Anggara — Wrap<", ">Create plan<", 'aria-current="true"']
-      hides: [">Reza Anggara — First shooting day<", ">PP-0150<"]
+      shows: [">Casey Example — Wrap<", ">Create plan<", 'aria-current="true"']
+      hides: [">Casey Example — First shooting day<", ">PP-0150<"]
     expect: ok
   # A rejected plan is not a plan (owner, 2026-10-18): the instalment stays in No plan, with Create plan, and the
   # Payment plan column does not name the rejected one.
   - id: a-plan-for-wrap
-    as: silvia
+    as: sample
     create: { machine: mch_payment_plan, values: { fld_term: $wrap, fld_plan_no: PP-0151, fld_plan_amount: "12000" } }
     expect: ok
     record: { fld_plan_category: $lead-cast }
   # Two hops: a contract's new category reaches its instalments and, through them, their payment plans.
   - id: supporting-cast
-    as: silvia
+    as: sample
     create: { machine: mch_category, values: { fld_category_name: Supporting Cast, fld_category_kind: Cast } }
     expect: ok
   - id: the-contract-changes-category
-    as: silvia
+    as: sample
     update: { ref: contract, values: { fld_category: $supporting-cast } }
     expect: ok
     count: { machine: mch_contract_term, where: { fld_category: $supporting-cast }, equals: 3 }
   - id: and-so-do-its-payment-plans
-    as: silvia
+    as: sample
     update: { ref: contract, values: { fld_category: $supporting-cast } }
     expect: ok
     count: { machine: mch_payment_plan, where: { fld_plan_category: $supporting-cast }, equals: 4 }
@@ -454,63 +454,63 @@ steps:
       hides: ['/uploads/', ' B<']
     expect: ok
   - id: a-rejected-plan-leaves-the-instalment-without-one
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_unpaid?view=noplan
-      shows: [">Reza Anggara — Wrap<", ">Create plan<"]
+      shows: [">Casey Example — Wrap<", ">Create plan<"]
       hides: [">PP-0151<", ">Rejected<"]
     expect: ok
 
   # Deleting the record a page is about leaves that page: for the screen its Application names (back_to:), else the
   # Machine's own list; deleting from any other screen stays on it.
   - id: a-contract-nobody-uses
-    as: silvia
+    as: sample
     create: { machine: mch_contract, values: { fld_contract_no: CTR/D/001, fld_party_name: Nobody Yet, fld_value: "1000", fld_serial: CTR/C/777 } }
     expect: ok
     record: { fld_serial: CTR/C/002 }
   # A move nothing holds back says nothing: a draft contract has no Close to explain.
   - id: a-draft-contract-has-no-reason-to-show
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contract/$a-contract-nobody-uses
       shows: [">CTR/D/001<"]
       hides: ["cannot be closed"]
     expect: ok
   - id: deleted-from-its-own-page-it-goes-back-to-the-list
-    as: silvia
+    as: sample
     delete: { ref: a-contract-nobody-uses, from: "/pages/nav_contract/$a-contract-nobody-uses", redirect: /pages/nav_by_category }
     expect: ok
   # The number of the contract just deleted (CTR/C/002) is not handed out again: the counter only goes up.
   - id: another-contract-nobody-uses
-    as: silvia
+    as: sample
     create: { machine: mch_contract, values: { fld_contract_no: CTR/D/002, fld_party_name: Nobody Either, fld_value: "1000" } }
     expect: ok
     record: { fld_serial: CTR/C/003 }
   # A number is never changed afterwards: not by the edit route, whatever it sends.
   - id: a-number-cannot-be-changed
-    as: silvia
+    as: sample
     update: { ref: another-contract-nobody-uses, values: { fld_serial: CTR/C/999 } }
     expect: refused
   - id: and-an-edit-that-leaves-it-out-keeps-it
-    as: silvia
+    as: sample
     update: { ref: another-contract-nobody-uses, values: { fld_party_name: Nobody Either Still } }
     expect: ok
     record: { fld_serial: CTR/C/003, fld_party_name: Nobody Either Still }
   - id: deleted-from-a-list-it-stays-on-the-list
-    as: silvia
+    as: sample
     delete: { ref: another-contract-nobody-uses, from: /pages/nav_by_category }
     expect: ok
   - id: a-plan-to-delete
-    as: silvia
+    as: sample
     create: { machine: mch_payment_plan, values: { fld_term: $signing, fld_plan_no: PP-0199, fld_plan_amount: "100" } }
     expect: ok
   - id: a-record-page-that-names-no-way-back-goes-to-its-machine
-    as: silvia
+    as: sample
     delete: { ref: a-plan-to-delete, from: "/pages/nav_plan/$a-plan-to-delete", redirect: /machines/mch_payment_plan }
     expect: ok
 
   - id: contract-detail-status-badge
-    as: silvia
+    as: sample
     view:
       path: /machines/mch_contract/records/$contract
       shows: ['text-tone-info-ink">In progress<']
@@ -518,83 +518,83 @@ steps:
 
   # Edit and delete rules (owner decision K1), each enforced by the write routes and read by every button.
   - id: a-contract-with-instalments-cannot-be-deleted
-    as: silvia
+    as: sample
     delete: { ref: contract }
     expect: refused
   - id: nor-through-the-api
-    as: silvia
+    as: sample
     delete: { ref: contract }
     api: true
     expect: refused
   - id: the-record-page-says-why-it-cannot-be-deleted
-    as: silvia
+    as: sample
     view:
       path: /machines/mch_contract/records/$contract
       shows: ["Cannot delete: Instalment records point at it"]
     expect: ok
   - id: the-list-offers-delete-only-where-it-would-be-taken
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_contracts
       shows: ['hx-delete="/machines/mch_contract/records/$crew-contract"']
       hides: ['hx-delete="/machines/mch_contract/records/$contract"']
     expect: ok
   - id: a-contract-number-is-set-once
-    as: silvia
+    as: sample
     update: { ref: contract, values: { fld_contract_no: CTR/C/999 } }
     expect: refused
   - id: a-paid-instalment-keeps-its-gross
-    as: silvia
+    as: sample
     update: { ref: signing, values: { fld_gross: "50000" } }
     expect: refused
   # Leaving a locked Field out of a whole-record PUT keeps it: it is not erased, and the net stays what was paid.
   - id: a-paid-instalment-keeps-a-field-left-out
-    as: silvia
+    as: sample
     update: { ref: signing, values: { fld_term_label: Signing -- 30% }, omit: [fld_wht] }
     api: true
     expect: ok
     record: { fld_wht: "2700", fld_net: "51300" }
   - id: the-same-figure-written-otherwise-is-no-change
-    as: silvia
+    as: sample
     update: { ref: signing, values: { fld_gross: "54000.00" } }
     api: true
     expect: ok
   - id: an-unpaid-one-does-not
-    as: silvia
+    as: sample
     update: { ref: wrap, values: { fld_gross: "50000" } }
     expect: ok
     record: { fld_gross: "50000" }
   - id: a-paid-instalment-cannot-be-deleted
-    as: silvia
+    as: sample
     delete: { ref: signing }
     expect: refused
   - id: an-instalment-not-yet-paid-can
-    as: silvia
+    as: sample
     delete: { ref: wrap }
     expect: ok
     count: { machine: mch_contract, where: { fld_terms: "2", fld_paid: "54000" }, equals: 1 }
   - id: a-contract-with-no-instalments-can-be-deleted
-    as: silvia
+    as: sample
     delete: { ref: crew-contract }
     expect: ok
 
   # A document that is not a contract finds nothing: the person is told, and no proposal is made.
   - id: a-document-with-nothing-for-the-form-is-refused
-    as: silvia
+    as: sample
     read: { nav: nav_new_contract, file: pricing-guide.pdf, asks: [], blank: true }
     expect: refused
 
   # K01c: a document is read for the contract form, a person checks what was proposed, and only then is anything written.
   - id: the-document-is-read
-    as: silvia
+    as: sample
     read: { nav: nav_new_contract, file: ctr-c-030.pdf, asks: [fld_contract_no, fld_party_name, fld_contract_kind, fld_category, fld_value] }
     expect: ok
 
   - id: the-form-opens-filled-from-it
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_new_contract?proposal=$the-document-is-read
-      shows: ["Reza Anggara", "p. 1 · second party", "180000000", "CTR/C/030", "needs review", "Instalments 1", "2026-10-05", "54000000", "Document: ctr-c-030.pdf", "/pages/nav_new_contract/extract/save", "selected>Lead Cast</option>", "selected>Cast</option>", ">Read document<", 'name="proposal" value="ext_', ">Keep</th>", "3 instalments", "180,000,000.00</td>"]
+      shows: ["Casey Example", "p. 1 · second party", "180000000", "CTR/C/030", "needs review", "Instalments 1", "2026-10-05", "54000000", "Document: ctr-c-030.pdf", "/pages/nav_new_contract/extract/save", "selected>Lead Cast</option>", "selected>Cast</option>", ">Read document<", 'name="proposal" value="ext_', ">Keep</th>", "3 instalments", "180,000,000.00</td>"]
       hides: ['value="180,000,000"']
     expect: ok
 
@@ -603,7 +603,7 @@ steps:
     as: ana
     view:
       path: /pages/nav_new_contract?proposal=$the-document-is-read
-      hides: ["Reza Anggara", "extract/save", "CTR/C/030"]
+      hides: ["Casey Example", "extract/save", "CTR/C/030"]
     expect: ok
 
   - id: someone-who-may-not-create-cannot-have-a-document-read
@@ -612,25 +612,25 @@ steps:
     expect: refused
 
   - id: only-a-document-is-read
-    as: silvia
+    as: sample
     read: { nav: nav_new_contract, file: notes.txt, asks: [] }
     expect: refused
 
   - id: a-proposal-is-not-the-proposers-to-save-for-another
     as: ana
-    save: { nav: nav_new_contract, proposal: the-document-is-read, machine: mch_contract, values: { fld_contract_no: CTR/C/030, fld_party_name: Reza Anggara, fld_value: "180000" } }
+    save: { nav: nav_new_contract, proposal: the-document-is-read, machine: mch_contract, values: { fld_contract_no: CTR/C/030, fld_party_name: Casey Example, fld_value: "180000" } }
     expect: refused
 
   # The second row is left out; the other two are saved with the contract, each as the Machine's own rules judge it.
   - id: the-checked-form-is-saved-with-its-instalments
-    as: silvia
+    as: sample
     save:
       nav: nav_new_contract
       proposal: the-document-is-read
       machine: mch_contract
       values:
         fld_contract_no: CTR/C/030
-        fld_party_name: Reza Anggara
+        fld_party_name: Casey Example
         fld_contract_kind: Cast
         fld_category: $lead-cast
         fld_value: "180000000"
@@ -649,23 +649,23 @@ steps:
         rows.0.2.fld_gross: "54000000"
         rows.0.2.fld_wht: "2700000"
     expect: ok
-    record: { fld_party_name: Reza Anggara, fld_value: "1.8e+08", fld_terms: "2", fld_doc: "*", fld_status: Draft }
+    record: { fld_party_name: Casey Example, fld_value: "1.8e+08", fld_terms: "2", fld_doc: "*", fld_status: Draft }
     count: { machine: mch_contract_term, where: { fld_contract: $the-checked-form-is-saved-with-its-instalments }, equals: 2 }
 
   - id: a-proposal-is-saved-once
-    as: silvia
+    as: sample
     save: { nav: nav_new_contract, proposal: the-document-is-read, machine: mch_contract, values: { fld_contract_no: CTR/C/031, fld_party_name: Twice, fld_value: "1" } }
     expect: refused
     count: { machine: mch_contract, where: { fld_party_name: Twice }, equals: 0 }
 
   # One row the Machine refuses (no gross) and the contract is not written either: all of it or none.
   - id: another-document-is-read
-    as: silvia
+    as: sample
     read: { nav: nav_new_contract, file: ctr-c-031.pdf, asks: [fld_contract_no, fld_party_name, fld_contract_kind, fld_category, fld_value] }
     expect: ok
 
   - id: a-row-that-cannot-be-saved-keeps-the-contract-out-too
-    as: silvia
+    as: sample
     save:
       nav: nav_new_contract
       proposal: another-document-is-read
@@ -681,7 +681,7 @@ steps:
     count: { machine: mch_contract, where: { fld_party_name: Half Written }, equals: 0 }
 
   - id: and-the-proposal-is-still-there-to-fix
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_new_contract?proposal=$another-document-is-read
       shows: ["extract/save"]
@@ -689,7 +689,7 @@ steps:
 
   # A proposal opens only on the page whose form asked for it.
   - id: and-only-on-the-page-that-asked
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_other_contract?proposal=$another-document-is-read
       hides: ["Half Written", "extract/save", "CTR/C/030"]
@@ -697,12 +697,12 @@ steps:
 
   # What a person sends beyond the form's declaration is not read: a row's status is not one of the Fields proposed.
   - id: a-third-document-is-read
-    as: silvia
+    as: sample
     read: { nav: nav_new_contract, file: ctr-c-032.pdf, asks: [fld_contract_no, fld_party_name, fld_contract_kind, fld_category, fld_value] }
     expect: ok
 
   - id: a-row-field-nobody-declared-is-not-read
-    as: silvia
+    as: sample
     save:
       nav: nav_new_contract
       proposal: a-third-document-is-read
@@ -721,54 +721,54 @@ steps:
 
   # A Workspace may have only so many documents read in an hour (five here, the blank one among them); a failed attempt counts, a refused upload does not.
   - id: a-fourth-document-is-read
-    as: silvia
+    as: sample
     read: { nav: nav_new_contract, file: ctr-c-033.pdf, asks: [fld_contract_no, fld_party_name, fld_contract_kind, fld_category, fld_value] }
     expect: ok
 
   - id: and-the-fifth-waits-for-the-hour
-    as: silvia
+    as: sample
     read: { nav: nav_new_contract, file: ctr-c-034.pdf, asks: [] }
     expect: refused
 
   # Categories (K01e's first row): a declared page, with the count of contracts each holds, an Edit and a Delete on the row,
   # and the delete refused -- and not offered -- while a contract still names the category.
   - id: the-categories-page-lists-each-with-its-contracts
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_categories
       shows: [">Lead Cast<", "+ New category", "Add category"]
     expect: ok
   - id: wardrobe
-    as: silvia
+    as: sample
     create: { machine: mch_category, values: { fld_category_name: Wardrobe, fld_category_kind: Item } }
     expect: ok
   - id: a-category-with-contracts-is-not-offered-for-delete
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_categories
       shows: ['hx-delete="/machines/mch_category/records/$wardrobe"']
       hides: ['hx-delete="/machines/mch_category/records/$lead-cast"']
     expect: ok
   - id: a-category-a-contract-names-cannot-be-deleted
-    as: silvia
+    as: sample
     delete: { ref: lead-cast }
     expect: refused
   - id: an-unused-category-is-deleted
-    as: silvia
+    as: sample
     delete: { ref: wardrobe, from: /pages/nav_categories }
     expect: ok
 
   # Create plan (K02c): the instalment's net amount travels with the link, so the form opens with it already filled and the
   # instalment fixed; what is left to the person is the date.
   - id: create-plan-carries-the-instalments-net
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_unpaid
       shows: ["fld_plan_amount=51300000", "fld_plan_amount=100000", "term="]
       hides: ["fld_plan_amount=51%2C", "fld_plan_amount=100%2C"]
     expect: ok
   - id: the-plan-form-opens-with-the-amount
-    as: silvia
+    as: sample
     view:
       path: /pages/nav_new_plan?term=$first-shooting-day&fld_plan_amount=68400
       shows: ['name="fld_plan_amount"', 'value="68400"', "Submit plan"]
@@ -779,21 +779,21 @@ steps:
   # A cancelled contract owes nothing more: its instalment follows the contract's status, and the schedule leaves it alone
   # (the instalment of a live contract, `signing-is-overdue`, is flagged).
   - id: doomed-contract
-    as: silvia
+    as: sample
     create: { machine: mch_contract, values: { fld_contract_no: CTR/K/090, fld_party_name: Cancelled Party, fld_value: "90000" } }
     expect: ok
   - id: doomed-instalment
-    as: silvia
+    as: sample
     create: { machine: mch_contract_term, values: { fld_contract: $doomed-contract, fld_term_label: Signing, fld_gross: "30000", fld_due_date: "2026-01-05" } }
     expect: ok
     record: { fld_contract_status: Draft }
   - id: the-contract-is-cancelled
-    as: silvia
+    as: sample
     update: { ref: doomed-contract, values: { fld_status: Cancelled } }
     expect: ok
     record: { fld_status: Cancelled }
   - id: its-instalment-follows-the-cancellation
-    as: silvia
+    as: sample
     update: { ref: doomed-instalment, values: { fld_term_label: Signing again } }
     expect: ok
     record: { fld_contract_status: Cancelled }

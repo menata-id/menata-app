@@ -235,7 +235,7 @@ func TestRestoringAnInstallationPutsBackWhatWasThere(t *testing.T) {
 	root := filepath.Dir(manifest)
 	var someFile string
 	for rel := range before {
-		if strings.HasPrefix(rel, "nana/") {
+		if strings.HasPrefix(rel, "sample/") {
 			someFile = filepath.Join(root, rel)
 			break
 		}
@@ -246,10 +246,10 @@ func TestRestoringAnInstallationPutsBackWhatWasThere(t *testing.T) {
 	if err := os.WriteFile(someFile, []byte("changed"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "nana", "made-since.yaml"), []byte("new"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "sample", "made-since.yaml"), []byte("new"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(manifest, []byte("workspace: nana\n"), 0o644); err != nil {
+	if err := os.WriteFile(manifest, []byte("workspace: sample\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := restore(); err != nil {
@@ -271,7 +271,7 @@ func TestATextEditIsStaleWhenItsOwnFilesChangedAndNotOtherwise(t *testing.T) {
 		switch {
 		case strings.Contains(text, "id: "+ds):
 			datasetFile = filepath.Join(filepath.Dir(manifest), rel)
-		case strings.HasPrefix(rel, "nana/") && !strings.Contains(text, "id: "+ds):
+		case strings.HasPrefix(rel, "sample/") && !strings.Contains(text, "id: "+ds):
 			otherFile = filepath.Join(filepath.Dir(manifest), rel)
 		}
 	}

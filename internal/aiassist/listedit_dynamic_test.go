@@ -62,7 +62,7 @@ func TestAConditionIsReadAgainstTheFieldItIsAbout(t *testing.T) {
 		in  GeneratedCondition
 		say string
 	}{
-		"a person by name":              {GeneratedCondition{Field: "Assignee", Op: "equals", Value: "Reza"}, "me"},
+		"a person by name":              {GeneratedCondition{Field: "Assignee", Op: "equals", Value: "Casey"}, "me"},
 		"a date in words":               {GeneratedCondition{Field: "Due date", Op: "lt", Value: "tomorrow"}, "today"},
 		"a date with a bad offset":      {GeneratedCondition{Field: "Due date", Op: "lt", Value: "today + soon"}, "today"},
 		"a number in words":             {GeneratedCondition{Field: "Hours", Op: "gte", Value: "many"}, "number"},

@@ -38,11 +38,11 @@ import (
 func TestSubmitProfile_storesTheNameAndRefusesAnEmptyOne(t *testing.T) {
 	s := newAccountRouteSetup(t, "profile")
 
-	if rec := s.post(t, "/account-profile", submitProfile(s.store, s.cfg), url.Values{"name": {"Nana Isnawan"}}); rec.Code != http.StatusSeeOther {
+	if rec := s.post(t, "/account-profile", submitProfile(s.store, s.cfg), url.Values{"name": {"Alex Example"}}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("submit profile = %d, want a redirect; body=%s", rec.Code, firstChars(rec.Body.String()))
 	}
-	if got := s.credential(t).FullName; got != "Nana Isnawan" {
-		t.Errorf("stored full name = %q, want %q -- the write did not land", got, "Nana Isnawan")
+	if got := s.credential(t).FullName; got != "Alex Example" {
+		t.Errorf("stored full name = %q, want %q -- the write did not land", got, "Alex Example")
 	}
 
 	// An empty name re-renders the form rather than storing it: the interesting half is that the
@@ -50,7 +50,7 @@ func TestSubmitProfile_storesTheNameAndRefusesAnEmptyOne(t *testing.T) {
 	if rec := s.post(t, "/account-profile", submitProfile(s.store, s.cfg), url.Values{"name": {"   "}}); rec.Code != http.StatusOK {
 		t.Errorf("submit an empty name = %d, want 200 with the form's own error", rec.Code)
 	}
-	if got := s.credential(t).FullName; got != "Nana Isnawan" {
+	if got := s.credential(t).FullName; got != "Alex Example" {
 		t.Errorf("stored full name = %q after a refused submit, want it untouched", got)
 	}
 }

@@ -1,4 +1,4 @@
-# Instalments & Payments -- the second of Dokter Kecil's two Applications (canvas page "Dokter Kecil · Aplikasi B",
+# Instalments & Payments -- the second of Example Studio's two Applications (canvas page "Example Studio · Aplikasi B",
 # boards K02a-K02f). What falls due across every contract, the plans that pay it, and purchase orders. It relates to
 # Production Contracts' instalments and contracts: Machines belong to the Workspace, so that loads; what is missing is
 # a way to declare the dependency, so an install could refuse without it (K-6).

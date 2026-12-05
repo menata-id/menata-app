@@ -54,7 +54,7 @@ type WorkflowEngineSpec struct {
 	// moved the Document-to-Step correlation out of three hand-written index loops and into a declared
 	// Relation, `ds_documents_with_steps` -- adding it to the template library and to `default`'s own
 	// copy. An install *copies*, so a library change never reaches a Workspace that installed earlier:
-	// `hanomerch` and `dokter-kecil` both cast the `step` role, neither declared the Dataset, and
+	// `example-shop` and `example-studio` both cast the `step` role, neither declared the Dataset, and
 	// `composition.selectRecords` answers a missing Dataset with an error. Every approval screen in
 	// both Workspaces returned 500, unconditionally, for a day.
 	//

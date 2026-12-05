@@ -26,8 +26,8 @@ func installedForRules(t *testing.T) string {
 			t.Fatal(err)
 		}
 	}
-	manifest := filepath.Join(dir, "workspaces", "nana.yaml")
-	if err := os.WriteFile(manifest, []byte("workspace: nana\nmachines:\n  - ../user.yaml\n  - ../notification.yaml\n  - ../activity.yaml\napplications: []\n"), 0o644); err != nil {
+	manifest := filepath.Join(dir, "workspaces", "sample.yaml")
+	if err := os.WriteFile(manifest, []byte("workspace: sample\nmachines:\n  - ../user.yaml\n  - ../notification.yaml\n  - ../activity.yaml\napplications: []\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	change := aiassist.GeneratedChange{Kind: aiassist.KindNewApplication, Application: &aiassist.GeneratedApplication{

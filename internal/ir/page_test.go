@@ -1782,7 +1782,7 @@ func TestLower_aFormThatReadsADocumentDrawsItsReaderItsNotesAndItsRows(t *testin
 		Route: "/pages/nav_new/extract/save", Permitted: true, Carries: "proposal=ext_1", Document: "Document: ctr.pdf · 1.4 MB",
 		Reader: &FormReader{Route: "/pages/nav_new/extract", Read: "Read document", Label: "Document"},
 		Inputs: []domain.FormInput{
-			{FieldID: "fld_party", Label: "Party", Kind: domain.InputText, Default: "Reza", Note: "p. 1 · title"},
+			{FieldID: "fld_party", Label: "Party", Kind: domain.InputText, Default: "Casey", Note: "p. 1 · title"},
 			{FieldID: "fld_kind", Label: "Type", Kind: domain.InputSelect, Options: []string{"Cast"}, Default: "Cast", Flag: "needs review"},
 		},
 		Rows: []FormRows{{Label: "Instalments", Rows: [][]domain.FormInput{

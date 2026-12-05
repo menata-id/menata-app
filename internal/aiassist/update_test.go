@@ -12,7 +12,7 @@ import (
 	"menata.app/internal/metadata"
 )
 
-// installedWasteApp publishes the Nana 2 Workspace's own shape -- a branch list and a waste report --
+// installedWasteApp publishes the Second Workspace's own shape -- a branch list and a waste report --
 // through Write, so the updates below edit exactly what the assistant wrote there.
 func installedWasteApp(t *testing.T) string {
 	t.Helper()
@@ -25,8 +25,8 @@ func installedWasteApp(t *testing.T) string {
 		[]byte("id: mch_user\nname: User\nfields:\n  - id: fld_name\n    name: Name\n    type: text\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	manifestPath := filepath.Join(workspacesDir, "nana-2.yaml")
-	if err := os.WriteFile(manifestPath, []byte("workspace: nana-2\nmachines:\n  - ../user.yaml\napplications: []\n"), 0o644); err != nil {
+	manifestPath := filepath.Join(workspacesDir, "sample-2.yaml")
+	if err := os.WriteFile(manifestPath, []byte("workspace: sample-2\nmachines:\n  - ../user.yaml\napplications: []\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	change := GeneratedChange{Kind: KindNewApplication, Application: &GeneratedApplication{
@@ -145,7 +145,7 @@ func TestUpdate_theWaterUsageRequest(t *testing.T) {
 // Field (shown since W2, preserved all the same) must all survive an update that never mentions them.
 func TestUpdate_preservesWhatTheModelNeverSaw(t *testing.T) {
 	manifestPath := installedWasteApp(t)
-	machinePath := filepath.Join(filepath.Dir(manifestPath), "nana-2", "pencatatan_sampah.yaml")
+	machinePath := filepath.Join(filepath.Dir(manifestPath), "sample-2", "pencatatan_sampah.yaml")
 	extra := `# A hand-written note that must survive.
 id: mch_pencatatan_sampah
 name: Pencatatan Sampah
@@ -256,7 +256,7 @@ func TestUpdate_menuRemovalKeepsTheRecordsAndTheHomeCard(t *testing.T) {
 // renumbers every item, or the order the person asked for would not show.
 func TestUpdate_prioritizedMenu(t *testing.T) {
 	manifestPath := installedWasteApp(t)
-	appPath := filepath.Join(filepath.Dir(manifestPath), "nana-2", "applications", "pengelolaan_sampah.yaml")
+	appPath := filepath.Join(filepath.Dir(manifestPath), "sample-2", "applications", "pengelolaan_sampah.yaml")
 	src, err := os.ReadFile(appPath)
 	if err != nil {
 		t.Fatal(err)
@@ -376,7 +376,7 @@ func TestPreview_isTheWritersOwnOutputAndWritesNothingLive(t *testing.T) {
 	for _, f := range files {
 		byPath[f.Path] = f
 	}
-	if f, ok := byPath["nana-2/baru.yaml"]; !ok || f.Status != "added" || !strings.Contains(f.Diff, "+id: mch_baru") {
+	if f, ok := byPath["sample-2/baru.yaml"]; !ok || f.Status != "added" || !strings.Contains(f.Diff, "+id: mch_baru") {
 		t.Errorf("the new Machine file is not previewed as added: %+v (all: %v)", f, files)
 	}
 	var edited FileChange

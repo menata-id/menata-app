@@ -25,7 +25,7 @@ import (
 // Workspace that already uses mch_document.
 //
 // This is the acceptance case the owner asked for at the start of the session ("bagaimana cara aku bisa
-// pakai aplikasi document approval di workspace lain"), reduced to what a test can hold: dokter-kecil's
+// pakai aplikasi document approval di workspace lain"), reduced to what a test can hold: example-studio's
 // shape, which is a generated Application already occupying the id Document Approval's own template
 // wants.
 //
@@ -122,7 +122,7 @@ type installTestSetup struct {
 	actorID      string
 }
 
-// newInstallTestSetup builds a Workspace shaped like dokter-kecil -- its own mch_document, a generated
+// newInstallTestSetup builds a Workspace shaped like example-studio -- its own mch_document, a generated
 // Application claiming it -- with its manifest in a temp tree and the template library pointed at the
 // repo's real metadata/. Nothing here writes inside the repo.
 func newInstallTestSetup(t *testing.T, name string) *installTestSetup {

@@ -16,7 +16,7 @@ import (
 // currentWorkspace resolves which Workspace a request is in and puts its installation on ctx
 // (2026-09-22). Registered before currentApplication, which reads what this resolves.
 //
-// This is the fix for what the owner found on a brand-new Workspace: Dokter Kecil had just been
+// This is the fix for what the owner found on a brand-new Workspace: Example Studio had just been
 // created, its Home should have been empty, and it showed two Applications. The Applications came
 // from a single manifest the process loaded once at startup and handed to every request, so a
 // `workspaces` row scoped records and membership but not what the Workspace *was*.
@@ -411,7 +411,7 @@ func requireInstalledApplication(owned map[string]bool) func(http.Handler) http.
 // metadata is installed by internal/installer, which is forbidden from reaching the database at all
 // (boundary_test.go) -- so the role grant is necessarily a separate step, grantInstallerRole, and any
 // install that does not go through POST /install-application skips it. That happened for the
-// dokter-kecil Workspace and then, a day later, for hanomerch: metadata complete, zero rows in
+// example-studio Workspace and then, a day later, for example-shop: metadata complete, zero rows in
 // workspace_member_app_roles, and every screen answering 403 to the Workspace's only member.
 //
 // The plane boundary means this cannot be *prevented* here, so the goal is a message that ends the

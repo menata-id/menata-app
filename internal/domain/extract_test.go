@@ -11,7 +11,7 @@ func TestFitHoldsAnAnswerToItsControl(t *testing.T) {
 		want      string
 		wantUnfit bool
 	}{
-		"text is kept":                 {FormInput{Kind: InputText}, "  Reza Anggara ", "Reza Anggara", false},
+		"text is kept":                 {FormInput{Kind: InputText}, "  Casey Example ", "Casey Example", false},
 		"nothing is not unfit":         {FormInput{Kind: InputNumber}, "  ", "", false},
 		"a plain number":               {FormInput{Kind: InputNumber}, "180000000", "180000000", false},
 		"a decimal":                    {FormInput{Kind: InputNumber}, "2700000.50", "2700000.5", false},

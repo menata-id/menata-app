@@ -179,14 +179,14 @@ func TestShowNewApplication_prefillsIdeaWhenNoSessionYet(t *testing.T) {
 // 2026-09-27.
 //
 // Its first version widened the check to every Machine id in the process, which was right while
-// Machines were shared: the empty "Dokter Kecil" Workspace naming its own mch_document really did
+// Machines were shared: the empty "Example Studio" Workspace naming its own mch_document really did
 // overwrite the one "default" had installed, because both resolved to the same file. Isolation
 // removed that cause -- a Workspace holds its own Machines and a generated Application is written
 // into its own directory -- so the same proposal is now simply legitimate, and refusing it would
 // block a Workspace from naming its own Machines after its own business.
 func TestExistingStateFor_reservesOnlyThisWorkspacesIDs(t *testing.T) {
 	emptyWorkspace := domain.Workspace{
-		Slug:       "dokter-kecil",
+		Slug:       "example-studio",
 		MachineIDs: []string{"mch_user", "mch_activity"},
 	}
 
@@ -206,7 +206,7 @@ func TestExistingStateFor_reservesOnlyThisWorkspacesIDs(t *testing.T) {
 	}
 
 	// The shape the real incident's proposal had, minus the one reserved id it happened to pick:
-	// this Workspace's own machine, written to metadata/workspaces/dokter-kecil/pengajuan.yaml,
+	// this Workspace's own machine, written to metadata/workspaces/example-studio/pengajuan.yaml,
 	// touching nobody else's.
 	ownDocument := aiassist.GeneratedChange{
 		Kind: aiassist.KindNewApplication,
@@ -251,7 +251,7 @@ func TestExistingStateFor_reservesOnlyThisWorkspacesIDs(t *testing.T) {
 // where the assistant tried exactly this path and could never get past it.
 func TestExistingStateFor_populatesApplicationsForUpdate(t *testing.T) {
 	ws := domain.Workspace{
-		Slug:       "dokter-kecil",
+		Slug:       "example-studio",
 		MachineIDs: []string{"mch_user", "mch_document"},
 		Machines: []*domain.Machine{
 			{ID: "mch_user"},

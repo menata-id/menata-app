@@ -20,7 +20,7 @@ import (
 // index loops in internal/composition with one declared Relation, `ds_documents_with_steps`, and added
 // it to the template library (`metadata/document.yaml`) and to `default`'s own copy. Installing an
 // Application *copies* it (CLAUDE.md, 2026-09-27), so a later library change never reaches a Workspace
-// that installed earlier: `hanomerch` and `dokter-kecil` both cast the approval engine's roles, neither
+// that installed earlier: `example-shop` and `example-studio` both cast the approval engine's roles, neither
 // declared the Dataset, and `composition.selectRecords` answers a missing Dataset with an error. Every
 // approval screen in both Workspaces returned 500, unconditionally, for a day.
 //
@@ -68,7 +68,7 @@ func TestEveryEngineDatasetIsNamedByComposition(t *testing.T) {
 // It is not redundant with `validateWorkflowDatasets` being a load error. A load error only fires for a
 // manifest something actually loads, and this repo's own history is of Workspaces nothing loaded in a
 // test: `TestNavigationRoutesAreRegistered` read `default.yaml` alone until 2026-09-29, which is how
-// five of dokter-kecil's declared routes were checked by nothing for days. This sweeps every manifest in
+// five of example-studio's declared routes were checked by nothing for days. This sweeps every manifest in
 // the directory, the way the loader scans it, and fails if the set is empty.
 func TestEveryCastRoleProvidesItsEngineDatasets(t *testing.T) {
 	wss, err := loadInstalledWorkspaces()

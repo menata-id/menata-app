@@ -295,7 +295,7 @@ templ appShell(title, workspaceName string, viewer Viewer, switchWorkspaceHref s
 					// (board 07 / M07) the Workspace name stands alone up here and the Application
 					// names itself on the row below -- except on a phone, which has no second row, so
 					// the Application's name becomes a second line here instead (M07's own stacked
-					// "Dokter Kecil" over "Document Approval"). A Workspace-level screen (board 04) has
+					// "Example Studio" over "Document Approval"). A Workspace-level screen (board 04) has
 					// no Application to name, so it keeps the plain "Workspace / Page" pair.
 					//
 					// "/home" is a runtime-level route -- it exists regardless of which Application is
@@ -315,11 +315,11 @@ templ appShell(title, workspaceName string, viewer Viewer, switchWorkspaceHref s
 							// nobody asked for, and "Switch workspace", which the application launcher has as "All Workspaces".
 							<a href="/home" class={ "truncate", weightClass(ctx, domain.WeightEmphasis), inkClass(ctx, domain.InkStrong), inkHoverClass(ctx, domain.InkStrong) }>{ workspaceName }</a>
 							// Workspace Home names itself in its own <h1>, so repeating it here as
-							// "Dokter Kecil / Home" is the duplication board 03 leaves out -- its
+							// "Example Studio / Home" is the duplication board 03 leaves out -- its
 							// breadcrumb is the Workspace name alone. It is named by its menu word (Label) and by the
 							// heading it calls itself (Title, "Applications"); the guard compared only the first, so
 							// once a screen's title and label differed it stopped matching and the breadcrumb said
-							// "Dokter Kecil / Applications" over a page headed "Applications" (seen live 2026-10-22). Every other Workspace-level
+							// "Example Studio / Applications" over a page headed "Applications" (seen live 2026-10-22). Every other Workspace-level
 							// screen still says which one it is.
 							if title != labelByID(ctx, "nav_home") && title != titleByID(ctx, "nav_home") {
 								<span class="shrink-0">/</span>

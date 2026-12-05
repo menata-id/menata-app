@@ -457,7 +457,7 @@ type Workspaces map[string]*App
 // It replaced a single process-wide manifest. Until this, one file was loaded once at startup and
 // handed to every request, so every Workspace showed the same Applications no matter which one the
 // viewer was in -- a `workspaces` row scoped records and membership, but not what the Workspace
-// *was*. That gap is what the owner saw on Dokter Kecil's own Home page: a brand-new, empty
+// *was*. That gap is what the owner saw on Example Studio's own Home page: a brand-new, empty
 // Workspace showing two Applications it had never installed.
 //
 // Two manifests naming the same slug is refused rather than resolved by filename order: both
@@ -1018,7 +1018,7 @@ func validateWorkflowBinding(doc applicationDoc) []string {
 //
 // Tahap A (2026-09-29) replaced three hand-written Document-to-Step index loops with one declared
 // Relation, `ds_documents_with_steps`, and added it to the template library plus `default`'s own copy.
-// An install *copies*, so that never reached `hanomerch` or `dokter-kecil`, both of which cast the
+// An install *copies*, so that never reached `example-shop` or `example-studio`, both of which cast the
 // engine's roles -- and composition.selectRecords answers a missing Dataset with an error, so every
 // approval screen in both returned 500 unconditionally. Nothing was red: the handler was registered,
 // the YAML was valid, and the requirement existed only inside a Go constant.
@@ -1027,7 +1027,7 @@ func validateWorkflowBinding(doc applicationDoc) []string {
 // validateWorkflowBinding, which sees only one applicationDoc. It asks the engine what each role owes
 // (registry.WorkflowEngineSpec.Datasets) and asks the Machine cast in that role whether it declares it --
 // so a Workspace whose Machines were renamed on install is checked by *role*, never by file or id. That
-// distinction is not theoretical: dokter-kecil's `document` role is `mch_document_approval`, while its
+// distinction is not theoretical: example-studio's `document` role is `mch_document_approval`, while its
 // own unrelated `mch_document` is the unbound Machine that has panicked two pages before.
 //
 // A load error rather than a per-request one, the same reason a missing Required role is: an engine that

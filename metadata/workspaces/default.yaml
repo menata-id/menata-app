@@ -80,7 +80,7 @@ applications:
   - default/applications/maintenance.yaml
   - default/applications/lending.yaml
   - default/applications/accounting.yaml
-  # Dokter Kecil's two Applications (copied from dokter-kecil, 2026-10-17), for the owner to try here as well. Copied
+  # Example Studio's two Applications (copied from example-studio, 2026-10-17), for the owner to try here as well. Copied
   # into this Workspace rather than installed from the library: the second relates to the first's Machines (K-6).
   - default/applications/production-contracts.yaml
   - default/applications/instalments-payments.yaml

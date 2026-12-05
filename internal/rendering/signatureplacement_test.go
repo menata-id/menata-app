@@ -30,7 +30,7 @@ func renderPlacement(t *testing.T, v PlacementView) string {
 		{ID: "nav_my_documents", Label: "My Documents", Route: "/approval-inbox?tab=mine"},
 	}}, "Test Workspace", false)
 	var buf bytes.Buffer
-	if err := SignaturePlacementPage(v, "Dokter Kecil", Viewer{Initials: "AP"}, "").Render(ctx, &buf); err != nil {
+	if err := SignaturePlacementPage(v, "Example Studio", Viewer{Initials: "AP"}, "").Render(ctx, &buf); err != nil {
 		t.Fatalf("Render() error = %v", err)
 	}
 	return buf.String()

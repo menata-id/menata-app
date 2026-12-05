@@ -1,5 +1,5 @@
-# Production Contracts -- the first of Dokter Kecil's two Applications (canvas page "Dokter Kecil · Aplikasi A", boards
-# K01a-K01g; plan menata-app-document audits/2026-10-17-rencana-dokter-kecil-kontrak-produksi.md). Contracts with cast,
+# Production Contracts -- the first of Example Studio's two Applications (canvas page "Example Studio · Aplikasi A", boards
+# K01a-K01g; plan (private plan)). Contracts with cast,
 # crew and vendors, grouped by Category, each with its instalments. Instalments & Payments watches the instalments
 # from every contract and pays them.
 id: app_production_contracts

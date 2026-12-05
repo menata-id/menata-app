@@ -76,7 +76,7 @@ func (w *WriteSet) Rollback() {
 // A generated Machine's filename is derived from its id alone (mch_document -> document.yaml) into
 // one flat metadata/ directory -- there is no per-Workspace or per-Application subdirectory, so
 // "different Workspace" and "different Application" do not make a different path. On 2026-09-27 a
-// generated Application for the empty "Dokter Kecil" Workspace named its own Machine mch_document
+// generated Application for the empty "Example Studio" Workspace named its own Machine mch_document
 // and this function did not exist: WriteFileStrict renamed straight over metadata/document.yaml,
 // the real Document Approval Machine installed in the "default" Workspace, replacing 266 lines of
 // Permissions, Transitions, Events, datasets and views with the 69-line generated one. Nothing

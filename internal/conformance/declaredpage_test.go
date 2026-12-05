@@ -150,7 +150,7 @@ func TestDeclaredPagePipelineHasNoPerScreenBranch(t *testing.T) {
 
 // TestInstalledPageDatasetsExistInTheLibraryTemplate holds the half of "installing copies" that the load
 // error cannot: that error fires for a Workspace whose own copy lacks a bound Dataset, and says nothing
-// about the *template* the next Workspace will be copied from. A page's Dataset reached the two Nana
+// about the *template* the next Workspace will be copied from. A page's Dataset reached the two Sample
 // Workspaces' copies on 2026-10-07 while `metadata/document.yaml` had lost it (dfbc09c removed it with the
 // Dashboard that was its last Go reader), so anyone installing Document Approval afresh would have been
 // handed a template that could not carry the page its siblings run.

@@ -27,7 +27,7 @@ const (
 	OpGreaterOrEqual Op = "gte"
 
 	// OpContains holds when the Field's text holds the value, ignoring case: what a search box asks of a list
-	// ("reza" finds "Reza Anggara"). Text Fields only; the value is words, never a pattern -- a `%` or `_` typed
+	// ("casey" finds "Casey Example"). Text Fields only; the value is words, never a pattern -- a `%` or `_` typed
 	// into a search is matched as itself (internal/data escapes both).
 	OpContains Op = "contains"
 )

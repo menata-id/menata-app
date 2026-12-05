@@ -1,4 +1,4 @@
-# Instalments & Payments -- the second of the two Applications "Production Contracts" installs (canvas "Dokter Kecil",
+# Instalments & Payments -- the second of the two Applications "Production Contracts" installs (canvas "Example Studio",
 # boards K02a-K02f). What falls due across every contract, the plans that pay it, and purchase orders. It relates to
 # Production Contracts' instalments and contracts, so it is declared a companion of that Application: the library lists one
 # entry, and installing it puts both into the Workspace as two Applications (`companion_of:`).

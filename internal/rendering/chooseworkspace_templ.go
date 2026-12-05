@@ -29,7 +29,7 @@ type WorkspaceChoice struct {
 	ID   string
 	Name string
 	// Slug and MemberCount fill the board's own second line under a Workspace's name
-	// ("dokter-kecil · 24 members", Flow 2 canvas re-audit gap, closed 2026-09-27) -- both are
+	// ("example-studio · 24 members", Flow 2 canvas re-audit gap, closed 2026-09-27) -- both are
 	// data.Membership fields ListMemberships already joins/computes (internal/data/workspace.go),
 	// not invented here. Live rows only; see the row markup below.
 	Slug        string
@@ -48,7 +48,7 @@ type WorkspaceChoice struct {
 // way: "back to signing in" pre-session, "back to the Workspace" mid-session.
 //
 // Ported to the retired mockup 02-choose-workspace.html (Fase 1, 2026-09-20). The board's
-// own rows carry a second line ("dokter-kecil · 24 members") -- closed 2026-09-27 (Flow 2 canvas
+// own rows carry a second line ("example-studio · 24 members") -- closed 2026-09-27 (Flow 2 canvas
 // re-audit gap): Slug/MemberCount above are real data.Workspace/workspace_members values now,
 // not invented, so a live row renders it. Not a metadata-hardcoding violation under CLAUDE.md's
 // decision path for the same reason the role badge below isn't: neither a Workspace's slug nor
@@ -68,7 +68,7 @@ type WorkspaceChoice struct {
 // not before.
 //
 // signedInEmail names who the footer's "Sign out"/"Back to Menata" link acts on ("Signed in as
-// silvia@example.com · Sign out", the board's own footer copy, closed 2026-09-27) -- both callers
+// sample@example.com · Sign out", the board's own footer copy, closed 2026-09-27) -- both callers
 // already resolve an email before calling this (showChooseWorkspace from the pending-login
 // cookie, showSwitchWorkspace from the real session), so this is plumbing, not a new read.
 //

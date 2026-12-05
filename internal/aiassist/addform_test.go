@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// The 2026-10-25 log (session aise_e9e97472, Dokter Kecil): a person asked for an "add task" button, the model
+// The 2026-10-25 log (session aise_e9e97472, Example Studio): a person asked for an "add task" button, the model
 // answered with a menu entry named "Add Task" that was only another read-only table. A list that carries
 // add_label is written with a Popover over a create Form bound to the list's own Machine, so the runtime
 // (which already draws one on a hand-written page) gives the person a way to add a record from the list itself.

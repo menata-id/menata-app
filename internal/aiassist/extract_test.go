@@ -65,13 +65,13 @@ func TestTheReadingAsksForExactlyTheFieldsItWasGiven(t *testing.T) {
 
 // TestADecodedReadingKeepsOnlyWhatWasAsked: an answer for a Field nobody asked about is dropped.
 func TestADecodedReadingKeepsOnlyWhatWasAsked(t *testing.T) {
-	text := `{"values":{"fld_party":{"source":"p. 1","value":"Reza","inferred":false},"fld_secret":{"source":"","value":"x","inferred":false}},
+	text := `{"values":{"fld_party":{"source":"p. 1","value":"Casey","inferred":false},"fld_secret":{"source":"","value":"x","inferred":false}},
 	  "rows":{"rows_0":[{"fld_label":{"source":"p. 3","value":"Signing","inferred":false},"fld_extra":{"value":"y"}}],"rows_9":[{"fld_label":{"value":"z"}}]}}`
 	got, err := decodeExtract(text, contractRequest())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := got.Values["fld_secret"]; ok || got.Values["fld_party"].Value != "Reza" {
+	if _, ok := got.Values["fld_secret"]; ok || got.Values["fld_party"].Value != "Casey" {
 		t.Errorf("values = %+v", got.Values)
 	}
 	if rows := got.Rows["terms"]; len(rows) != 1 || rows[0]["fld_label"].Source != "p. 3" || len(rows[0]) != 1 {
@@ -93,7 +93,7 @@ func TestTheGeminiExtractorSendsTheDocumentAndDecodesTheAnswer(t *testing.T) {
 		sentKey = r.Header.Get("x-goog-api-key")
 		b, _ := io.ReadAll(r.Body)
 		_ = json.Unmarshal(b, &sent)
-		answer := `{"values":{"fld_party":{"source":"p. 1 · title","value":"Reza Anggara","inferred":false}},"rows":{"rows_0":[]}}`
+		answer := `{"values":{"fld_party":{"source":"p. 1 · title","value":"Casey Example","inferred":false}},"rows":{"rows_0":[]}}`
 		_ = json.NewEncoder(w).Encode(map[string]any{"candidates": []any{map[string]any{"content": map[string]any{"parts": []any{map[string]any{"text": answer}}}}}})
 	}))
 	defer srv.Close()
@@ -104,7 +104,7 @@ func TestTheGeminiExtractorSendsTheDocumentAndDecodesTheAnswer(t *testing.T) {
 	if sentKey != "k" || sent.Contents[0].Parts[0].InlineData == nil {
 		t.Errorf("key %q, document sent: %v", sentKey, sent.Contents[0].Parts[0].InlineData != nil)
 	}
-	if got.Values["fld_party"].Value != "Reza Anggara" {
+	if got.Values["fld_party"].Value != "Casey Example" {
 		t.Errorf("values = %+v", got.Values)
 	}
 	if _, err := (GeminiExtractor{APIKey: "k", HTTPClient: srv.Client(), Endpoint: srv.URL}).Extract(context.Background(), ExtractRequest{Document: make([]byte, maxDocumentBytes+1)}); err == nil {

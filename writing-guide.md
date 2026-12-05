@@ -589,7 +589,7 @@ other type rather than ignored — a declaration the runtime silently drops read
 working. `cards` requires its Machine to declare `card_fields` (§7.1), since a cards view over no
 projection would render empty cards forever.
 
-**What a `board` View draws (2026-10-05, Case 19 PM01).** Not the generic Machine page: a heading, a
+**What a `board` View draws (2026-10-05, mockup PM01).** Not the generic Machine page: a heading, a
 "N cards · grouped by <Field name>" summary computed from the records and `group_by`, the View switcher,
 a "New <machine name>" button, and one column per group with a count, a card per record and an "Add a
 card" composer that pre-fills the column's group. A record with no group lands in an automatic "Other"
@@ -1332,7 +1332,7 @@ carry a consistent stroke weight across a set, because it belongs to whichever f
 have that codepoint — which is why the convention's own declaration comment had always called
 it a placeholder.
 
-**View groups (`view_groups:`, 2026-10-19, Case 19 mockups PM01/PM05/PM08).** A Board, a Table and a Calendar of the same tasks are three
+**View groups (`view_groups:`, 2026-10-19, mockups PM01/PM05/PM08).** A Board, a Table and a Calendar of the same tasks are three
 screens, not three Views of one page: the Board is the Machine's `board` View, the others are `page:` blocks. What they share is a
 **header**, and that is declared once on the Application and named by each screen's `view_group:`:
 
@@ -1513,13 +1513,13 @@ building on. `conformance.TestWritingGuideShowsEachComponentsStatus` holds this 
 | `Frame` | stable | Declared by the runtime's own builder page (the Application as it runs, beside its parts) |
 | `Tree` | stable | Declared by the runtime's own Workspace files page (the files under their folders, the one being edited marked) |
 | `SearchBox` | stable | Declared by the runtime's own page for Members, installed in every Workspace |
-| `Stepper` | stable | Declared by installed pages (Dokter Kecil's contract and payment plan pages) |
+| `Stepper` | stable | Declared by installed pages (Example Studio's contract and payment plan pages) |
 | `Toggle` | stable | Declared by installed pages (Project Management's Table: the completion circle) |
 | `IconTile` | stable | Declared by the runtime's own page for Workspace Home (an Application's face at the head of its row); the application menu, the More sheet and the launcher draw it from Go |
-| `ActionBar` | stable | Declared by installed pages (Dokter Kecil's Contracts: "+ New contract") |
-| `FilterChips` | stable | Declared by installed pages (Dokter Kecil's Contracts, Instalments and Payment plans) |
-| `FilterSelect` | stable | Declared by installed pages (Dokter Kecil's Contracts, Instalments and Payment plans) |
-| `Popover` | stable | `trigger: pill` (2026-10-19) is its words in a small outlined pill with a chevron after them (the shared header's "Switch project"); `trigger: link` (2026-10-27) is its words as a small accent link with no outline, for an action that belongs to a section or a row ("+ New list", a row's "Rename"); `trigger: quiet` (2026-10-19) is a three-dot mark with no outline, for the menu of a thing that is already a surface (a board column's "List actions"; it names the menu with `title:`). Declared by installed pages (Dokter Kecil's Contracts: a row's Edit opens the contract's form in place); the record page's "..." menu and the board header's "New <machine>" form draw it in Go. **The panel is `position: fixed` (2026-10-19)** so the scrolling box of a table (a row's Edit) cannot cut it; it sits where it would have been, under the trigger and flush with the side `align:` names, and below `sm` (a phone) it gets offsets of its own: a gutter in from each side, above the bottom bar, scrolling inside when it is tall. It does not follow the trigger if the page is scrolled while it is open. **Two shapes by `density` (2026-10-19):** `compact` (a menu of actions) is a small panel under its trigger; `regular` (a form to fill in: an Edit, a "New ...") is a **dialog** -- a centred card with the page dimmed behind it from `sm` up, a sheet above the bottom bar on a phone, a title and a close mark on top, a scrolling body, and the Form's own **Cancel and submit pinned under it** so they are always in sight. It closes only on purpose (Cancel, the close mark, Escape) and never by a tap outside it, which would throw a half-filled form away. **Only one is open at a time (2026-10-25):** opening a Popover closes the others, except the menu it was opened from; you declare nothing for it, and it needs a current browser (Chrome 120 / Safari 17.2, no fallback) |
+| `ActionBar` | stable | Declared by installed pages (Example Studio's Contracts: "+ New contract") |
+| `FilterChips` | stable | Declared by installed pages (Example Studio's Contracts, Instalments and Payment plans) |
+| `FilterSelect` | stable | Declared by installed pages (Example Studio's Contracts, Instalments and Payment plans) |
+| `Popover` | stable | `trigger: pill` (2026-10-19) is its words in a small outlined pill with a chevron after them (the shared header's "Switch project"); `trigger: link` (2026-10-27) is its words as a small accent link with no outline, for an action that belongs to a section or a row ("+ New list", a row's "Rename"); `trigger: quiet` (2026-10-19) is a three-dot mark with no outline, for the menu of a thing that is already a surface (a board column's "List actions"; it names the menu with `title:`). Declared by installed pages (Example Studio's Contracts: a row's Edit opens the contract's form in place); the record page's "..." menu and the board header's "New <machine>" form draw it in Go. **The panel is `position: fixed` (2026-10-19)** so the scrolling box of a table (a row's Edit) cannot cut it; it sits where it would have been, under the trigger and flush with the side `align:` names, and below `sm` (a phone) it gets offsets of its own: a gutter in from each side, above the bottom bar, scrolling inside when it is tall. It does not follow the trigger if the page is scrolled while it is open. **Two shapes by `density` (2026-10-19):** `compact` (a menu of actions) is a small panel under its trigger; `regular` (a form to fill in: an Edit, a "New ...") is a **dialog** -- a centred card with the page dimmed behind it from `sm` up, a sheet above the bottom bar on a phone, a title and a close mark on top, a scrolling body, and the Form's own **Cancel and submit pinned under it** so they are always in sight. It closes only on purpose (Cancel, the close mark, Escape) and never by a tap outside it, which would throw a half-filled form away. **Only one is open at a time (2026-10-25):** opening a Popover closes the others, except the menu it was opened from; you declare nothing for it, and it needs a current browser (Chrome 120 / Safari 17.2, no fallback) |
 | `EmptyState` | stable | A layout's `empty:` lowers to it (My Tasks in two Workspaces); the Approval Inbox and Groups screens draw it in Go, and a `Collection`'s `empty:` stays a plain message |
 
 **`binding:` — the only way a number gets into a page.** A `component: Metric` may carry
@@ -1639,7 +1639,7 @@ an empty Field, so "overdue" needs no `is_empty` guard, and "later" -- undated, 
 names whose and whether open (the four `ds_my_tasks_*` Datasets in `task.yaml`).
 
 **`contains` and `optional: true` — a list people search and filter (2026-10-17).** `op: contains` holds when a text Field
-holds the words, ignoring case (`reza` finds "Reza Anggara"); it is for `text`/`long_text` Fields, and a `%` or `_` in the
+holds the words, ignoring case (`casey` finds "Casey Example"); it is for `text`/`long_text` Fields, and a `%` or `_` in the
 words is matched as itself, never as a pattern. A comparison on a records Dataset whose value is a `$parameters.<name>` may
 say **`optional: true`**: when the request does not send the parameter, or sends it empty, the comparison is left out --
 so the "All" chip and an empty search box list everything. Without `optional`, an absent parameter still lists nothing
@@ -2191,7 +2191,7 @@ with no browser draws no button and answers 404 on the route**: set `PDF_BROWSER
 Two prints run at a time, each limited to 30 seconds. This is any page's output, not the purchase order's: the second render target
 007 §12 and the audit's B5 call for, fed by the page the viewer already has.
 
-**A printed document: `layout: sheet` (2026-11-12, Case 22's Time Card, mockup K01h).** A page whose root is `{layout: sheet, children: [...]}` is
+**A printed document: `layout: sheet` (2026-11-12, a contract's Time Card, mockup K01h).** A page whose root is `{layout: sheet, children: [...]}` is
 drawn as a sheet of A4 paper: white, fixed black ink, a form's own small type, none of it a Theme role (a document is printed, so a
 Workspace's colours and dark mode do not reach it). It takes no property. What goes inside is the usual vocabulary, which the sheet
 dresses as a form: a `Table` gets ruled cells and a dark header row, a `static: caption` beside its value (a `layout: row` with
@@ -2242,7 +2242,7 @@ Fields are text, long text, number, money, date, status and relation; not person
 `file:` that is not a file Field, a Field the form does not ask for, a `via` that does not point back at the Machine being created, and
 a required Field of the rows that the declaration leaves out (a row that could never be saved). One Form per page declares it, on an
 Application's page. No `GEMINI_API_KEY` means no reader is drawn and the form stays the ordinary one. Every reading writes an
-`AI-EXTRACT` line and a `document_extractions` row, the ledger a usage quota would count; no cap exists yet (menata-app-document C2).
+`AI-EXTRACT` line and a `document_extractions` row, the ledger a usage quota would count; no cap exists yet.
 A due date that a document gives only as a period can be asked for as the period's last day, in the `instruction:` (it comes back marked for review); "14 days after signing" is not worked out. A document that yields no value at all (not the kind the form is for) is refused with a message and makes no proposal (log `AI-EXTRACT-EMPTY`). A document reads for a few seconds (3-4 s for seven pages measured against the real model).
 **What leaves the host:** the document, the Fields' names and types, the instruction, and -- for a relation Field -- the labels of
 the related records (up to 150 of them; a longer list is not sent, and the answer is matched to a record by its label afterwards).
@@ -2284,7 +2284,7 @@ nothing is unchanged.
 what a person may edit there, in that order. An edit form already leaves out computed, stamped, numbered, file, group, boolean,
 reference and governed-status Fields; `fields:` also leaves out one a *rollup* writes (a contract's payment status, which the
 instalments keep) or one a person should not touch. A Field it leaves out needs no default -- the record holds its value. The loader refuses
-an unknown Field and one listed twice. Dokter Kecil's two "Edit contract" forms say it.
+an unknown Field and one listed twice. Example Studio's two "Edit contract" forms say it.
 
 A Field is fixed (`values:`) or started (`starts:`), not both. A file Field is read through **`file:fld_doc`** (its name with its
 size, "ctr-c-026.pdf · 1.4 MB") and **`filehref:fld_doc`** (the address that serves it), the only roles of a file Field:
@@ -3394,8 +3394,7 @@ similar-looking metadata for a *different* Machine does not activate it.
 > Every role, step and palette is a closed set: an unknown value is a **load error**, not a silent
 > default, so a typo cannot ship as a missing style. Omitting the block, or any role in it, inherits the
 > default — which is exactly what the app rendered before Theme existed, so adding the key changes nothing
-> until you change a value. All nine token categories are declarable; shadow is deliberately not a tenth (six uses in total). The inventory and the order they arrived in:
-> `menata-app-document/audits/2026-10-04-inventaris-token-design-system.md`.
+> until you change a value. All nine token categories are declarable; shadow is deliberately not a tenth (six uses in total).
 
 > **A screen's own layout is on neither side yet, and that is worth stating so nothing here is
 > misread.** As of 2026-10-03 the Experience Plane has six of 007 §12.2's Layout primitives, three
@@ -3420,12 +3419,10 @@ similar-looking metadata for a *different* Machine does not activate it.
 | Declared Views (`views:` — `table`/`board`/`cards`/`stepper`) | A View composing *other* Views, rather than one Machine's own records, has one real case built (2026-09-26): `stepper` (`domain.ViewStepper`, menata-runtime's CAP-V20) renders a parent's own children as a sequential done/current/waiting progress indicator — `mch_approval_step`'s `vw_step_progress`, composed by `internal/rendering/detail.templ` via `domain.Machine.StepperView`, not selected by `?view=`. What's still hardcoded is the Review Document screen's own orchestration around it (Approve/Reject bar, signature canvas/placement) — see the row above |
 | Counting/summing a Machine's own records (`datasets:`), and — since 2026-09-28 — **which Field a composed screen shows in a row** (`card_fields:`, §7.1): My Tasks and the Calendar resolve title/status/date through Projection | Composed screens: Approval Inbox. What stays Go on the migrated screens is their *layout* — which measure lands in which column and how rows are bucketed (overdue/today/upcoming), a temporal predicate that `where:` cannot express. Board Settings reads a Label's name and colour through `mch_label`'s `title`/`color` card_fields and its three Datasets, so `projectionRatchet` is empty |
 | Notifications (`send_notification`, in-app + email, `domain.Notify`) — a declared Event writes an `mch_notification` record and, if the recipient's own preference allows it, emails them | **A notification's own link target.** `internal/execution.notificationLinkFor` special-cases `mch_approval_step` → its `/review` route rather than the generic `/machines/{id}/records/{id}` detail page, which is explicitly "POC scaffolding no real approver should land on" (`detailBackLink`'s own reasoning). Every other Machine (`mch_document` today) gets the generic detail route. Forward-checkable pointer: a second notification-emitting Machine needing its own non-generic destination is the trigger to turn this into a declared Field rather than a per-Machine-id branch |
-| Money figures: summed, bounded, computed, ordered (`type: money`) | **How a money figure is written**: the international convention, `,` between thousands and `.` before at most two decimals, no currency symbol (`domain.FormatFigure`; the owner's choice, 2026-10-17, and the same `.` a number input reads). No Workspace or Field can declare another locale or a currency yet. Forward pointer: top-level roadmap (`menata-app-document` audits/2026-10-15-peta-jalan-menuju-aplikasi-lengkap.md) Tahap 3, domain capabilities; gap U-08 of audits/2026-10-17-kajian-gap-mockup-21-case |
+| Money figures: summed, bounded, computed, ordered (`type: money`) | **How a money figure is written**: the international convention, `,` between thousands and `.` before at most two decimals, no currency symbol (`domain.FormatFigure`; the owner's choice, 2026-10-17, and the same `.` a number input reads). No Workspace or Field can declare another locale or a currency yet. Forward pointer: `ROADMAP.md`, domain capabilities |
 | — | **The ⋯ menu's Share item** — a clipboard write of the page's own address, inline in `detail.templ`. A copy-to-clipboard gesture has no declarative form: it is 007 §12.3's `actions` slot, not built, the same class as the board's drag script. Listed per `CLAUDE.md`'s exception rule; revisit when `actions` lands |
 
-**A Page's own layout is the next row to move, and the plan for it is written** (2026-09-30):
-`menata-app-document`'s `audits/2026-09-30-kajian-ui-ir-untuk-apa-dan-bagaimana-merealisasikannya.md`
-carries the staged plan, the farthest capability 001-007 authorises, and its boundary. Today a Page's
+**A Page's own layout is the next row to move.** Today a Page's
 arrangement is Go: 33 of the 38 navigation items installed across Workspaces (nine distinct in the
 library; measured 2026-10-07) point at a bespoke route, which 007 §12.4 forbids normatively. What will move is the *arrangement* (Layout §12.2, Static Content §12.6, then bounded
 Components §12.3) -- **not** styling, which stays Theme (006) and must not arrive through composition,
@@ -3444,8 +3441,7 @@ nav item is the cheapest real step toward the row above.
 **The right column is a capability snapshot, not a permanent exemption list.** Each entry existed
 because metadata couldn't express it *when it was written* — `card_fields` (Projection) and
 `Event.OnCreate` both started as a right-column entry and moved left once a real second case
-justified generalizing them (`menata-app-document`'s `workflow-behavior-decomposition-criteria.md`
-B1-B5, `ui-composition-decomposition-criteria.md` Q1-Q5). Don't read a row here as "this will
+justified generalizing them. Don't read a row here as "this will
 always require code" — re-check it against those criteria before assuming it still does,
 especially at a `ROADMAP.md` phase close (CLAUDE.md's "Deciding whether a literal is a
 metadata-hardcoding violation").

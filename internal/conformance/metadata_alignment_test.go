@@ -46,7 +46,7 @@ func TestAppManifestLoads(t *testing.T) {
 // Unfiltered matters for the same reason routeByID/labelByID read AllNavigation: an Application
 // with show_nav: false still owns its routes and labels, so both gates must still cover them.
 // **Every installed Workspace, not just `default`.** It read default.yaml alone until 2026-09-29, and
-// installing Document Approval into dokter-kecil is what made that visible: that Workspace began
+// installing Document Approval into example-studio is what made that visible: that Workspace began
 // declaring /approval-inbox and four more routes, and nothing checked any of them had a handler. The
 // routes happened to be fine -- same declarations, same handlers -- but "happened to be fine" is not
 // what a gate is for, and the next install into a Workspace nobody is watching would not be. The
@@ -166,7 +166,7 @@ func TestNavigationRoutesAreRegistered(t *testing.T) {
 			path, _, _ := strings.Cut(item.Route, "?")
 
 			// A per-Machine screen is the one route shape whose handler is registered under a *pattern*
-			// (`/machines/{machineID}`), not as a literal. dokter-kecil's Document Tracking declares
+			// (`/machines/{machineID}`), not as a literal. example-studio's Document Tracking declares
 			// /machines/mch_document_item, and an exact-string match called that unregistered --
 			// which is the decision this test's own comment said it wanted someone to look at rather
 			// than paper over. The answer is a stronger check, not a looser one: the *Machine* must be

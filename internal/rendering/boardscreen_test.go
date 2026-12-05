@@ -52,7 +52,7 @@ func boardFixture() (records []*data.Record, cards []RecordCard, columns []exper
 		}
 		cards = append(cards, card)
 	}
-	add("rec_1", "Write the script", "lst_a", "12 Oct", "Silvia Rini")
+	add("rec_1", "Write the script", "lst_a", "12 Oct", "Sample Reviewer")
 	add("rec_2", "Book the studio", "lst_b", "", "")
 	add("rec_3", "Orphan card", "", "", "")
 	return
@@ -80,7 +80,7 @@ func TestBoardScreen_rendersColumnsCardsAndSummary(t *testing.T) {
 		`aria-label="Backlog"`, `aria-label="Shooting"`, `aria-label="Other"`,
 		`href="/machines/mch_task/records/rec_1"`,
 		"Write the script", "12 Oct",
-		`aria-label="Silvia Rini"`, ">SR<",
+		`aria-label="Sample Reviewer"`, ">SR<",
 		"New task", "Add task",
 		`name="fld_list" value="lst_a"`,
 		`href="?view=vw_task_table"`,

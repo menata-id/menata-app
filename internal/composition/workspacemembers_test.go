@@ -8,12 +8,12 @@ import (
 
 func TestFilterMembers(t *testing.T) {
 	members := []data.Membership{
-		{UserRecordID: "u1", Email: "silvia@example.com"},
+		{UserRecordID: "u1", Email: "sample@example.com"},
 		{UserRecordID: "u2", Email: "rina.nur@gmail.com"},
 		{UserRecordID: "u3", Email: "maya.puspita@yahoo.com"},
 	}
 	names := map[string]string{
-		"u1": "Silvia Indah Rini",
+		"u1": "Sample Initial Reviewer",
 		"u2": "Rina Nur",
 		// u3 deliberately has no resolved name (the shared admin credential's own case) -- must
 		// still match on email alone.
@@ -25,7 +25,7 @@ func TestFilterMembers(t *testing.T) {
 		want []string // expected UserRecordIDs, in order
 	}{
 		{"empty query returns everything unfiltered", "", []string{"u1", "u2", "u3"}},
-		{"matches by name, case-insensitively", "SILVIA", []string{"u1"}},
+		{"matches by name, case-insensitively", "SAMPLE", []string{"u1"}},
 		{"matches by email when no name is resolved", "maya.puspita", []string{"u3"}},
 		{"matches nothing returns an empty, not nil, slice", "nobody-like-this", nil},
 	}

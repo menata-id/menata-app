@@ -40,7 +40,7 @@ func parseFilterChips(s string) []chipOfFilter {
 
 // filterChips is the registered renderer for `domain.ComponentFilterChips`: a row of pill links, each a choice of one
 // query parameter with the count of records it lists (mockup K01b), the chosen one filled with the strong ink and marked
-// aria-current. Each address is relative ("?kind=crew&q=reza"), built by lowering, so the page's route is never written
+// aria-current. Each address is relative ("?kind=crew&q=casey"), built by lowering, so the page's route is never written
 // here and the request's other filters ride along.
 func filterChips(label, chips string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {

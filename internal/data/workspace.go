@@ -149,7 +149,7 @@ type Membership struct {
 	DeactivatedAt *time.Time
 	// WorkspaceSlug and MemberCount ride the same join as WorkspaceName/Archived -- filled by
 	// ListMemberships only, for Choose Workspace's own second line under a Workspace's name
-	// ("dokter-kecil · 24 members", ROADMAP.md, Flow 2 canvas re-audit gap, closed 2026-09-27).
+	// ("example-studio · 24 members", ROADMAP.md, Flow 2 canvas re-audit gap, closed 2026-09-27).
 	// MemberCount excludes deactivated members (the same "not yours here anymore" reasoning
 	// loadWorkspaceChoices already applies when dropping a deactivated membership from the list
 	// entirely) via a correlated subquery -- one member count per row, still one query total, the

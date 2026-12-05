@@ -8,7 +8,7 @@ import (
 )
 
 // TestNoRoleMessage_tellsAnAdminHowToFixIt exists because the same install gap produced this 403
-// three times -- for the AI publish path, then dokter-kecil, then hanomerch -- and each time the
+// three times -- for the AI publish path, then example-studio, then example-shop -- and each time the
 // person hitting it could not tell a broken install from a deliberate exclusion.
 //
 // internal/installer may not reach the database at all (boundary_test.go), so the role grant is

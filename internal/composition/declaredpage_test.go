@@ -1015,7 +1015,7 @@ func TestDragPermittedIsPerRecordAndRefusesWhatTheRouteWouldRefuse(t *testing.T)
 }
 
 // A `create` Permission that names an actor Field is judged by the create route on the values it is about to write -- after the
-// defaults and the stamps. The page's form must be offered on the same footing: on 2026-10-26 Dokter Kecil's "Add Task" opened an
+// defaults and the stamps. The page's form must be offered on the same footing: on 2026-10-26 Example Studio's "Add Task" opened an
 // empty dialog, because the courtesy check ran against no record, so `actor_field: fld_task_owner` could never hold -- though the
 // Owner is stamped with the viewer and the route accepts the write.
 func TestCreateFormIsOfferedWhenTheStampedActorFieldWillBeTheViewer(t *testing.T) {

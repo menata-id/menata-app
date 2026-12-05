@@ -546,7 +546,7 @@ func reviewPlan(change aiassist.GeneratedChange, ws domain.Workspace) aiassist.P
 // seeded every Machine id in the process, because back then ids genuinely were a global namespace:
 // cmd/server deduped Machines by id across Workspaces, and a generated Machine's file was named
 // from its id alone into one shared directory -- which is how a generated Application for the
-// empty "Dokter Kecil" Workspace came to overwrite the real Document Approval mch_document
+// empty "Example Studio" Workspace came to overwrite the real Document Approval mch_document
 // installed in "default". Both causes are gone: a Workspace holds its own Machines, and a
 // generated Application is written into its own metadata/workspaces/<slug>/ directory. Widening
 // the check would now *refuse a legitimate proposal* -- a new Workspace naming its own

@@ -29,7 +29,7 @@ func dimensionList(template domain.PageNode) domain.PageNode {
 // row's display and any of its Measures -- and keeps its own properties.
 func TestLower_dimensionCollectionIsOneItemPerRowReadingItsMeasures(t *testing.T) {
 	root, err := Lower(inStack(dimensionList(progressTemplate())), fixedRows(
-		Row{Label: "Silvia", Measures: map[string]string{"msr_open": "2", "msr_all": "3"}},
+		Row{Label: "Sample", Measures: map[string]string{"msr_open": "2", "msr_all": "3"}},
 		Row{Label: "Rina", Measures: map[string]string{"msr_open": "0", "msr_all": "1"}},
 	))
 	if err != nil {
@@ -40,7 +40,7 @@ func TestLower_dimensionCollectionIsOneItemPerRowReadingItsMeasures(t *testing.T
 		t.Fatalf("tree = %+v", got)
 	}
 	first, second := got.Children[0].Props, got.Children[1].Props
-	if first["label"] != "Silvia" || first["value"] != "2" || first["max"] != "3" || second["label"] != "Rina" || second["value"] != "0" {
+	if first["label"] != "Sample" || first["value"] != "2" || first["max"] != "3" || second["label"] != "Rina" || second["value"] != "0" {
 		t.Errorf("rows = %v, %v", first, second)
 	}
 }

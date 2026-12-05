@@ -1,4 +1,4 @@
-# Dokter Kecil -- created through the UI on 2026-09-22 (Add workspace), and installed with nothing
+# Example Studio -- created through the UI on 2026-09-22 (Add workspace), and installed with nothing
 # yet. This is what an empty Workspace's manifest looks like: it exists, it has the two Machines
 # every Workspace has, and its Home page shows no Applications at all.
 #
@@ -32,6 +32,6 @@ applications:
   - sample-contracts/applications/document-approval.yaml
   # Production Contracts and Instalments & Payments (2026-10-17): written into this Workspace rather than installed
   # from the template library, because the second relates to the first's Machines and an install cannot yet declare
-  # that dependency (K-6, menata-app-document audits/2026-10-17-rencana-dokter-kecil-kontrak-produksi.md).
+  # that dependency (K-6, (private plan)).
   - sample-contracts/applications/production-contracts.yaml
   - sample-contracts/applications/instalments-payments.yaml

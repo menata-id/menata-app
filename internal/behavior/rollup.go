@@ -14,7 +14,7 @@ import "menata.app/internal/domain"
 // with no children at all, is Default -- and when no Default is declared, false: the parent keeps
 // whatever it holds, so another writer of the same Field (a schedule marking it overdue) is not
 // overwritten by a rollup with nothing to say (K-15, menata-app-document
-// audits/2026-10-17-rencana-dokter-kecil-kontrak-produksi.md).
+// (private plan)).
 //
 // An empty AnyValue or AllValue disables that arm rather than matching children that hold no
 // value, so a rollup declaring only one of the two behaves as written.

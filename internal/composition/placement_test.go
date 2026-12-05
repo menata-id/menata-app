@@ -34,12 +34,12 @@ func TestMayPlaceSignature(t *testing.T) {
 			Roles: []string{"approver", "submitter"}, ActorField: action.FieldDocumentSubmittedBy,
 		}},
 	}
-	document := &data.Record{ID: "doc_1", Values: map[string]any{action.FieldDocumentSubmittedBy: "usr_nana"}}
+	document := &data.Record{ID: "doc_1", Values: map[string]any{action.FieldDocumentSubmittedBy: "usr_alex"}}
 	step := &data.Record{ID: "stp_1", Values: map[string]any{action.FieldStepAssignee: "usr_rina"}}
 
 	// The submitter, holding no approver role and named on no step: this is the case the wizard
 	// actually produces, and the one that was broken.
-	submitter := domain.Actor{ID: "usr_nana", Roles: map[string][]string{"app_document_approval": {"submitter"}}}
+	submitter := domain.Actor{ID: "usr_alex", Roles: map[string][]string{"app_document_approval": {"submitter"}}}
 	if !MayPlaceSignature(stepM, docM, document, step, submitter) {
 		t.Error("the document's own submitter lays the boxes out -- board 09 is step 2 of 3 of submitting")
 	}

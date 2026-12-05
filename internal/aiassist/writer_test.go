@@ -156,16 +156,16 @@ func TestWrite_newApplication_refusesToOverwriteAnExistingMachineFile(t *testing
 	if err := os.MkdirAll(workspacesDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	manifestPath := filepath.Join(workspacesDir, "dokter-kecil.yaml")
-	if err := os.WriteFile(manifestPath, []byte("workspace: dokter-kecil\nmachines:\n  - ../user.yaml\napplications: []\n"), 0o644); err != nil {
+	manifestPath := filepath.Join(workspacesDir, "example-studio.yaml")
+	if err := os.WriteFile(manifestPath, []byte("workspace: example-studio\nmachines:\n  - ../user.yaml\napplications: []\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
 	existing := "id: mch_leave_request\nname: Something Real Someone Else Installed\n"
-	if err := os.MkdirAll(filepath.Join(workspacesDir, "dokter-kecil"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(workspacesDir, "example-studio"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	existingPath := filepath.Join(workspacesDir, "dokter-kecil", "leave_request.yaml")
+	existingPath := filepath.Join(workspacesDir, "example-studio", "leave_request.yaml")
 	if err := os.WriteFile(existingPath, []byte(existing), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -204,17 +204,17 @@ func TestWrite_newApplication_refusesToOverwriteAnExistingMachineFile(t *testing
 func TestWrite_newApplication_refusesToOverwriteAnExistingApplicationFile(t *testing.T) {
 	dir := t.TempDir()
 	workspacesDir := filepath.Join(dir, "workspaces")
-	if err := os.MkdirAll(filepath.Join(dir, "workspaces", "dokter-kecil", "applications"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, "workspaces", "example-studio", "applications"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.MkdirAll(workspacesDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	manifestPath := filepath.Join(workspacesDir, "dokter-kecil.yaml")
-	if err := os.WriteFile(manifestPath, []byte("workspace: dokter-kecil\nmachines:\n  - ../user.yaml\napplications: []\n"), 0o644); err != nil {
+	manifestPath := filepath.Join(workspacesDir, "example-studio.yaml")
+	if err := os.WriteFile(manifestPath, []byte("workspace: example-studio\nmachines:\n  - ../user.yaml\napplications: []\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	existingPath := filepath.Join(workspacesDir, "dokter-kecil", "applications", "leave_requests.yaml")
+	existingPath := filepath.Join(workspacesDir, "example-studio", "applications", "leave_requests.yaml")
 	if err := os.WriteFile(existingPath, []byte("id: app_leave_requests\nname: Already Installed\nmachines: []\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

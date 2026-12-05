@@ -28,8 +28,8 @@ func installed(t *testing.T) string {
 		[]byte("id: mch_user\nname: User\nfields:\n  - id: fld_name\n    name: Name\n    type: text\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	manifest := filepath.Join(dir, "workspaces", "nana.yaml")
-	if err := os.WriteFile(manifest, []byte("workspace: nana\nmachines:\n  - ../user.yaml\napplications: []\n"), 0o644); err != nil {
+	manifest := filepath.Join(dir, "workspaces", "sample.yaml")
+	if err := os.WriteFile(manifest, []byte("workspace: sample\nmachines:\n  - ../user.yaml\napplications: []\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	change := aiassist.GeneratedChange{Kind: aiassist.KindNewApplication, Application: &aiassist.GeneratedApplication{

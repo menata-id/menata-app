@@ -1273,7 +1273,7 @@ func keepsLockedFields(w http.ResponseWriter, req *http.Request, store *data.Sto
 //
 // The body is capped at limit (config.Config.MaxUploadBytes, MAX_UPLOAD_MB) before it is read. ParseMultipartForm's own argument is only how much it keeps
 // in memory before spilling file parts to temporary files on disk, so on its own it bounded nothing (the plan for
-// Dokter Kecil, Tahap 0.3). A body over the cap is answered 413 and never reaches the disk. It answers the request
+// Example Studio, Tahap 0.3). A body over the cap is answered 413 and never reaches the disk. It answers the request
 // itself and returns false when the body is refused.
 func parseRecordForm(w http.ResponseWriter, req *http.Request, limit int64) bool {
 	req.Body = http.MaxBytesReader(w, req.Body, limit)

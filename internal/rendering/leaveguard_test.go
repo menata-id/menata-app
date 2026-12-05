@@ -18,7 +18,7 @@ func renderLeaveGuardShell(t *testing.T, workspaceRole, switchHref string) strin
 	}
 	ctx := WithCurrentWorkspace(context.Background(), domain.Workspace{Navigation: all}, "Test Workspace", false)
 	var buf bytes.Buffer
-	if err := appShell("Home", "Dokter Kecil", Viewer{Initials: "AN", WorkspaceRole: workspaceRole}, switchHref).Render(ctx, &buf); err != nil {
+	if err := appShell("Home", "Example Studio", Viewer{Initials: "AN", WorkspaceRole: workspaceRole}, switchHref).Render(ctx, &buf); err != nil {
 		t.Fatalf("Render() error = %v", err)
 	}
 	return buf.String()
@@ -36,7 +36,7 @@ func renderLeaveGuardInsideAnApplication(t *testing.T) string {
 	ctx = WithCurrentApplication(ctx, app)
 	ctx = WithCurrentPath(ctx, "/one", "")
 	var buf bytes.Buffer
-	if err := appShell("Home", "Dokter Kecil", Viewer{Initials: "AN", WorkspaceRole: "admin"}, "/switch-workspace").Render(ctx, &buf); err != nil {
+	if err := appShell("Home", "Example Studio", Viewer{Initials: "AN", WorkspaceRole: "admin"}, "/switch-workspace").Render(ctx, &buf); err != nil {
 		t.Fatalf("Render() error = %v", err)
 	}
 	return buf.String()
@@ -79,8 +79,8 @@ func TestLeaveGuard_everySwitchLinkIsMarkedAndNoneIsLeftUnguarded(t *testing.T) 
 func TestLeaveGuard_namesTheWorkspaceBeingLeftAndTheWayOut(t *testing.T) {
 	out := renderLeaveGuardShell(t, "admin", "/switch-workspace")
 	for _, want := range []string{
-		"Leave Dokter Kecil?",
-		"Stay in Dokter Kecil",
+		"Leave Example Studio?",
+		"Stay in Example Studio",
 		"Leave and switch",
 		`<form method="get" action="/switch-workspace"`,
 		`<form method="dialog"`,
@@ -133,7 +133,7 @@ func TestChrome_eachAreaHoldsItsOwnThingsOnly(t *testing.T) {
 	ctx = WithCurrentPath(ctx, "/one", "")
 	viewer := Viewer{Initials: "AN", Name: "Ana", Email: "ana@example.com", WorkspaceRole: "admin", Applications: []domain.Application{app, {ID: "app_y", Name: "Other App"}}}
 	var buf bytes.Buffer
-	if err := appShell("One", "Dokter Kecil", viewer, "/switch-workspace").Render(ctx, &buf); err != nil {
+	if err := appShell("One", "Example Studio", viewer, "/switch-workspace").Render(ctx, &buf); err != nil {
 		t.Fatalf("Render() error = %v", err)
 	}
 	html := buf.String()
@@ -159,7 +159,7 @@ func TestChrome_eachAreaHoldsItsOwnThingsOnly(t *testing.T) {
 	if !strings.Contains(more, ">Four<") {
 		t.Errorf("the More sheet does not hold the screen the three tabs have no room for:\n%s", more)
 	}
-	for _, gone := range []string{"Other App", "All Workspaces", "Dokter Kecil", ">Home<"} {
+	for _, gone := range []string{"Other App", "All Workspaces", "Example Studio", ">Home<"} {
 		if strings.Contains(more, gone) {
 			t.Errorf("the More sheet still holds %q, which is the launcher's", gone)
 		}
@@ -183,7 +183,7 @@ func TestBottomBar_noMoreTabWhenThereIsNothingForItToHold(t *testing.T) {
 	ctx = WithCurrentApplication(ctx, app)
 	ctx = WithCurrentPath(ctx, "/one", "")
 	var buf bytes.Buffer
-	if err := appShell("One", "Dokter Kecil", Viewer{Initials: "AN", WorkspaceRole: "admin"}, "/switch-workspace").Render(ctx, &buf); err != nil {
+	if err := appShell("One", "Example Studio", Viewer{Initials: "AN", WorkspaceRole: "admin"}, "/switch-workspace").Render(ctx, &buf); err != nil {
 		t.Fatalf("Render() error = %v", err)
 	}
 	if strings.Contains(buf.String(), "menata-more-sheet") {

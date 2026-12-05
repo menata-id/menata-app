@@ -30,7 +30,7 @@ import (
 // **The gate cannot run across repos, and that decided its shape.** `.github/workflows/ci.yml` checks
 // out `menata-app` alone, and the companion repo is private with no submodule, so anything reading
 // `development-history.md` would `t.Skip` in CI -- guarded by nothing exactly where it matters, the same
-// failure mode as the five dokter-kecil routes no test loaded. The cross-repo staleness check is
+// failure mode as the five example-studio routes no test loaded. The cross-repo staleness check is
 // therefore a *non-blocking* `.githooks/pre-commit` step that says out loud when it skips, not a test.
 //
 // **What this gate measures instead: vocabulary and volume, never fit.** It cannot tell whether *one*

@@ -138,7 +138,7 @@ func TestReviewDocumentPage_rendersEndToEnd(t *testing.T) {
 	}
 
 	var buf bytes.Buffer
-	if err := ReviewDocumentPage(v, "Dokter Kecil", Viewer{Initials: "AP"}, "").Render(ctx, &buf); err != nil {
+	if err := ReviewDocumentPage(v, "Example Studio", Viewer{Initials: "AP"}, "").Render(ctx, &buf); err != nil {
 		t.Fatalf("Render() error = %v", err)
 	}
 	html := buf.String()
@@ -166,7 +166,7 @@ func TestReviewDocumentPage_rendersEndToEnd(t *testing.T) {
 	v.SignaturePage = 0
 	v.SignatureBoxes = nil
 	buf.Reset()
-	if err := ReviewDocumentPage(v, "Dokter Kecil", Viewer{Initials: "AP"}, "").Render(ctx, &buf); err != nil {
+	if err := ReviewDocumentPage(v, "Example Studio", Viewer{Initials: "AP"}, "").Render(ctx, &buf); err != nil {
 		t.Fatalf("Render() with no signature page error = %v", err)
 	}
 	if !strings.Contains(buf.String(), "No signature position has been placed") {

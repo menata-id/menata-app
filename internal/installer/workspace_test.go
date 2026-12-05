@@ -17,15 +17,15 @@ func TestEnsureWorkspaceManifest_writesAnEmptyInstallationThatLoads(t *testing.T
 		t.Fatal(err)
 	}
 
-	ws, created, err := EnsureWorkspaceManifest(workspacesDir, libraryDir(t), "nana-workspace")
+	ws, created, err := EnsureWorkspaceManifest(workspacesDir, libraryDir(t), "first-workspace")
 	if err != nil {
 		t.Fatalf("EnsureWorkspaceManifest: %v", err)
 	}
 	if !created {
 		t.Error("created = false for a Workspace that had no manifest")
 	}
-	if ws.Slug != "nana-workspace" || len(ws.Applications) != 0 {
-		t.Errorf("got slug %q with %d applications, want nana-workspace with none", ws.Slug, len(ws.Applications))
+	if ws.Slug != "first-workspace" || len(ws.Applications) != 0 {
+		t.Errorf("got slug %q with %d applications, want first-workspace with none", ws.Slug, len(ws.Applications))
 	}
 	for id := range SharedMachineIDs {
 		if !ws.HasMachine(id) {
@@ -36,7 +36,7 @@ func TestEnsureWorkspaceManifest_writesAnEmptyInstallationThatLoads(t *testing.T
 	if err != nil {
 		t.Fatalf("the directory no longer loads after the new manifest: %v", err)
 	}
-	if _, ok := all["nana-workspace"]; !ok {
+	if _, ok := all["first-workspace"]; !ok {
 		t.Error("the scanning loader does not see the new Workspace")
 	}
 }
@@ -118,8 +118,8 @@ func TestWorkspaceOwnDir_refusesAnEmptySlug(t *testing.T) {
 	if _, err := WorkspaceOwnDir(filepath.Join("metadata", "workspaces", ".yaml")); err == nil {
 		t.Error("an empty slug was accepted")
 	}
-	got, err := WorkspaceOwnDir(filepath.Join("metadata", "workspaces", "hanomerch.yaml"))
-	if err != nil || got != filepath.Join("metadata", "workspaces", "hanomerch") {
+	got, err := WorkspaceOwnDir(filepath.Join("metadata", "workspaces", "example-shop.yaml"))
+	if err != nil || got != filepath.Join("metadata", "workspaces", "example-shop") {
 		t.Errorf("WorkspaceOwnDir = %q, %v", got, err)
 	}
 }

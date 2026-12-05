@@ -325,7 +325,7 @@ func TestAvatar_rendersEachCallSiteCombination(t *testing.T) {
 			[]string{"size-6", "text-3xs", "bg-slate-200"}, "border-dashed"},
 	} {
 		var buf bytes.Buffer
-		if err := avatar("SI", "Silvia Indah Rini", tc.size, tc.presence).Render(context.Background(), &buf); err != nil {
+		if err := avatar("SI", "Sample Initial Reviewer", tc.size, tc.presence).Render(context.Background(), &buf); err != nil {
 			t.Fatalf("%s: Render() error = %v", tc.site, err)
 		}
 		got := resolveColourRoles(t, context.Background(), buf.String())
@@ -338,7 +338,7 @@ func TestAvatar_rendersEachCallSiteCombination(t *testing.T) {
 			t.Errorf("%s: avatar carries %q, which belongs to the other %s", tc.site, tc.absent, "variant")
 		}
 		// The clause the second Component turned from prose into a requirement.
-		if !strings.Contains(got, `aria-label="Silvia Indah Rini"`) || !strings.Contains(got, `title="Silvia Indah Rini"`) {
+		if !strings.Contains(got, `aria-label="Sample Initial Reviewer"`) || !strings.Contains(got, `title="Sample Initial Reviewer"`) {
 			t.Errorf("%s: avatar carries no accessible name -- \"SI\" is not a name; got %q", tc.site, got)
 		}
 		if !strings.Contains(got, ">SI<") {

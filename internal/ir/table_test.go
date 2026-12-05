@@ -113,7 +113,7 @@ func TestTableCellsTakeTheToneTheDataPlaneResolved(t *testing.T) {
 	RegisterComponentTypes([]string{string(domain.ComponentTable), string(domain.ComponentStatusBadge)})
 	RegisterSlottedComponentTypes([]string{string(domain.ComponentTable)})
 	rec := map[string]string{"status": "Overdue", domain.PageStatusToneRole: "bad",
-		domain.PageFieldRole("fld_party"): "Reza Anggara", domain.PageFieldRole("fld_pay"): "Settled", domain.PageFieldToneRole("fld_pay"): "good",
+		domain.PageFieldRole("fld_party"): "Casey Example", domain.PageFieldRole("fld_pay"): "Settled", domain.PageFieldToneRole("fld_pay"): "good",
 		domain.PageFieldRole("fld_value"): "180,000,000"}
 	plain := map[string]string{"status": "Draft", domain.PageStatusToneRole: "",
 		domain.PageFieldRole("fld_party"): "", domain.PageFieldRole("fld_pay"): "", domain.PageFieldRole("fld_value"): ""}
@@ -131,7 +131,7 @@ func TestTableCellsTakeTheToneTheDataPlaneResolved(t *testing.T) {
 	if c[0].Type != "StatusBadge" || c[0].Props["tone"] != "bad" {
 		t.Errorf("status role cell = %+v, want a bad-toned badge", c[0])
 	}
-	if c[1].Type != "paragraph" || c[1].Props["text"] != "Reza Anggara" {
+	if c[1].Type != "paragraph" || c[1].Props["text"] != "Casey Example" {
 		t.Errorf("a Field column = %+v, want its display as text", c[1])
 	}
 	if c[2].Type != "StatusBadge" || c[2].Props["tone"] != "good" || c[2].Props["label"] != "Settled" {

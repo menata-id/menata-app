@@ -8,7 +8,7 @@ actors:
 steps:
   - id: a-payment
     as: sari
-    create: { machine: mch_payment, values: { fld_payee: Reza, fld_amount: "1234567.5" } }
+    create: { machine: mch_payment, values: { fld_payee: Casey, fld_amount: "1234567.5" } }
     expect: ok
     record: { fld_amount: "1.2345675e+06" }
   - id: another-payment

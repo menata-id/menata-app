@@ -20,7 +20,7 @@ func TestShellBreadcrumb_HomeIsTheWorkspaceNameAlone(t *testing.T) {
 	ctx := WithCurrentWorkspace(context.Background(), domain.Workspace{Navigation: items}, "Test Workspace", false)
 	render := func(title string) string {
 		var buf bytes.Buffer
-		if err := appShell(title, "Dokter Kecil", Viewer{Initials: "AN", WorkspaceRole: "admin"}, "/switch-workspace").Render(ctx, &buf); err != nil {
+		if err := appShell(title, "Example Studio", Viewer{Initials: "AN", WorkspaceRole: "admin"}, "/switch-workspace").Render(ctx, &buf); err != nil {
 			t.Fatalf("Render() error = %v", err)
 		}
 		return buf.String()
@@ -46,13 +46,13 @@ func TestShellBreadcrumb_theWorkspaceNameIsALinkNotAMenu(t *testing.T) {
 	items := []domain.NavigationItem{{ID: "nav_home", Label: "Home", Title: "Applications", Heading: "Applications", Route: "/home"}}
 	ctx := WithCurrentWorkspace(context.Background(), domain.Workspace{Navigation: items}, "Test Workspace", false)
 	var buf bytes.Buffer
-	if err := appShell("Applications", "Dokter Kecil", Viewer{Initials: "AN", WorkspaceRole: "admin"}, "/switch-workspace").Render(ctx, &buf); err != nil {
+	if err := appShell("Applications", "Example Studio", Viewer{Initials: "AN", WorkspaceRole: "admin"}, "/switch-workspace").Render(ctx, &buf); err != nil {
 		t.Fatalf("Render() error = %v", err)
 	}
 	html := buf.String()
 	i := strings.Index(html, `aria-label="Breadcrumb"`)
 	crumb := html[i : i+strings.Index(html[i:], "</nav>")]
-	if !strings.Contains(crumb, `<a href="/home"`) || !strings.Contains(crumb, ">Dokter Kecil</a>") {
+	if !strings.Contains(crumb, `<a href="/home"`) || !strings.Contains(crumb, ">Example Studio</a>") {
 		t.Errorf("the Workspace's name is not a link to Home:\n%s", crumb)
 	}
 	for _, gone := range []string{"popovertarget", "menata-workspace-menu", "<button"} {

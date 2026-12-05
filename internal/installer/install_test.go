@@ -96,12 +96,12 @@ func TestPlanInstall_intoAnEmptyWorkspace(t *testing.T) {
 	}
 }
 
-// TestPlanInstall_renamesOnlyWhatCollides is the dokter-kecil shape, read from that Workspace's own
+// TestPlanInstall_renamesOnlyWhatCollides is the example-studio shape, read from that Workspace's own
 // manifest: mch_document is taken by an unrelated generated Application, the other four are free.
 func TestPlanInstall_renamesOnlyWhatCollides(t *testing.T) {
 	tmpl := documentApprovalTemplate(t)
 	ws := domain.Workspace{
-		Slug:       "dokter-kecil",
+		Slug:       "example-studio",
 		MachineIDs: []string{domain.UserMachineID, "mch_activity", "mch_document", "mch_document_item"},
 		Applications: []domain.Application{
 			{ID: "app_document_tracking", Machines: []string{"mch_document"}, AllNavigation: []domain.NavigationItem{
@@ -214,7 +214,7 @@ func TestInstall_intoAWorkspaceWithACollision(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(targetDir, "applications"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	// A Workspace whose own Machine is already called mch_document -- exactly dokter-kecil's shape,
+	// A Workspace whose own Machine is already called mch_document -- exactly example-studio's shape,
 	// including the two shared references it has and the one (notification) it lacks.
 	write(t, filepath.Join(targetDir, "document.yaml"), "id: mch_document\nname: Tracked Document\nfields:\n  - id: fld_title\n    name: Title\n    type: text\n")
 	write(t, filepath.Join(targetDir, "applications", "tracking.yaml"), "id: app_document_tracking\nname: Document Tracking\nmachines:\n  - mch_document\nnavigation:\n  - id: nav_document_tracking\n    label: Documents\n    route: /machines/mch_document\n    home_card: true\n")
@@ -438,12 +438,12 @@ func firstLines(s string, n int) string {
 	return strings.Join(lines, "\n")
 }
 
-// TestPlanInstall_refusesASecondInstallOfTheSameApplication is the real dokter-kecil case, and what it
+// TestPlanInstall_refusesASecondInstallOfTheSameApplication is the real example-studio case, and what it
 // asserts changed on 2026-09-29 when the install actually happened.
 //
-// Until then this test said "Document Approval *can* be installed into dokter-kecil", which was the
+// Until then this test said "Document Approval *can* be installed into example-studio", which was the
 // question the owner asked on 2026-09-27 ("aku ingin pakai di workspace lain") and which had had no
-// answer for two days: dokter-kecil holds mch_document for a generated Document Tracking, so Document
+// answer for two days: example-studio holds mch_document for a generated Document Tracking, so Document
 // Approval's own collided and nothing offered to resolve it. The install resolved it --
 // mch_document -> mch_document_approval -- and that premise stopped being true the moment it did.
 //
@@ -457,18 +457,15 @@ func firstLines(s string, n int) string {
 // The reasons are checked, not just the refusal: a bare !OK() would pass for any refusal at all,
 // including one for the wrong cause.
 func TestPlanInstall_refusesASecondInstallOfTheSameApplication(t *testing.T) {
-	manifest := filepath.Join(libraryDir(t), "workspaces", "dokter-kecil.yaml")
-	if _, err := os.Stat(manifest); os.IsNotExist(err) {
-		t.Skip("dokter-kecil is not installed in this checkout")
-	}
-	loaded, err := metadata.LoadApplication(manifest)
+	// A tracked sample, never a developer's own Workspace: those are git-ignored, so reading one skips this test elsewhere.
+	loaded, err := metadata.LoadApplication(filepath.Join(libraryDir(t), "samples", "sample-contracts.yaml"))
 	if err != nil {
-		t.Fatalf("load the real dokter-kecil manifest: %v", err)
+		t.Fatalf("load the sample manifest: %v", err)
 	}
 	if !slices.ContainsFunc(loaded.Workspace.Applications, func(a domain.Application) bool {
 		return a.ID == "app_document_approval"
 	}) {
-		t.Skip("dokter-kecil does not have Document Approval installed -- this test is about the second install")
+		t.Fatal("the sample no longer has Document Approval installed -- this test is about the second install")
 	}
 
 	p := PlanInstall(documentApprovalTemplate(t), loaded.Workspace)
