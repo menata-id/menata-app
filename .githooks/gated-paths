@@ -1,1 +1,1 @@
-\.(go|templ|sql|yaml|yml|css|json)$|^go\.(mod|sum)$|^[^/]+\.md$|^(metadata|static|migrations|design-system)/|^\.githooks/|^Makefile$|^\.golangci
+\.(go|templ|sql|yaml|yml|css|json)$|^go\.(mod|sum)$|^[^/]+\.md$|^(metadata|static|migrations)/|^\.githooks/|^Makefile$|^\.golangci

@@ -155,7 +155,7 @@ port as part of it.
 | Question | Where the answer lives |
 |---|---|
 | What does the runtime render, what can a Workspace override? | **Code**: `internal/domain/theme.go`, readers in `internal/rendering/layout.templ`/`controls.templ`, `registry.Components`, `static/css/input.css` |
-| Tokens, type scale, components of the mockups; accepted/rejected proposals | **Design System artifact "Menata App"** `https://claude.ai/artifact/Xi4TYQPxsMQUmL3chScmaS` (`project/README.md`, `project/tokens.json`); repo copy `design-system/tokens.json` (never hand-edited) |
+| Tokens, type scale, components of the mockups; accepted/rejected proposals | **Design System artifact "Menata App"** `https://claude.ai/artifact/Xi4TYQPxsMQUmL3chScmaS` (`project/README.md`, `project/tokens.json`); repo copy `internal/rendering/testdata/designsystem/tokens.json` (never hand-edited) |
 | What should a screen look like? | UI mockups `https://claude.ai/artifact/Wzkc6reCNHBJvtq2DJHsU6`; Application Builder `https://claude.ai/artifact/4tdbksPLQdwogQ19a9rPbq` |
 | Why a Theme role was decided that way | `menata-app-document`'s `guides/design-system-decisions.md` |
 
@@ -165,9 +165,9 @@ Governance (rules R1–R9, gates GS1–GS7) is `menata-app-document`'s `guides/m
 - **Folding, normalising or replacing a value is a decision, not a tidy-up**: test it on the densest surface,
   measure, record it with its reversal condition.
 - **R9: test a Theme-reader migration under a moved theme** — the default theme cannot show a collision.
-- **Change a token in the artifact, then regenerate the canvas `:root` blocks** (`design-system/canvas.py
-  generate`; `check` to verify). Never edit one artboard by hand. Artboards reference tokens (`var(--accent)`).
-- **All three homes move together (R8)**: artifact, `design-system/tokens.json` (GS1 holds it to the code), canvases,
+- **Change a token in the artifact, then regenerate the canvas `:root` blocks** (`canvas.py generate`, kept outside this
+  repository; `check` to verify). Never edit one artboard by hand. Artboards reference tokens (`var(--accent)`).
+- **All three homes move together (R8)**: artifact, `internal/rendering/testdata/designsystem/tokens.json` (GS1 holds it to the code), canvases,
   and `make tokens` for the DTCG export.
 - Status lists: design-system work in `audits/2026-10-11-rencana-design-system.md` §"STATUS MENYELURUH"; the
   **top-level roadmap** is `audits/2026-10-15-peta-jalan-menuju-aplikasi-lengkap.md` (owner order: docs → AI
@@ -382,7 +382,7 @@ it). **Re-measure every number you inherit** — that is the protocol, not distr
 - `make test` — `go test -race ./...` (CI runs this; `FULL_RACE=1 git push` makes pre-push run it). `make test-fast` / `make test-race-core` are what pre-push runs.
 - `make hook-times` — per-step durations of the commit/push hooks (`.git/hook-times.log`); `make clean-cache` frees Go's build cache (the hooks warn when the disk or cache is large, and never run it).
 - A gate must not read `metadata/workspaces/` beyond `default`: that is a developer's own data (`MENATA_SWEEP_LOCAL_WORKSPACES=1` opts a sweep in).
-- `make tokens` — regenerate the DTCG export in `design-system/dtcg/default/`.
+- `make tokens` — regenerate the DTCG export in `internal/rendering/testdata/designsystem/dtcg/default/`.
 - `go test ./...` with `DATABASE_URL` set runs the Postgres-backed tests (they clean up via `t.Cleanup`; safe on the
   shared dev database).
 

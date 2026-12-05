@@ -1,12 +1,67 @@
 # menata-app
 
-The runtime application that turns Menata Runtime Metadata into a running application. Define a
-data model in YAML — a "Machine" with Fields, Relations, Constraints, Events, Actions and
-Permissions — and get a working, server-rendered application: CRUD, table and board views,
-workflows, and authorization, with no per-model code required.
+[![CI](https://github.com/menata-id/menata-app/actions/workflows/ci.yml/badge.svg)](https://github.com/menata-id/menata-app/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-This repository starts from the design concepts below and builds the implementation from a clean
-slate.
+**Describe an application in YAML, get a working web application.** Menata App is a runtime: it reads
+metadata (data models, rules, workflows, screens) and serves the application, with no per-model code.
+
+[Try the hosted instance at menata.app](https://menata.app) · [Run it yourself](getting-started.md) · [Writing guide](writing-guide.md)
+
+![The overview screen of the Production Contracts example](docs/images/contracts-overview.png)
+
+## Example: Production Contracts
+
+A proof of concept, and our worked example of how to build a good application with Menata: contracts with
+cast, crew and vendors, the instalments each one owes, payment plans and a printable time card. It ships in
+the template library, so a workspace admin can install it. The screenshots use made-up data.
+
+Everything below is declared, not coded. An excerpt from [metadata/contract_term.yaml](metadata/contract_term.yaml):
+
+```yaml
+id: mch_contract_term
+name: Instalment
+fields:
+  - { id: fld_contract, name: Contract, type: relation, machine: mch_contract, required: true, on_parent_delete: restrict }
+  - { id: fld_gross, name: Gross, type: money, currency: IDR, required: true, locked_when: { field: fld_term_status, equals: Paid } }
+  - { id: fld_vat, name: VAT, type: money, currency: IDR, compute: { round: [{ multiply: [fld_gross, 0.11, fld_has_vat] }, 2] } }
+
+# The instalments of one contract may not add up past its value.
+ensure:
+  - id: ens_terms_within_value
+    sum_of: fld_gross
+    per: fld_contract
+    at_most: { parent: fld_contract.fld_value }
+    reason: The instalments of a contract may not add up past its value.
+```
+
+Screens are declared the same way, in [the application file](metadata/applications/production-contracts.yaml):
+
+```yaml
+- component: Metric
+  label: Active contract value
+  binding: { dataset: ds_contract_figures, measure: msr_active_value, rows: total }
+```
+
+| One contract: status steps, actions, computed figures | A printable document, also declared |
+|---|---|
+| ![A contract's page](docs/images/contract-detail.png) | ![The time card of a contract](docs/images/time-card.png) |
+
+The library also holds Document Approval and Project Management.
+
+## Quick start
+
+You need Go 1.27 or later and PostgreSQL.
+
+```sh
+git clone https://github.com/menata-id/menata-app.git
+cd menata-app
+cp .env.example .env   # set the values marked CHANGE_ME
+make migrate-up
+make run
+```
+
+[getting-started.md](getting-started.md) explains each step.
 
 ## Documentation
 
@@ -26,15 +81,6 @@ slate.
 5. [005-runtime-lifecycle.md](005-runtime-lifecycle.md)
 6. [006-runtime-model.md](006-runtime-model.md)
 7. [007-composable-runtime-architecture.md](007-composable-runtime-architecture.md)
-
-## What you can build
-
-This runtime has been used, during development, to build a multi-step document-approval
-workflow — sequential or parallel approvers, an approval inbox, SLA tracking, and drag-to-place
-PDF e-signatures composited onto the signed document — and a task/project management board with
-labels, ordered lists, a calendar, and a sprint dashboard. Both are real applications defined
-almost entirely in metadata, not bespoke code, and both remain a work in progress. The design
-references are the mockup canvases (see `CLAUDE.md`).
 
 ## Tech stack
 
@@ -66,8 +112,7 @@ Menata Runtime, hosted at [menata.app](https://menata.app). Throughout the conce
 - [capability-lifecycle.md](capability-lifecycle.md) — how a new capability is admitted and what "done" means.
 - [composable-runtime-architecture-map.md](composable-runtime-architecture-map.md) — which document wins when two overlap.
 
-`capabilities.md` is the source of record for what is built. A `CAP-xx` reference is a precedent from an earlier,
-private research project, not a rule here. Design notes and development history are kept privately.
+`capabilities.md` is the source of record for what is built. A `CAP-xx` reference is a precedent from earlier research, not a rule here.
 
 ## Security
 

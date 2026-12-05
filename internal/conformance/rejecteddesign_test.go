@@ -13,7 +13,7 @@ import (
 // TestRejectedDesignValuesStayOut is GS2 of menata-app-document's guides/menjaga-design-system.md (rule R5: one meaning,
 // one value; a rejected value is marked rejected, not left silent). The Design System artifact lists what it rejected
 // for a meaning in a `rejected` token family. This gate reads that family from the repo copy,
-// `design-system/tokens.json`, and refuses the matching Tailwind classes in any hand-written `.templ`, except where
+// `internal/rendering/testdata/designsystem/tokens.json`, and refuses the matching Tailwind classes in any hand-written `.templ`, except where
 // `rejectedDesignExempt` names a site and why it is not that meaning.
 //
 // It exists because four of the guide's eleven inconsistencies were a second value for one meaning, kept silently:
@@ -26,7 +26,7 @@ import (
 // exemption whose count no longer matches. `TestNoHandWrittenMarkGood` also refuses emerald-500. The overlap is
 // deliberate: that gate owns the mark-good readers, this one owns the artifact's list.
 func TestRejectedDesignValuesStayOut(t *testing.T) {
-	b, err := os.ReadFile(filepath.Join(repoRoot(), "design-system", "tokens.json"))
+	b, err := os.ReadFile(filepath.Join(repoRoot(), "internal", "rendering", "testdata", "designsystem", "tokens.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,7 +39,7 @@ func TestRejectedDesignValuesStayOut(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(tokens.Rejected.Tokens) == 0 {
-		t.Fatal("design-system/tokens.json has no `rejected` family -- the artifact's list moved or the copy is stale")
+		t.Fatal("internal/rendering/testdata/designsystem/tokens.json has no `rejected` family -- the artifact's list moved or the copy is stale")
 	}
 	listed := map[string]bool{}
 	for _, tk := range tokens.Rejected.Tokens {

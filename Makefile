@@ -90,11 +90,11 @@ audit:
 	govulncheck ./...
 	gosec -quiet -exclude-generated -exclude-dir=.claude -severity medium -confidence medium ./... || true
 
-# Exports the default Theme as W3C DTCG 2025.10 design tokens into design-system/dtcg/default (rencana 3.4),
+# Exports the default Theme as W3C DTCG 2025.10 design tokens into internal/rendering/testdata/designsystem/dtcg/default (rencana 3.4),
 # read from the committed app.css. internal/rendering's TestCommittedDesignTokensAreFresh fails until this is rerun
 # after a change that moves a token. One Workspace's theme: go run ./cmd/tokens -workspace <slug> -out <dir>.
 tokens:
-	go run ./cmd/tokens -out design-system/dtcg/default
+	go run ./cmd/tokens -out internal/rendering/testdata/designsystem/dtcg/default
 
 # One-time setup: makes git use the tracked hooks in .githooks/ (pre-push gate) instead of
 # the untracked, per-clone .git/hooks/.

@@ -116,22 +116,22 @@ func TestDesignTokensValidateAgainstTheDTCGSchemas(t *testing.T) {
 	}
 }
 
-// TestCommittedDesignTokensAreFresh holds design-system/dtcg/default to a fresh export of the default Theme against
+// TestCommittedDesignTokensAreFresh holds internal/rendering/testdata/designsystem/dtcg/default to a fresh export of the default Theme against
 // the committed app.css, the way check-generated holds *_templ.go. It is what a mockup reads without running Go.
 func TestCommittedDesignTokensAreFresh(t *testing.T) {
 	files := exportTokens(t, domain.Workspace{})
-	dir := filepath.Join("..", "..", "design-system", "dtcg", "default")
+	dir := filepath.Join("testdata", "designsystem", "dtcg", "default")
 	for name, want := range map[string][]byte{DesignTokensBaseFile: files.Base, DesignTokensLightFile: files.Light,
 		DesignTokensDarkFile: files.Dark, DesignTokensResolverFile: files.Resolver} {
 		got, err := os.ReadFile(filepath.Join(dir, name))
 		if err != nil || !bytes.Equal(got, want) {
-			t.Errorf("design-system/dtcg/default/%s is not what the default Theme exports now -- run `make tokens` and commit it", name)
+			t.Errorf("internal/rendering/testdata/designsystem/dtcg/default/%s is not what the default Theme exports now -- run `make tokens` and commit it", name)
 		}
 	}
 }
 
 // TestDesignTokensMatchTheDesignSystemArtifact reads the default export back and compares every token with
-// design-system/tokens.json, light and dark. GS1 compares the same readers through its own CSS reading; this one goes
+// internal/rendering/testdata/designsystem/tokens.json, light and dark. GS1 compares the same readers through its own CSS reading; this one goes
 // through the exporter's, so a fault in how the export resolves a value (the dark block, an alias, a unit) fails here
 // even though GS1 stays green.
 func TestDesignTokensMatchTheDesignSystemArtifact(t *testing.T) {

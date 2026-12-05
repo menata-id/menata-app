@@ -17,7 +17,7 @@ import (
 // artifact built from an old commit, 88 hand-converted copies, and a manual oklch→hex read that named the wrong
 // colour.
 //
-// `design-system/tokens.json` is a copy of the Design System artifact's file. For every token and type style it asks
+// `internal/rendering/testdata/designsystem/tokens.json` is a copy of the Design System artifact's file. For every token and type style it asks
 // the default Theme's own reader for its class, resolves that class to the value Tailwind compiled into the
 // committed `static/css/app.css`, and compares the two in the artifact's notation:
 //   - colours as `oklch(...)` strings;
@@ -165,7 +165,7 @@ type dsStyle struct {
 
 func loadDesignSystemTokens(t *testing.T) dsTokens {
 	t.Helper()
-	b, err := os.ReadFile(filepath.Join("..", "..", "design-system", "tokens.json"))
+	b, err := os.ReadFile(filepath.Join("testdata", "designsystem", "tokens.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -174,7 +174,7 @@ func loadDesignSystemTokens(t *testing.T) dsTokens {
 		t.Fatal(err)
 	}
 	if len(d.Color.Tokens) == 0 || len(d.Type.Groups) == 0 {
-		t.Fatal("design-system/tokens.json parsed to nothing -- the artifact's shape changed")
+		t.Fatal("internal/rendering/testdata/designsystem/tokens.json parsed to nothing -- the artifact's shape changed")
 	}
 	return d
 }
