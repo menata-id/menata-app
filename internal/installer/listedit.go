@@ -1,0 +1,464 @@
+package installer
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+
+	"gopkg.in/yaml.v3"
+
+	"menata.app/internal/metadata"
+)
+
+// Condition is one comparison of a record's Field, in the Predicate's own words (expression.Predicate: equals, not_equals,
+// is_empty, lt, lte, gt, gte, contains).
+type Condition struct {
+	Field string
+	Op    string
+	Value string
+}
+
+// WhereEdit replaces the conditions a list's Dataset keeps a record by: every Condition in All must hold, and at least one in
+// Any when Any is not empty. A condition the Dataset already holds that carries `optional:` or `if_param:` belongs to a screen
+// and is never touched by this edit.
+type WhereEdit struct {
+	All []Condition
+	Any []Condition
+}
+
+// ListEdit is one change to one list, in business terms. The inspector, the assistant and the code editor's check all build one
+// of these and call EditList, so there is a single definition of what a change is and of what it may touch.
+type ListEdit struct {
+	// Dataset is the id of the list's Dataset, looked up inside the Workspace the manifest names (ids repeat across Workspaces).
+	Dataset string
+	Where   *WhereEdit
+}
+
+// EditList applies e to the Workspace's own files as text edits (never a re-encoding of the document), verifies the Workspace
+// still loads, and puts the file back when it does not. It reports whether anything changed; asking for the state the list is
+// already in writes nothing. Only the Workspace's own copies are edited: a Dataset in a file shared by every Workspace is refused.
+func EditList(workspaceManifestPath string, e ListEdit) (changed bool, err error) {
+	if e.Where == nil {
+		return false, Rejected(errors.New("the edit names nothing to change"))
+	}
+	for _, c := range append(append([]Condition{}, e.Where.All...), e.Where.Any...) {
+		if c.Field == "" || c.Op == "" {
+			return false, Rejected(errors.New("a condition needs a Field and an operator"))
+		}
+	}
+	path, check, err := datasetFile(workspaceManifestPath, e.Dataset)
+	if err != nil {
+		return false, err
+	}
+	src, err := os.ReadFile(path)
+	if err != nil {
+		return false, err
+	}
+	next, err := editWhere(src, e.Dataset, *e.Where)
+	if err != nil {
+		return false, Rejected(fmt.Errorf("%s: %w", filepath.Base(path), err))
+	}
+	if next == nil {
+		return false, nil
+	}
+	written := NewWriteSet()
+	if err := written.Note(path); err != nil {
+		return false, err
+	}
+	if err := check(path, next); err != nil {
+		written.Rollback()
+		return false, err
+	}
+	if _, err := metadata.LoadApplication(workspaceManifestPath); err != nil {
+		written.Rollback()
+		return false, Rejected(fmt.Errorf("the change was written but the Workspace does not load, so it has been put back: %w", err))
+	}
+	return true, nil
+}
+
+// datasetFile finds the one file of this Workspace that declares the Dataset. The Workspace's own copies live under a directory
+// named like its manifest; a file anywhere else is shared and is not this Workspace's to change.
+func datasetFile(manifestPath, dataset string) (string, func(string, []byte) error, error) {
+	raw, err := os.ReadFile(manifestPath)
+	if err != nil {
+		return "", nil, err
+	}
+	var doc struct {
+		Machines     []string `yaml:"machines"`
+		Applications []string `yaml:"applications"`
+	}
+	if err := yaml.Unmarshal(raw, &doc); err != nil {
+		return "", nil, err
+	}
+	dir := filepath.Dir(manifestPath)
+	own := strings.TrimSuffix(filepath.Base(manifestPath), ".yaml") + "/"
+	type hit struct {
+		path  string
+		check func(string, []byte) error
+	}
+	var hits []hit
+	shared := false
+	scan := func(rels []string, check func(string, []byte) error) error {
+		for _, rel := range rels {
+			p := filepath.Join(dir, rel)
+			b, err := os.ReadFile(p)
+			if err != nil {
+				return err
+			}
+			var root yaml.Node
+			if yaml.Unmarshal(b, &root) != nil {
+				continue
+			}
+			if findDataset(&root, dataset) == nil {
+				continue
+			}
+			if !strings.HasPrefix(filepath.ToSlash(rel), own) {
+				shared = true
+				continue
+			}
+			hits = append(hits, hit{p, check})
+		}
+		return nil
+	}
+	if err := scan(doc.Machines, func(p string, b []byte) error { return WriteFileStrict[FullMachineCheckDoc](p, b) }); err != nil {
+		return "", nil, err
+	}
+	if err := scan(doc.Applications, func(p string, b []byte) error { return WriteFileStrict[FullApplicationCheckDoc](p, b) }); err != nil {
+		return "", nil, err
+	}
+	switch {
+	case len(hits) == 1:
+		return hits[0].path, hits[0].check, nil
+	case len(hits) > 1:
+		return "", nil, Rejected(fmt.Errorf("%s is declared by %d files of this Workspace", dataset, len(hits)))
+	case shared:
+		return "", nil, Rejected(fmt.Errorf("%s lives in a file every Workspace shares; it is not this Workspace's to change", dataset))
+	}
+	return "", nil, Rejected(fmt.Errorf("this Workspace has no list named %s", dataset))
+}
+
+// findDataset is the mapping of the item of a `datasets:` sequence whose id is id.
+func findDataset(n *yaml.Node, id string) *yaml.Node {
+	if n.Kind == yaml.DocumentNode && len(n.Content) > 0 {
+		return findDataset(n.Content[0], id)
+	}
+	_, seq := yamlGet(n, "datasets")
+	if seq == nil || seq.Kind != yaml.SequenceNode {
+		return nil
+	}
+	for _, it := range seq.Content {
+		if _, v := yamlGet(it, "id"); v != nil && v.Value == id {
+			return it
+		}
+	}
+	return nil
+}
+
+func yamlGet(m *yaml.Node, key string) (k, v *yaml.Node) {
+	if m == nil || m.Kind != yaml.MappingNode {
+		return nil, nil
+	}
+	for i := 0; i+1 < len(m.Content); i += 2 {
+		if m.Content[i].Value == key {
+			return m.Content[i], m.Content[i+1]
+		}
+	}
+	return nil, nil
+}
+
+// entry is one condition of the Dataset's where, kept as the text it was written in when a screen owns it.
+type entry struct {
+	text   string // one-line flow text, ready to write
+	screen bool   // carries optional: or if_param:
+	cond   Condition
+}
+
+var closingBrackets = regexp.MustCompile(`^\s*[\]\}]+\s*(#.*)?$`)
+
+func yamlLastLine(n *yaml.Node, lines []string) int {
+	last := n.Line
+	var walk func(*yaml.Node)
+	walk = func(c *yaml.Node) {
+		if c.Line > last {
+			last = c.Line
+		}
+		for _, k := range c.Content {
+			walk(k)
+		}
+	}
+	walk(n)
+	for last < len(lines) && closingBrackets.MatchString(lines[last]) {
+		last++
+	}
+	return last
+}
+
+func hasCommentLine(lines []string, a, b int) bool {
+	for _, l := range lines[a-1 : b] {
+		if strings.HasPrefix(strings.TrimSpace(l), "#") {
+			return true
+		}
+	}
+	return false
+}
+
+func scalarText(v string) string {
+	b, _ := yaml.Marshal(v)
+	return strings.TrimRight(string(b), "\n")
+}
+
+func condText(c Condition) string {
+	s := "{ field: " + scalarText(c.Field) + ", op: " + scalarText(c.Op)
+	if c.Value != "" {
+		s += ", value: " + scalarText(c.Value)
+	}
+	return s + " }"
+}
+
+// readEntries reads the conditions of the where mapping wv (a single condition, or all:/any:) as entries.
+func readEntries(wv *yaml.Node, lines []string, listKey string) ([]entry, error) {
+	_, seq := yamlGet(wv, listKey)
+	if seq == nil {
+		return nil, nil
+	}
+	if seq.Kind != yaml.SequenceNode {
+		return nil, fmt.Errorf("where.%s is not a list", listKey)
+	}
+	var out []entry
+	for _, it := range seq.Content {
+		var raw struct {
+			Field string `yaml:"field"`
+			Op    string `yaml:"op"`
+			Value any    `yaml:"value"`
+		}
+		_ = it.Decode(&raw)
+		_, opt := yamlGet(it, "optional")
+		_, ifp := yamlGet(it, "if_param")
+		e := entry{screen: opt != nil || ifp != nil}
+		if raw.Value != nil {
+			e.cond = Condition{raw.Field, raw.Op, fmt.Sprint(raw.Value)}
+		} else {
+			e.cond = Condition{Field: raw.Field, Op: raw.Op}
+		}
+		if e.screen {
+			if it.Line != yamlLastLine(it, lines) || it.Kind != yaml.MappingNode || it.Style&yaml.FlowStyle == 0 {
+				return nil, errors.New("a condition a screen owns spans several lines, so it cannot be kept by this edit; use the code view")
+			}
+			e.text = flowItemText(it, lines)
+			if e.text == "" {
+				return nil, errors.New("a condition a screen owns could not be read back as written; use the code view")
+			}
+		}
+		out = append(out, e)
+	}
+	return out, nil
+}
+
+// flowItemText is the text of a one-line flow mapping item as it stands in the file (yaml.v3 columns count characters).
+func flowItemText(it *yaml.Node, lines []string) string {
+	rs := []rune(lines[it.Line-1])
+	if it.Column < 1 || it.Column > len(rs) {
+		return ""
+	}
+	rest := rs[it.Column-1:]
+	depth := 0
+	for i, r := range rest {
+		switch r {
+		case '{':
+			depth++
+		case '}':
+			depth--
+			if depth == 0 {
+				return string(rest[:i+1])
+			}
+		}
+	}
+	return ""
+}
+
+func sameFree(es []entry, want []Condition) bool {
+	var have []Condition
+	for _, e := range es {
+		if !e.screen {
+			have = append(have, e.cond)
+		}
+	}
+	if len(have) != len(want) {
+		return false
+	}
+	for i := range have {
+		if have[i] != want[i] {
+			return false
+		}
+	}
+	return true
+}
+
+// editWhere returns src with the Dataset's free where conditions replaced by w, or nil when it already is so.
+func editWhere(src []byte, dataset string, w WhereEdit) ([]byte, error) {
+	var root yaml.Node
+	if err := yaml.Unmarshal(src, &root); err != nil {
+		return nil, err
+	}
+	ds := findDataset(&root, dataset)
+	if ds == nil {
+		return nil, fmt.Errorf("no list named %s", dataset)
+	}
+	if bytesHaveCR(src) {
+		return nil, errors.New("the file uses CRLF line ends, which this edit does not handle yet; use the code view")
+	}
+	lines := strings.Split(string(src), "\n")
+	wk, wv := yamlGet(ds, "where")
+
+	var all, any []entry
+	if wv != nil {
+		if wv.Kind != yaml.MappingNode {
+			return nil, errors.New("where has a form this edit does not handle")
+		}
+		_, a1 := yamlGet(wv, "all")
+		_, a2 := yamlGet(wv, "any")
+		if a1 == nil && a2 == nil {
+			return nil, errors.New("a where with one bare condition is not handled yet; use the code view")
+		}
+		var err error
+		if all, err = readEntries(wv, lines, "all"); err != nil {
+			return nil, err
+		}
+		if any, err = readEntries(wv, lines, "any"); err != nil {
+			return nil, err
+		}
+	}
+	if sameFree(all, w.All) && sameFree(any, w.Any) {
+		return nil, nil
+	}
+	build := func(old []entry, free []Condition) []string {
+		var out []string
+		for _, e := range old {
+			if e.screen {
+				out = append(out, e.text)
+			}
+		}
+		for _, c := range free {
+			out = append(out, condText(c))
+		}
+		return out
+	}
+	newAll, newAny := build(all, w.All), build(any, w.Any)
+
+	flow := ds.Style&yaml.FlowStyle != 0
+	if flow {
+		return editFlowWhere(lines, ds, wk, wv, newAll, newAny)
+	}
+	return editBlockWhere(lines, ds, wk, wv, newAll, newAny)
+}
+
+func bytesHaveCR(b []byte) bool { return strings.Contains(string(b), "\r") }
+
+func whereLines(ind string, all, any []string) []string {
+	if len(all) == 0 && len(any) == 0 {
+		return nil
+	}
+	out := []string{ind + "where:"}
+	if len(all) > 0 {
+		out = append(out, ind+"  all:")
+		for _, c := range all {
+			out = append(out, ind+"    - "+c)
+		}
+	}
+	if len(any) > 0 {
+		out = append(out, ind+"  any:")
+		for _, c := range any {
+			out = append(out, ind+"    - "+c)
+		}
+	}
+	return out
+}
+
+func joinLines(lines []string) []byte { return []byte(strings.Join(lines, "\n")) }
+
+func editBlockWhere(lines []string, ds, wk, wv *yaml.Node, all, any []string) ([]byte, error) {
+	if wv == nil {
+		ind := strings.Repeat(" ", ds.Content[0].Column-1)
+		add := whereLines(ind, all, any)
+		anchor := ds.Content[0]
+		if _, sel := yamlGet(ds, "select"); sel != nil {
+			anchor = sel
+		}
+		at := yamlLastLine(anchor, lines)
+		return joinLines(append(append(append([]string{}, lines[:at]...), add...), lines[at:]...)), nil
+	}
+	from, to := wk.Line, yamlLastLine(wv, lines)
+	if hasCommentLine(lines, from, to) {
+		return nil, errors.New("the where block holds comment lines this edit would remove; use the code view")
+	}
+	ind := strings.Repeat(" ", wk.Column-1)
+	add := whereLines(ind, all, any)
+	return joinLines(append(append(append([]string{}, lines[:from-1]...), add...), lines[to:]...)), nil
+}
+
+func flowWhereText(all, any []string) string {
+	var parts []string
+	if len(all) > 0 {
+		parts = append(parts, "all: ["+strings.Join(all, ", ")+"]")
+	}
+	if len(any) > 0 {
+		parts = append(parts, "any: ["+strings.Join(any, ", ")+"]")
+	}
+	if len(parts) == 0 {
+		return ""
+	}
+	return "where: { " + strings.Join(parts, ", ") + " }"
+}
+
+// editFlowWhere handles a Dataset written as one `{ id: ..., limit: n }` line.
+func editFlowWhere(lines []string, ds, wk, wv *yaml.Node, all, any []string) ([]byte, error) {
+	if yamlLastLine(ds, lines) != ds.Line {
+		return nil, errors.New("a list written as a flow map over several lines is not handled yet; use the code view")
+	}
+	line := lines[ds.Line-1]
+	text := flowWhereText(all, any)
+	if wv == nil {
+		closing := strings.LastIndex(line, "}")
+		if closing < 0 || text == "" {
+			return nil, errors.New("cannot find where to write the condition")
+		}
+		head := strings.TrimRight(line[:closing], " ")
+		lines[ds.Line-1] = head + ", " + text + " " + line[closing:]
+		return joinLines(lines), nil
+	}
+	start := strings.Index(line, "where:")
+	if start < 0 {
+		return nil, errors.New("cannot find the where entry in its line")
+	}
+	end := start + len("where:")
+	depth, i := 0, end
+	for ; i < len(line); i++ {
+		switch line[i] {
+		case '{', '[':
+			depth++
+		case '}', ']':
+			if depth == 0 {
+				goto done
+			}
+			depth--
+		case ',':
+			if depth == 0 {
+				goto done
+			}
+		}
+	}
+done:
+	tail := line[i:]
+	if text == "" {
+		head := strings.TrimRight(line[:start], " ")
+		head = strings.TrimSuffix(head, ",")
+		tail = strings.TrimPrefix(tail, ",")
+		lines[ds.Line-1] = strings.TrimRight(head, " ") + " " + strings.TrimLeft(tail, " ")
+		return joinLines(lines), nil
+	}
+	lines[ds.Line-1] = line[:start] + text + tail
+	return joinLines(lines), nil
+}
