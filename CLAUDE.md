@@ -248,7 +248,7 @@ test's own doc comment is the authoritative explanation; read it before changing
   N+1 — use the flat-cost shape of `TestSwitchWorkspaceCostIsFlatInWorkspaceCount`);
   `TestAuthenticatedPageQueryCost`/`TestNavBadgeQueryCost`; `TestPostRoutesRefuseUnauthenticatedAndUnCSRFed`;
   `TestPerRecordGetRoutes` (resolve a role-gated Machine with `MachineInWorkflowRole`);
-  `TestAListIsEditedInPlaceOnlyThroughTheBuilder` (only `internal/builder` and `internal/installer` call `installer.EditList`: a list edited as text goes through `builder.CommitListEdit`'s one fence);
+  `TestAListIsEditedInPlaceOnlyThroughTheBuilder` (only `internal/builder` and `internal/installer` call `installer.EditList`: a list edited as text is an `edit_list_text` operation of a draft that `builder.Commit` writes, behind the Workspace's lock);
   `TestWholeMachineReadsOnlyShrink`; `TestPerViewerDatasetsScopeByIdentity` (`viewer_scoped: true` needs a top-level
   `equals $current_user`; it is about what a list shows, not authorization).
   `select: records` needs `limit:`; `where:` values are literals or `$current_user`, `$today[±n]`,

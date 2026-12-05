@@ -1,11 +1,14 @@
 package installer
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -889,4 +892,40 @@ func editColumns(src []byte, dataset string, keep []int) ([]byte, error) {
 	}
 	first, last := spans[0].a, spans[n-1].b
 	return joinLines(append(append(append([]string{}, lines[:first-1]...), out...), lines[last:]...)), nil
+}
+
+// ListEditVersion names the state of the files e would edit: a hash over each file's path and bytes, the Dataset's and, when e moves columns, the Table's. A draft keeps it
+// beside the edit it holds, and the edit is stale when it is no longer what the files say -- a hand edit of that file does not change the Application's model, so only the
+// bytes can tell. The files the edit does not reach do not count: another list published meanwhile does not make this one stale.
+func ListEditVersion(workspaceManifestPath string, e ListEdit) (string, error) {
+	if err := validateListEdit(e); err != nil {
+		return "", err
+	}
+	var paths []string
+	path, _, err := datasetFile(workspaceManifestPath, e.Dataset)
+	if err != nil {
+		return "", err
+	}
+	paths = append(paths, path)
+	if e.Columns != nil {
+		table, err := tableFile(workspaceManifestPath, e.Dataset)
+		if err != nil {
+			return "", err
+		}
+		if table != path {
+			paths = append(paths, table)
+		}
+	}
+	sort.Strings(paths)
+	h := sha256.New()
+	for _, p := range paths {
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return "", err
+		}
+		h.Write([]byte(filepath.Base(p) + "\x00"))
+		h.Write(b)
+		h.Write([]byte{0})
+	}
+	return hex.EncodeToString(h.Sum(nil))[:16], nil
 }

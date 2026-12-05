@@ -11,7 +11,7 @@ import (
 )
 
 // TestAListIsEditedInPlaceOnlyThroughTheBuilder: a list is changed in place (installer.EditList, a text edit of the Workspace's own files) only by internal/builder's
-// CommitListEdit, which takes the Workspace's lock and refuses a stale version first. A door -- the inspector, the assistant, anything after them -- that called
+// Commit, which takes the Workspace's lock and refuses a stale edit first. A door -- the inspector, the assistant, anything after them -- that called
 // installer.EditList itself would write with neither, and two people editing one Workspace could overwrite each other without being told.
 func TestAListIsEditedInPlaceOnlyThroughTheBuilder(t *testing.T) {
 	call := regexp.MustCompile(`\binstaller\.EditList\(`)
@@ -38,6 +38,6 @@ func TestAListIsEditedInPlaceOnlyThroughTheBuilder(t *testing.T) {
 		})
 	}
 	if len(hits) > 0 {
-		t.Errorf("a list is edited in place outside internal/builder, past its lock and version check; call builder.CommitListEdit: %v", hits)
+		t.Errorf("a list is edited in place outside internal/builder, past its lock and version check; stage an edit_list_text operation (builder.NewEditListText) and let builder.Commit write it: %v", hits)
 	}
 }

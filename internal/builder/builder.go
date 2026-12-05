@@ -46,6 +46,9 @@ const (
 	OpSetRuleEnabled     = "set_rule_enabled"
 	OpAddRule            = "add_rule"
 	OpAddScheduledRule   = "add_scheduled_rule"
+	// OpEditListText is a change to a list written as text in the Workspace's own file (installer.EditList): a condition of the person's own, how many rows, the order, the
+	// Table's columns. It does not touch the model of the Application, so Apply passes it by; Review and Commit carry it out (textops.go).
+	OpEditListText = "edit_list_text"
 )
 
 // Op is one edit. Machine, Field and Permission are ids (a name is never an identity); Value is a new name or
@@ -78,6 +81,8 @@ type Op struct {
 	To         string            `json:"to,omitempty"`
 	Position   int               `json:"position,omitempty"`
 	Categories map[string]string `json:"categories,omitempty"`
+	// ListEdit is what edit_list_text carries.
+	ListEdit *ListEditOp `json:"list_edit,omitempty"`
 }
 
 // capabilityOf maps each operation to the registry.Capabilities entry of the key it writes.
@@ -110,6 +115,7 @@ var capabilityOf = map[string]string{
 	OpSetRuleEnabled:     "eventDoc.enabled",
 	OpAddRule:            "machineDoc.events",
 	OpAddScheduledRule:   "eventDoc.schedule",
+	OpEditListText:       "navItemDoc.route",
 }
 
 // Capability is the catalogue id of the key an operation of this kind edits, or "" for an unknown kind.
@@ -139,6 +145,8 @@ func Apply(current aiassist.GeneratedApplication, ops []Op) (aiassist.GeneratedA
 
 func apply(app *aiassist.GeneratedApplication, op Op) error {
 	switch op.Kind {
+	case OpEditListText:
+		return nil // a text edit leaves the model as it is; Review and Commit carry it out against the files
 	case OpRenameMenuItem, OpMoveMenuItem, OpRemoveMenuItem, OpSetMenuParent, OpSetMenuVisibleTo, OpSetMenuBadge, OpSetListColumns, OpSetListSort, OpSetListFilter, OpSetListSearch, OpSetListLayout:
 		i := slices.IndexFunc(app.Navigation, func(n aiassist.GeneratedMenuItem) bool { return n.ID == op.Item })
 		if i < 0 {
@@ -373,6 +381,15 @@ type Plan struct {
 // Review applies ops to the installed Application and returns the plan and the diff. It writes nothing. A refused
 // plan returns the Plan with an installer.RejectedError; a refusal is a finding for the person, not a fault.
 func Review(workspaceManifestPath, appID string, ops []Op) (Plan, error) {
+	model, text := splitOps(ops)
+	if len(text) == 0 {
+		return reviewModel(workspaceManifestPath, appID, model)
+	}
+	return reviewWithTextEdits(workspaceManifestPath, appID, model, text)
+}
+
+// reviewModel is Review for operations that all change the model.
+func reviewModel(workspaceManifestPath, appID string, ops []Op) (Plan, error) {
 	loaded, err := metadata.LoadApplication(workspaceManifestPath)
 	if err != nil {
 		return Plan{}, fmt.Errorf("load workspace: %w", err)
@@ -431,12 +448,16 @@ func Commit(workspaceManifestPath, appID string, ops []Op, version string, confi
 	if err != nil {
 		return err
 	}
-	if open := plan.Plan.Unconfirmed(confirmed); len(open) > 0 {
+	if open := plan.Plan.Unconfirmed(confirmed); len(open) > 0 && hasModelOps(ops) {
 		return installer.Rejected(fmt.Errorf("this update removes something the owner has not confirmed: %s", strings.Join(open, ", ")))
 	}
-	plan.Change.ConfirmedRemovals = confirmed
-	_, err = aiassist.Write(workspaceManifestPath, plan.Change, aiassist.FileMachineResolver{WorkspaceManifestPath: workspaceManifestPath})
-	return err
+	_, text := splitOps(ops)
+	if len(text) == 0 {
+		plan.Change.ConfirmedRemovals = confirmed
+		_, err = aiassist.Write(workspaceManifestPath, plan.Change, aiassist.FileMachineResolver{WorkspaceManifestPath: workspaceManifestPath})
+		return err
+	}
+	return commitWithTextEdits(workspaceManifestPath, plan, ops, confirmed)
 }
 
 // Staged is the Application as installed with ops applied and nothing else -- no validation, no write -- so a form can start from, and be compared with,

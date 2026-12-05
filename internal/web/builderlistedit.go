@@ -3,7 +3,6 @@ package web
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -52,9 +51,15 @@ func listEditFromForm(form url.Values, machine *domain.Machine, dataset string, 
 	}
 }
 
+// ownList is the list a screen draws when it is one this editor changes as text: the Machine it is over, the Dataset it reads, the screen's name in the menu and its Table.
+type ownList struct {
+	machineID, dataset, label string
+	table                     *domain.PageNode
+}
+
 // ownListOf finds the list the screen "<item>" of Application appID draws, when it is one this editor changes in place. The reason it is not, said in words, is the second
 // answer: the assistant's own lists have their own form, and a screen with no Table has nothing to change.
-func ownListOf(ctx context.Context, appID, item string) (machineID, dataset string, table *domain.PageNode, why string) {
+func ownListOf(ctx context.Context, appID, item string) (ownList, string) {
 	for _, app := range rendering.CurrentWorkspace(ctx).Applications {
 		if app.ID != appID {
 			continue
@@ -64,25 +69,26 @@ func ownListOf(ctx context.Context, appID, item string) (machineID, dataset stri
 				continue
 			}
 			if nav.Page == nil {
-				return "", "", nil, "this screen draws no list"
+				return ownList{}, "this screen draws no list"
 			}
 			machines := machinesFor(ctx)
 			if _, list := aiassist.ListOf(nav.ID, nav.Page, machines); list != nil {
-				return "", "", nil, "the assistant wrote this list and keeps it in its own form: change it in the View tab's list form, which is the one offered for it"
+				return ownList{}, "the assistant wrote this list and keeps it in its own form: change it in the View tab's list form, which is the one offered for it"
 			}
-			if machineID, dataset, table = aiassist.TableListOf(nav.Page, machines); dataset == "" {
-				return "", "", nil, "this screen draws no table over a list of records"
+			machineID, dataset, table := aiassist.TableListOf(nav.Page, machines)
+			if dataset == "" {
+				return ownList{}, "this screen draws no table over a list of records"
 			}
-			return machineID, dataset, table, ""
+			return ownList{machineID: machineID, dataset: dataset, label: nav.Label, table: table}, ""
 		}
 	}
-	return "", "", nil, "this screen is not part of this Workspace"
+	return ownList{}, "this screen is not part of this Workspace"
 }
 
 // runEditListText is the View tab of a list that carries its own condition, or that the assistant's pattern cannot read for another reason: the record is
-// "<app>/navigation/<item>", and the form says a condition, how many rows and the order. It is the text-edit pattern (installer.EditList) behind builder's one fence:
-// reviewed, refused when the installation is no longer the version the form was drawn from, snapshotted, written under the Workspace's lock, load-verified, and the
-// Workspace reloaded. Everything it refuses is said in words and writes nothing.
+// "<app>/navigation/<item>", and the form says a condition, how many rows, the order and the columns. Like every builder form it stages: the edit is kept in the admin's
+// draft, in words, and Publish writes the Workspace's own file in place (builder.Commit: reviewed, refused as stale when the files it would edit changed, snapshotted,
+// load-verified, all or none). Everything it refuses is said in words and stages nothing.
 func runEditListText(w http.ResponseWriter, req *http.Request, env actionEnv, record string) (string, bool) {
 	ctx := req.Context()
 	appID, rest, _ := strings.Cut(record, "/")
@@ -91,24 +97,16 @@ func runEditListText(w http.ResponseWriter, req *http.Request, env actionEnv, re
 		http.Error(w, "this part is not a screen of the menu", http.StatusBadRequest)
 		return "", false
 	}
-	if env.reload == nil {
-		serverError(w, errors.New("builder: this process has no reload hook configured"))
-		return "", false
-	}
-	machineID, dataset, table, why := ownListOf(ctx, appID, item)
-	machine := machinesFor(ctx)[machineID]
-	if dataset == "" || machine == nil {
+	list, why := ownListOf(ctx, appID, item)
+	machine := machinesFor(ctx)[list.machineID]
+	if list.dataset == "" || machine == nil {
 		http.Error(w, why, http.StatusNotFound)
 		return "", false
 	}
-	edit, status, message := listEditFromForm(req.PostForm, machine, dataset, aiassist.ColumnLabels(table, machine))
+	labels := aiassist.ColumnLabels(list.table, machine)
+	edit, status, message := listEditFromForm(req.PostForm, machine, list.dataset, labels)
 	if message != "" {
 		http.Error(w, message, status)
-		return "", false
-	}
-	version := req.PostForm.Get("version")
-	if version == "" {
-		http.Error(w, "this form does not say which version of the installation it was drawn from: open the part again", http.StatusBadRequest)
 		return "", false
 	}
 	manifest, _, err := workspaceInstallation(ctx, env.store, env.cfg)
@@ -116,40 +114,19 @@ func runEditListText(w http.ResponseWriter, req *http.Request, env actionEnv, re
 		serverError(w, err)
 		return "", false
 	}
-	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"view"}}.Encode()
+	// A wish the list already satisfies stages nothing, as a form nobody changed writes nothing.
+	if plan, err := builder.ReviewListEdit(manifest, edit); err == nil && len(plan) == 0 {
+		return "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"view"}}.Encode(), true
+	}
+	op, err := builder.NewEditListText(manifest, item, edit, aiassist.DescribeListEdit(list.label, edit, machine, labels))
 	var rejected *installer.RejectedError
-	plan, err := builder.ReviewListEdit(manifest, edit)
-	switch {
-	case errors.As(err, &rejected):
+	if errors.As(err, &rejected) {
 		http.Error(w, rejected.Error(), http.StatusUnprocessableEntity)
 		return "", false
-	case err != nil:
-		serverError(w, err)
-		return "", false
-	case len(plan) == 0:
-		return back, true // the list already reads as asked
-	}
-	// A version already out of date is refused before a snapshot is taken: a refusal leaves nothing behind. CommitListEdit asks again under the lock.
-	if live, err := builder.Version(manifest); err == nil && live != version {
-		http.Error(w, "the installation changed since this form was drawn: open the part again and make the change again", http.StatusConflict)
-		return "", false
-	}
-	snapshotBeforeWrite(env.cfg, manifest)
-	_, err = builder.CommitListEdit(manifest, edit, version)
-	switch {
-	case errors.Is(err, builder.ErrStale):
-		http.Error(w, "the installation changed since this form was drawn: open the part again and make the change again", http.StatusConflict)
-		return "", false
-	case errors.As(err, &rejected):
-		http.Error(w, rejected.Error(), http.StatusUnprocessableEntity)
-		return "", false
-	case err != nil:
+	} else if err != nil {
 		serverError(w, err)
 		return "", false
 	}
-	if err := reloadCurrentWorkspace(ctx, env.store, env.reload); err != nil {
-		serverError(w, fmt.Errorf("builder: written, but the live reload failed -- a restart will pick it up: %w", err))
-		return "", false
-	}
-	return back, true
+	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"view"}}.Encode()
+	return stageBuilderOps(w, req, env, appID, []builder.Op{op}, back)
 }

@@ -13,7 +13,6 @@ import (
 
 	"menata.app/internal/aiassist"
 	"menata.app/internal/authorization"
-	"menata.app/internal/builder"
 	"menata.app/internal/composition"
 	"menata.app/internal/config"
 	"menata.app/internal/data"
@@ -170,9 +169,6 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 					if ownMachine, ownDataset, table := aiassist.TableListOf(item.Page, machines); ownDataset != "" {
 						kind = "Own list"
 						own = append(own, [2]string{"fld_list_machine", ownMachine}, [2]string{"fld_columns", strings.Join(aiassist.ColumnLabels(table, machines[ownMachine]), "\n")})
-						if id := app.ID + "/navigation/" + item.ID; id == selected && tab == "View" {
-							own = append(own, [2]string{"fld_version", installationVersion(ctx, store, cfg)})
-						}
 					}
 				}
 				add(builderSectionViews+"/"+builderPlaceName(item.Label), "navigation/"+item.ID, kind, item.Route, append(own,
@@ -710,21 +706,4 @@ func builderRunsProvider(store *data.Store) composition.RuntimeProvider {
 		}
 		return out, nil
 	}
-}
-
-// installationVersion is builder.Version of this Workspace's installation, "" when it cannot be read: the form of a list edited in place carries it, so a save made after
-// anyone else wrote is refused as stale. Read only for the one part the request selected.
-func installationVersion(ctx context.Context, store *data.Store, cfg config.Config) string {
-	if cfg.MetadataPath == "" {
-		return ""
-	}
-	manifest, _, err := workspaceInstallation(ctx, store, cfg)
-	if err != nil {
-		return ""
-	}
-	version, err := builder.Version(manifest)
-	if err != nil {
-		return ""
-	}
-	return version
 }

@@ -179,3 +179,48 @@ func ResolveListEdit(g GeneratedListEdit, machine *domain.Machine, dataset strin
 	}
 	return e, nil
 }
+
+// DescribeListEdit says in words what a resolved edit would do to the list named list, for a draft bar or a review: its condition, its rows, its order, its columns.
+func DescribeListEdit(list string, e installer.ListEdit, machine *domain.Machine, labels []string) string {
+	name := func(id string) string {
+		for _, f := range machine.Fields {
+			if f.ID == id {
+				return f.Name
+			}
+		}
+		return id
+	}
+	var parts []string
+	if e.Where != nil {
+		if len(e.Where.All)+len(e.Where.Any) == 0 {
+			parts = append(parts, "no condition of its own")
+		}
+		for _, c := range append(slices.Clone(e.Where.All), e.Where.Any...) {
+			how := map[string]string{"equals": "is", "not_equals": "is not", "contains": "contains"}[c.Op]
+			if how == "" {
+				how = c.Op
+			}
+			parts = append(parts, "only where "+name(c.Field)+" "+how+" "+c.Value)
+		}
+	}
+	if e.Limit != nil {
+		parts = append(parts, fmt.Sprintf("reads %d rows", *e.Limit))
+	}
+	for _, k := range e.Sort {
+		dir := "oldest or smallest first"
+		if k.Direction == "desc" {
+			dir = "newest or largest first"
+		}
+		parts = append(parts, "ordered by "+name(k.Field)+", "+dir)
+	}
+	if e.Columns != nil {
+		var shown []string
+		for _, i := range e.Columns {
+			if i >= 0 && i < len(labels) {
+				shown = append(shown, labels[i])
+			}
+		}
+		parts = append(parts, "columns "+strings.Join(shown, ", "))
+	}
+	return "list " + list + ": " + strings.Join(parts, "; ")
+}

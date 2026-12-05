@@ -1,0 +1,205 @@
+package builder
+
+import (
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"menata.app/internal/aiassist"
+	"menata.app/internal/installer"
+)
+
+// ListEditOp is what an edit_list_text operation carries: the list's navigation item, the edit, the state of the files the edit would change when it was staged (Base,
+// from installer.ListEditVersion: a hand edit of those files makes the operation stale even though the Application's model is the same), and the edit in words for the
+// draft bar.
+type ListEditOp struct {
+	Item    string             `json:"item"`
+	Edit    installer.ListEdit `json:"edit"`
+	Base    string             `json:"base"`
+	Summary string             `json:"summary"`
+}
+
+// NewEditListText makes the operation for a list edit against the installation as it is now.
+func NewEditListText(workspaceManifestPath, item string, e installer.ListEdit, summary string) (Op, error) {
+	base, err := installer.ListEditVersion(workspaceManifestPath, e)
+	if err != nil {
+		return Op{}, err
+	}
+	return Op{Kind: OpEditListText, Item: item, ListEdit: &ListEditOp{Item: item, Edit: e, Base: base, Summary: summary}}, nil
+}
+
+// splitOps separates the operations that change the model from the text edits, each in the order given.
+func splitOps(ops []Op) (model, text []Op) {
+	for _, op := range ops {
+		if op.Kind == OpEditListText {
+			text = append(text, op)
+		} else {
+			model = append(model, op)
+		}
+	}
+	return model, text
+}
+
+func hasModelOps(ops []Op) bool { m, _ := splitOps(ops); return len(m) > 0 }
+
+// HasTextEdits says whether ops hold an edit of a list written as text, which the model does not show: changes that leave the model as it is installed are not then an
+// empty draft.
+func HasTextEdits(ops []Op) bool { _, t := splitOps(ops); return len(t) > 0 }
+
+// checkTextEdits refuses what a draft cannot carry out as asked: an edit with nothing in it, one list changed twice or both ways in one draft (the second would be read
+// against positions the first has moved), and an edit whose files are no longer what they were when it was staged.
+func checkTextEdits(workspaceManifestPath string, model, text []Op) error {
+	seen := map[string]bool{}
+	for _, op := range text {
+		if op.ListEdit == nil {
+			return installer.Rejected(errors.New("a list edit carries no edit"))
+		}
+		if seen[op.ListEdit.Item] {
+			return installer.Rejected(fmt.Errorf("this draft already changes the list %q: publish or discard that change first", op.ListEdit.Item))
+		}
+		seen[op.ListEdit.Item] = true
+		for _, m := range model {
+			if m.Item == op.ListEdit.Item {
+				return installer.Rejected(fmt.Errorf("this draft changes the list %q in two ways at once: publish or discard one first", op.ListEdit.Item))
+			}
+		}
+		now, err := installer.ListEditVersion(workspaceManifestPath, op.ListEdit.Edit)
+		if err != nil {
+			return err
+		}
+		if now != op.ListEdit.Base {
+			return ErrStale
+		}
+	}
+	return nil
+}
+
+// reviewWithTextEdits is Review for a draft that holds text edits: the model operations are reviewed as ever, and the text edits are carried out, in order, on a staged
+// copy of the Workspace that already has the model change written, so each is judged against what the draft would leave and the loader has the last word. Nothing live is
+// written.
+func reviewWithTextEdits(workspaceManifestPath, appID string, model, text []Op) (Plan, error) {
+	if err := checkTextEdits(workspaceManifestPath, model, text); err != nil {
+		return Plan{}, err
+	}
+	var out Plan
+	var err error
+	if len(model) > 0 {
+		if out, err = reviewModel(workspaceManifestPath, appID, model); err != nil {
+			return out, err
+		}
+	} else if out.Version, err = Version(workspaceManifestPath); err != nil {
+		return Plan{}, err
+	}
+	staged, cleanup, err := installer.StageWorkspace(workspaceManifestPath)
+	if err != nil {
+		return out, err
+	}
+	defer cleanup()
+	if len(model) > 0 {
+		change := out.Change
+		for _, it := range out.Plan.Items {
+			if it.Confirm != "" {
+				change.ConfirmedRemovals = append(change.ConfirmedRemovals, it.Confirm) // previewed as if confirmed, as aiassist.Preview does
+			}
+		}
+		if _, err := aiassist.Write(staged, change, aiassist.FileMachineResolver{WorkspaceManifestPath: staged}); err != nil {
+			return out, err
+		}
+	}
+	for _, op := range text {
+		if _, err := installer.EditList(staged, op.ListEdit.Edit); err != nil {
+			return out, err
+		}
+		out.Plan.Items = append(out.Plan.Items, aiassist.PlanItem{Op: "change", What: op.ListEdit.Summary})
+	}
+	return out, nil
+}
+
+// commitWithTextEdits writes a draft that holds text edits: the model change first, then each edit, all or none. Reviewed first (so a stale edit or one the loader would
+// refuse writes nothing); if a write fails after another has been made, every file goes back as it was.
+func commitWithTextEdits(workspaceManifestPath string, plan Plan, ops []Op, confirmed []string) error {
+	model, text := splitOps(ops)
+	restore, err := captureInstallation(workspaceManifestPath)
+	if err != nil {
+		return err
+	}
+	if len(model) > 0 {
+		plan.Change.ConfirmedRemovals = confirmed
+		if _, err := aiassist.Write(workspaceManifestPath, plan.Change, aiassist.FileMachineResolver{WorkspaceManifestPath: workspaceManifestPath}); err != nil {
+			return errors.Join(err, restore())
+		}
+	}
+	for _, op := range text {
+		if _, err := installer.EditList(workspaceManifestPath, op.ListEdit.Edit); err != nil {
+			return errors.Join(err, restore())
+		}
+	}
+	return nil
+}
+
+// captureInstallation reads the Workspace's manifest and every file under its own directory, and answers a function that puts them back: files it holds are written as
+// they were and files made since are removed.
+func captureInstallation(workspaceManifestPath string) (restore func() error, err error) {
+	own := strings.TrimSuffix(workspaceManifestPath, filepath.Ext(workspaceManifestPath))
+	held := map[string][]byte{}
+	read := func(p string) error {
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		held[p] = b
+		return nil
+	}
+	if err := read(workspaceManifestPath); err != nil {
+		return nil, err
+	}
+	walk := func(fn func(p string) error) error {
+		return filepath.WalkDir(own, func(p string, d fs.DirEntry, err error) error {
+			if err != nil {
+				if os.IsNotExist(err) {
+					return nil
+				}
+				return err
+			}
+			if d.IsDir() || !d.Type().IsRegular() {
+				return nil
+			}
+			return fn(p)
+		})
+	}
+	if err := walk(read); err != nil {
+		return nil, err
+	}
+	return func() error {
+		var errs []error
+		paths := make([]string, 0, len(held))
+		for p := range held {
+			paths = append(paths, p)
+		}
+		slices.Sort(paths)
+		for _, p := range paths {
+			if cur, err := os.ReadFile(p); err == nil && string(cur) == string(held[p]) {
+				continue
+			}
+			errs = append(errs, os.WriteFile(p, held[p], 0o644))
+		}
+		errs = append(errs, walk(func(p string) error {
+			if _, ok := held[p]; !ok {
+				return os.Remove(p)
+			}
+			return nil
+		}))
+		return errors.Join(errs...)
+	}, nil
+}
+
+// StaleTextEdits says whether a text edit among ops is no longer what its files say (ErrStale), asking nothing else of them and writing nothing: a caller that takes a
+// snapshot before it writes asks this first, so a draft that is going to be refused leaves nothing behind.
+func StaleTextEdits(workspaceManifestPath string, ops []Op) error {
+	model, text := splitOps(ops)
+	return checkTextEdits(workspaceManifestPath, model, text)
+}

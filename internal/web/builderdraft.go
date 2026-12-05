@@ -100,7 +100,8 @@ func stageBuilderOps(w http.ResponseWriter, req *http.Request, env actionEnv, ap
 	}
 	all := append(staged, ops...)
 	// Changes that undo one another leave the Application as it is installed: that is an empty draft, not a plan to refuse as "identical".
-	if now, err := builder.Staged(manifestPath, appID, all); err == nil {
+	// A text edit of a list does not show in the model, so a draft that holds one is never "empty" by this comparison.
+	if now, err := builder.Staged(manifestPath, appID, all); err == nil && !builder.HasTextEdits(all) {
 		if installed, err := builder.Staged(manifestPath, appID, nil); err == nil && reflect.DeepEqual(now, installed) {
 			if err := env.store.DeleteAppDraft(ctx, workspaceID, appID, userID); err != nil {
 				serverError(w, err)
@@ -112,6 +113,9 @@ func stageBuilderOps(w http.ResponseWriter, req *http.Request, env actionEnv, ap
 	var rejected *installer.RejectedError
 	if _, err := builder.Review(manifestPath, appID, all); errors.As(err, &rejected) {
 		http.Error(w, rejected.Error(), http.StatusUnprocessableEntity)
+		return "", false
+	} else if errors.Is(err, builder.ErrStale) {
+		http.Error(w, "the list changed since this draft staged an edit of it: discard the draft and make the change again", http.StatusConflict)
 		return "", false
 	} else if err != nil {
 		serverError(w, err)
@@ -156,6 +160,10 @@ func runPublishDraft(w http.ResponseWriter, req *http.Request, env actionEnv, re
 		return "", false
 	} else if base != "" && live != base {
 		http.Error(w, "the application changed since this draft began: discard it and make the changes again", http.StatusConflict)
+		return "", false
+	}
+	if err := builder.StaleTextEdits(manifestPath, ops); errors.Is(err, builder.ErrStale) {
+		http.Error(w, "a list this draft edits changed since the edit was staged: discard the draft and make the changes again", http.StatusConflict)
 		return "", false
 	}
 	drop := func() error { return env.store.DeleteAppDraft(ctx, workspaceID, record, userID) }
