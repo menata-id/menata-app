@@ -11,13 +11,7 @@ TAILWIND_VERSION = v4.3.3
 TAILWIND_SHA256  = dc61b3ac6b8c9ca874c0cc4c57b2409791a64c5540404ca5f5367360babc313a
 TAILWIND         = bin/tailwindcss
 
-.PHONY: clean-cache hook-times test-fast test-race-core deploy generate css build run test conformance threshold aieval vet tidy migrate-up migrate-down migrate-status check-generated install-hooks tokens audit
-
-# Builds the committed HEAD (not the working tree), restarts menata-app.service, checks the running
-# process executes the binary just built, and smokes five routes. scripts/deploy.sh says why it does not
-# call `build`: that target regenerates every .templ, which only the UI session may do.
-deploy:
-	scripts/deploy.sh
+.PHONY: clean-cache hook-times test-fast test-race-core generate css build run test conformance threshold aieval vet tidy migrate-up migrate-down migrate-status check-generated install-hooks tokens audit
 
 generate: css
 	$(TEMPL) generate
@@ -140,3 +134,6 @@ migrate-down:
 
 migrate-status:
 	$(GOOSE) -dir migrations postgres "$(DB_URL)" status
+
+# Targets that belong to one host (deploying, restarting a service) live in the git-ignored Makefile.local.
+-include Makefile.local
