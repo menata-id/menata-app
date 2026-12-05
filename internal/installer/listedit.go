@@ -171,8 +171,9 @@ func yamlGet(m *yaml.Node, key string) (k, v *yaml.Node) {
 
 // entry is one condition of the Dataset's where, kept as the text it was written in when a screen owns it.
 type entry struct {
-	text   string // one-line flow text, ready to write
-	screen bool   // carries optional: or if_param:
+	text   string   // one-line flow text, ready to write
+	block  []string // a block mapping's lines, the first without its "- " and the rest without the item's own indent
+	screen bool     // carries optional: or if_param:
 	cond   Condition
 }
 
@@ -244,12 +245,33 @@ func readEntries(wv *yaml.Node, lines []string, listKey string) ([]entry, error)
 			e.cond = Condition{Field: raw.Field, Op: raw.Op}
 		}
 		if e.screen {
-			if it.Line != yamlLastLine(it, lines) || it.Kind != yaml.MappingNode || it.Style&yaml.FlowStyle == 0 {
-				return nil, errors.New("a condition a screen owns spans several lines, so it cannot be kept by this edit; use the code view")
+			if it.Kind != yaml.MappingNode {
+				return nil, errors.New("a condition a screen owns is not a mapping, so it cannot be kept by this edit; use the code view")
 			}
-			e.text = flowItemText(it, lines)
-			if e.text == "" {
-				return nil, errors.New("a condition a screen owns could not be read back as written; use the code view")
+			last := yamlLastLine(it, lines)
+			switch {
+			case it.Style&yaml.FlowStyle != 0 && last == it.Line:
+				e.text = flowItemText(it, lines)
+				if e.text == "" {
+					return nil, errors.New("a condition a screen owns could not be read back as written; use the code view")
+				}
+			case it.Style&yaml.FlowStyle == 0:
+				if hasCommentLine(lines, it.Line, last) {
+					return nil, errors.New("a condition a screen owns holds comment lines this edit would move; use the code view")
+				}
+				indent := strings.Repeat(" ", it.Column-1)
+				for n := it.Line; n <= last; n++ {
+					l := lines[n-1]
+					if n == it.Line {
+						e.block = append(e.block, string([]rune(l)[it.Column-1:]))
+					} else if strings.HasPrefix(l, indent) {
+						e.block = append(e.block, strings.TrimPrefix(l, indent))
+					} else {
+						return nil, errors.New("a condition a screen owns is laid out in a way this edit cannot keep; use the code view")
+					}
+				}
+			default:
+				return nil, errors.New("a condition a screen owns spans several lines in flow style, so it cannot be kept by this edit; use the code view")
 			}
 		}
 		out = append(out, e)
@@ -334,15 +356,15 @@ func editWhere(src []byte, dataset string, w WhereEdit) ([]byte, error) {
 	if sameFree(all, w.All) && sameFree(any, w.Any) {
 		return nil, nil
 	}
-	build := func(old []entry, free []Condition) []string {
-		var out []string
+	build := func(old []entry, free []Condition) []entry {
+		var out []entry
 		for _, e := range old {
 			if e.screen {
-				out = append(out, e.text)
+				out = append(out, e)
 			}
 		}
 		for _, c := range free {
-			out = append(out, condText(c))
+			out = append(out, entry{text: condText(c)})
 		}
 		return out
 	}
@@ -357,7 +379,7 @@ func editWhere(src []byte, dataset string, w WhereEdit) ([]byte, error) {
 
 func bytesHaveCR(b []byte) bool { return strings.Contains(string(b), "\r") }
 
-func whereLines(ind string, all, any []string) []string {
+func whereLines(ind string, all, any []entry) []string {
 	if len(all) == 0 && len(any) == 0 {
 		return nil
 	}
@@ -365,13 +387,13 @@ func whereLines(ind string, all, any []string) []string {
 	if len(all) > 0 {
 		out = append(out, ind+"  all:")
 		for _, c := range all {
-			out = append(out, ind+"    - "+c)
+			out = append(out, entryLines(ind+"    ", c)...)
 		}
 	}
 	if len(any) > 0 {
 		out = append(out, ind+"  any:")
 		for _, c := range any {
-			out = append(out, ind+"    - "+c)
+			out = append(out, entryLines(ind+"    ", c)...)
 		}
 	}
 	return out
@@ -379,7 +401,7 @@ func whereLines(ind string, all, any []string) []string {
 
 func joinLines(lines []string) []byte { return []byte(strings.Join(lines, "\n")) }
 
-func editBlockWhere(lines []string, ds, wk, wv *yaml.Node, all, any []string) ([]byte, error) {
+func editBlockWhere(lines []string, ds, wk, wv *yaml.Node, all, any []entry) ([]byte, error) {
 	if wv == nil {
 		ind := strings.Repeat(" ", ds.Content[0].Column-1)
 		add := whereLines(ind, all, any)
@@ -399,27 +421,60 @@ func editBlockWhere(lines []string, ds, wk, wv *yaml.Node, all, any []string) ([
 	return joinLines(append(append(append([]string{}, lines[:from-1]...), add...), lines[to:]...)), nil
 }
 
-func flowWhereText(all, any []string) string {
-	var parts []string
-	if len(all) > 0 {
-		parts = append(parts, "all: ["+strings.Join(all, ", ")+"]")
+// entryLines writes one condition as a list item at indent: a block mapping keeps its own lines, anything else is one line.
+func entryLines(indent string, e entry) []string {
+	if len(e.block) == 0 {
+		return []string{indent + "- " + e.text}
 	}
-	if len(any) > 0 {
-		parts = append(parts, "any: ["+strings.Join(any, ", ")+"]")
+	out := []string{indent + "- " + e.block[0]}
+	for _, l := range e.block[1:] {
+		out = append(out, indent+"  "+l)
+	}
+	return out
+}
+
+func flowWhereText(all, any []entry) (string, error) {
+	texts := func(es []entry) ([]string, error) {
+		var out []string
+		for _, e := range es {
+			if len(e.block) > 0 {
+				return nil, errors.New("a list written on one line cannot hold a condition a screen wrote over several lines")
+			}
+			out = append(out, e.text)
+		}
+		return out, nil
+	}
+	a, err := texts(all)
+	if err != nil {
+		return "", err
+	}
+	b, err := texts(any)
+	if err != nil {
+		return "", err
+	}
+	var parts []string
+	if len(a) > 0 {
+		parts = append(parts, "all: ["+strings.Join(a, ", ")+"]")
+	}
+	if len(b) > 0 {
+		parts = append(parts, "any: ["+strings.Join(b, ", ")+"]")
 	}
 	if len(parts) == 0 {
-		return ""
+		return "", nil
 	}
-	return "where: { " + strings.Join(parts, ", ") + " }"
+	return "where: { " + strings.Join(parts, ", ") + " }", nil
 }
 
 // editFlowWhere handles a Dataset written as one `{ id: ..., limit: n }` line.
-func editFlowWhere(lines []string, ds, wk, wv *yaml.Node, all, any []string) ([]byte, error) {
+func editFlowWhere(lines []string, ds, wk, wv *yaml.Node, all, any []entry) ([]byte, error) {
 	if yamlLastLine(ds, lines) != ds.Line {
 		return nil, errors.New("a list written as a flow map over several lines is not handled yet; use the code view")
 	}
 	line := lines[ds.Line-1]
-	text := flowWhereText(all, any)
+	text, err := flowWhereText(all, any)
+	if err != nil {
+		return nil, err
+	}
 	if wv == nil {
 		closing := strings.LastIndex(line, "}")
 		if closing < 0 || text == "" {
