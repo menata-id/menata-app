@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -18,7 +19,7 @@ import (
 // listEditFromForm is what the View tab of a list the assistant's pattern cannot read asks for, read from the form into the same wish the assistant makes
 // (aiassist.GeneratedListEdit) and resolved by the same rules: the condition (a Field, how it compares, the value), how many rows the list reads, how it is ordered, and
 // the columns one header a line. A refusal is in words and names what the person typed. Nothing is written here.
-func listEditFromForm(form url.Values, machine *domain.Machine, dataset string, labels []string) (installer.ListEdit, int, string) {
+func listEditFromForm(form url.Values, machine *domain.Machine, dataset string, labels, buttons []string) (installer.ListEdit, int, string) {
 	var g aiassist.GeneratedListEdit
 	switch op, field := form.Get("only_op"), strings.TrimSpace(form.Get("only_field")); {
 	case op == "none":
@@ -45,6 +46,9 @@ func listEditFromForm(form url.Values, machine *domain.Machine, dataset string, 
 			g.RemoveSeeAll = true // the box is the link's words: emptied, the link goes (and nothing happens where there is none)
 		}
 	}
+	if lines, present := form["row_actions"]; present {
+		g.AddActions, g.RemoveActions = buttonChanges(strings.Split(strings.Join(lines, "\n"), "\n"), buttons)
+	}
 	e, refusal := aiassist.ResolveListEdit(g, machine, dataset, labels)
 	switch {
 	case refusal == nil:
@@ -54,6 +58,35 @@ func listEditFromForm(form url.Values, machine *domain.Machine, dataset string, 
 	default:
 		return e, http.StatusBadRequest, refusal.Message
 	}
+}
+
+// buttonChanges reads the box of the buttons on each row, one name a line, against the buttons the Table draws now: a name that is not drawn is to be added and a button whose name is
+// no longer there is to be taken away. A name is compared as the person reads it (in any case); a name that comes twice is sent twice, so the same rules that refuse it in the
+// assistant refuse it here.
+func buttonChanges(lines, now []string) (add, remove []string) {
+	has := func(set []string, name string) bool {
+		return slices.ContainsFunc(set, func(s string) bool { return strings.EqualFold(strings.TrimSpace(s), name) })
+	}
+	var wanted []string
+	for _, l := range lines {
+		if name := strings.TrimSpace(l); name != "" {
+			wanted = append(wanted, name)
+		}
+	}
+	for _, name := range wanted {
+		if !has(now, name) {
+			add = append(add, name)
+		}
+	}
+	for _, name := range now {
+		if !has(wanted, name) {
+			remove = append(remove, name)
+		}
+	}
+	if len(wanted) != len(add)+(len(now)-len(remove)) {
+		add = append(add, wanted...) // a name twice: let the reader refuse it in words
+	}
+	return add, remove
 }
 
 // ownList is the list a screen draws when it is one this editor changes as text: the Machine it is over, the Dataset it reads, the screen's name in the menu and its Table.
@@ -109,7 +142,7 @@ func runEditListText(w http.ResponseWriter, req *http.Request, env actionEnv, re
 		return "", false
 	}
 	labels := aiassist.ColumnLabels(list.table, machine)
-	edit, status, message := listEditFromForm(req.PostForm, machine, list.dataset, labels)
+	edit, status, message := listEditFromForm(req.PostForm, machine, list.dataset, labels, aiassist.RowActionsOf(list.table, machine))
 	if message != "" {
 		http.Error(w, message, status)
 		return "", false

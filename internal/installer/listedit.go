@@ -49,6 +49,8 @@ type ListEdit struct {
 	// SeeAll puts a "see all" link after the list's Table, or takes it away: a `static: link` with `list_of:` the Dataset, the page's own way to open the Machine's
 	// whole list (nil leaves it alone).
 	SeeAll *SeeAllEdit
+	// RowActions adds or takes away the buttons the list's Table draws on each row (nil leaves them alone): a button runs an edge of the Machine, or deletes.
+	RowActions []RowActionEdit
 }
 
 // SeeAllEdit says what the list's "see all" link is: its words, or Remove to take it away. Exactly one of the two.
@@ -98,7 +100,7 @@ func EditList(workspaceManifestPath string, e ListEdit) (changed bool, err error
 
 // validateListEdit refuses an edit that asks for something no list can be, before any file is read.
 func validateListEdit(e ListEdit) error {
-	if e.Where == nil && e.Limit == nil && e.Sort == nil && e.Columns == nil && e.SeeAll == nil {
+	if e.Where == nil && e.Limit == nil && e.Sort == nil && e.Columns == nil && e.SeeAll == nil && e.RowActions == nil {
 		return Rejected(errors.New("the edit names nothing to change"))
 	}
 	if e.Limit != nil && *e.Limit < 1 {
@@ -122,6 +124,11 @@ func validateListEdit(e ListEdit) error {
 		}
 		if len(e.Columns) == 0 {
 			return Rejected(errors.New("a list needs at least one column"))
+		}
+	}
+	if e.RowActions != nil {
+		if err := validateRowActions(e.RowActions); err != nil {
+			return err
 		}
 	}
 	if e.SeeAll != nil {
@@ -185,7 +192,7 @@ func listEditFiles(workspaceManifestPath string, e ListEdit) (map[string][]byte,
 			files[path], checks[path] = next, check
 		}
 	}
-	if e.Columns != nil || e.SeeAll != nil {
+	if e.Columns != nil || e.SeeAll != nil || e.RowActions != nil {
 		path, err := tableFile(workspaceManifestPath, e.Dataset)
 		if err != nil {
 			return nil, nil, err
@@ -206,6 +213,15 @@ func listEditFiles(workspaceManifestPath string, e ListEdit) (map[string][]byte,
 		}
 		if e.SeeAll != nil {
 			out, err := editSeeAll(next, e.Dataset, *e.SeeAll)
+			if err != nil {
+				return nil, nil, Rejected(fmt.Errorf("%s: %w", filepath.Base(path), err))
+			}
+			if out != nil {
+				next = out
+			}
+		}
+		if e.RowActions != nil {
+			out, err := editRowActions(next, e.Dataset, e.RowActions)
 			if err != nil {
 				return nil, nil, Rejected(fmt.Errorf("%s: %w", filepath.Base(path), err))
 			}
@@ -943,7 +959,7 @@ func ListEditVersion(workspaceManifestPath string, e ListEdit) (string, error) {
 		return "", err
 	}
 	paths = append(paths, path)
-	if e.Columns != nil || e.SeeAll != nil {
+	if e.Columns != nil || e.SeeAll != nil || e.RowActions != nil {
 		table, err := tableFile(workspaceManifestPath, e.Dataset)
 		if err != nil {
 			return "", err

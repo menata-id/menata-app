@@ -1,6 +1,7 @@
 package web
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -11,6 +12,7 @@ import (
 	"testing"
 
 	"menata.app/internal/builder"
+	"menata.app/internal/data"
 	"menata.app/internal/installer"
 )
 
@@ -355,5 +357,176 @@ func TestBuilderViewTabReadsAConditionAgainstItsField(t *testing.T) {
 	}
 	if page := s.getAs(t, "/pages/nav_listing"); page.Code != http.StatusOK {
 		t.Errorf("the list the runtime draws after the edits: %d", page.Code)
+	}
+}
+
+// The View tab of a list that carries its own condition also says which buttons each row draws, one name a line: an edge of the Machine by its name, or Delete. The box
+// shows the buttons the Table has, a name added puts the button under the Table's children, a line taken away takes its button away, and what the list may not have is refused
+// in words that name the buttons it may. Who is shown a button is the Machine's rule for the edge, and the page records no role.
+func TestBuilderViewTabPutsButtonsOnEachRowOfAListThatCarriesItsOwnCondition(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "bviewbuttons",
+		"            - { header: Title, field: fld_title, href: record }\n            - { header: Stage, field: fld_stage }\n")
+	doc, _ := os.ReadFile(filepath.Join(dir, "document.yaml"))
+	writeTestFile(t, filepath.Join(dir, "document.yaml"), string(doc)+"transitions:\n  - { id: trn_close, name: Close, field: fld_stage, from: Open, to: Closed, action: edit }\n")
+	s.reloadWorkspace(t)
+	node := app + "/navigation/nav_listing"
+	appFile := filepath.Join(dir, "applications", "tracking.yaml")
+	version, err := builder.Version(s.manifestPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String()
+	if !strings.Contains(body, `name="row_actions"`) {
+		t.Errorf("the form does not offer the buttons on each row:\n%s", body)
+	}
+	save := func(form url.Values) *httptest.ResponseRecorder {
+		return s.postBuilder(t, "/runtime-actions/edit_list_text?record="+url.QueryEscape(node), form)
+	}
+	before, _ := os.ReadFile(appFile)
+	for name, c := range map[string]struct {
+		form url.Values
+		code int
+		say  string
+	}{
+		"a button the list may not have": {url.Values{"version": {version}, "row_actions": {"Archive"}}, http.StatusUnprocessableEntity, "Close, Delete"},
+		"the box as it was drawn":        {url.Values{"version": {version}, "row_actions": {""}}, http.StatusBadRequest, "nothing to change"},
+		"a name twice":                   {url.Values{"version": {version}, "row_actions": {"Close\nclose"}}, http.StatusBadRequest, "twice"},
+	} {
+		if rec := save(c.form); rec.Code != c.code || !strings.Contains(rec.Body.String(), c.say) {
+			t.Errorf("%s: %d %q, want %d naming %q", name, rec.Code, rec.Body.String(), c.code, c.say)
+		}
+	}
+	if after, _ := os.ReadFile(appFile); string(after) != string(before) {
+		t.Error("a refused save wrote the file")
+	}
+	if rec := save(url.Values{"version": {version}, "row_actions": {"close\nDelete"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("saving the buttons: %d %s", rec.Code, rec.Body.String())
+	}
+	written, _ := os.ReadFile(appFile)
+	for _, want := range []string{"binding: { write: transition, transition: trn_close }", "binding: { write: delete }"} {
+		if !strings.Contains(string(written), want) {
+			t.Errorf("the page lacks %q:\n%s", want, written)
+		}
+	}
+	if !regexp.MustCompile(`confirm: Delete this [a-z ]+\?`).Match(written) {
+		t.Errorf("Delete does not ask before it deletes:\n%s", written)
+	}
+	if strings.Contains(string(written), "roles:") {
+		t.Error("the page records a role of its own for a button")
+	}
+	version2, _ := builder.Version(s.manifestPath)
+	body = s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String()
+	if !regexp.MustCompile(`>\s*Close\nDelete\s*</textarea>`).MatchString(body) {
+		t.Errorf("the box does not show the buttons the Table has now:\n%s", body)
+	}
+	if rec := save(url.Values{"version": {version2}, "row_actions": {"Close"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("taking Delete away: %d %s", rec.Code, rec.Body.String())
+	}
+	left, _ := os.ReadFile(appFile)
+	if strings.Contains(string(left), "write: delete") || !strings.Contains(string(left), "transition: trn_close") {
+		t.Errorf("taking a line away did not take only its button away:\n%s", left)
+	}
+}
+
+// A button staged from the View tab is kept in the draft and written by Publish only: the draft bar says what it would be and for whom (the edge's own rule), Discard leaves
+// the files as they were, and Publish writes the button.
+func TestAButtonOnEachRowIsStagedAndPublishWritesIt(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "bbtndraft", "            - { header: Title, field: fld_title, href: record }\n")
+	doc, _ := os.ReadFile(filepath.Join(dir, "document.yaml"))
+	writeTestFile(t, filepath.Join(dir, "document.yaml"), string(doc)+"transitions:\n  - { id: trn_close, name: Close, field: fld_stage, from: Open, to: Closed, action: edit }\n")
+	s.reloadWorkspace(t)
+	node := app + "/navigation/nav_listing"
+	appFile := filepath.Join(dir, "applications", "tracking.yaml")
+	before, _ := os.ReadFile(appFile)
+	s.deps.Cfg.BackupDir = t.TempDir()
+	s.handler = Routes(s.deps)
+	if rec := s.postTo(t, "/runtime-actions/edit_list_text?record="+url.QueryEscape(node), url.Values{"row_actions": {"Close"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("staging the button: %d %s", rec.Code, rec.Body.String())
+	}
+	if now, _ := os.ReadFile(appFile); string(now) != string(before) {
+		t.Fatal("staging wrote the page")
+	}
+	bar := s.getAs(t, "/builder/"+app).Body.String()
+	for _, want := range []string{"Draft · 1 change not published", "Close", "where Stage is Open"} {
+		if !strings.Contains(bar, want) {
+			t.Errorf("the draft bar does not say %q:\n%s", want, bar)
+		}
+	}
+	s.postTo(t, "/runtime-actions/discard_draft?record="+app, url.Values{})
+	if now, _ := os.ReadFile(appFile); string(now) != string(before) {
+		t.Fatal("Discard wrote the page")
+	}
+	s.postTo(t, "/runtime-actions/edit_list_text?record="+url.QueryEscape(node), url.Values{"row_actions": {"Close"}})
+	if code := s.postTo(t, "/runtime-actions/publish_draft?record="+app, url.Values{}).Code; code != http.StatusSeeOther {
+		t.Fatalf("publishing: %d", code)
+	}
+	if b, _ := os.ReadFile(appFile); !strings.Contains(string(b), "transition: trn_close") {
+		t.Errorf("Publish did not write the button:\n%s", b)
+	}
+}
+
+// A button the builder put on each row is drawn as the Machine's rule says and not as the page's author wished: the same Table, with one record that is Open and one that is
+// Closed, offers Close on the Open one to someone the edge is open to, offers it to no one when the edge names a role this viewer does not hold, and never on the Waiting record (the edge leaves Open only),
+// whatever the roles. The page itself records no role.
+func TestAButtonOnARowIsDrawnOnlyWhereTheEdgeAllowsTheViewer(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "bbtnrender", "            - { header: Title, field: fld_title, href: record }\n            - { header: Stage, field: fld_stage }\n")
+	machineFile, appFile := filepath.Join(dir, "document.yaml"), filepath.Join(dir, "applications", "tracking.yaml")
+	raw, _ := os.ReadFile(machineFile)
+	doc := []byte(strings.Replace(string(raw), "options: [Open, Closed]", "options: [Open, Waiting, Closed]", 1))
+	edge := func(roles string) {
+		t.Helper()
+		writeTestFile(t, machineFile, string(doc)+"transitions:\n  - { id: trn_close, name: Close, field: fld_stage, from: Open, to: Closed, action: edit"+roles+" }\n")
+		s.reloadWorkspace(t)
+	}
+	edge("")
+	live, _ := os.ReadFile(appFile)
+	if !strings.Contains(string(live), "roles:") {
+		writeTestFile(t, appFile, strings.Replace(string(live), "machines:\n", "roles:\n  - closer\n  - reader\nmachines:\n", 1))
+	}
+	// The viewer holds one role of the Application, and it is not the one the edge will name.
+	if err := s.store.SetMemberAppRole(context.Background(), s.wsID, s.actorID, app, "reader"); err != nil {
+		t.Fatal(err)
+	}
+	s.reloadWorkspace(t)
+	node := app + "/navigation/nav_listing"
+	if rec := s.postBuilder(t, "/runtime-actions/edit_list_text?record="+url.QueryEscape(node), url.Values{"row_actions": {"Close"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("putting the button on each row: %d %s", rec.Code, rec.Body.String())
+	}
+	ctx := data.WithWorkspaceScope(context.Background(), s.wsID)
+	mk := func(title, stage string) {
+		t.Helper()
+		rec, err := s.store.CreateRecord(ctx, "mch_document", map[string]any{"fld_title": title, "fld_stage": stage})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = s.store.DeleteRecord(ctx, "mch_document", rec.ID) })
+	}
+	mk("Probe-open", "Open")
+	mk("Probe-waiting", "Waiting")
+	closeButtons := func() (open, closed bool) {
+		body := s.getAs(t, "/pages/nav_listing").Body.String()
+		// A row's cells and its buttons sit between its title and the next row's: read each row's slice of the page.
+		i, j := strings.Index(body, "Probe-open"), strings.Index(body, "Probe-waiting")
+		if i < 0 || j < 0 {
+			t.Fatalf("the two records are not both listed:\n%s", body)
+		}
+		first, second := body[min(i, j):max(i, j)], body[max(i, j):]
+		hasClose := func(row string) bool {
+			return strings.Contains(row, ">Close<") || strings.Contains(row, ">\nClose\n") || strings.Contains(row, "Close</button>")
+		}
+		if i < j {
+			return hasClose(first), hasClose(second)
+		}
+		return hasClose(second), hasClose(first)
+	}
+	if open, closed := closeButtons(); !open || closed {
+		t.Errorf("an edge anyone who may edit can take: Close on the Open row = %v, on the Waiting row = %v, want true and false", open, closed)
+	}
+	edge(", roles: [closer]")
+	if open, closed := closeButtons(); open || closed {
+		t.Errorf("an edge for a role this viewer does not hold: Close on the Open row = %v, on the Waiting row = %v, want neither", open, closed)
+	}
+	if b, _ := os.ReadFile(appFile); strings.Contains(string(b), "closer") && strings.Contains(string(b), "transition: trn_close") && strings.Count(string(b), "closer") > 1 {
+		t.Error("the page records the role")
 	}
 }

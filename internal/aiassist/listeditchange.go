@@ -162,7 +162,7 @@ func InstalledListsOf(existing ExistingState, appID string) []InstalledList {
 		if readers := existing.OtherReadersOf(dataset, appID, nav.ID); len(readers) > 0 {
 			now += "; also read by " + strings.Join(readers, ", ") + " (a change to this list changes them too)"
 		}
-		out = append(out, InstalledList{Item: nav.ID, Label: nav.Label, Columns: ColumnLabels(table, machine), Now: strings.TrimPrefix(now, "; ")})
+		out = append(out, InstalledList{Item: nav.ID, Label: nav.Label, Columns: ColumnLabels(table, machine), Now: strings.TrimPrefix(now, "; "), Buttons: RowActionsOf(table, machine), ButtonNames: RowActionNames(machine)})
 	}
 	return out
 }

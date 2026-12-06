@@ -168,12 +168,13 @@ func composableSurface() string {
   other value, including an empty one, stays exactly as the current definition shows it.
 - A change to what one existing list shows, and nothing else: a condition of the person's own ("only
   the ones not Closed"), how many rows it reads, its order, which of its table's columns it keeps and in
-  what order, and a link under it that opens the whole list ("See all"). Use kind "update_application" with target_app_id and "list_edit", and leave "application"
+  what order, a link under it that opens the whole list ("See all"), and a button on each row ("add a Finish button", "take Delete off"). Use kind "update_application" with target_app_id and "list_edit", and leave "application"
   out. Change one list per change; ask which list when the person has not said. Name the list by its menu item id,
   a field by its name as the person sees it, and a column exactly as the list's columns are named in the
   lists below. In a condition, say a value as a person would: "me" for a person field; "today", "today + 3" or a date for
   a date field; one of the field's own options, or "done" for finished, for a status field; ask for "is_empty" when there is
-  no value. Say what you will do in "message" first; the person reviews the files before anything is
+  no value. A button is added or taken away by its name as the lists below give it ("add_actions": ["Finish"], "remove_actions": ["Delete"]); who is shown it
+  is what the machine's own rules say for it, so never promise a button to a role. Say what you will do in "message" first; the person reviews the files before anything is
   written. To change anything else about the application, make a separate change.
 
 What you may NEVER generate, because it would need new Go code to work, not metadata:
@@ -325,6 +326,13 @@ any code.
 					wroteLists = true
 				}
 				b.WriteString("- " + l.Item + " \"" + l.Label + "\" (" + app.Current.ID + "): columns " + strings.Join(l.Columns, ", "))
+				if len(l.ButtonNames) > 0 {
+					buttons := "none"
+					if len(l.Buttons) > 0 {
+						buttons = strings.Join(l.Buttons, ", ")
+					}
+					b.WriteString("; row buttons now: " + buttons + "; it may have: " + strings.Join(l.ButtonNames, ", "))
+				}
 				if l.Now != "" {
 					b.WriteString("; " + l.Now)
 				}
@@ -406,6 +414,9 @@ type InstalledList struct {
 	Label   string
 	Columns []string
 	Now     string
+	// Buttons are the row buttons the list draws now, and ButtonNames the ones it may have, by the names add_actions and remove_actions are written in.
+	Buttons     []string
+	ButtonNames []string
 }
 
 // ViewerRolesSection tells the model what the person it is talking to holds in each installed Application, and what each

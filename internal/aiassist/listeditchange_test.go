@@ -301,3 +301,77 @@ func TestTheModelIsToldOfTheLinkAListAlreadyHas(t *testing.T) {
 		t.Error("a link of another Dataset is taken for this one's")
 	}
 }
+
+// listEditStateWithEdges is listEditState over a Document that has a Finish edge for agents (and no other), and a Table that already carries a Delete button of its own.
+func listEditStateWithEdges() ExistingState {
+	state := listEditState()
+	app := state.Applications["app_x"]
+	machine := app.Machines["mch_doc"]
+	machine.Transitions = []domain.Transition{{ID: "trn_finish", Name: "Finish", Field: "fld_stage", From: "Open", To: "Done", Action: domain.ActionEdit, Roles: []string{"agent"}}}
+	page := *app.Navigation[0].Page
+	table := page.Children[0]
+	table.Children = []domain.PageNode{{Kind: "component", Type: string(domain.ComponentButton), Binding: &domain.PageBinding{Write: domain.PageWriteDelete}}}
+	page.Children = []domain.PageNode{table}
+	app.Navigation[0].Page = &page
+	state.Applications["app_x"] = app
+	return state
+}
+
+// A reply that adds and takes away row buttons decodes as it is written; a model that spells the keys otherwise still fails to decode, so a guess is never taken for a wish.
+func TestAReplyMayAskForButtonsOnEachRow(t *testing.T) {
+	raw := `{"message":"A Finish button, and no Delete.","change":{"kind":"update_application","target_app_id":"app_x","list_edit":{"item":"nav_listing","add_actions":["Finish"],"remove_actions":["Delete"]}}}`
+	dec := json.NewDecoder(strings.NewReader(raw))
+	dec.DisallowUnknownFields()
+	var r Reply
+	if err := dec.Decode(&r); err != nil {
+		t.Fatal(err)
+	}
+	if e := r.Change.ListEdit; e == nil || !slices.Equal(e.AddActions, []string{"Finish"}) || !slices.Equal(e.RemoveActions, []string{"Delete"}) {
+		t.Errorf("the buttons did not decode as written: %+v", r.Change.ListEdit)
+	}
+	if err := Validate(*r.Change, listEditStateWithEdges()); err != nil {
+		t.Errorf("a good wish for buttons: %v", err)
+	}
+	for name, edit := range map[string]GeneratedListEdit{
+		"a button the list may not have": {Item: "nav_listing", AddActions: []string{"Archive"}},
+		"one named both ways":            {Item: "nav_listing", AddActions: []string{"Finish"}, RemoveActions: []string{"finish"}},
+	} {
+		if err := Validate(listEditChange(edit), listEditStateWithEdges()); err == nil {
+			t.Errorf("%s was accepted", name)
+		}
+	}
+	if err := Validate(listEditChange(GeneratedListEdit{Item: "nav_listing", AddActions: []string{"Archive"}}), listEditStateWithEdges()); err == nil || !strings.Contains(err.Error(), "Finish, Delete") {
+		t.Errorf("the refusal does not say which buttons the list may have: %v", err)
+	}
+}
+
+func TestTheSchemaOffersButtonsOnEachRow(t *testing.T) {
+	edit := generatedChangeSchema.Properties["list_edit"]
+	for _, key := range []string{"add_actions", "remove_actions"} {
+		if p, ok := edit.Properties[key]; !ok || p.Type != "ARRAY" {
+			t.Errorf("list_edit's schema lacks %q as a list of names", key)
+		}
+		if !slices.Contains(edit.PropertyOrdering, key) {
+			t.Errorf("the property order omits %q: %v", key, edit.PropertyOrdering)
+		}
+	}
+}
+
+// The model is told which buttons a list draws now and which it may have, by the names it is to write, and its prompt teaches that who is shown a button is the machine's rule,
+// never a role of its own to promise.
+func TestTheModelIsToldTheButtonsOfAList(t *testing.T) {
+	lists := InstalledListsOf(listEditStateWithEdges(), "app_x")
+	if len(lists) == 0 || !slices.Equal(lists[0].Buttons, []string{"Delete"}) || !slices.Equal(lists[0].ButtonNames, []string{"Finish", "Delete"}) {
+		t.Fatalf("what the model is told of the buttons: %+v", lists)
+	}
+	prompt := SystemPromptFor([]InstalledApplication{{Current: GeneratedApplication{ID: "app_x", Name: "X"}, Lists: lists}}, nil)
+	for _, want := range []string{"row buttons now: Delete; it may have: Finish, Delete", "add_actions", "remove_actions", "never promise a button to a role"} {
+		if !strings.Contains(prompt, want) {
+			t.Errorf("the prompt lacks %q", want)
+		}
+	}
+	none := listEditState()
+	if lists := InstalledListsOf(none, "app_x"); len(lists) == 0 || !slices.Equal(lists[0].ButtonNames, []string{"Delete"}) || len(lists[0].Buttons) != 0 {
+		t.Errorf("a list with no button is told it has none and may have Delete: %+v", lists)
+	}
+}

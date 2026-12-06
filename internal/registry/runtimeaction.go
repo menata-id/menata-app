@@ -177,7 +177,8 @@ var RuntimeActions = map[string]RuntimeAction{
 		{Name: "sort", Label: "Ordered by", Kind: ActionInputMachineFields, Field: "fld_nobody", Machine: "fld_list_machine", Extra: []string{"created_at\tWhen it was added", "updated_at\tWhen it last changed"}, None: "Keep the order"},
 		{Name: "direction", Label: "Order", Kind: ActionInputChoice, Field: "fld_nobody", Extra: []string{"asc\tOldest or smallest first", "desc\tNewest or largest first"}},
 		{Name: "columns", Label: "Columns, one header a line, in order (a line taken away takes its column away)", Kind: ActionInputRecordLines, Field: "fld_columns"},
-		{Name: "see_all", Label: "Link under the list that opens the whole list: its words (empty takes it away)", Kind: ActionInputRecordLine, Field: "fld_see_all"}},
+		{Name: "see_all", Label: "Link under the list that opens the whole list: its words (empty takes it away)", Kind: ActionInputRecordLine, Field: "fld_see_all"},
+		{Name: "row_actions", Label: "Buttons on each row, one name a line: an edge of the workflow by its name, or Delete (a line taken away takes its button away; who sees one is the workflow's own rule)", Kind: ActionInputRecordLines, Field: "fld_row_actions"}},
 		Doc: "stages a change to a list's own condition, how many rows it reads, its order and which columns it draws in which order, as the text-edit operation (installer.EditList) the builder's draft keeps and Publish writes in place -- reviewed, refused as stale when the files it edits changed, snapshotted, load-verified, all or none; about a part of the builder tree that is a screen with a table the assistant's own list form cannot read"},
 	"edit_workflow": {ID: "edit_workflow", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
 		{Name: "status", Label: "A new status (leave empty for none)"},

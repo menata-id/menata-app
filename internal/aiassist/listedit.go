@@ -35,6 +35,10 @@ type GeneratedListEdit struct {
 	// SeeAll is the words of a link after the list that opens the Machine's whole list ("See all notes"); RemoveSeeAll takes that link away. Not both.
 	SeeAll       string `json:"see_all,omitempty"`
 	RemoveSeeAll bool   `json:"remove_see_all,omitempty"`
+	// AddActions and RemoveActions are the buttons each row of the Table draws, by the names RowActionNames gives them: an edge's ("Finish") or "Delete". Who is shown a
+	// button, and on which records, is what the Machine's rules say for the edge, so a wish does not name roles.
+	AddActions    []string `json:"add_actions,omitempty"`
+	RemoveActions []string `json:"remove_actions,omitempty"`
 }
 
 // GeneratedCondition is one comparison of a Field with a value.
@@ -191,8 +195,13 @@ func ResolveListEdit(g GeneratedListEdit, machine *domain.Machine, dataset strin
 		}
 		e.SeeAll = &installer.SeeAllEdit{Text: words}
 	}
-	if e.Where == nil && e.Limit == nil && e.Sort == nil && e.Columns == nil && e.SeeAll == nil {
-		return e, &ListEditRefusal{Message: "there is nothing to change: ask for a condition, a number of rows, an order, other columns or a link to the whole list"}
+	if actions, refusal := resolveRowActions(g, machine); refusal != nil {
+		return e, refusal
+	} else if len(actions) > 0 {
+		e.RowActions = actions
+	}
+	if e.Where == nil && e.Limit == nil && e.Sort == nil && e.Columns == nil && e.SeeAll == nil && e.RowActions == nil {
+		return e, &ListEditRefusal{Message: "there is nothing to change: ask for a condition, a number of rows, an order, other columns, a link to the whole list or a button on each row"}
 	}
 	return e, nil
 }
@@ -241,6 +250,9 @@ func DescribeListEdit(list string, e installer.ListEdit, machine *domain.Machine
 		} else {
 			parts = append(parts, "a link \""+e.SeeAll.Text+"\" to the whole list")
 		}
+	}
+	for _, a := range e.RowActions {
+		parts = append(parts, rowActionWords(machine, a))
 	}
 	return "list " + list + ": " + strings.Join(parts, "; ")
 }

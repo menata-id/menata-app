@@ -173,3 +173,39 @@ func TestAnAssistantListEditMayGiveTheLinkToTheWholeList(t *testing.T) {
 		t.Errorf("the link is not on the page:\n%s", b)
 	}
 }
+
+// The assistant may put a button on each row: the review says which, and for whom the Machine's own rule means it, with the lines it writes under the Table's children; Publish
+// writes them through the builder, and the page records no role.
+func TestAnAssistantListEditMayPutAButtonOnEachRow(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "blistaibtn", "            - { header: Title, field: fld_title, href: record }\n")
+	doc, _ := os.ReadFile(filepath.Join(dir, "document.yaml"))
+	writeTestFile(t, filepath.Join(dir, "document.yaml"), string(doc)+"transitions:\n  - { id: trn_close, name: Close, field: fld_stage, from: Open, to: Closed, action: edit }\n")
+	s.reloadWorkspace(t)
+	appFile := filepath.Join(dir, "applications", "tracking.yaml")
+	change := aiassist.GeneratedChange{Kind: aiassist.KindUpdateApplication, TargetAppID: app, ListEdit: &aiassist.GeneratedListEdit{Item: "nav_listing", AddActions: []string{"close"}}}
+	content, _ := json.Marshal(aiassist.Reply{Message: "A Close button.", Change: &change})
+	ctx := data.WithWorkspaceScope(context.Background(), s.wsID)
+	session, err := s.store.CreateAISession(ctx, s.wsID, s.actorID, aiassist.KindUpdateApplication)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = s.store.AppendAISessionTurn(ctx, session.ID, "model", string(content))
+	_ = s.store.UpdateAISessionStatus(ctx, s.wsID, session.ID, data.AISessionStatusGenerated)
+	before, _ := os.ReadFile(appFile)
+	review := s.getAs(t, "/new-application/"+session.ID+"/review").Body.String()
+	for _, want := range []string{`a &#34;Close&#34; button on each row, for whoever may edit a`, "where Stage is Open", "transition: trn_close"} {
+		if !strings.Contains(review, want) {
+			t.Errorf("the review does not say %q:\n%s", want, review)
+		}
+	}
+	if now, _ := os.ReadFile(appFile); string(now) != string(before) {
+		t.Fatal("the review wrote the page")
+	}
+	if pub := s.postTo(t, "/new-application/"+session.ID+"/publish", url.Values{}); pub.Code != http.StatusSeeOther {
+		t.Fatalf("publishing: %d %s", pub.Code, pub.Body.String())
+	}
+	b, _ := os.ReadFile(appFile)
+	if !strings.Contains(string(b), "binding: { write: transition, transition: trn_close }") || strings.Contains(string(b), "roles:") {
+		t.Errorf("the button is not on the page as the Machine's edge, or the page names a role:\n%s", b)
+	}
+}
