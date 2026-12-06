@@ -19,7 +19,7 @@ import (
 // listEditFromForm is what the View tab of a list the assistant's pattern cannot read asks for, read from the form into the same wish the assistant makes
 // (aiassist.GeneratedListEdit) and resolved by the same rules: the condition (a Field, how it compares, the value), how many rows the list reads, how it is ordered, and
 // the columns one header a line. A refusal is in words and names what the person typed. Nothing is written here.
-func listEditFromForm(form url.Values, machine *domain.Machine, dataset string, labels, buttons []string) (installer.ListEdit, int, string) {
+func listEditFromForm(form url.Values, machine *domain.Machine, dataset string, labels, buttons []string, here placement, ctx aiassist.ListEditContext) (installer.ListEdit, int, string) {
 	var g aiassist.GeneratedListEdit
 	switch op, field := form.Get("only_op"), strings.TrimSpace(form.Get("only_field")); {
 	case op == "none":
@@ -49,7 +49,8 @@ func listEditFromForm(form url.Values, machine *domain.Machine, dataset string, 
 	if lines, present := form["row_actions"]; present {
 		g.AddActions, g.RemoveActions = buttonChanges(strings.Split(strings.Join(lines, "\n"), "\n"), buttons)
 	}
-	e, refusal := aiassist.ResolveListEdit(g, machine, dataset, labels)
+	g.PlaceOn = placeWish(form, here)
+	e, refusal := aiassist.ResolveListEdit(g, machine, dataset, labels, ctx)
 	switch {
 	case refusal == nil:
 		return e, 0, ""
@@ -58,6 +59,80 @@ func listEditFromForm(form url.Values, machine *domain.Machine, dataset string, 
 	default:
 		return e, http.StatusBadRequest, refusal.Message
 	}
+}
+
+// placement is where a list is shown on another screen now: the screen's menu item id (empty when nowhere), how many rows it shows there, and the words of its link.
+type placement struct {
+	screen, words string
+	rows          int
+}
+
+// placementOf is where the list that screen item of Application appID draws is shown on another screen of the Application, and the screens a place could be made on. A place
+// is the Table over the list of its own (the list's Dataset, "_on_" and the screen), so it is found by that name on each screen's page.
+func placementOf(ctx context.Context, appID, item, dataset string, machine *domain.Machine) (placement, []aiassist.ScreenOption) {
+	var here placement
+	var screens []aiassist.ScreenOption
+	for _, app := range rendering.CurrentWorkspace(ctx).Applications {
+		if app.ID != appID {
+			continue
+		}
+		for _, nav := range app.AllNavigation {
+			if nav.Page == nil {
+				continue
+			}
+			screens = append(screens, aiassist.ScreenOption{ID: nav.ID, Label: nav.Label})
+			own := installer.PlacedDatasetID(dataset, nav.ID)
+			if here.screen != "" || !aiassist.ReadsDataset(nav.Page, own) {
+				continue
+			}
+			here.screen = nav.ID
+			here.words, _ = aiassist.SeeAllOf(nav.Page, own)
+			for _, d := range machine.Datasets {
+				if d.ID == own {
+					here.rows = d.Limit
+				}
+			}
+		}
+	}
+	return here, screens
+}
+
+// placeValues are what the form starts as for the place: the screen the list is shown on now, how many rows there, the words of its link.
+func placeValues(ctx context.Context, appID, item, dataset string, machine *domain.Machine) [][2]string {
+	here, _ := placementOf(ctx, appID, item, dataset, machine)
+	rows := ""
+	if here.rows > 0 {
+		rows = strconv.Itoa(here.rows)
+	}
+	return [][2]string{{"fld_place_screen", here.screen}, {"fld_place_rows", rows}, {"fld_place_words", here.words}}
+}
+
+// placeWish reads the form's place into the wish: nothing when no screen is chosen or when what is chosen is what the list already has (the form as it was drawn changes nothing),
+// else the screen, how many rows (empty is the default), the words of the link, or the removal.
+func placeWish(form url.Values, here placement) *aiassist.GeneratedPlace {
+	screen := strings.TrimSpace(form.Get("place_screen"))
+	remove := slices.Contains([]string{"true", "on", "1"}, strings.ToLower(strings.TrimSpace(form.Get("place_remove"))))
+	if screen == "" && !remove {
+		return nil
+	}
+	if screen == "" {
+		screen = here.screen
+	}
+	words := strings.TrimSpace(form.Get("place_words"))
+	p := &aiassist.GeneratedPlace{Screen: screen, Words: words, Remove: remove}
+	text := strings.TrimSpace(form.Get("place_rows"))
+	rows := 5
+	if text != "" {
+		n, err := strconv.Atoi(text)
+		if err != nil {
+			n = 0 // not a number is refused with the same words as a number out of range
+		}
+		p.Rows, rows = &n, n
+	}
+	if !remove && screen == here.screen && rows == here.rows && (words == here.words || (words == "" && here.words == "See all")) {
+		return nil
+	}
+	return p
 }
 
 // buttonChanges reads the box of the buttons on each row, one name a line, against the buttons the Table draws now: a name that is not drawn is to be added and a button whose name is
@@ -142,7 +217,9 @@ func runEditListText(w http.ResponseWriter, req *http.Request, env actionEnv, re
 		return "", false
 	}
 	labels := aiassist.ColumnLabels(list.table, machine)
-	edit, status, message := listEditFromForm(req.PostForm, machine, list.dataset, labels, aiassist.RowActionsOf(list.table, machine))
+	here, screens := placementOf(ctx, appID, item, list.dataset, machine)
+	lctx := aiassist.ListEditContext{Screens: screens, ListItem: item, ListName: list.label}
+	edit, status, message := listEditFromForm(req.PostForm, machine, list.dataset, labels, aiassist.RowActionsOf(list.table, machine), here, lctx)
 	if message != "" {
 		http.Error(w, message, status)
 		return "", false
@@ -156,7 +233,7 @@ func runEditListText(w http.ResponseWriter, req *http.Request, env actionEnv, re
 	if plan, err := builder.ReviewListEdit(manifest, edit); err == nil && len(plan) == 0 {
 		return "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"view"}}.Encode(), true
 	}
-	op, err := builder.NewEditListText(manifest, item, edit, aiassist.DescribeListEdit(list.label, edit, machine, labels)+aiassist.AlsoReadByNote(existingStateFor(rendering.CurrentWorkspace(ctx)).OtherReadersOf(list.dataset, appID, item)))
+	op, err := builder.NewEditListText(manifest, item, edit, aiassist.DescribeListEdit(list.label, edit, machine, labels, lctx)+aiassist.AlsoReadByNote(existingStateFor(rendering.CurrentWorkspace(ctx)).OtherReadersOf(list.dataset, appID, item)))
 	var rejected *installer.RejectedError
 	if errors.As(err, &rejected) {
 		http.Error(w, rejected.Error(), http.StatusUnprocessableEntity)

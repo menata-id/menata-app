@@ -39,6 +39,28 @@ type GeneratedListEdit struct {
 	// button, and on which records, is what the Machine's rules say for the edge, so a wish does not name roles.
 	AddActions    []string `json:"add_actions,omitempty"`
 	RemoveActions []string `json:"remove_actions,omitempty"`
+	// PlaceOn shows the list on another screen of the Application (a small Table of its newest records and a link to the whole list), or takes it away. It is asked for alone.
+	PlaceOn *GeneratedPlace `json:"place_on,omitempty"`
+}
+
+// GeneratedPlace is a list shown on another screen: the screen by its menu item id or its name, how many of the newest records (1 to 50, 5 when left out), the words of the link
+// to the whole list ("See all" when left out), or Remove to take it away.
+type GeneratedPlace struct {
+	Screen string `json:"screen"`
+	Rows   *int   `json:"rows,omitempty"`
+	Words  string `json:"words,omitempty"`
+	Remove bool   `json:"remove,omitempty"`
+}
+
+// ScreenOption is a screen of the Application a list may be shown on.
+type ScreenOption struct{ ID, Label string }
+
+// ListEditContext is what a wish needs to know besides the Machine: the screens the Application has (the list's own among them) and the name of the list's own screen, which the
+// place borrows for its heading.
+type ListEditContext struct {
+	Screens  []ScreenOption
+	ListItem string
+	ListName string
 }
 
 // GeneratedCondition is one comparison of a Field with a value.
@@ -108,8 +130,15 @@ func ColumnLabels(table *domain.PageNode, machine *domain.Machine) []string {
 
 // ResolveListEdit turns a wish about a list into the installer.ListEdit that carries it out, against the Machine the list is over, the Dataset it reads and the names of
 // its Table's columns. A Field is taken by id or by name, and refused when two Fields answer to the name rather than guessed. Nothing is written.
-func ResolveListEdit(g GeneratedListEdit, machine *domain.Machine, dataset string, labels []string) (installer.ListEdit, *ListEditRefusal) {
+func ResolveListEdit(g GeneratedListEdit, machine *domain.Machine, dataset string, labels []string, ctx ...ListEditContext) (installer.ListEdit, *ListEditRefusal) {
 	e := installer.ListEdit{Dataset: dataset}
+	if g.PlaceOn != nil {
+		var c ListEditContext
+		if len(ctx) > 0 {
+			c = ctx[0]
+		}
+		return resolvePlace(g, e, machine, c)
+	}
 	fieldOf := func(name string, extra ...string) (string, bool) {
 		name = strings.TrimSpace(name)
 		if slices.Contains(extra, name) {
@@ -207,7 +236,14 @@ func ResolveListEdit(g GeneratedListEdit, machine *domain.Machine, dataset strin
 }
 
 // DescribeListEdit says in words what a resolved edit would do to the list named list, for a draft bar or a review: its condition, its rows, its order, its columns.
-func DescribeListEdit(list string, e installer.ListEdit, machine *domain.Machine, labels []string) string {
+func DescribeListEdit(list string, e installer.ListEdit, machine *domain.Machine, labels []string, ctx ...ListEditContext) string {
+	if e.Place != nil {
+		var c ListEditContext
+		if len(ctx) > 0 {
+			c = ctx[0]
+		}
+		return "list " + list + ": " + placeWords(e.Place, c)
+	}
 	name := func(id string) string {
 		for _, f := range machine.Fields {
 			if f.ID == id {

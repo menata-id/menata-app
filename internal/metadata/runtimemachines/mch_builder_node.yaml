@@ -25,6 +25,10 @@ fields:
   - { id: fld_columns, name: Columns, type: long_text }
   - { id: fld_see_all, name: Link to the whole list, type: text }
   - { id: fld_row_actions, name: Buttons on each row, type: long_text }
+  - { id: fld_place_screen, name: Shown on, type: text }
+  - { id: fld_place_rows, name: Rows there, type: text }
+  - { id: fld_place_words, name: Link there, type: text }
+  - { id: fld_place_remove, name: Taken off, type: text }
   - { id: fld_sort, name: Ordered by, type: text }
   - { id: fld_direction, name: Order, type: text }
   - { id: fld_filter, name: Chips, type: text }

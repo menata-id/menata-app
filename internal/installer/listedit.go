@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -51,6 +52,8 @@ type ListEdit struct {
 	SeeAll *SeeAllEdit
 	// RowActions adds or takes away the buttons the list's Table draws on each row (nil leaves them alone): a button runs an edge of the Machine, or deletes.
 	RowActions []RowActionEdit
+	// Place shows the list on another screen, as a small Table of its newest records with a link to the whole list, or takes that away. It is a change of its own.
+	Place *PlaceEdit
 }
 
 // SeeAllEdit says what the list's "see all" link is: its words, or Remove to take it away. Exactly one of the two.
@@ -100,8 +103,11 @@ func EditList(workspaceManifestPath string, e ListEdit) (changed bool, err error
 
 // validateListEdit refuses an edit that asks for something no list can be, before any file is read.
 func validateListEdit(e ListEdit) error {
-	if e.Where == nil && e.Limit == nil && e.Sort == nil && e.Columns == nil && e.SeeAll == nil && e.RowActions == nil {
+	if e.Where == nil && e.Limit == nil && e.Sort == nil && e.Columns == nil && e.SeeAll == nil && e.RowActions == nil && e.Place == nil {
 		return Rejected(errors.New("the edit names nothing to change"))
+	}
+	if e.Place != nil {
+		return validatePlace(e)
 	}
 	if e.Limit != nil && *e.Limit < 1 {
 		return Rejected(errors.New("a list reads at least one record"))
@@ -157,6 +163,9 @@ func validateListEdit(e ListEdit) error {
 
 // listEditFiles is what e would write, file by file, and how each file is checked: nothing is written. An empty answer is an edit that changes nothing.
 func listEditFiles(workspaceManifestPath string, e ListEdit) (map[string][]byte, map[string]func(string, []byte) error, error) {
+	if e.Place != nil {
+		return placeFiles(workspaceManifestPath, e)
+	}
 	files := map[string][]byte{}
 	checks := map[string]func(string, []byte) error{}
 	if e.Where != nil || e.Limit != nil || e.Sort != nil {
@@ -959,6 +968,17 @@ func ListEditVersion(workspaceManifestPath string, e ListEdit) (string, error) {
 		return "", err
 	}
 	paths = append(paths, path)
+	if e.Place != nil {
+		for _, f := range []func() (string, error){func() (string, error) { return tableFile(workspaceManifestPath, e.Dataset) }, func() (string, error) { return screenFile(workspaceManifestPath, e.Place.Screen) }} {
+			p, err := f()
+			if err != nil {
+				return "", err
+			}
+			if !slices.Contains(paths, p) {
+				paths = append(paths, p)
+			}
+		}
+	}
 	if e.Columns != nil || e.SeeAll != nil || e.RowActions != nil {
 		table, err := tableFile(workspaceManifestPath, e.Dataset)
 		if err != nil {

@@ -209,3 +209,42 @@ func TestAnAssistantListEditMayPutAButtonOnEachRow(t *testing.T) {
 		t.Errorf("the button is not on the page as the Machine's edge, or the page names a role:\n%s", b)
 	}
 }
+
+// The assistant may show a list on another screen: the review says which screen and how many, and shows the Machine's new list and the screen's new Table and link; Publish writes them
+// through the builder, and the screen draws the list.
+func TestAnAssistantListEditMayShowTheListOnAnotherScreen(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "blistaiplace", "            - { header: Title, field: fld_title, href: record }\n")
+	appFile, machineFile := filepath.Join(dir, "applications", "tracking.yaml"), filepath.Join(dir, "document.yaml")
+	live, _ := os.ReadFile(appFile)
+	writeTestFile(t, appFile, string(live)+"  - id: nav_summary\n    label: Summary\n    title: Summary\n    route: /pages/nav_summary\n    icon: board\n    page:\n      layout: stack\n      gap: default\n      children:\n        - static: caption\n          text: Welcome.\n")
+	s.reloadWorkspace(t)
+	rows := 2
+	change := aiassist.GeneratedChange{Kind: aiassist.KindUpdateApplication, TargetAppID: app, ListEdit: &aiassist.GeneratedListEdit{Item: "nav_listing", PlaceOn: &aiassist.GeneratedPlace{Screen: "summary", Rows: &rows}}}
+	content, _ := json.Marshal(aiassist.Reply{Message: "The two newest on Summary.", Change: &change})
+	ctx := data.WithWorkspaceScope(context.Background(), s.wsID)
+	session, err := s.store.CreateAISession(ctx, s.wsID, s.actorID, aiassist.KindUpdateApplication)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = s.store.AppendAISessionTurn(ctx, session.ID, "model", string(content))
+	_ = s.store.UpdateAISessionStatus(ctx, s.wsID, session.ID, data.AISessionStatusGenerated)
+	before, _ := os.ReadFile(appFile)
+	review := s.getAs(t, "/new-application/"+session.ID+"/review").Body.String()
+	for _, want := range []string{"shown on Summary: its newest 2 records", "ds_listing_list_on_nav_summary"} {
+		if !strings.Contains(review, want) {
+			t.Errorf("the review does not say %q:\n%s", want, review)
+		}
+	}
+	if now, _ := os.ReadFile(appFile); string(now) != string(before) {
+		t.Fatal("the review wrote the page")
+	}
+	if pub := s.postTo(t, "/new-application/"+session.ID+"/publish", url.Values{}); pub.Code != http.StatusSeeOther {
+		t.Fatalf("publishing: %d %s", pub.Code, pub.Body.String())
+	}
+	if b, _ := os.ReadFile(machineFile); !strings.Contains(string(b), "id: ds_listing_list_on_nav_summary") {
+		t.Errorf("the Machine's file lacks the list of its own:\n%s", b)
+	}
+	if page := s.getAs(t, "/pages/nav_summary"); page.Code != http.StatusOK || !strings.Contains(page.Body.String(), "See all") {
+		t.Errorf("the screen does not draw the Table and its link: %d", page.Code)
+	}
+}

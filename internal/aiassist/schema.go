@@ -466,7 +466,7 @@ var generatedListConditionSchema = geminiSchema{
 }
 
 var generatedListEditSchema = geminiSchema{
-	PropertyOrdering: []string{"item", "only", "clear_only", "limit", "sort_field", "sort_direction", "columns", "see_all", "remove_see_all", "add_actions", "remove_actions"},
+	PropertyOrdering: []string{"item", "only", "clear_only", "limit", "sort_field", "sort_direction", "columns", "see_all", "remove_see_all", "add_actions", "remove_actions", "place_on"},
 	Type:             "OBJECT",
 	Required:         []string{"item"},
 	Properties: map[string]geminiSchema{
@@ -480,6 +480,12 @@ var generatedListEditSchema = geminiSchema{
 		"see_all":        {Type: "STRING", Description: "Optional: the words of a link under the list that opens the whole list of that machine's records (for example \"See all notes\"), in the person's language. Gives the link if the list has none, or changes its words."},
 		"remove_see_all": {Type: "BOOLEAN", Description: "Optional: true takes the link under the list away. Never together with see_all."},
 		"add_actions":    {Type: "ARRAY", Items: &stringSchema, Description: "Optional: buttons to put on each row of the table, by the names the list gives them in the system prompt (an edge's name such as \"Finish\", or \"Delete\"). Who is shown a button is what the machine's own rules say for it."},
+		"place_on": {Type: "OBJECT", Required: []string{"screen"}, PropertyOrdering: []string{"screen", "rows", "words", "remove"}, Description: "Optional: show this list on another screen of the application as a small table of its newest records with a link to the whole list, or take that away. Ask for it alone, never with another change to the list.", Properties: map[string]geminiSchema{
+			"screen": {Type: "STRING", Description: "The screen to show it on, by its name as the system prompt gives it or by its menu item id."},
+			"rows":   {Type: "INTEGER", Description: "Optional: how many of the newest records, 1 to 50; 5 when left out."},
+			"words":  {Type: "STRING", Description: "Optional: the words of the link to the whole list, in the person's language; \"See all\" when left out."},
+			"remove": {Type: "BOOLEAN", Description: "Optional: true takes the list off that screen again."},
+		}},
 		"remove_actions": {Type: "ARRAY", Items: &stringSchema, Description: "Optional: buttons to take off each row, by the same names. Never the same name as in add_actions."},
 	},
 }

@@ -52,12 +52,18 @@ func ResolveListEditChange(change GeneratedChange, existing ExistingState) (Reso
 	}
 	machine := app.Machines[machineID]
 	labels := ColumnLabels(table, machine)
-	edit, refusal := ResolveListEdit(*change.ListEdit, machine, dataset, labels)
+	ctx := ListEditContext{ListItem: nav.ID, ListName: nav.Label}
+	for _, n := range app.Navigation {
+		if n.Page != nil {
+			ctx.Screens = append(ctx.Screens, ScreenOption{ID: n.ID, Label: n.Label})
+		}
+	}
+	edit, refusal := ResolveListEdit(*change.ListEdit, machine, dataset, labels, ctx)
 	if refusal != nil {
 		return ResolvedListEdit{}, fmt.Errorf("the list %q: %s", nav.Label, refusal.Message)
 	}
 	readers := existing.OtherReadersOf(dataset, change.TargetAppID, nav.ID)
-	return ResolvedListEdit{AppID: change.TargetAppID, Item: nav.ID, Edit: edit, Summary: DescribeListEdit(nav.Label, edit, machine, labels) + AlsoReadByNote(readers), AlsoReadBy: readers}, nil
+	return ResolvedListEdit{AppID: change.TargetAppID, Item: nav.ID, Edit: edit, Summary: DescribeListEdit(nav.Label, edit, machine, labels, ctx) + AlsoReadByNote(readers), AlsoReadBy: readers}, nil
 }
 
 // OtherReadersOf are the screens of the Workspace, other than the screen item of Application appID, whose page reads the Dataset: the screens of the same and of other
@@ -90,6 +96,9 @@ func (e ExistingState) OtherReadersOf(dataset, appID, item string) []string {
 	}
 	return out
 }
+
+// ReadsDataset says whether any part of the page is bound to the Dataset.
+func ReadsDataset(n *domain.PageNode, dataset string) bool { return pageReadsDataset(n, dataset) }
 
 // pageReadsDataset says whether any part of the page is bound to the Dataset.
 func pageReadsDataset(n *domain.PageNode, dataset string) bool {
@@ -162,7 +171,18 @@ func InstalledListsOf(existing ExistingState, appID string) []InstalledList {
 		if readers := existing.OtherReadersOf(dataset, appID, nav.ID); len(readers) > 0 {
 			now += "; also read by " + strings.Join(readers, ", ") + " (a change to this list changes them too)"
 		}
-		out = append(out, InstalledList{Item: nav.ID, Label: nav.Label, Columns: ColumnLabels(table, machine), Now: strings.TrimPrefix(now, "; "), Buttons: RowActionsOf(table, machine), ButtonNames: RowActionNames(machine)})
+		out = append(out, InstalledList{Item: nav.ID, Label: nav.Label, Columns: ColumnLabels(table, machine), Now: strings.TrimPrefix(now, "; "), Buttons: RowActionsOf(table, machine), ButtonNames: RowActionNames(machine), Screens: otherScreens(app, nav.ID)})
+	}
+	return out
+}
+
+// otherScreens are the names of the Application's screens that draw a page, other than the one named, which a list may be shown on.
+func otherScreens(app ExistingApplicationState, except string) []string {
+	var out []string
+	for _, n := range app.Navigation {
+		if n.Page != nil && n.ID != except {
+			out = append(out, n.Label)
+		}
 	}
 	return out
 }

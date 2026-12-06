@@ -1441,6 +1441,26 @@ func bindingAction(ctx context.Context, l *Loader, viewer domain.Actor, b domain
 			}
 			options = keepDeclared(options, here)
 			spec.Inputs = append(spec.Inputs, domain.FormInput{FieldID: in.Name, Label: in.Label, Kind: domain.InputSelect, Options: options, Default: here})
+		case registry.ActionInputAppScreens:
+			here, err := sourceRecordText(ctx, l, viewer, a.Source, recordID, in.Field)
+			if err != nil {
+				return ir.FormSpec{}, err
+			}
+			appID, rest, _ := strings.Cut(recordID, "/")
+			self := strings.TrimPrefix(rest, "navigation/")
+			options := []string{domain.InputChoiceSep + "Not on another screen"}
+			for _, app := range rendering.CurrentWorkspace(ctx).Applications {
+				if app.ID != appID {
+					continue
+				}
+				for _, item := range app.AllNavigation {
+					if item.ID != self && item.Page != nil {
+						options = append(options, item.ID+domain.InputChoiceSep+item.Label)
+					}
+				}
+			}
+			options = keepDeclared(options, here)
+			spec.Inputs = append(spec.Inputs, domain.FormInput{FieldID: in.Name, Label: in.Label, Kind: domain.InputSelect, Options: options, Default: here})
 		case registry.ActionInputAppDatasets:
 			here, err := sourceRecordText(ctx, l, viewer, a.Source, recordID, in.Field)
 			if err != nil {

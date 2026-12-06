@@ -530,3 +530,118 @@ func TestAButtonOnARowIsDrawnOnlyWhereTheEdgeAllowsTheViewer(t *testing.T) {
 		t.Error("the page records the role")
 	}
 }
+
+// A list is shown on another screen from the View tab: the form offers the Application's other screens, a wish is staged in the draft in words and writes nothing, Publish makes the
+// list of its own and the small Table with its link, the screen then draws the newest records, the form shows where the list is shown and as drawn changes nothing, and taking it
+// off gives back both files byte for byte.
+func TestBuilderViewTabShowsAListOnAnotherScreen(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "bviewplace", "            - { header: Title, field: fld_title, href: record }\n            - { header: Stage, field: fld_stage }\n")
+	appFile, machineFile := filepath.Join(dir, "applications", "tracking.yaml"), filepath.Join(dir, "document.yaml")
+	live, _ := os.ReadFile(appFile)
+	writeTestFile(t, appFile, string(live)+"  - id: nav_summary\n    label: Summary\n    title: Summary\n    route: /pages/nav_summary\n    icon: board\n    page:\n      layout: stack\n      gap: default\n      children:\n        - static: caption\n          text: Welcome.\n")
+	s.reloadWorkspace(t)
+	read := func(p string) string { b, _ := os.ReadFile(p); return string(b) }
+	appBefore, machineBefore := read(appFile), read(machineFile)
+	s.deps.Cfg.BackupDir = t.TempDir()
+	s.handler = Routes(s.deps)
+	node := app + "/navigation/nav_listing"
+	form := func() string {
+		return s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String()
+	}
+	stage := func(v url.Values) *httptest.ResponseRecorder {
+		return s.postTo(t, "/runtime-actions/edit_list_text?record="+url.QueryEscape(node), v)
+	}
+	body := form()
+	if !strings.Contains(body, `name="place_screen"`) || !strings.Contains(body, `value="nav_summary"`) {
+		t.Errorf("the form does not offer the screen the list may be shown on:\n%s", body)
+	}
+	if regexp.MustCompile(`name="place_screen"[\s\S]{0,600}value="nav_listing"`).MatchString(body) {
+		t.Error("the form offers the list's own screen")
+	}
+	for name, c := range map[string]struct {
+		v    url.Values
+		code int
+		say  string
+	}{
+		"too many rows":           {url.Values{"place_screen": {"nav_summary"}, "place_rows": {"99"}}, http.StatusBadRequest, "between 1 and 50"},
+		"rows that are no number": {url.Values{"place_screen": {"nav_summary"}, "place_rows": {"many"}}, http.StatusBadRequest, "between 1 and 50"},
+		"with another change":     {url.Values{"place_screen": {"nav_summary"}, "limit": {"10"}}, http.StatusBadRequest, "alone"},
+	} {
+		if rec := stage(c.v); rec.Code != c.code || !strings.Contains(rec.Body.String(), c.say) {
+			t.Errorf("%s: %d %q, want %d naming %q", name, rec.Code, rec.Body.String(), c.code, c.say)
+		}
+	}
+	if read(appFile) != appBefore || read(machineFile) != machineBefore {
+		t.Fatal("a refused wish wrote a file")
+	}
+	if rec := stage(url.Values{"place_screen": {"nav_summary"}, "place_rows": {"3"}, "place_words": {"Everything"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("staging the place: %d %s", rec.Code, rec.Body.String())
+	}
+	if read(appFile) != appBefore || read(machineFile) != machineBefore {
+		t.Fatal("staging wrote a file")
+	}
+	if bar := s.getAs(t, "/builder/"+app).Body.String(); !strings.Contains(bar, "Draft · 1 change not published") || !strings.Contains(bar, "shown on Summary: its newest 3 records") {
+		t.Errorf("the draft bar does not say what the place would be:\n%s", bar)
+	}
+	if code := s.postTo(t, "/runtime-actions/publish_draft?record="+app, url.Values{}).Code; code != http.StatusSeeOther {
+		t.Fatalf("publishing the place: %d", code)
+	}
+	if got := read(machineFile); !strings.Contains(got, "- id: ds_listing_list_on_nav_summary") || !strings.Contains(got, "limit: 3") {
+		t.Errorf("the list of its own is not in the Machine's file:\n%s", got)
+	}
+	if got := read(appFile); !strings.Contains(got, "binding: { dataset: ds_listing_list_on_nav_summary, rows: records }") || !strings.Contains(got, "text: Everything") {
+		t.Errorf("the screen lacks the Table and its link:\n%s", got)
+	}
+	ctx := data.WithWorkspaceScope(context.Background(), s.wsID)
+	for _, title := range []string{"Placed-one", "Placed-two"} {
+		rec, err := s.store.CreateRecord(ctx, "mch_document", map[string]any{"fld_title": title, "fld_stage": "Open"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = s.store.DeleteRecord(ctx, "mch_document", rec.ID) })
+	}
+	if page := s.getAs(t, "/pages/nav_summary"); page.Code != http.StatusOK || !strings.Contains(page.Body.String(), "Placed-two") || !strings.Contains(page.Body.String(), "Everything") {
+		t.Errorf("the screen does not draw the newest records and the link: %d\n%s", page.Code, page.Body.String())
+	}
+	body = form()
+	if !regexp.MustCompile(`(?s)name="place_screen".*?<option[^>]*value="nav_summary"[^>]*selected`).MatchString(body) || !strings.Contains(body, `value="3"`) || !strings.Contains(body, `value="Everything"`) {
+		t.Errorf("the form does not show where the list is shown, how many and the link:\n%s", body)
+	}
+	if rec := stage(url.Values{"place_screen": {"nav_summary"}, "place_rows": {"3"}, "place_words": {"Everything"}}); rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "nothing to change") {
+		t.Errorf("the form as it was drawn: %d %q", rec.Code, rec.Body.String())
+	}
+	if rec := stage(url.Values{"place_remove": {"true"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("staging taking it off: %d %s", rec.Code, rec.Body.String())
+	}
+	if code := s.postTo(t, "/runtime-actions/publish_draft?record="+app, url.Values{}).Code; code != http.StatusSeeOther {
+		t.Fatalf("publishing taking it off: %d", code)
+	}
+	if read(appFile) != appBefore || read(machineFile) != machineBefore {
+		t.Error("taking the place off did not give back both files")
+	}
+}
+
+// A place made with the defaults (five rows, "See all") is the place the form shows with those words filled in, and asking for the defaults again, with the boxes empty or filled, is
+// no change.
+func TestAPlaceMadeWithTheDefaultsIsNotChangedByAskingForThemAgain(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "bplacedef", "            - { header: Title, field: fld_title, href: record }\n")
+	appFile := filepath.Join(dir, "applications", "tracking.yaml")
+	live, _ := os.ReadFile(appFile)
+	writeTestFile(t, appFile, string(live)+"  - id: nav_summary\n    label: Summary\n    title: Summary\n    route: /pages/nav_summary\n    icon: board\n    page:\n      layout: stack\n      gap: default\n      children:\n        - static: caption\n          text: Welcome.\n")
+	s.reloadWorkspace(t)
+	node := app + "/navigation/nav_listing"
+	save := func(v url.Values) *httptest.ResponseRecorder {
+		return s.postBuilder(t, "/runtime-actions/edit_list_text?record="+url.QueryEscape(node), v)
+	}
+	if rec := save(url.Values{"place_screen": {"nav_summary"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("placing with the defaults: %d %s", rec.Code, rec.Body.String())
+	}
+	for name, v := range map[string]url.Values{
+		"the boxes empty":      {"place_screen": {"nav_summary"}, "place_rows": {""}, "place_words": {""}},
+		"the defaults written": {"place_screen": {"nav_summary"}, "place_rows": {"5"}, "place_words": {"See all"}},
+	} {
+		if rec := save(v); rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "nothing to change") {
+			t.Errorf("%s: %d %q, want no change", name, rec.Code, rec.Body.String())
+		}
+	}
+}

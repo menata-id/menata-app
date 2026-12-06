@@ -97,6 +97,9 @@ const (
 	// ActionInputWorkflowStatuses is a select of "the new status named above" and the statuses of the lifecycle of the Machine the record names (`Machine`).
 	ActionInputWorkflowStatuses = "workflow_statuses"
 	ActionInputAppDatasets      = "app_datasets"
+	// ActionInputAppScreens is a select of "not on another screen" and the screens of the record's Application that draw a page (not the record's own screen), starting as the
+	// record's `Field`: the screen's menu item id is what it holds.
+	ActionInputAppScreens = "app_screens"
 )
 
 // RuntimeActions is the closed set a binding's `action:` may name.
@@ -178,6 +181,10 @@ var RuntimeActions = map[string]RuntimeAction{
 		{Name: "direction", Label: "Order", Kind: ActionInputChoice, Field: "fld_nobody", Extra: []string{"asc\tOldest or smallest first", "desc\tNewest or largest first"}},
 		{Name: "columns", Label: "Columns, one header a line, in order (a line taken away takes its column away)", Kind: ActionInputRecordLines, Field: "fld_columns"},
 		{Name: "see_all", Label: "Link under the list that opens the whole list: its words (empty takes it away)", Kind: ActionInputRecordLine, Field: "fld_see_all"},
+		{Name: "place_screen", Label: "Also show it on another screen of this application (a small table of its newest records)", Kind: ActionInputAppScreens, Field: "fld_place_screen"},
+		{Name: "place_rows", Label: "How many of the newest records there (empty: 5)", Kind: ActionInputRecordLine, Field: "fld_place_rows"},
+		{Name: "place_words", Label: "Link under it to the whole list: its words (empty: See all)", Kind: ActionInputRecordLine, Field: "fld_place_words"},
+		{Name: "place_remove", Label: "Take it off that screen again", Kind: ActionInputRecordFlag, Field: "fld_place_remove"},
 		{Name: "row_actions", Label: "Buttons on each row, one name a line: an edge of the workflow by its name, or Delete (a line taken away takes its button away; who sees one is the workflow's own rule)", Kind: ActionInputRecordLines, Field: "fld_row_actions"}},
 		Doc: "stages a change to a list's own condition, how many rows it reads, its order and which columns it draws in which order, as the text-edit operation (installer.EditList) the builder's draft keeps and Publish writes in place -- reviewed, refused as stale when the files it edits changed, snapshotted, load-verified, all or none; about a part of the builder tree that is a screen with a table the assistant's own list form cannot read"},
 	"edit_workflow": {ID: "edit_workflow", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{

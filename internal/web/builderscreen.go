@@ -170,6 +170,7 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 						kind = "Own list"
 						seeAll, _ := aiassist.SeeAllOf(item.Page, ownDataset)
 						own = append(own, [2]string{"fld_list_machine", ownMachine}, [2]string{"fld_columns", strings.Join(aiassist.ColumnLabels(table, machines[ownMachine]), "\n")}, [2]string{"fld_see_all", seeAll}, [2]string{"fld_row_actions", strings.Join(aiassist.RowActionsOf(table, machines[ownMachine]), "\n")})
+						own = append(own, placeValues(ctx, app.ID, item.ID, ownDataset, machines[ownMachine])...)
 					}
 				}
 				add(builderSectionViews+"/"+builderPlaceName(item.Label), "navigation/"+item.ID, kind, item.Route, append(own,
