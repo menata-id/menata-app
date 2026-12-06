@@ -41,6 +41,8 @@ type GeneratedListEdit struct {
 	RemoveActions []string `json:"remove_actions,omitempty"`
 	// PlaceOn shows the list on another screen of the Application (a small Table of its newest records and a link to the whole list), or takes it away. It is asked for alone.
 	PlaceOn *GeneratedPlace `json:"place_on,omitempty"`
+	// ShowFigure shows a figure of the list on another screen as a Metric (how many records, or the total of a number Field), or takes it away. It is asked for alone.
+	ShowFigure *GeneratedFigure `json:"show_figure,omitempty"`
 }
 
 // GeneratedPlace is a list shown on another screen: the screen by its menu item id or its name, how many of the newest records (1 to 50, 5 when left out), the words of the link
@@ -132,6 +134,13 @@ func ColumnLabels(table *domain.PageNode, machine *domain.Machine) []string {
 // its Table's columns. A Field is taken by id or by name, and refused when two Fields answer to the name rather than guessed. Nothing is written.
 func ResolveListEdit(g GeneratedListEdit, machine *domain.Machine, dataset string, labels []string, ctx ...ListEditContext) (installer.ListEdit, *ListEditRefusal) {
 	e := installer.ListEdit{Dataset: dataset}
+	if g.ShowFigure != nil {
+		var c ListEditContext
+		if len(ctx) > 0 {
+			c = ctx[0]
+		}
+		return resolveFigure(g, e, machine, c)
+	}
 	if g.PlaceOn != nil {
 		var c ListEditContext
 		if len(ctx) > 0 {
@@ -243,6 +252,13 @@ func DescribeListEdit(list string, e installer.ListEdit, machine *domain.Machine
 			c = ctx[0]
 		}
 		return "list " + list + ": " + placeWords(e.Place, c)
+	}
+	if e.Metric != nil {
+		var c ListEditContext
+		if len(ctx) > 0 {
+			c = ctx[0]
+		}
+		return "list " + list + ": " + figureWords(e.Metric, machine, c)
 	}
 	name := func(id string) string {
 		for _, f := range machine.Fields {

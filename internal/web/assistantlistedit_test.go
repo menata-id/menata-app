@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -246,5 +247,47 @@ func TestAnAssistantListEditMayShowTheListOnAnotherScreen(t *testing.T) {
 	}
 	if page := s.getAs(t, "/pages/nav_summary"); page.Code != http.StatusOK || !strings.Contains(page.Body.String(), "See all") {
 		t.Errorf("the screen does not draw the Table and its link: %d", page.Code)
+	}
+}
+
+// The assistant may show a figure of a list on another screen: the review says it in words and shows the Dataset and the Metric it writes; Publish writes them through the builder, and
+// the screen draws the number of the records that meet the list's own condition.
+func TestAnAssistantListEditMayShowAFigureOnAnotherScreen(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "blistaifig", "            - { header: Title, field: fld_title, href: record }\n")
+	appFile := filepath.Join(dir, "applications", "tracking.yaml")
+	live, _ := os.ReadFile(appFile)
+	writeTestFile(t, appFile, string(live)+"  - id: nav_summary\n    label: Summary\n    title: Summary\n    route: /pages/nav_summary\n    icon: board\n    page:\n      layout: stack\n      gap: default\n      children:\n        - static: caption\n          text: Welcome.\n")
+	s.reloadWorkspace(t)
+	change := aiassist.GeneratedChange{Kind: aiassist.KindUpdateApplication, TargetAppID: app, ListEdit: &aiassist.GeneratedListEdit{Item: "nav_listing", ShowFigure: &aiassist.GeneratedFigure{Screen: "summary", Label: "Not closed"}}}
+	content, _ := json.Marshal(aiassist.Reply{Message: "How many are not closed, on Summary.", Change: &change})
+	ctx := data.WithWorkspaceScope(context.Background(), s.wsID)
+	session, err := s.store.CreateAISession(ctx, s.wsID, s.actorID, aiassist.KindUpdateApplication)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = s.store.AppendAISessionTurn(ctx, session.ID, "model", string(content))
+	_ = s.store.UpdateAISessionStatus(ctx, s.wsID, session.ID, data.AISessionStatusGenerated)
+	before, _ := os.ReadFile(appFile)
+	review := s.getAs(t, "/new-application/"+session.ID+"/review").Body.String()
+	for _, want := range []string{"a figure shown on Summary: how many records it holds", "ds_listing_list_figure_on_nav_summary", "component: Metric"} {
+		if !strings.Contains(review, want) {
+			t.Errorf("the review does not say %q:\n%s", want, review)
+		}
+	}
+	if now, _ := os.ReadFile(appFile); string(now) != string(before) {
+		t.Fatal("the review wrote the page")
+	}
+	if pub := s.postTo(t, "/new-application/"+session.ID+"/publish", url.Values{}); pub.Code != http.StatusSeeOther {
+		t.Fatalf("publishing: %d %s", pub.Code, pub.Body.String())
+	}
+	for _, stage := range []string{"Open", "Closed", "Closed"} {
+		rec, err := s.store.CreateRecord(ctx, "mch_document", map[string]any{"fld_title": "AiFig-" + stage, "fld_stage": stage})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = s.store.DeleteRecord(ctx, "mch_document", rec.ID) })
+	}
+	if page := s.getAs(t, "/pages/nav_summary"); !regexp.MustCompile(`>\s*1\s*</div><div[^>]*>Not closed<`).MatchString(page.Body.String()) {
+		t.Errorf("the screen does not draw 1 (the two Closed are not counted): %d", page.Code)
 	}
 }

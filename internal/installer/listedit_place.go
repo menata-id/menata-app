@@ -38,7 +38,7 @@ func PlacedDatasetID(dataset, screen string) string { return dataset + "_on_" + 
 
 func validatePlace(e ListEdit) error {
 	p := e.Place
-	if e.Where != nil || e.Limit != nil || e.Sort != nil || e.Columns != nil || e.SeeAll != nil || e.RowActions != nil {
+	if e.Where != nil || e.Limit != nil || e.Sort != nil || e.Columns != nil || e.SeeAll != nil || e.RowActions != nil || e.Metric != nil {
 		return Rejected(errors.New("showing a list on another screen is a change of its own; ask for it alone"))
 	}
 	if !edgeID.MatchString(p.Screen) {
@@ -317,33 +317,12 @@ func columnsToPlace(src []byte, dataset string) (placedShape, error) {
 	return shape, nil
 }
 
-// addPlacedDataset appends the place's own list to the Machine's `datasets:` right after the last one there: the same Machine's records, the list's own conditions (what a
-// screen owns -- chips and search -- is not copied), newest first, rows long.
-func addPlacedDataset(src []byte, source, newID string, rows int) ([]byte, error) {
-	lines, ds, err := datasetIn(src, source)
-	if err != nil {
-		return nil, err
-	}
-	var root yaml.Node
-	_ = yaml.Unmarshal(src, &root)
-	_, seq := yamlGet(root.Content[0], "datasets")
-	if seq == nil || seq.Style&yaml.FlowStyle != 0 || len(seq.Content) == 0 {
-		return nil, errors.New("the lists are not written as a block list this edit can add to")
-	}
-	if _, sel := yamlGet(ds, "select"); sel == nil || sel.Value != "records" {
-		return nil, errors.New("only a list of records can be shown on another screen")
-	}
-	for i := 0; i+1 < len(ds.Content); i += 2 {
-		switch k := ds.Content[i].Value; k {
-		case "id", "select", "where", "sort", "limit", "viewer_scoped":
-		default:
-			return nil, fmt.Errorf("the list has %s of its own, which a copy on another screen would lack; use the code view", k)
-		}
-	}
-	var all, anyOf []entry
+// ownConditionsOf reads the conditions of the list's Dataset that are the list's own, as text ready to write: what a screen owns (optional: or if_param:) is left out, one bare
+// condition counts as one, and a value the page gives ($parameters), which another screen does not, is refused.
+func ownConditionsOf(lines []string, ds *yaml.Node) (all, anyOf []entry, err error) {
 	if _, wv := yamlGet(ds, "where"); wv != nil {
 		if wv.Kind != yaml.MappingNode {
-			return nil, errors.New("the list's condition has a form this edit cannot copy")
+			return nil, nil, errors.New("the list's condition has a form this edit cannot copy")
 		}
 		_, a1 := yamlGet(wv, "all")
 		_, a2 := yamlGet(wv, "any")
@@ -358,7 +337,7 @@ func addPlacedDataset(src []byte, source, newID string, rows int) ([]byte, error
 			_, opt := yamlGet(wv, "optional")
 			_, ifp := yamlGet(wv, "if_param")
 			if raw.Field == "" || raw.Op == "" {
-				return nil, errors.New("the list's condition has a form this edit cannot copy")
+				return nil, nil, errors.New("the list's condition has a form this edit cannot copy")
 			}
 			if opt == nil && ifp == nil {
 				c := Condition{Field: raw.Field, Op: raw.Op}
@@ -366,7 +345,7 @@ func addPlacedDataset(src []byte, source, newID string, rows int) ([]byte, error
 					c.Value = fmt.Sprint(raw.Value)
 				}
 				if strings.Contains(c.Value, "$parameters") {
-					return nil, errors.New("the list asks the page for a value ($parameters), which another screen does not give; use the code view")
+					return nil, nil, errors.New("the list asks the page for a value ($parameters), which another screen does not give; use the code view")
 				}
 				all = append(all, entry{text: condText(c), cond: c})
 			}
@@ -393,12 +372,42 @@ func addPlacedDataset(src []byte, source, newID string, rows int) ([]byte, error
 		}
 		if wv != nil {
 			if all, err = keep("all"); err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 			if anyOf, err = keep("any"); err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 		}
+	}
+	return all, anyOf, nil
+}
+
+// addPlacedDataset appends the place's own list to the Machine's `datasets:` right after the last one there: the same Machine's records, the list's own conditions (what a
+// screen owns -- chips and search -- is not copied), newest first, rows long.
+func addPlacedDataset(src []byte, source, newID string, rows int) ([]byte, error) {
+	lines, ds, err := datasetIn(src, source)
+	if err != nil {
+		return nil, err
+	}
+	var root yaml.Node
+	_ = yaml.Unmarshal(src, &root)
+	_, seq := yamlGet(root.Content[0], "datasets")
+	if seq == nil || seq.Style&yaml.FlowStyle != 0 || len(seq.Content) == 0 {
+		return nil, errors.New("the lists are not written as a block list this edit can add to")
+	}
+	if _, sel := yamlGet(ds, "select"); sel == nil || sel.Value != "records" {
+		return nil, errors.New("only a list of records can be shown on another screen")
+	}
+	for i := 0; i+1 < len(ds.Content); i += 2 {
+		switch k := ds.Content[i].Value; k {
+		case "id", "select", "where", "sort", "limit", "viewer_scoped":
+		default:
+			return nil, fmt.Errorf("the list has %s of its own, which a copy on another screen would lack; use the code view", k)
+		}
+	}
+	all, anyOf, err := ownConditionsOf(lines, ds)
+	if err != nil {
+		return nil, err
 	}
 	pad := strings.Repeat(" ", ds.Column-3)
 	add := []string{pad + "- id: " + newID, pad + "  select: records"}

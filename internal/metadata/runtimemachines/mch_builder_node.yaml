@@ -29,6 +29,10 @@ fields:
   - { id: fld_place_rows, name: Rows there, type: text }
   - { id: fld_place_words, name: Link there, type: text }
   - { id: fld_place_remove, name: Taken off, type: text }
+  - { id: fld_figure_screen, name: Number shown on, type: text }
+  - { id: fld_figure_label, name: Number called, type: text }
+  - { id: fld_figure_sum, name: Number is, type: text }
+  - { id: fld_figure_remove, name: Number taken off, type: text }
   - { id: fld_sort, name: Ordered by, type: text }
   - { id: fld_direction, name: Order, type: text }
   - { id: fld_filter, name: Chips, type: text }

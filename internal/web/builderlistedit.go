@@ -19,7 +19,7 @@ import (
 // listEditFromForm is what the View tab of a list the assistant's pattern cannot read asks for, read from the form into the same wish the assistant makes
 // (aiassist.GeneratedListEdit) and resolved by the same rules: the condition (a Field, how it compares, the value), how many rows the list reads, how it is ordered, and
 // the columns one header a line. A refusal is in words and names what the person typed. Nothing is written here.
-func listEditFromForm(form url.Values, machine *domain.Machine, dataset string, labels, buttons []string, here placement, ctx aiassist.ListEditContext) (installer.ListEdit, int, string) {
+func listEditFromForm(form url.Values, machine *domain.Machine, dataset string, labels, buttons []string, now listNow, ctx aiassist.ListEditContext) (installer.ListEdit, int, string) {
 	var g aiassist.GeneratedListEdit
 	switch op, field := form.Get("only_op"), strings.TrimSpace(form.Get("only_field")); {
 	case op == "none":
@@ -49,7 +49,8 @@ func listEditFromForm(form url.Values, machine *domain.Machine, dataset string, 
 	if lines, present := form["row_actions"]; present {
 		g.AddActions, g.RemoveActions = buttonChanges(strings.Split(strings.Join(lines, "\n"), "\n"), buttons)
 	}
-	g.PlaceOn = placeWish(form, here)
+	g.PlaceOn = placeWish(form, now.place)
+	g.ShowFigure = figureWish(form, now.figure)
 	e, refusal := aiassist.ResolveListEdit(g, machine, dataset, labels, ctx)
 	switch {
 	case refusal == nil:
@@ -65,6 +66,62 @@ func listEditFromForm(form url.Values, machine *domain.Machine, dataset string, 
 type placement struct {
 	screen, words string
 	rows          int
+}
+
+// figurePlacement is where a figure of the list is shown on another screen now: the screen's menu item id (empty when nowhere), what it is called there, and the Field it adds up
+// (empty when it counts the records).
+type figurePlacement struct{ screen, label, sum string }
+
+// listNow is what the list is shown as on other screens now: the small Table and the figure.
+type listNow struct {
+	place  placement
+	figure figurePlacement
+}
+
+// nowOf finds both, and the screens the Application has that draw a page.
+func nowOf(ctx context.Context, appID, item, dataset string, machine *domain.Machine) (listNow, []aiassist.ScreenOption) {
+	place, screens := placementOf(ctx, appID, item, dataset, machine)
+	var fig figurePlacement
+	for _, app := range rendering.CurrentWorkspace(ctx).Applications {
+		if app.ID != appID {
+			continue
+		}
+		for _, nav := range app.AllNavigation {
+			if nav.Page == nil || nav.ID == item || fig.screen != "" {
+				continue
+			}
+			own := installer.PlacedFigureID(dataset, nav.ID)
+			words, ok := aiassist.FigureOf(nav.Page, own)
+			if !ok {
+				continue
+			}
+			fig = figurePlacement{screen: nav.ID, label: words}
+			for _, d := range machine.Datasets {
+				if d.ID == own && len(d.Measures) == 1 {
+					fig.sum = d.Measures[0].Field
+				}
+			}
+		}
+	}
+	return listNow{place: place, figure: fig}, screens
+}
+
+// figureWish reads the form's figure into the wish: nothing when no screen is chosen or the form is as it was drawn (the same screen, the same Field, words empty or as they are), else
+// the screen, the words, the Field to add up, or the removal.
+func figureWish(form url.Values, here figurePlacement) *aiassist.GeneratedFigure {
+	screen := strings.TrimSpace(form.Get("figure_screen"))
+	remove := slices.Contains([]string{"true", "on", "1"}, strings.ToLower(strings.TrimSpace(form.Get("figure_remove"))))
+	if screen == "" && !remove {
+		return nil
+	}
+	if screen == "" {
+		screen = here.screen
+	}
+	label, sum := strings.TrimSpace(form.Get("figure_label")), strings.TrimSpace(form.Get("figure_sum"))
+	if !remove && screen == here.screen && sum == here.sum && (label == "" || label == here.label) {
+		return nil
+	}
+	return &aiassist.GeneratedFigure{Screen: screen, Label: label, Sum: sum, Remove: remove}
 }
 
 // placementOf is where the list that screen item of Application appID draws is shown on another screen of the Application, and the screens a place could be made on. A place
@@ -99,12 +156,14 @@ func placementOf(ctx context.Context, appID, item, dataset string, machine *doma
 
 // placeValues are what the form starts as for the place: the screen the list is shown on now, how many rows there, the words of its link.
 func placeValues(ctx context.Context, appID, item, dataset string, machine *domain.Machine) [][2]string {
-	here, _ := placementOf(ctx, appID, item, dataset, machine)
+	now, _ := nowOf(ctx, appID, item, dataset, machine)
+	here := now.place
 	rows := ""
 	if here.rows > 0 {
 		rows = strconv.Itoa(here.rows)
 	}
-	return [][2]string{{"fld_place_screen", here.screen}, {"fld_place_rows", rows}, {"fld_place_words", here.words}}
+	return [][2]string{{"fld_place_screen", here.screen}, {"fld_place_rows", rows}, {"fld_place_words", here.words},
+		{"fld_figure_screen", now.figure.screen}, {"fld_figure_label", now.figure.label}, {"fld_figure_sum", now.figure.sum}}
 }
 
 // placeWish reads the form's place into the wish: nothing when no screen is chosen or when what is chosen is what the list already has (the form as it was drawn changes nothing),
@@ -217,9 +276,9 @@ func runEditListText(w http.ResponseWriter, req *http.Request, env actionEnv, re
 		return "", false
 	}
 	labels := aiassist.ColumnLabels(list.table, machine)
-	here, screens := placementOf(ctx, appID, item, list.dataset, machine)
+	now, screens := nowOf(ctx, appID, item, list.dataset, machine)
 	lctx := aiassist.ListEditContext{Screens: screens, ListItem: item, ListName: list.label}
-	edit, status, message := listEditFromForm(req.PostForm, machine, list.dataset, labels, aiassist.RowActionsOf(list.table, machine), here, lctx)
+	edit, status, message := listEditFromForm(req.PostForm, machine, list.dataset, labels, aiassist.RowActionsOf(list.table, machine), now, lctx)
 	if message != "" {
 		http.Error(w, message, status)
 		return "", false

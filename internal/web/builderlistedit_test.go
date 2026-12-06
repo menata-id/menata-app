@@ -645,3 +645,129 @@ func TestAPlaceMadeWithTheDefaultsIsNotChangedByAskingForThemAgain(t *testing.T)
 		}
 	}
 }
+
+// A figure of a list is shown on another screen from the View tab as a number: the form offers the Application's other screens and the Fields it could add up, a wish is kept in the
+// draft in words and writes nothing, Publish makes the figure's own Dataset and the Metric, the screen draws how many records the list holds -- counted by the list's own condition,
+// not every record -- the form shows where the figure is and as drawn changes nothing, and taking it off gives back both files byte for byte.
+func TestBuilderViewTabShowsAFigureOfAListOnAnotherScreen(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "bviewfigure", "            - { header: Title, field: fld_title, href: record }\n            - { header: Stage, field: fld_stage }\n")
+	appFile, machineFile := filepath.Join(dir, "applications", "tracking.yaml"), filepath.Join(dir, "document.yaml")
+	live, _ := os.ReadFile(appFile)
+	writeTestFile(t, appFile, string(live)+"  - id: nav_summary\n    label: Summary\n    title: Summary\n    route: /pages/nav_summary\n    icon: board\n    page:\n      layout: stack\n      gap: default\n      children:\n        - static: caption\n          text: Welcome.\n")
+	s.reloadWorkspace(t)
+	read := func(p string) string { b, _ := os.ReadFile(p); return string(b) }
+	appBefore, machineBefore := read(appFile), read(machineFile)
+	s.deps.Cfg.BackupDir = t.TempDir()
+	s.handler = Routes(s.deps)
+	node := app + "/navigation/nav_listing"
+	form := func() string {
+		return s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String()
+	}
+	stage := func(v url.Values) *httptest.ResponseRecorder {
+		return s.postTo(t, "/runtime-actions/edit_list_text?record="+url.QueryEscape(node), v)
+	}
+	if body := form(); !strings.Contains(body, `name="figure_screen"`) || !strings.Contains(body, `name="figure_sum"`) || !strings.Contains(body, `value="nav_summary"`) {
+		t.Errorf("the form does not offer the figure:\n%s", body)
+	}
+	for name, c := range map[string]struct {
+		v    url.Values
+		code int
+		say  string
+	}{
+		"text cannot be added up":    {url.Values{"figure_screen": {"nav_summary"}, "figure_sum": {"fld_title"}}, http.StatusBadRequest, "cannot be added up"},
+		"a screen that is not there": {url.Values{"figure_screen": {"nav_nowhere"}}, http.StatusUnprocessableEntity, "nav_nowhere"},
+		"with a place":               {url.Values{"figure_screen": {"nav_summary"}, "place_screen": {"nav_summary"}}, http.StatusBadRequest, "alone"},
+	} {
+		if rec := stage(c.v); rec.Code != c.code || !strings.Contains(rec.Body.String(), c.say) {
+			t.Errorf("%s: %d %q, want %d naming %q", name, rec.Code, rec.Body.String(), c.code, c.say)
+		}
+	}
+	if read(appFile) != appBefore || read(machineFile) != machineBefore {
+		t.Fatal("a refused wish wrote a file")
+	}
+	if rec := stage(url.Values{"figure_screen": {"nav_summary"}, "figure_label": {"Still open"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("staging the figure: %d %s", rec.Code, rec.Body.String())
+	}
+	if read(appFile) != appBefore || read(machineFile) != machineBefore {
+		t.Fatal("staging wrote a file")
+	}
+	if bar := s.getAs(t, "/builder/"+app).Body.String(); !strings.Contains(bar, "Draft · 1 change not published") || !strings.Contains(bar, `a figure shown on Summary: how many records it holds, called &#34;Still open&#34;`) {
+		t.Errorf("the draft bar does not say what the figure would be:\n%s", bar)
+	}
+	if code := s.postTo(t, "/runtime-actions/publish_draft?record="+app, url.Values{}).Code; code != http.StatusSeeOther {
+		t.Fatalf("publishing the figure: %d", code)
+	}
+	if got := read(machineFile); !strings.Contains(got, "- id: ds_listing_list_figure_on_nav_summary") || !strings.Contains(got, "aggregate: count") || !strings.Contains(got, "value: Closed") {
+		t.Errorf("the figure's Dataset is not in the Machine's file, with the list's own condition:\n%s", got)
+	}
+	ctx := data.WithWorkspaceScope(context.Background(), s.wsID)
+	for _, stage := range []string{"Open", "Open", "Closed"} {
+		rec, err := s.store.CreateRecord(ctx, "mch_document", map[string]any{"fld_title": "Fig-" + stage, "fld_stage": stage})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = s.store.DeleteRecord(ctx, "mch_document", rec.ID) })
+	}
+	page := s.getAs(t, "/pages/nav_summary")
+	if page.Code != http.StatusOK || !strings.Contains(page.Body.String(), "Still open") || !regexp.MustCompile(`>\s*2\s*</div><div[^>]*>Still open<`).MatchString(page.Body.String()) {
+		t.Errorf("the screen does not draw the figure as 2 (the Closed one is not counted): %d\n%s", page.Code, page.Body.String())
+	}
+	body := form()
+	if !regexp.MustCompile(`(?s)name="figure_screen".*?<option[^>]*value="nav_summary"[^>]*selected`).MatchString(body) || !strings.Contains(body, `value="Still open"`) {
+		t.Errorf("the form does not show where the figure is and what it is called:\n%s", body)
+	}
+	if rec := stage(url.Values{"figure_screen": {"nav_summary"}, "figure_label": {"Still open"}}); rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "nothing to change") {
+		t.Errorf("the form as it was drawn: %d %q", rec.Code, rec.Body.String())
+	}
+	if rec := stage(url.Values{"figure_remove": {"true"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("staging taking it off: %d %s", rec.Code, rec.Body.String())
+	}
+	if code := s.postTo(t, "/runtime-actions/publish_draft?record="+app, url.Values{}).Code; code != http.StatusSeeOther {
+		t.Fatalf("publishing taking it off: %d", code)
+	}
+	if read(appFile) != appBefore || read(machineFile) != machineBefore {
+		t.Error("taking the figure off did not give back both files")
+	}
+}
+
+// A figure may add a number Field up instead of counting: the total of the records the list's own condition keeps, shown with the Field as the form starts it, unchanged when the form
+// is saved as drawn, and refused in words when asked to be another kind (a count) on the same screen.
+func TestAFigureThatAddsAFieldUpIsShownKeptAndNotChangedIntoACount(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "bfigsum", "            - { header: Title, field: fld_title, href: record }\n")
+	appFile, machineFile := filepath.Join(dir, "applications", "tracking.yaml"), filepath.Join(dir, "document.yaml")
+	doc, _ := os.ReadFile(machineFile)
+	writeTestFile(t, machineFile, strings.Replace(string(doc), "card_fields:", "  - id: fld_amount\n    name: Amount\n    type: number\ncard_fields:", 1))
+	live, _ := os.ReadFile(appFile)
+	writeTestFile(t, appFile, string(live)+"  - id: nav_summary\n    label: Summary\n    title: Summary\n    route: /pages/nav_summary\n    icon: board\n    page:\n      layout: stack\n      gap: default\n      children:\n        - static: caption\n          text: Welcome.\n")
+	s.reloadWorkspace(t)
+	node := app + "/navigation/nav_listing"
+	save := func(v url.Values) *httptest.ResponseRecorder {
+		return s.postBuilder(t, "/runtime-actions/edit_list_text?record="+url.QueryEscape(node), v)
+	}
+	if body := s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String(); !strings.Contains(body, `value="fld_amount"`) || regexp.MustCompile(`name="figure_sum"[\s\S]{0,900}value="fld_title"`).MatchString(body) {
+		t.Errorf("the form does not offer exactly the number Fields to add up:\n%s", body)
+	}
+	if rec := save(url.Values{"figure_screen": {"nav_summary"}, "figure_label": {"Total"}, "figure_sum": {"fld_amount"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("making the total: %d %s", rec.Code, rec.Body.String())
+	}
+	ctx := data.WithWorkspaceScope(context.Background(), s.wsID)
+	for title, c := range map[string][2]any{"Sum-a": {"Open", 10}, "Sum-b": {"Open", 5}, "Sum-c": {"Closed", 100}} {
+		rec, err := s.store.CreateRecord(ctx, "mch_document", map[string]any{"fld_title": title, "fld_stage": c[0], "fld_amount": c[1]})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = s.store.DeleteRecord(ctx, "mch_document", rec.ID) })
+	}
+	if page := s.getAs(t, "/pages/nav_summary"); !regexp.MustCompile(`>\s*15\s*</div><div[^>]*>Total<`).MatchString(page.Body.String()) {
+		t.Errorf("the screen does not draw 15, the total of the Open records:\n%d", page.Code)
+	}
+	if body := s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String(); !regexp.MustCompile(`name="figure_sum"[\s\S]{0,900}<option[^>]*value="fld_amount"[^>]*selected`).MatchString(body) {
+		t.Errorf("the form does not start the figure as adding Amount up:\n%s", body)
+	}
+	if rec := save(url.Values{"figure_screen": {"nav_summary"}, "figure_label": {"Total"}, "figure_sum": {"fld_amount"}}); rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "nothing to change") {
+		t.Errorf("the form as it was drawn: %d %q", rec.Code, rec.Body.String())
+	}
+	if rec := save(url.Values{"figure_screen": {"nav_summary"}, "figure_sum": {""}}); rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "make it again") {
+		t.Errorf("asking the total to be a count: %d %q", rec.Code, rec.Body.String())
+	}
+}

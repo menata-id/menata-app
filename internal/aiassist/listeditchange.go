@@ -97,6 +97,22 @@ func (e ExistingState) OtherReadersOf(dataset, appID, item string) []string {
 	return out
 }
 
+// FigureOf is the words of the Metric on the page that shows the Dataset, and whether there is one.
+func FigureOf(n *domain.PageNode, dataset string) (string, bool) {
+	if n == nil {
+		return "", false
+	}
+	if n.Type == string(domain.ComponentMetric) && n.Binding != nil && n.Binding.Dataset == dataset {
+		return n.Props["label"], true
+	}
+	for i := range n.Children {
+		if words, ok := FigureOf(&n.Children[i], dataset); ok {
+			return words, true
+		}
+	}
+	return "", false
+}
+
 // ReadsDataset says whether any part of the page is bound to the Dataset.
 func ReadsDataset(n *domain.PageNode, dataset string) bool { return pageReadsDataset(n, dataset) }
 
