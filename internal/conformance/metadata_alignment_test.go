@@ -738,7 +738,7 @@ func TestCapabilitiesMachinesTableMatchesMetadata(t *testing.T) {
 		declared[m.ID] = true
 	}
 
-	doc, err := os.ReadFile(filepath.Join(repoRoot(), "capabilities.md"))
+	doc, err := os.ReadFile(docFile("capabilities.md"))
 	if err != nil {
 		t.Fatalf("read capabilities.md: %v", err)
 	}
@@ -800,7 +800,7 @@ func templDeclaredFuncs(t *testing.T) map[string]bool {
 // so the reverse direction would force every future helper to also get a doc row or fail the
 // build, which is a documentation-completeness policy nobody asked for, not a composability gate.
 func TestCapabilitiesComponentsTableMatchesTempl(t *testing.T) {
-	doc, err := os.ReadFile(filepath.Join(repoRoot(), "capabilities.md"))
+	doc, err := os.ReadFile(docFile("capabilities.md"))
 	if err != nil {
 		t.Fatalf("read capabilities.md: %v", err)
 	}
@@ -815,7 +815,7 @@ func TestCapabilitiesComponentsTableMatchesTempl(t *testing.T) {
 // TestCapabilitiesComponentsTableStatesItsAdmissionRule keeps the "Shared rendering components" table's own
 // admission rule from rotting into an unwritten house opinion: the section must still say when a shape earns a row.
 func TestCapabilitiesComponentsTableStatesItsAdmissionRule(t *testing.T) {
-	doc, err := os.ReadFile(filepath.Join(repoRoot(), "capabilities.md"))
+	doc, err := os.ReadFile(docFile("capabilities.md"))
 	if err != nil {
 		t.Fatalf("read capabilities.md: %v", err)
 	}

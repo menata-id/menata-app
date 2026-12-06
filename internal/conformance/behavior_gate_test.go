@@ -125,7 +125,7 @@ func funcBodyCallsIdent(f *ast.File, funcName, ident string) bool {
 // reason): capabilities.md's own prose around these primitives already cites specific identifiers
 // inline rather than only in table cells.
 func TestCapabilitiesDocumentsKnownActionsAndServices(t *testing.T) {
-	doc, err := os.ReadFile(filepath.Join(repoRoot(), "capabilities.md"))
+	doc, err := os.ReadFile(docFile("capabilities.md"))
 	if err != nil {
 		t.Fatalf("read capabilities.md: %v", err)
 	}

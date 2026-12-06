@@ -14,8 +14,8 @@ be interpreting. `007-composable-runtime-architecture.md` is the normative targe
 So hand-writing something metadata could express is a **regression** against the product. Ask "can metadata
 express this?" before "let me just write the code".
 
-Read `001-design-principles.md` … `007-composable-runtime-architecture.md` before any architectural decision
-(a route, a field, a UI element — anything that isn't a pure bugfix). `writing-guide.md` and `capabilities.md`
+Read `docs/concepts/001-design-principles.md` … `007-composable-runtime-architecture.md` before any architectural decision
+(a route, a field, a UI element — anything that isn't a pure bugfix). `writing-guide.md` and `capabilities.md` (both in `docs/`)
 are the practical/current-state companions.
 
 **Read them as a destination first, and only then as a constraint list.** Reversing that produced three phases

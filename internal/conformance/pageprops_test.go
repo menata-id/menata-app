@@ -39,7 +39,7 @@ func TestEveryDrawnLayoutKindAndContractInputIsWritable(t *testing.T) {
 // kind with its properties exactly as `ir.PermittedProps` reports them (kinds and keys sorted), so adding a
 // property without telling an author fails here rather than being found by an author who cannot write it.
 func TestGuideLayoutTableIsTheAllowedPropsList(t *testing.T) {
-	guide := readFile(t, repoRoot()+"/writing-guide.md")
+	guide := readFile(t, docFile("writing-guide.md"))
 
 	var kinds []string
 	for k := range domain.KnownLayoutKinds {

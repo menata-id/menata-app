@@ -69,7 +69,7 @@ func TestMoneyControlCarriesTheWorkspacesMarks(t *testing.T) {
 // inline <script> must be named there, and the money control's script lives in the shell and nowhere else. A new script with
 // no row in the guide fails here, so the list cannot fall behind.
 func TestEveryInlineScriptIsAListedException(t *testing.T) {
-	guide, err := os.ReadFile("../../writing-guide.md")
+	guide, err := os.ReadFile("../../docs/writing-guide.md")
 	if err != nil {
 		t.Fatal(err)
 	}

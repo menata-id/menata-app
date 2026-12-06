@@ -22,7 +22,7 @@ import (
 // run means the citations resolve, never that the claims are right. That limit is stated in §40 itself too,
 // so a reader meeting the gate and the table separately gets the same warning.
 func TestClaimMatrixCitesRealArtifacts(t *testing.T) {
-	body, err := os.ReadFile(filepath.Join(repoRoot(), "007-composable-runtime-architecture.md"))
+	body, err := os.ReadFile(docFile("007-composable-runtime-architecture.md"))
 	if err != nil {
 		t.Fatalf("read 007: %v", err)
 	}

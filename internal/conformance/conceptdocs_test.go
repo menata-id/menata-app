@@ -44,7 +44,7 @@ var unportedUpstreamDocs = map[string]struct {
 // carry "CEL expression evaluation -- PROVEN" for a runtime with no CEL, cited to a `CAP-` row in another
 // repository.
 func TestConceptDocsCiteDocumentsThatExist(t *testing.T) {
-	docs, err := filepath.Glob(filepath.Join(repoRoot(), "00*.md"))
+	docs, err := filepath.Glob(filepath.Join(repoRoot(), "docs", "concepts", "00*.md"))
 	if err != nil || len(docs) == 0 {
 		t.Fatalf("found no concept documents (err %v) -- this gate would pass by measuring nothing", err)
 	}
@@ -63,7 +63,7 @@ func TestConceptDocsCiteDocumentsThatExist(t *testing.T) {
 		cites = append(cites, regexp.MustCompile(`\]\(([0-9A-Za-z][0-9A-Za-z._-]*\.md)\)`).FindAllStringSubmatch(string(body), -1)...)
 		for _, m := range cites {
 			name := m[1]
-			if _, err := os.Stat(filepath.Join(repoRoot(), name)); err == nil {
+			if _, err := os.Stat(docFile(name)); err == nil {
 				continue // resolves, nothing to say
 			}
 			cited[name]++

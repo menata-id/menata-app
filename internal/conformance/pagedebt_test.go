@@ -186,7 +186,7 @@ func TestPageBlockDeferralStaysTrueAndLandsDocumented(t *testing.T) {
 	}
 	// The capability exists: its documents must too (CLAUDE.md "a new metadata key is not done until...").
 	for _, doc := range []string{"writing-guide.md", "capabilities.md", "007-composable-runtime-architecture.md"} {
-		b, err := os.ReadFile(filepath.Join(repoRoot(), doc))
+		b, err := os.ReadFile(docFile(doc))
 		if err != nil {
 			t.Fatalf("read %s: %v", doc, err)
 		}

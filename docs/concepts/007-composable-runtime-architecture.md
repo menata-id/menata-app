@@ -26,15 +26,15 @@
 > >
 > > **A PROPOSED row is an anti-overclaim device, not permission withheld.** It stops a reader treating
 > > this document's mention of a mechanism as evidence the mechanism exists. It does not mean the
-> > mechanism must wait: `capability-lifecycle.md` §2's A1–A5 gate governs **new capabilities**, while
+> > mechanism must wait: `docs/concepts/capability-lifecycle.md` §2's A1–A5 gate governs **new capabilities**, while
 > > architecture this document has already settled is awaiting *sequencing*, not evidence. Reading
 > > PROPOSED as a veto stalled three phases of work on 2026-09-30.
 >
 > **Where the "how" lives, in this repository.** This document answers *what the architecture must be* —
 > the model, contracts, invariants and boundaries. The original cited a Tier-3
 > `composable-runtime-blueprint.md` for *how the runtime gets there*; **that document is not in this
-> repository**, and the role is filled here by three: `capability-lifecycle.md` (admission, definition
-> of done, NFR gates, extension architecture), `capabilities.md` (what is built right now, with each
+> repository**, and the role is filled here by three: `docs/concepts/capability-lifecycle.md` (admission, definition
+> of done, NFR gates, extension architecture), `docs/capabilities.md` (what is built right now, with each
 > Built row's proof), and `ROADMAP.md` (`## Shipped` / `## In progress` / `## Planned`).
 
 ---
@@ -953,7 +953,7 @@ handling rather than silently changing the meaning of existing metadata.
 > React console is in and this server-rendered runtime is not (`app/ARCHITECTURE.md`'s client-side
 > JS policy). §9.1/§10 of the same document reaffirmed that verdict twice more. What follows names
 > a *single identifiable seam* for a fixed, closed set of component types — the same shape
-> `capability-lifecycle.md` §4 already calls a "compile-time registry seam" for field/action/view
+> `docs/concepts/capability-lifecycle.md` §4 already calls a "compile-time registry seam" for field/action/view
 > types — not a second, competing extension mechanism.
 
 A static component registry is the preferred long-term dispatch seam for new generic components,
@@ -977,7 +977,7 @@ renderer
 The first implementation may use a statically compiled registry (a Go map or compiler-checked
 switch, resolved and validated at load/compile time); dynamic plugin loading is not a requirement
 and is not the target — extension still means adding Go code and recompiling, per
-`capability-lifecycle.md` §4, exactly as it already does for field/action/view types today.
+`docs/concepts/capability-lifecycle.md` §4, exactly as it already does for field/action/view types today.
 
 The registry is responsible for discovering how a component type is implemented. It must not own
 business authorization decisions, and it must not accept a component `type` string that wasn't
@@ -1816,7 +1816,7 @@ Every substantive architectural claim this document makes, with its state **in t
 citation a reader can open. **PROVEN** means implemented here, cited to a file or a conformance test.
 **PARTIAL** means part of the claim holds and the rest is named. **PROPOSED** is an architectural target
 not yet built — and a PROPOSED row is *not admitted by appearing here*, nor is it forbidden by appearing
-here: it is an anti-overclaim device, not permission withheld (`capability-lifecycle.md` §2 draws that
+here: it is an anti-overclaim device, not permission withheld (`docs/concepts/capability-lifecycle.md` §2 draws that
 line, and reading it as a veto stalled three phases of work on 2026-09-30).
 
 **Rewritten 2026-10-02, and the rewrite was the point.** Until then this matrix described a different
@@ -1862,7 +1862,7 @@ test name below to existing, so this matrix cannot drift back into describing so
 | Renderer-neutral View Model / Render Input | §23 | **PARTIAL** | Eight resolved View Models in `internal/composition`, and `TestRenderingUsesProjectionNotRawValues` is down to one grandfathered file — so the View-Model half §23 asks for largely holds. One render target (HTML/templ); the JSON API, email and PDF outputs render records, a sentence and a file, not a second rendering of one experience |
 | Physical storage independence (JSONB today, columns/indexes later) | §22 | **PARTIAL** | Logical metadata never names a physical strategy, and `records.data` JSONB is the only realization. No expression index, generated column or materialized aggregate exists; an earlier measurement refused new indexes on measurement, conditionally |
 | Convenience abstractions lowering into primitives (presets) | §25, §26 | **PROPOSED** | No preset lowers into anything, because the Experience Plane has no substrate to lower into. The pattern itself is proven elsewhere (Process Overlay, upstream) |
-| Composability benchmark harness | §32 | **PROPOSED** | **This repository has no benchmark suite** — which is also why `capability-lifecycle.md` §2's A1 remaps its second evidence source to a case, an audit, or a measured count |
+| Composability benchmark harness | §32 | **PROPOSED** | **This repository has no benchmark suite** — which is also why `docs/concepts/capability-lifecycle.md` §2's A1 remaps its second evidence source to a case, an audit, or a measured count |
 
 **How to keep this row set honest.** A status may only move toward PROVEN on evidence that cites a file
 or a test here; moving one the other way is a retraction and should say so in place, the way the CEL and

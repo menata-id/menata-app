@@ -3,7 +3,6 @@ package conformance
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
@@ -202,7 +201,7 @@ const capabilitiesRegisteredKind = "registered Component"
 // version of this gate, and the independent review emptied the Button row's Kind with nothing failing.
 func capabilitiesFirstCells(t *testing.T) (names [][]string, kinds []string) {
 	t.Helper()
-	b, err := os.ReadFile(filepath.Join(repoRoot(), "capabilities.md"))
+	b, err := os.ReadFile(docFile("capabilities.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -277,7 +276,7 @@ var statusTableRow = regexp.MustCompile("^\\| `([A-Za-z]+)` \\| (experimental|st
 // 715 lines long and a row in a fence near its end count as the table.
 func writingGuideSection12_1a(t *testing.T) string {
 	t.Helper()
-	b, err := os.ReadFile(filepath.Join(repoRoot(), "writing-guide.md"))
+	b, err := os.ReadFile(docFile("writing-guide.md"))
 	if err != nil {
 		t.Fatal(err)
 	}

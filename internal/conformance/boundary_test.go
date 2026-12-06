@@ -262,6 +262,20 @@ func TestEveryPackageHasARule(t *testing.T) {
 
 func repoRoot() string { return filepath.Join("..", "..") }
 
+// docFile is where the document called name is kept: the files GitHub and the tooling look for stay at the root, the
+// concept documents (001-007 and their companions) are under docs/concepts, and the guides under docs. A name that is
+// kept nowhere answers its root path, so a reader that opens it fails, and a Stat says it is not there.
+func docFile(name string) string {
+	for _, dir := range []string{"", "docs", filepath.Join("docs", "concepts")} {
+		if p := filepath.Join(repoRoot(), dir, name); fileExists(p) {
+			return p
+		}
+	}
+	return filepath.Join(repoRoot(), name)
+}
+
+func fileExists(p string) bool { _, err := os.Stat(p); return err == nil }
+
 // packageImports returns the package's non-test imports. Test files are excluded deliberately: a
 // test may reach for whatever it needs to exercise the package, and constraining that would
 // discourage testing without protecting the architecture.

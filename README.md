@@ -6,7 +6,7 @@
 **Describe an application in YAML, get a working web application.** Menata App is a runtime: it reads
 metadata (data models, rules, workflows, screens) and serves the application, with no per-model code.
 
-[Try the hosted instance at menata.app](https://menata.app) · [Run it yourself](getting-started.md) · [Writing guide](writing-guide.md)
+[Try the hosted instance at menata.app](https://menata.app) · [Run it yourself](docs/getting-started.md) · [Writing guide](docs/writing-guide.md)
 
 ![The overview screen of the Production Contracts example](docs/images/contracts-overview.png)
 
@@ -61,26 +61,26 @@ make migrate-up
 make run
 ```
 
-[getting-started.md](getting-started.md) explains each step.
+[getting-started.md](docs/getting-started.md) explains each step.
 
 ## Documentation
 
-- [getting-started.md](getting-started.md) — run it locally, define your first Machine.
-- [writing-guide.md](writing-guide.md) — how to author Machines, Fields, Relations, Constraints,
+- [getting-started.md](docs/getting-started.md) — run it locally, define your first Machine.
+- [writing-guide.md](docs/writing-guide.md) — how to author Machines, Fields, Relations, Constraints,
   Events, Actions and Permissions in metadata.
-- [capabilities.md](capabilities.md) — what the runtime can actually do right now: field types,
+- [capabilities.md](docs/capabilities.md) — what the runtime can actually do right now: field types,
   composition primitives, Layouts, and every Machine currently defined.
 - [ROADMAP.md](ROADMAP.md) — what's shipped, in progress, and planned next.
 
 ## Concepts (read in order)
 
-1. [001-design-principles.md](001-design-principles.md)
-2. [002-architecture.md](002-architecture.md)
-3. [003-runtime-language.md](003-runtime-language.md)
-4. [004-runtime-metadata.md](004-runtime-metadata.md)
-5. [005-runtime-lifecycle.md](005-runtime-lifecycle.md)
-6. [006-runtime-model.md](006-runtime-model.md)
-7. [007-composable-runtime-architecture.md](007-composable-runtime-architecture.md)
+1. [001-design-principles.md](docs/concepts/001-design-principles.md)
+2. [002-architecture.md](docs/concepts/002-architecture.md)
+3. [003-runtime-language.md](docs/concepts/003-runtime-language.md)
+4. [004-runtime-metadata.md](docs/concepts/004-runtime-metadata.md)
+5. [005-runtime-lifecycle.md](docs/concepts/005-runtime-lifecycle.md)
+6. [006-runtime-model.md](docs/concepts/006-runtime-model.md)
+7. [007-composable-runtime-architecture.md](docs/concepts/007-composable-runtime-architecture.md)
 
 ## Tech stack
 
@@ -109,8 +109,8 @@ Menata Runtime, hosted at [menata.app](https://menata.app). Throughout the conce
 
 ## Project documents
 
-- [capability-lifecycle.md](capability-lifecycle.md) — how a new capability is admitted and what "done" means.
-- [composable-runtime-architecture-map.md](composable-runtime-architecture-map.md) — which document wins when two overlap.
+- [capability-lifecycle.md](docs/concepts/capability-lifecycle.md) — how a new capability is admitted and what "done" means.
+- [composable-runtime-architecture-map.md](docs/concepts/composable-runtime-architecture-map.md) — which document wins when two overlap.
 
 `capabilities.md` is the source of record for what is built. A `CAP-xx` reference is a precedent from earlier research, not a rule here.
 

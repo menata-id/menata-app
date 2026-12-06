@@ -38,7 +38,7 @@ func TestDocumentedDesignSystemCountsMatchTheCode(t *testing.T) {
 	regRe := regexp.MustCompile("(?i)registry\\.Components` holds ([a-z]+)\\b")
 	seen := 0
 	for _, name := range docs {
-		b, err := os.ReadFile(filepath.Join(root, name))
+		b, err := os.ReadFile(docFile(name))
 		if err != nil {
 			t.Fatalf("read %s: %v", name, err)
 		}
