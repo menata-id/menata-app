@@ -3,12 +3,9 @@
 > **How a new capability earns its way into this runtime**: how to test whether it deserves admission,
 > what makes it whole, and how the runtime grows to absorb it without bloating the core.
 >
-> Ported into `menata-app` 2026-10-02 from upstream own `capability-lifecycle.md` (Study 9,
-> 2026-07-04). **Adapted, not copied** — every reference is remapped to an artifact that exists in this
-> repository, and where the original named a mechanism this runtime does not have, that is stated rather
-> than quietly carried. It is cited by `001`, `002`, `003` and `007` (four citations from §7 alone), which
-> is why it had to live here: a normative document citing a file nobody in this repo can open is a pointer
-> that does not resolve.
+> Adapted from a general capability-lifecycle model: every reference points at an artifact that exists in this
+> repository, and where the model names a mechanism this runtime does not have, that is stated rather
+> than quietly carried. It is cited by `001`, `002`, `003` and `007` (four citations from §7 alone).
 >
 > `007-composable-runtime-architecture.md` §14 defers to this document's §4 for the registry-seam
 > discipline, and §40 defers to §2 for its PROPOSED/PROVEN admission language.
@@ -33,15 +30,15 @@ PROPOSED ──admission test──► ADMITTED ──implementation──► IN
   applies: a count may fall but never rise, and a row is deprecated rather than deleted.
 - **Deprecated** — replaced or withdrawn.
 
-**Two states this runtime does not implement the way the original describes, stated rather than carried:**
+**Two states this runtime does not implement the way the general model describes, stated rather than carried:**
 
-- **Incubating has no feature flag.** The original activates an incubating capability per workspace so
+- **Incubating has no feature flag.** The general model activates an incubating capability per workspace so
   schema iteration cannot break stable tenants. Measured 2026-10-02: this repo has **no feature-flag
   mechanism at all**. What it has instead is Workspace isolation — an Application is *installed into* a
   Workspace and copied, so one Workspace can carry a changing Application while others do not
   (`CLAUDE.md`, "One manifest per Workspace"). That is a narrower guarantee: it isolates *which
   Workspaces have the capability*, not *which schema version they interpret*.
-- **Deprecated has no cycle.** The original requires flag → warn → sunset. Measured: this repo has no
+- **Deprecated has no cycle.** The general model requires flag → warn → sunset. Measured: this repo has no
   deprecation mechanism and no metadata `version:` key, so "old metadata must keep loading" is today a
   review obligation, not an enforced one. See §4's rules 1 and 2.
 
@@ -53,7 +50,7 @@ All five must hold. Any failure leaves the capability Proposed, with the failing
 
 | # | Criterion | Test, as it applies here |
 |---|---|---|
-| A1 | **Dual evidence** | Named by ≥2 *independent* sources. The original asks for one case plus one benchmark; **this repo has no benchmark suite**, so the second source is the case list (a different case), a dated audit, or a measured count in this tree. A single enthusiastic source is a hypothesis. **A measured count is evidence *for* presence and never *against* it** — see the asymmetry note below, which exists because this criterion produced four wrong rejections in one session. |
+| A1 | **Dual evidence** | Named by ≥2 *independent* sources. The general model asks for one case plus one benchmark; **this repo has no benchmark suite**, so the second source is the case list (a different case), a dated audit, or a measured count in this tree. A single enthusiastic source is a hypothesis. **A measured count is evidence *for* presence and never *against* it** — see the asymmetry note below, which exists because this criterion produced four wrong rejections in one session. |
 | A2 | **Universality or declared verticality** | Either most platforms have it, or it is explicitly scoped. Never "we might need it someday". |
 | A3 | **Single responsibility** | Maps to exactly one plane (Domain / Data / Experience, 004) or one declared cross-cutting area. If it needs two, it is two capabilities. |
 | A4 | **Non-composability** | Cannot be built by composing existing supported capabilities. This is the criterion 007 §27's Q1–Q3 ask in more detail, and the one most often answered too fast. |
@@ -110,7 +107,7 @@ A capability is a **column through every layer**, not a feature in one. Each lay
 | 8. Conformance | A test in `internal/conformance` (or the owning package), negative case included | `TestEveryCastRoleProvidesItsEngineDatasets` |
 | 9. Record | A row in `capabilities.md`, and `ROADMAP.md`'s `## Shipped` if it is user-visible | both |
 
-Layers 6 and 7 are this repo's own split of the original's single "UI" layer, because
+Layers 6 and 7 are this repo's own split of the general model's single "UI" layer, because
 `internal/composition` resolving a shape and `internal/rendering` rendering it is a boundary
 `TestRenderingUsesProjectionNotRawValues` enforces (007 §4.4, §7.6).
 
@@ -119,7 +116,7 @@ Layers 6 and 7 are this repo's own split of the original's single "UI" layer, be
 # 3b. NFR gates — is it safe, fast, and sound?
 
 Layers 1–9 prove a capability *works*. Three further gates prove it is safe, fast and architecturally
-sound. **The original evaluates these against an `nfr-standards.md` that does not exist here**, so each is
+sound. **The general model evaluates these against an `nfr-standards.md` that does not exist here**, so each is
 remapped to the mechanism this repo actually has — and where it has none, that is the finding.
 
 | Gate | What stands in for the standard here | Evidence required |
@@ -139,8 +136,8 @@ satisfied or explicitly waived. Silence is not a decision.
 rather than patch the core. 007 §14 defers to this section, and quotes it back as "a compile-time registry
 seam for field/action/view types".
 
-**Read the original's own status note before trusting the table below**, because it is the most useful
-sentence in the document: at ~90 capabilities, an earlier research project still dispatched field/action/view types
+**Read the general model's own status note before trusting the table below**, because it is the most useful
+sentence in the document: at ~90 capabilities, a system built on it still dispatched field/action/view types
 through ordinary `switch` statements, and *"the predicted migration triggers fired without the migration
 happening."* A seam named and not built is worse than a switch, because the name suggests otherwise.
 
