@@ -771,3 +771,56 @@ func TestAFigureThatAddsAFieldUpIsShownKeptAndNotChangedIntoACount(t *testing.T)
 		t.Errorf("asking the total to be a count: %d %q", rec.Code, rec.Body.String())
 	}
 }
+
+// A screen that draws its list as cards (a Collection) has the same View tab as one that draws a Table: the link to the whole list and the condition are staged and published as
+// text, and what a Table has and cards do not is refused in words. The form sends its columns box whatever the list, and an empty one asks for nothing.
+func TestBuilderViewTabChangesAListDrawnAsCards(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "bviewcards", "            - { header: Title, field: fld_title, href: record }\n")
+	appFile := filepath.Join(dir, "applications", "tracking.yaml")
+	live, _ := os.ReadFile(appFile)
+	cards := strings.Replace(string(live), "        - component: Table\n          label: Listing\n          empty: Nothing yet.\n          framed: true\n          columns:\n            - { header: Title, field: fld_title, href: record }\n          binding: { dataset: ds_listing_list, rows: records }\n",
+		"        - component: Collection\n          gap: tight\n          divided: true\n          empty: Nothing yet.\n          binding: { dataset: ds_listing_list, rows: records }\n          children:\n            - layout: row\n              gap: default\n              children:\n                - static: link\n                  from: { text: title, href: record }\n", 1)
+	if cards == string(live) {
+		t.Fatal("the fixture did not become cards")
+	}
+	writeTestFile(t, appFile, cards)
+	s.reloadWorkspace(t)
+	s.deps.Cfg.BackupDir = t.TempDir()
+	s.handler = Routes(s.deps)
+	node := app + "/navigation/nav_listing"
+	read := func(p string) string { b, _ := os.ReadFile(p); return string(b) }
+	before := read(appFile)
+	if body := s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String(); !strings.Contains(body, `name="see_all"`) {
+		t.Fatalf("the View tab does not offer the list of cards its form:\n%s", body)
+	}
+	stage := func(v url.Values) *httptest.ResponseRecorder {
+		return s.postTo(t, "/runtime-actions/edit_list_text?record="+url.QueryEscape(node), v)
+	}
+	for name, c := range map[string]struct {
+		v    url.Values
+		code int
+		say  string
+	}{
+		"a column":      {url.Values{"columns": {"Title"}}, http.StatusBadRequest, "cards"},
+		"a small Table": {url.Values{"place_screen": {"nav_listing"}}, http.StatusBadRequest, ""},
+	} {
+		if rec := stage(c.v); rec.Code != c.code || !strings.Contains(rec.Body.String(), c.say) {
+			t.Errorf("%s: %d %q, want %d naming %q", name, rec.Code, rec.Body.String(), c.code, c.say)
+		}
+	}
+	if read(appFile) != before {
+		t.Fatal("a refused wish wrote a file")
+	}
+	if rec := stage(url.Values{"columns": {""}, "row_actions": {""}, "see_all": {"All listing"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("staging the link with the boxes the form always sends: %d %s", rec.Code, rec.Body.String())
+	}
+	if read(appFile) != before {
+		t.Fatal("staging wrote a file")
+	}
+	if code := s.postTo(t, "/runtime-actions/publish_draft?record="+app, url.Values{}).Code; code != http.StatusSeeOther {
+		t.Fatalf("publishing the link: %d", code)
+	}
+	if got := read(appFile); !strings.Contains(got, "static: link\n          list_of: ds_listing_list\n          text: All listing\n") {
+		t.Errorf("the link is not written after the cards:\n%s", got)
+	}
+}

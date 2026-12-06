@@ -60,6 +60,8 @@ type ScreenOption struct{ ID, Label string }
 // ListEditContext is what a wish needs to know besides the Machine: the screens the Application has (the list's own among them) and the name of the list's own screen, which the
 // place borrows for its heading.
 type ListEditContext struct {
+	// Cards says the list is drawn as cards (a Collection), which have no columns.
+	Cards    bool
 	Screens  []ScreenOption
 	ListItem string
 	ListName string
@@ -104,6 +106,49 @@ func TableListOf(n *domain.PageNode, machines map[string]*domain.Machine) (machi
 	return "", "", nil
 }
 
+// DrawnList is the list a screen draws, as a text edit changes it: the Machine and the Dataset, the node that draws it and whether that is a list of cards (a Collection) rather than a
+// Table. Many is how many lists of cards the screen draws when there is no Table and more than one, so that none is the list: which is meant cannot be told.
+type DrawnList struct {
+	MachineID, Dataset string
+	Node               *domain.PageNode
+	Cards              bool
+	Many               int
+}
+
+// DrawnListOf is the list a page draws: its first Table, else its one list of cards over a records Dataset of a Machine of machines. A Table keeps the place it always had; cards
+// are the list only where there is no Table and exactly one of them.
+func DrawnListOf(n *domain.PageNode, machines map[string]*domain.Machine) DrawnList {
+	if machineID, dataset, table := TableListOf(n, machines); dataset != "" {
+		return DrawnList{MachineID: machineID, Dataset: dataset, Node: table}
+	}
+	var found []DrawnList
+	var walk func(*domain.PageNode)
+	walk = func(n *domain.PageNode) {
+		if n == nil {
+			return
+		}
+		if n.Kind == "component" && n.Type == string(domain.ComponentCollection) && n.Binding != nil && n.Binding.Dataset != "" && (n.Binding.Rows == "" || n.Binding.Rows == "records") {
+			for id, m := range machines {
+				if slices.ContainsFunc(m.Datasets, func(d domain.Dataset) bool { return d.ID == n.Binding.Dataset }) {
+					found = append(found, DrawnList{MachineID: id, Dataset: n.Binding.Dataset, Node: n, Cards: true})
+					break
+				}
+			}
+		}
+		for i := range n.Children {
+			walk(&n.Children[i])
+		}
+	}
+	walk(n)
+	switch len(found) {
+	case 0:
+		return DrawnList{}
+	case 1:
+		return found[0]
+	}
+	return DrawnList{Many: len(found)}
+}
+
 // ColumnLabels names the columns of a Table the way a person is shown them, one a line: the column's header, else its Field's name, else "Column N"; a name that comes
 // twice gets its place after it ("Title (2)"). A form and a conversation are drawn and read with the same names, so a name always points at one column.
 func ColumnLabels(table *domain.PageNode, machine *domain.Machine) []string {
@@ -134,18 +179,19 @@ func ColumnLabels(table *domain.PageNode, machine *domain.Machine) []string {
 // its Table's columns. A Field is taken by id or by name, and refused when two Fields answer to the name rather than guessed. Nothing is written.
 func ResolveListEdit(g GeneratedListEdit, machine *domain.Machine, dataset string, labels []string, ctx ...ListEditContext) (installer.ListEdit, *ListEditRefusal) {
 	e := installer.ListEdit{Dataset: dataset}
+	var c ListEditContext
+	if len(ctx) > 0 {
+		c = ctx[0]
+	}
 	if g.ShowFigure != nil {
-		var c ListEditContext
-		if len(ctx) > 0 {
-			c = ctx[0]
-		}
 		return resolveFigure(g, e, machine, c)
 	}
-	if g.PlaceOn != nil {
-		var c ListEditContext
-		if len(ctx) > 0 {
-			c = ctx[0]
+	if c.Cards {
+		if refusal := cardsRefusal(g); refusal != nil {
+			return e, refusal
 		}
+	}
+	if g.PlaceOn != nil {
 		return resolvePlace(g, e, machine, c)
 	}
 	fieldOf := func(name string, extra ...string) (string, bool) {
@@ -199,7 +245,7 @@ func ResolveListEdit(g GeneratedListEdit, machine *domain.Machine, dataset strin
 		}
 		e.Sort = []installer.SortKey{{Field: id, Direction: direction}}
 	}
-	if g.Columns != nil {
+	if g.Columns != nil && !c.Cards { // cards have no columns; cardsRefusal has said so to a wish that named one
 		var keep []int
 		for _, line := range g.Columns {
 			line = strings.TrimSpace(line)
@@ -242,6 +288,28 @@ func ResolveListEdit(g GeneratedListEdit, machine *domain.Machine, dataset strin
 		return e, &ListEditRefusal{Message: "there is nothing to change: ask for a condition, a number of rows, an order, other columns, a link to the whole list or a button on each row"}
 	}
 	return e, nil
+}
+
+// cardsRefusal is what a list drawn as cards cannot be asked for, in words: columns, buttons on each row and a small Table on another screen all need the columns of a Table. A columns
+// box with nothing in it asks for nothing (a form sends it whatever the list), so it is not refused.
+func cardsRefusal(g GeneratedListEdit) *ListEditRefusal {
+	const why = "this list is drawn as cards, which have no columns, no buttons on a row and no small Table to show elsewhere"
+	for _, line := range g.Columns {
+		if strings.TrimSpace(line) != "" {
+			return &ListEditRefusal{Message: why + ", so " + fmt.Sprintf("%q is not a column of it", strings.TrimSpace(line))}
+		}
+	}
+	for _, names := range [][]string{g.AddActions, g.RemoveActions} {
+		for _, name := range names {
+			if strings.TrimSpace(name) != "" {
+				return &ListEditRefusal{Message: why}
+			}
+		}
+	}
+	if g.PlaceOn != nil {
+		return &ListEditRefusal{Message: why}
+	}
+	return nil
 }
 
 // DescribeListEdit says in words what a resolved edit would do to the list named list, for a draft bar or a review: its condition, its rows, its order, its columns.

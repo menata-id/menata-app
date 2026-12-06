@@ -28,8 +28,8 @@ func RowActionNames(machine *domain.Machine) []string {
 // order the page has them. An Edit popover, a link, or a form for an edge is the page's own and is not counted.
 func RowActionsOf(table *domain.PageNode, machine *domain.Machine) []string {
 	var out []string
-	if table == nil {
-		return out
+	if table == nil || table.Type != string(domain.ComponentTable) {
+		return out // the buttons inside a card are the card's, not a Table's row buttons
 	}
 	for _, c := range table.Children {
 		if c.Type != string(domain.ComponentButton) || c.Binding == nil {

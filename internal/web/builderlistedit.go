@@ -3,6 +3,7 @@ package web
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/url"
 	"slices"
@@ -227,6 +228,8 @@ func buttonChanges(lines, now []string) (add, remove []string) {
 type ownList struct {
 	machineID, dataset, label string
 	table                     *domain.PageNode
+	// cards says the screen draws the list as cards, which have no columns, no buttons on a row and no small Table to show elsewhere.
+	cards bool
 }
 
 // ownListOf finds the list the screen "<item>" of Application appID draws, when it is one this editor changes in place. The reason it is not, said in words, is the second
@@ -247,11 +250,14 @@ func ownListOf(ctx context.Context, appID, item string) (ownList, string) {
 			if _, list := aiassist.ListOf(nav.ID, nav.Page, machines); list != nil {
 				return ownList{}, "the assistant wrote this list and keeps it in its own form: change it in the View tab's list form, which is the one offered for it"
 			}
-			machineID, dataset, table := aiassist.TableListOf(nav.Page, machines)
-			if dataset == "" {
-				return ownList{}, "this screen draws no table over a list of records"
+			drawn := aiassist.DrawnListOf(nav.Page, machines)
+			if drawn.Dataset == "" {
+				if drawn.Many > 0 {
+					return ownList{}, fmt.Sprintf("this screen draws %d lists of cards, so which one to change is not clear: use the code view", drawn.Many)
+				}
+				return ownList{}, "this screen draws no table or list of cards over a list of records"
 			}
-			return ownList{machineID: machineID, dataset: dataset, label: nav.Label, table: table}, ""
+			return ownList{machineID: drawn.MachineID, dataset: drawn.Dataset, label: nav.Label, table: drawn.Node, cards: drawn.Cards}, ""
 		}
 	}
 	return ownList{}, "this screen is not part of this Workspace"
@@ -277,7 +283,7 @@ func runEditListText(w http.ResponseWriter, req *http.Request, env actionEnv, re
 	}
 	labels := aiassist.ColumnLabels(list.table, machine)
 	now, screens := nowOf(ctx, appID, item, list.dataset, machine)
-	lctx := aiassist.ListEditContext{Screens: screens, ListItem: item, ListName: list.label}
+	lctx := aiassist.ListEditContext{Screens: screens, ListItem: item, ListName: list.label, Cards: list.cards}
 	edit, status, message := listEditFromForm(req.PostForm, machine, list.dataset, labels, aiassist.RowActionsOf(list.table, machine), now, lctx)
 	if message != "" {
 		http.Error(w, message, status)

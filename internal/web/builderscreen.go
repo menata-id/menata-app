@@ -166,7 +166,8 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 					}
 				}
 				if list == nil && item.Page != nil {
-					if ownMachine, ownDataset, table := aiassist.TableListOf(item.Page, machines); ownDataset != "" {
+					if drawn := aiassist.DrawnListOf(item.Page, machines); drawn.Dataset != "" {
+						ownMachine, ownDataset, table := drawn.MachineID, drawn.Dataset, drawn.Node
 						kind = "Own list"
 						seeAll, _ := aiassist.SeeAllOf(item.Page, ownDataset)
 						own = append(own, [2]string{"fld_list_machine", ownMachine}, [2]string{"fld_columns", strings.Join(aiassist.ColumnLabels(table, machines[ownMachine]), "\n")}, [2]string{"fld_see_all", seeAll}, [2]string{"fld_row_actions", strings.Join(aiassist.RowActionsOf(table, machines[ownMachine]), "\n")})

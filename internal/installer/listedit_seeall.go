@@ -24,9 +24,9 @@ func editSeeAll(src []byte, dataset string, e SeeAllEdit) ([]byte, error) {
 	if bytesHaveCR(src) {
 		return nil, errors.New("the file uses CRLF line ends, which this edit does not handle yet; use the code view")
 	}
-	tables := tableNodes(&root, dataset)
+	tables := listNodes(&root, dataset)
 	if len(tables) != 1 {
-		return nil, fmt.Errorf("no single Table of %s in this file", dataset)
+		return nil, fmt.Errorf("no single list of %s in this file", dataset)
 	}
 	table := tables[0]
 	seq, at := sequenceHolding(&root, table)

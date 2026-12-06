@@ -210,7 +210,7 @@ func listEditFiles(workspaceManifestPath string, e ListEdit) (map[string][]byte,
 		}
 	}
 	if e.Columns != nil || e.SeeAll != nil || e.RowActions != nil {
-		path, err := tableFile(workspaceManifestPath, e.Dataset)
+		path, err := drawnFile(workspaceManifestPath, e)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -252,6 +252,15 @@ func listEditFiles(workspaceManifestPath string, e ListEdit) (map[string][]byte,
 		}
 	}
 	return files, checks, nil
+}
+
+// drawnFile is the file that draws the list e changes: the Table's when the edit needs columns or buttons on a row, the list's (a Table or cards) when it is the link to the whole
+// list alone.
+func drawnFile(workspaceManifestPath string, e ListEdit) (string, error) {
+	if e.Columns == nil && e.RowActions == nil {
+		return listFile(workspaceManifestPath, e.Dataset)
+	}
+	return tableFile(workspaceManifestPath, e.Dataset)
 }
 
 // datasetFile finds the one file of this Workspace that declares the Dataset. The Workspace's own copies live under a directory
@@ -829,13 +838,13 @@ func setFlowEntry(lines []string, at int, key string, exists bool, text string) 
 	return joinLines(lines), nil
 }
 
-// tableNodes lists the Table nodes of src bound to dataset as the rows of a list (`binding: {dataset: X, rows: records}`).
-func tableNodes(root *yaml.Node, dataset string) []*yaml.Node {
+// drawnAs lists the nodes of src bound to dataset as the rows of a list (`binding: {dataset: X, rows: records}`) whose component is one of kinds.
+func drawnAs(root *yaml.Node, dataset string, kinds ...string) []*yaml.Node {
 	var out []*yaml.Node
 	var walk func(*yaml.Node)
 	walk = func(n *yaml.Node) {
 		if n.Kind == yaml.MappingNode {
-			if _, c := yamlGet(n, "component"); c != nil && c.Value == "Table" {
+			if _, c := yamlGet(n, "component"); c != nil && slices.Contains(kinds, c.Value) {
 				if _, b := yamlGet(n, "binding"); b != nil {
 					_, d := yamlGet(b, "dataset")
 					_, r := yamlGet(b, "rows")
@@ -853,8 +862,46 @@ func tableNodes(root *yaml.Node, dataset string) []*yaml.Node {
 	return out
 }
 
-// tableFile is the one Application file of this Workspace that draws the list's Table.
+// tableNodes lists the Table nodes of src bound to dataset as the rows of a list. What needs columns (the columns, the buttons on a row, the small Table of another screen)
+// reads these.
+func tableNodes(root *yaml.Node, dataset string) []*yaml.Node { return drawnAs(root, dataset, "Table") }
+
+// listNodes lists the nodes that are the list dataset is drawn as: its Tables, and when it has none its Collections (cards). A Table keeps the place it always had as the list; cards
+// are the list only where there is no Table. What needs no columns (the link to the whole list) reads these.
+func listNodes(root *yaml.Node, dataset string) []*yaml.Node {
+	if tables := tableNodes(root, dataset); len(tables) > 0 {
+		return tables
+	}
+	return collectionNodes(root, dataset)
+}
+
+// tableFile is the one Application file of this Workspace that draws the list's Table. A list drawn as cards has none, which is said so.
 func tableFile(manifestPath, dataset string) (string, error) {
+	path, err := drawnIn(manifestPath, dataset, tableNodes, "Table")
+	if err != nil && strings.HasPrefix(err.Error(), "no Table") {
+		if _, again := drawnIn(manifestPath, dataset, collectionNodes, "list"); again == nil {
+			return "", Rejected(fmt.Errorf("the list %s is drawn as cards, which have no columns, buttons on a row or small Table to show elsewhere", dataset))
+		}
+	}
+	return path, err
+}
+
+// listFile is the one Application file of this Workspace that draws the list, as a Table or as cards.
+func listFile(manifestPath, dataset string) (string, error) {
+	path, err := drawnIn(manifestPath, dataset, tableNodes, "Table")
+	if err != nil && strings.HasPrefix(err.Error(), "no Table") {
+		return drawnIn(manifestPath, dataset, collectionNodes, "list")
+	}
+	return path, err
+}
+
+// collectionNodes lists the Collection nodes of src bound to dataset as the rows of a list.
+func collectionNodes(root *yaml.Node, dataset string) []*yaml.Node {
+	return drawnAs(root, dataset, "Collection")
+}
+
+// drawnIn is the one Application file of this Workspace with exactly one node of find over the Dataset; what the node is called in a sentence is what.
+func drawnIn(manifestPath, dataset string, find func(*yaml.Node, string) []*yaml.Node, what string) (string, error) {
 	raw, err := os.ReadFile(manifestPath)
 	if err != nil {
 		return "", err
@@ -868,7 +915,7 @@ func tableFile(manifestPath, dataset string) (string, error) {
 	dir := filepath.Dir(manifestPath)
 	own := strings.TrimSuffix(filepath.Base(manifestPath), ".yaml") + "/"
 	var hits []string
-	tables := 0
+	found := 0
 	for _, rel := range doc.Applications {
 		b, err := os.ReadFile(filepath.Join(dir, rel))
 		if err != nil {
@@ -878,20 +925,20 @@ func tableFile(manifestPath, dataset string) (string, error) {
 		if yaml.Unmarshal(b, &root) != nil {
 			continue
 		}
-		if n := len(tableNodes(&root, dataset)); n > 0 {
-			tables += n
+		if n := len(find(&root, dataset)); n > 0 {
+			found += n
 			if strings.HasPrefix(filepath.ToSlash(rel), own) {
 				hits = append(hits, filepath.Join(dir, rel))
 			}
 		}
 	}
 	switch {
-	case tables == 0:
-		return "", Rejected(fmt.Errorf("no Table of this Workspace draws %s", dataset))
-	case tables > 1:
-		return "", Rejected(fmt.Errorf("%d Tables draw %s, so which one to change is not clear; use the code view", tables, dataset))
+	case found == 0:
+		return "", Rejected(fmt.Errorf("no %s of this Workspace draws %s", what, dataset))
+	case found > 1:
+		return "", Rejected(fmt.Errorf("%d lists draw %s, so which one to change is not clear; use the code view", found, dataset))
 	case len(hits) != 1:
-		return "", Rejected(fmt.Errorf("the Table that draws %s is in a file every Workspace shares", dataset))
+		return "", Rejected(fmt.Errorf("the %s that draws %s is in a file every Workspace shares", what, dataset))
 	}
 	return hits[0], nil
 }
@@ -997,7 +1044,7 @@ func ListEditVersion(workspaceManifestPath string, e ListEdit) (string, error) {
 		}
 	}
 	if e.Columns != nil || e.SeeAll != nil || e.RowActions != nil {
-		table, err := tableFile(workspaceManifestPath, e.Dataset)
+		table, err := drawnFile(workspaceManifestPath, e)
 		if err != nil {
 			return "", err
 		}

@@ -46,13 +46,17 @@ func ResolveListEditChange(change GeneratedChange, existing ExistingState) (Reso
 	if nav.Page == nil {
 		return ResolvedListEdit{}, fmt.Errorf("the screen %q draws no list of records of its own, so there is nothing here to change", nav.Label)
 	}
-	machineID, dataset, table := TableListOf(nav.Page, app.Machines)
-	if dataset == "" {
-		return ResolvedListEdit{}, fmt.Errorf("the screen %q draws no table over a list of records, so there is nothing here to change", nav.Label)
+	drawn := DrawnListOf(nav.Page, app.Machines)
+	if drawn.Dataset == "" {
+		if drawn.Many > 0 {
+			return ResolvedListEdit{}, fmt.Errorf("the screen %q draws %d lists of cards, so which one to change is not clear: use the code view", nav.Label, drawn.Many)
+		}
+		return ResolvedListEdit{}, fmt.Errorf("the screen %q draws no table or list of cards over a list of records, so there is nothing here to change", nav.Label)
 	}
-	machine := app.Machines[machineID]
-	labels := ColumnLabels(table, machine)
-	ctx := ListEditContext{ListItem: nav.ID, ListName: nav.Label}
+	dataset := drawn.Dataset
+	machine := app.Machines[drawn.MachineID]
+	labels := ColumnLabels(drawn.Node, machine)
+	ctx := ListEditContext{ListItem: nav.ID, ListName: nav.Label, Cards: drawn.Cards}
 	for _, n := range app.Navigation {
 		if n.Page != nil {
 			ctx.Screens = append(ctx.Screens, ScreenOption{ID: n.ID, Label: n.Label})
@@ -175,11 +179,12 @@ func InstalledListsOf(existing ExistingState, appID string) []InstalledList {
 		if nav.Page == nil {
 			continue
 		}
-		machineID, dataset, table := TableListOf(nav.Page, app.Machines)
+		drawn := DrawnListOf(nav.Page, app.Machines)
+		dataset, table := drawn.Dataset, drawn.Node
 		if dataset == "" {
 			continue
 		}
-		machine := app.Machines[machineID]
+		machine := app.Machines[drawn.MachineID]
 		now := describeListNow(machine, dataset)
 		if words, ok := SeeAllOf(nav.Page, dataset); ok {
 			now += "; with a link \"" + words + "\" to the whole list"
@@ -187,7 +192,7 @@ func InstalledListsOf(existing ExistingState, appID string) []InstalledList {
 		if readers := existing.OtherReadersOf(dataset, appID, nav.ID); len(readers) > 0 {
 			now += "; also read by " + strings.Join(readers, ", ") + " (a change to this list changes them too)"
 		}
-		out = append(out, InstalledList{Item: nav.ID, Label: nav.Label, Columns: ColumnLabels(table, machine), Now: strings.TrimPrefix(now, "; "), Buttons: RowActionsOf(table, machine), ButtonNames: RowActionNames(machine), Screens: otherScreens(app, nav.ID)})
+		out = append(out, InstalledList{Item: nav.ID, Label: nav.Label, Columns: ColumnLabels(table, machine), Cards: drawn.Cards, Now: strings.TrimPrefix(now, "; "), Buttons: RowActionsOf(table, machine), ButtonNames: RowActionNames(machine), Screens: otherScreens(app, nav.ID)})
 	}
 	return out
 }

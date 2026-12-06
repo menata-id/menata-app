@@ -327,8 +327,12 @@ any code.
 					b.WriteString("Lists a list_edit may change, one per line: the menu item id, its name, the application, its table's columns in the order they are drawn, and what it reads and shows now.\n")
 					wroteLists = true
 				}
-				b.WriteString("- " + l.Item + " \"" + l.Label + "\" (" + app.Current.ID + "): columns " + strings.Join(l.Columns, ", "))
-				if len(l.ButtonNames) > 0 {
+				if l.Cards {
+					b.WriteString("- " + l.Item + " \"" + l.Label + "\" (" + app.Current.ID + "): drawn as cards, so it has no columns, no row buttons and cannot be shown elsewhere as a small table")
+				} else {
+					b.WriteString("- " + l.Item + " \"" + l.Label + "\" (" + app.Current.ID + "): columns " + strings.Join(l.Columns, ", "))
+				}
+				if len(l.ButtonNames) > 0 && !l.Cards {
 					buttons := "none"
 					if len(l.Buttons) > 0 {
 						buttons = strings.Join(l.Buttons, ", ")
@@ -336,7 +340,11 @@ any code.
 					b.WriteString("; row buttons now: " + buttons + "; it may have: " + strings.Join(l.ButtonNames, ", "))
 				}
 				if len(l.Screens) > 0 {
-					b.WriteString("; it may be shown on: " + strings.Join(l.Screens, ", "))
+					if l.Cards {
+						b.WriteString("; a figure of it (show_figure) may be shown on: " + strings.Join(l.Screens, ", "))
+					} else {
+						b.WriteString("; it may be shown on: " + strings.Join(l.Screens, ", "))
+					}
 				}
 				if l.Now != "" {
 					b.WriteString("; " + l.Now)
@@ -418,7 +426,9 @@ type InstalledList struct {
 	Item    string
 	Label   string
 	Columns []string
-	Now     string
+	// Cards says the list is drawn as cards: it has no columns, and no buttons on a row nor a small Table to show elsewhere.
+	Cards bool
+	Now   string
 	// Buttons are the row buttons the list draws now, and ButtonNames the ones it may have, by the names add_actions and remove_actions are written in.
 	Buttons     []string
 	ButtonNames []string
