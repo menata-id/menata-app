@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// TestDefaultThemeMatchesItsRecordedSnapshot is GS4 of menata-app-document's guides/menjaga-design-system.md. It
+// TestDefaultThemeMatchesItsRecordedSnapshot is GS4 of the menjaga-design-system guide. It
 // holds the rule four of that guide's eleven inconsistencies broke: **folding, normalising or replacing a value is a
 // decision, not a tidy-up** (R2). `DefaultTheme` is what every Workspace without a `theme:` block renders. That is
 // every installed Workspace today, so one edited line here restyles the whole product, and nothing else in the suite
@@ -15,7 +15,7 @@ import (
 //
 // The snapshot is `testdata/default_theme.json`: every role to its step, as `encoding/json` writes it (map keys
 // sorted, so the file is stable). Any difference fails. The way to pass is to make the change on purpose:
-//  1. record the decision, with its reversal condition, in guides/design-system-decisions.md;
+//  1. record the decision, with its reversal condition, in the design-system-decisions guide;
 //  2. mirror it in the Design System artifact (R8);
 //  3. regenerate the snapshot with UPDATE_DEFAULT_THEME=1.
 //
@@ -48,8 +48,8 @@ func TestDefaultThemeMatchesItsRecordedSnapshot(t *testing.T) {
 	if string(got) != string(want) {
 		t.Errorf("DefaultTheme differs from %s.\n"+
 			"Every Workspace without a theme: block renders DefaultTheme, so this restyles the product. If it is "+
-			"intended: (1) record the decision and its reversal condition in menata-app-document's "+
-			"guides/design-system-decisions.md, (2) mirror it in the Design System artifact, (3) rerun with "+
+			"intended: (1) record the decision and its reversal condition in "+
+			"the design-system-decisions guide, (2) mirror it in the Design System artifact, (3) rerun with "+
 			"UPDATE_DEFAULT_THEME=1.\n--- got ---\n%s", path, got)
 	}
 }

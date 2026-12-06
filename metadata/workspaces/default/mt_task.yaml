@@ -101,7 +101,7 @@ events:
     schedule: { date_field: fld_next_due, when: overdue, guard_field: fld_status, guard_equals: scheduled }
     then: { service: set_field, target_field: fld_status, value: overdue }
 datasets:
-  # The figures on the Due page (Case 04 C04a) and the Workspace overview. msr_overdue counts what the scheduler has
+  # The figures on the Due page (the maintenance scenario C04a) and the Workspace overview. msr_overdue counts what the scheduler has
   # flagged; the page's own Overdue list also holds a task past its date that the scheduler has not reached yet.
   - id: ds_maintenance_figures
     measures:

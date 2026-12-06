@@ -17,7 +17,7 @@ const (
 	// ViewStepper renders a sequential done/current/waiting progress indicator over a *different*
 	// Machine's records that reference this View's own Machine as their parent -- the exact
 	// relationship a Sequencing declaration already names (Machine.Sequencing.ParentField). This
-	// is `menata-runtime`'s CAP-V20 (capability-registry.md), "a View composing other Views"
+	// is upstream CAP-V20 (capability-registry.md), "a View composing other Views"
 	// (ROADMAP.md Planned): the first View type that arranges a parent record's children rather
 	// than a Machine's own records. Requires the Machine to declare `sequencing:` --
 	// internal/metadata.validateView refuses one that doesn't, mirroring the existing

@@ -131,8 +131,7 @@ templ SignaturePlacementPage(v PlacementView, workspaceName string, viewer Viewe
 // byte-identical after migration.** `hx-select="#sig-body"` plus `outerHTML` still replaces this
 // wrapper, so the refresh is unchanged. Declaring the pair properly needs a Page tree where a node
 // can carry an id and a behaviour binding separately, which is 007 §11.3 Binding plus Stage 3 of the
-// Experience Plane plan (`menata-app-document`'s
-// `audits/2026-09-30-kajian-ui-ir-untuk-apa-dan-bagaimana-merealisasikannya.md`).
+// Experience Plane plan.
 templ placementBody(v PlacementView) {
 	<div
 		id="sig-body"

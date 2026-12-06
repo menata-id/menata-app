@@ -17,7 +17,7 @@ import (
 // is prefixed `sample-`.
 //
 // Parsed once per test binary and handed out as a copy of the map (the *App values are shared, and no gate writes to them):
-// nineteen gates call this, and each re-decoded every manifest (profiled 2026-11-28, audits/2026-11-25-rencana-percepatan-gerbang.md R2).
+// nineteen gates call this, and each re-decoded every manifest (profiled 2026-11-28).
 func loadInstalledWorkspaces() (metadata.Workspaces, error) {
 	installedOnce.Do(func() { installedAll, installedErr = readInstalledWorkspaces() })
 	if installedErr != nil {

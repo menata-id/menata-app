@@ -22,8 +22,7 @@
 //     Services) is invisible to the model and preserved untouched, because the writer edits only
 //     the keys it knows.
 //
-// See menata-app-document's audits/2026-09-25-kajian-new-application-ai.md for the fuller design
-// reasoning this package implements.
+// This package implements that design.
 package aiassist
 
 // GeneratedChange is one AI-proposed metadata change, in the constrained shape the Gemini

@@ -68,7 +68,7 @@ func makeDue(t *testing.T, pool *pgxpool.Pool) {
 	}
 }
 
-// The case Case 3 asks of mail: the relay is down when the email is queued, the process is restarted, and the email still arrives once the
+// The case the document-approval scenario asks of mail: the relay is down when the email is queued, the process is restarted, and the email still arrives once the
 // relay is back. "Restarted" is a second, independent Pass with nothing remembered in memory: everything it knows is in the table.
 func TestAnEmailQueuedWhileTheRelayIsDownArrivesAfterItReturns(t *testing.T) {
 	store, pool, ctx := testStore(t)

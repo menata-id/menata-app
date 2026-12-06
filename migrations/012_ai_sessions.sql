@@ -1,7 +1,6 @@
 -- +goose Up
 -- 012_ai_sessions.sql
--- The AI Metadata Assistant's own conversation history (Flow 2 gap study Tahap 8,
--- menata-app-document's audits/2026-09-25-kajian-new-application-ai.md).
+-- The AI Metadata Assistant's own conversation history.
 --
 -- Three bespoke tables, not the generic records JSONB store: a conversation turn is not a Machine
 -- record (it has no declared Field shape and never passes through ValidateRecord), so it follows

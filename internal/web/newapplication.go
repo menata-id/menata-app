@@ -210,7 +210,7 @@ func generateReply(ctx context.Context, aiClient aiassist.Client, prompt string,
 			return aiassist.Reply{}, err
 		}
 		fault := aiassist.FaultOf(err)
-		// One line a script can read by name (guides/log-review.md): what failed, with which status, for which session.
+		// One line a script can read by name (the log-review guide): what failed, with which status, for which session.
 		logAIProvider(fault, aiassist.FaultStatus(err), session.ID)
 		logFault(ctx, slog.LevelWarn, fmt.Sprintf("assistant turn failed, showing a message instead of an error page: %v", err))
 		reply = aiassist.Reply{Message: aiassist.FaultMessage(fault)}

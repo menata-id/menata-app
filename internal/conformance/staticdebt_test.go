@@ -721,7 +721,7 @@ func TestEveryButtonNamesItsType(t *testing.T) {
 // while no declaration could ever reach the page: a ratchet falling by an edit to an attribute, not by a
 // capability. The way back is a runtime-level theme loaded before any Workspace exists (a new metadata key, loader
 // support and the installer mirror), worth building only when a cross-Workspace branding need is real; there is
-// no such case in `menata-app-document`'s `case-portfolio.md` (grepped for brand|theme|logo|login, 2026-10-07: one unrelated hit). Until then the four stay literal and say so.
+// no such case in the case list (grepped for brand|theme|logo|login, 2026-10-07: one unrelated hit). Until then the four stay literal and say so.
 var handWrittenFieldFloors = map[string]int{}
 
 var fieldTagOpen = regexp.MustCompile(`(?s)<(?:input|select|textarea)\b(?:[^>{]|\{[^}]*\})*>`)

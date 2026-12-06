@@ -12,7 +12,7 @@ import (
 	"testing"
 )
 
-// TestDesignSystemTokensMatchTheCode is GS1 of menata-app-document's guides/menjaga-design-system.md. It holds the
+// TestDesignSystemTokensMatchTheCode is GS1 of the menjaga-design-system guide. It holds the
 // artifact and the code to the same values, the kind of drift that guide records three times (L3, L4, L6): an
 // artifact built from an old commit, 88 hand-converted copies, and a manual oklch→hex read that named the wrong
 // colour.

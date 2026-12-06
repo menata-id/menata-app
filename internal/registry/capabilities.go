@@ -41,8 +41,7 @@ type Capability struct {
 
 // editRuleReason is why the four edit and delete rules of 2026-10-17 (owner decision K1: deletable_unless, locked_when,
 // set_once, on_parent_delete) have no assistant slot yet: they landed with Example Studio's list screens, and the slot --
-// schema, writer, update plan and prompt, as required_when has -- is the next assistant slice (menata-app-document
-// audits/2026-10-17-rencana-tampilan-langkah-1-4.md §1).
+// schema, writer, update plan and prompt, as required_when has -- is the next assistant slice.
 const editRuleReason = "an edit/delete rule (owner decision K1, 2026-10-17); the assistant's slot is the next assistant slice, not built with the screens"
 
 func key(structName, k, kind, plane string, ai bool, reason string) Capability {
@@ -162,8 +161,8 @@ var Capabilities = []Capability{
 	key("navItemDoc", "view_group", "presentation", "experience", false, "makes a screen one arrangement of an Application's view group; authored with the group"),
 	key("navItemDoc", "summary", "presentation", "experience", false, "words a view group's header with its counts; authored with the group"),
 
-	// Proposed rows (a key a case corpus wishes for and no loader reads) are none today: both corpora, Cases 1, 2, 17 and
-	// Cases 4, 5, 6, 14 and Case 9, are fully built (2026-10-16). A new wish arrives as a row here naming its cases, which the
+	// Proposed rows (a key a case corpus wishes for and no loader reads) are none today: both corpora, the design-request, leave-request and helpdesk scenarios and
+	// the maintenance, inventory, petty-cash and lending scenarios and the accounting scenario, are fully built (2026-10-16). A new wish arrives as a row here naming its cases, which the
 	// corpus gate holds both ways, and leaves as a supported row when it is built.
 }
 

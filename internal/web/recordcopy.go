@@ -13,7 +13,7 @@ import (
 	"menata.app/internal/storage"
 )
 
-// copyRecord makes a new record from an existing one (Case 19 PM02b's "Copy…"), named by the form. It is a
+// copyRecord makes a new record from an existing one (the project-board scenario PM02b's "Copy…"), named by the form. It is a
 // create like any other -- createFromValues -- so the Machine's create Permission, validation and on_create
 // Events all apply to the copy; what is its own is only where the values come from. Records the Machine holds
 // *about* the source (a Task's checklist items, comments, attachments, labels) are not copied: they are other

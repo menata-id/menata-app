@@ -532,7 +532,7 @@ navigation:
   # its payment state (paid with its date, invoiced, still ahead), what each state adds up to, and the signature lines. Read from the
   # contract and its instalments, none of it retyped, so it cannot differ from them. The contract comes in the request
   # (`?contract=`), passed by the link on the contract's page and on each payment plan. What the Vendor will hold (address, NPWP, KTP,
-  # bank) is left blank until Vendors exist (Case 22, VD-1); the KTP/NPWP attachment area waits for an image primitive (slice 4).
+  # bank) is left blank until Vendors exist (the production-contracts scenario, VD-1); the KTP/NPWP attachment area waits for an image primitive (slice 4).
   - id: nav_timecard
     label: Time Card
     title: Time Card

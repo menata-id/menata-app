@@ -245,7 +245,7 @@ type Application struct {
 	// Plain strings, not id-keyed objects: a role is a vocabulary word today, with no identity of
 	// its own to reference. It fills the member-role selects and captions the Members list, and
 	// nothing gates on it -- authorization.AllowsAction never sees it. Roles become grantable,
-	// and therefore worth giving ids, in ROADMAP.md's Case 03 Fase 7.
+	// and therefore worth giving ids, in ROADMAP.md's the document-approval scenario Fase 7.
 	Roles []string
 	// ShowNav reports whether this Application renders persistent menu chrome. False is
 	// the retired mockup nav-metadata.js's own `showNav: false` (owner request, 2026-09-19, for Document

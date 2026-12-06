@@ -27,7 +27,7 @@ import "menata.app/internal/domain"
 // resolved yet at this point in the flow, so there is no app.yaml label to read them from.
 //
 // Styling is Tailwind (static/css/app.css, built by `make css`), matching
-// the retired case-03-flow1 mockups's boards 01 and 02. One deliberate deviation: board 02 centers its card
+// the retired the document-approval scenario-flow1 mockups's boards 01 and 02. One deliberate deviation: board 02 centers its card
 // vertically while board 01 sits 110px from the top, and this frame top-aligns both. Centering
 // would move the card up and down as the workspace list grows, which the fixed-height board
 // cannot show.
@@ -708,12 +708,9 @@ func authPasswordField(id, name, label, autocomplete string, autofocus bool) tem
 //   - The moment authShell loads any <script> of its own, the reason above expires and this
 //     should move to hyperscript for consistency with documentsubmit.templ.
 //   - The moment script-src 'unsafe-inline' is tightened. secureheaders.go ties that header to
-//     machine.templ's inline blocks, and pageStyles shrinks with every the retired case-03-flow1 mockups
+//     machine.templ's inline blocks, and pageStyles shrinks with every the retired the document-approval scenario-flow1 mockups
 //     port phase (capabilities.md, "Styling: two systems, on purpose") -- when those blocks are
 //     gone, this onclick is the one thing left holding 'unsafe-inline' open.
-//
-// Full write-up, including the three alternatives and why each lost: menata-app-document's
-// development-history.md, "Ikon mata di field password" (2026-09-20).
 func authPasswordToggle(inputID string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -747,7 +744,7 @@ func authPasswordToggle(inputID string) templ.Component {
 		var templ_7745c5c3_Var42 string
 		templ_7745c5c3_Var42, templ_7745c5c3_Err = templ.ResolveAttributeValue(inputID)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/authshell.templ`, Line: 176, Col: 25}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/authshell.templ`, Line: 173, Col: 25}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var42)
 		if templ_7745c5c3_Err != nil {
@@ -823,7 +820,7 @@ func authSubmit(label string) templ.Component {
 		var templ_7745c5c3_Var47 string
 		templ_7745c5c3_Var47, templ_7745c5c3_Err = templ.JoinStringErrs(label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/authshell.templ`, Line: 201, Col: 9}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/authshell.templ`, Line: 198, Col: 9}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var47))
 		if templ_7745c5c3_Err != nil {

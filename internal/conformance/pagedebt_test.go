@@ -20,7 +20,7 @@ import (
 //     than left as a stale excuse.
 //
 // This gate exists to direct work, like `handWrittenLayoutSites`: the `candidate` rows are the screens the
-// `page:` block (plan `menata-app-document/audits/2026-10-07-rencana-page-yaml-dan-gate-yang-akan-terkena.md`)
+// `page:` block
 // is meant to absorb. It is built **after** the plan and **before** the primitive on purpose -- it tests no
 // failure class that does not exist yet, only that the inventory of what the primitive replaces stays true.
 //
@@ -60,13 +60,13 @@ var bespokeScreens = map[string]struct{ category, reason string }{
 	"MachinePage":      {"generic", "one renderer over any Machine's declared fields"},
 	"RecordDetailPage": {"generic", "one renderer over any record's declared fields"},
 
-	// orchestration: Document Approval's multi-step engine screens (case-portfolio.md Case 3). Page, Slot and the
+	// orchestration: Document Approval's multi-step engine screens (the case list the document-approval scenario). Page, Slot and the
 	// record write binding have all shipped since this was written (2026-10-07..10); re-read 2026-10-15, what each
 	// still needs is named per entry.
-	"ApprovalInboxPage":      {"orchestration", "Case 3: three declared nav items over one handler; Collection and the write binding exist, but who sees a Document (its approvers, its submitter) is decided in Go, not by a Dataset"},
-	"DocumentSubmitPage":     {"orchestration", "Case 3: submit wizard; re-read 2026-10-15: a declared Form creates one record, and this writes a Document, its file upload and its Approval Steps in one submit (T4: uploads and child records in a declared form)"},
-	"ReviewDocumentPage":     {"orchestration", "Case 3: decision form and signed-PDF view; re-read 2026-10-15: the decision is the engine's decide Action with a signature, which no declared Button or Form writes"},
-	"SignaturePlacementPage": {"orchestration", "Case 3: placement editor with client script"},
+	"ApprovalInboxPage":      {"orchestration", "the document-approval scenario: three declared nav items over one handler; Collection and the write binding exist, but who sees a Document (its approvers, its submitter) is decided in Go, not by a Dataset"},
+	"DocumentSubmitPage":     {"orchestration", "the document-approval scenario: submit wizard; re-read 2026-10-15: a declared Form creates one record, and this writes a Document, its file upload and its Approval Steps in one submit (T4: uploads and child records in a declared form)"},
+	"ReviewDocumentPage":     {"orchestration", "the document-approval scenario: decision form and signed-PDF view; re-read 2026-10-15: the decision is the engine's decide Action with a signature, which no declared Button or Form writes"},
+	"SignaturePlacementPage": {"orchestration", "the document-approval scenario: placement editor with client script"},
 
 	// candidate: an Application's own screen, declared by that Application's `navigation:`. These are what
 	// `page:` is for. Tahap 0.2 reads each to decide Jalur A (figures are Dataset measures) or B.
@@ -111,7 +111,7 @@ func TestBespokeScreensOnlyShrink(t *testing.T) {
 		if _, ok := bespokeScreens[n]; !ok {
 			t.Errorf("%s (%s) is a new bespoke screen function not listed in bespokeScreens.\n"+
 				"          007 §12.4: a View MUST NOT be the universal composition primitive. Ask first whether the Application can declare\n"+
-				"          this screen with a `page:` block (plan menata-app-document/audits/2026-10-07-rencana-page-yaml-dan-gate-yang-akan-terkena.md);\n"+
+				"          this screen with a `page:` block;\n"+
 				"          if it cannot yet, list it with a category and a reason -- and if it is an Application's own screen, class it `candidate`.",
 				n, found[n])
 		}

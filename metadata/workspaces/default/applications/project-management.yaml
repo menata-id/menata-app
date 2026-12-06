@@ -1,9 +1,9 @@
 # Project Management -- task boards, a personal worklist, a calendar and a dashboard. Formerly the "Project Management"
 # navigation *group* inside the single app_task_tracker Application; Fase 3 (2026-09-20) promoted
-# it to a real Application, which is what ui-sample/nav-metadata.js has always called `case19`.
+# it to a real Application, the second Application of the original navigation sample.
 #
 # Unlike Document Approval this declares no show_nav, so it keeps its own menu chrome -- the same
-# distinction nav-metadata.js draws by giving case19 no showNav field at all.
+# distinction drawn by giving it no showNav field at all.
 id: app_project_management
 name: Project Management
 
@@ -56,7 +56,7 @@ view_groups:
       new: New project              # the form that makes one more project, in the menu and, with none yet, as the pill itself
 
 navigation:
-  # Board leads, matching the Case 19 mockup (PM01..PM06): Board / My Tasks / Dashboard / Calendar,
+  # Board leads, matching the the project-board scenario mockup (PM01..PM06): Board / My Tasks / Dashboard / Calendar,
   # then the rest behind "More" (rendering.appMenuTabLimit). The board has always been this
   # Application's primary screen -- mch_task's default view, vw_task_board -- but nothing
   # declared it, so it was reachable only through the generic Machine list.
@@ -400,7 +400,7 @@ navigation:
                         label: row:label
                         value: measure:msr_open
                         max: measure:msr_all
-        # Recent activity (S2.7, Case 19 PM04): the newest events of this Application. The Dataset reads the
+        # Recent activity (S2.7, the project-board scenario PM04): the newest events of this Application. The Dataset reads the
         # Application the page is drawn in from the runtime, so this names no Application id; "Open activity
         # feed" is not drawn because no such page exists.
         - layout: section
@@ -428,7 +428,7 @@ navigation:
                       from:
                         text: person
 
-  # The Table, the Board's second arrangement of the same tasks (Case 19 PM08): one flat list, a row per Task -- the completion
+  # The Table, the Board's second arrangement of the same tasks (the project-board scenario PM08): one flat list, a row per Task -- the completion
   # circle, the title, the List it sits in, its labels, its date in the tone the Machine derives, and who holds it. Every cell is
   # a template over the Machine's own declarations (a column's `cell:`), so the page names no Field, status, route or colour. It is
   # not a menu entry (`in_menu: false`): it is reached from the Board's view switch, as the mockup draws it.
@@ -508,7 +508,7 @@ navigation:
                 size: compact
                 presence: present
                 from: { initials: "person:initials", label: person }
-  # The Calendar, declared (K15 Calendar, stages 1-5, then slice 4 of the Case 19 alignment to mockup PM05): a week (`?week=N`) or a month (`?month=N`),
+  # The Calendar, declared (K15 Calendar, stages 1-5, then slice 4 of the the project-board scenario alignment to mockup PM05): a week (`?week=N`) or a month (`?month=N`),
   # chosen with `?range=week|month`, one section per day through `group: date`, today set apart. The date controls sit on the left because they belong
   # to this arrangement (the right of the header is the view group's). A task is a card -- its labels, a circle and its title, who holds it -- and a
   # card can be moved to another day (`moves: true`: a drop writes the task's own date through the generic patch route). A finished task keeps its day
@@ -702,7 +702,7 @@ navigation:
                           size: compact
                           presence: present
                           from: { initials: "person:initials", label: person }
-  # Board Settings, declared rather than written (Case 19 PM06): the Lists a board groups by beside the Labels
+  # Board Settings, declared rather than written (the project-board scenario PM06): the Lists a board groups by beside the Labels
   # its cards carry, each a Subheading and a link to that Machine's own list page over a divided Collection.
   # Every name, colour and count is the Machine's own card_fields / Relation -- this page names no Field, no
   # route and no class. Each List also carries Rename, Move up/down and Delete, all writes through the

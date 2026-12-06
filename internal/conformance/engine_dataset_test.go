@@ -130,14 +130,14 @@ func TestEveryCastRoleProvidesItsEngineDatasets(t *testing.T) {
 // **It is a list and not a gate because the missing half is a question no scan answers**: which
 // Workspaces can reach the screen that selects through this id. `ds_record_activity` is safe by
 // accident of scope -- it sits on `mch_activity`, a shared runtime reference every Workspace gets the
-// same copy of, so no divergence is possible. The Case 19 ids sit on `mch_task`/`mch_list`/`mch_label`, and whether a Workspace reaches them
+// same copy of, so no divergence is possible. The the project-board scenario ids sit on `mch_task`/`mch_list`/`mch_label`, and whether a Workspace reaches them
 // depends on which navigation routes its Applications declare -- a route-to-Dataset mapping that needs the static call
 // graph walk `TestGetRoutesDoNotWrite` already performs, pointed at a different question.
 //
 // Recorded with that cost stated, so "the Dataset class is closed" is not read off a green run. The
-// honest scope: the engine half is closed by declaration, the Case 19 half is closed by nothing and
+// honest scope: the engine half is closed by declaration, the the project-board scenario half is closed by nothing and
 // currently safe only because those Machines are declared once per Workspace by the same template.
-// Building the route-to-Dataset walk is the work; the trigger is a Case 19 Machine diverging between
+// Building the route-to-Dataset walk is the work; the trigger is a the project-board scenario Machine diverging between
 // Workspaces the way the approval Machines already have.
 var goNamedDatasetsWithNoEngineRequirement = map[string]string{
 	"ds_record_activity": "on mch_activity, same shared copy; and the detail page treats an absent Dataset as no section, not an error",

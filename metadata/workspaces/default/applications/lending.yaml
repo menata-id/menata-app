@@ -10,7 +10,7 @@ roles:
 icon: board
 color: blue
 navigation:
-  # Applications (Case 14 C14a): what waits for a loan officer and what is ready to pay out. Approve, Reject and
+  # Applications (the lending scenario C14a): what waits for a loan officer and what is ready to pay out. Approve, Reject and
   # Disburse are the Machine's declared edges, drawn only for someone holding the loan officer role; Disburse writes
   # the whole repayment schedule (`generates:`). A borrower sees their own loans and the form to apply.
   - id: nav_lending_applications
@@ -156,7 +156,7 @@ navigation:
             - component: Form
               submit: Apply
               binding: { dataset: ds_ln_waiting, write: create }
-  # Repayments (Case 14 C14b/C14c): installments past due and coming up, each marked paid where it stands, and every
+  # Repayments (the lending scenario C14b/C14c): installments past due and coming up, each marked paid where it stands, and every
   # loan paid out with how much of its schedule is still open.
   - id: nav_lending_repayments
     label: Repayments

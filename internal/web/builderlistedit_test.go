@@ -17,7 +17,6 @@ import (
 // A list that carries its own condition ("only the ones not Closed") is not one the assistant's pattern can rewrite, so its View tab is the text-edit form (T1b, the
 // inspector door): a condition, how many rows it reads, how it is ordered, which columns it draws. A refusal says why in words and stages nothing; a wish the list already
 // satisfies stages nothing either; a screen that draws no list says so. What a staged edit becomes on Publish is TestBuilderViewTabStagesAListEditAndPublishWritesIt's.
-// (audits/2026-12-05-t1b-desain-operasi-sunting-daftar.md, §4 step 4.)
 func TestBuilderViewTabEditsAListThatCarriesItsOwnCondition(t *testing.T) {
 	s, app, dir := newOwnListSetup(t, "bviewtext", "            - { header: Title, field: fld_title, href: record }\n")
 	node := app + "/navigation/nav_listing"

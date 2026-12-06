@@ -356,7 +356,7 @@ func MachineListRoute(machineID string) string {
 // Collection's single template child with its `from:` properties filled from the record's Projection roles;
 // it takes no `measure`. A scalar mode (`{dataset, measure}` -> one number) was the first design and was
 // dropped on measurement: every aggregate Dataset in the template library declares a Dimension, so a scalar
-// Binding had nothing to bind (menata-app-document audits/2026-10-07-rencana-page-yaml..., §9.6).
+// Binding had nothing to bind.
 type PageBinding struct {
 	Dataset string
 	Measure string

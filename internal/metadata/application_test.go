@@ -1285,7 +1285,7 @@ roles:
 // `workflow:` block a case wants to test. The Machine ids are deliberately *not* the template
 // library's mch_document/mch_approval_step: the binding must work by what the Application declares,
 // not by what anything is called, so a fixture using the familiar names could not tell the
-// difference (development-history.md Stage A).
+// difference.
 func workflowManifest(t *testing.T, workflow string) string {
 	t.Helper()
 	dir := t.TempDir()
@@ -1367,8 +1367,7 @@ func TestLoadApplication_stampsWorkflowRoles(t *testing.T) {
 	}
 
 	// And the declaration itself survives on the Application, since that is what an installer has
-	// to rewrite when a collision forces a rename (development-history.md "Installing a template into a
-	// Workspace that already uses its ids").
+	// to rewrite when a collision forces a rename.
 	binding := app.Workspace.Applications[0].Workflow
 	if binding.MachineForRole(domain.WorkflowRoleDocument) != "mch_surat" {
 		t.Errorf("Workflow.MachineForRole(document) = %q, want mch_surat", binding.MachineForRole(domain.WorkflowRoleDocument))
@@ -1515,7 +1514,7 @@ func TestLoadApplication_optionalWorkflowRolesAreStillValidated(t *testing.T) {
 }
 
 // TestDecodeStrict_rejectsAnUnknownKey closes this runtime's last validation hole, in the three
-// document kinds it has (development-history.md's "Reject unknown metadata keys at load").
+// document kinds it has.
 //
 // The Machine case is the 2026-09-20 finding turned into a test: a copy of metadata/ whose mch_document
 // used the pre-2026-09-20 singular `view:` block loaded with no error at all and simply had zero Views.

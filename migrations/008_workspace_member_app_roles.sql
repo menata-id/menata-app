@@ -1,6 +1,6 @@
 -- +goose Up
 -- 008_workspace_member_app_roles.sql
--- One role per member *per Application* (ROADMAP.md Case 03 Fase 3b). Until now a membership
+-- One role per member *per Application* (ROADMAP.md the document-approval scenario Fase 3b). Until now a membership
 -- carried a single workspace_members.app_role, which was correct only while a Workspace held
 -- exactly one Application; Fase 3a made `applications:` a real list, so one column can no longer
 -- say which Application a role belongs to.

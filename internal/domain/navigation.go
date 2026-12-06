@@ -6,7 +6,7 @@ const NavBadgeDatasetPrefix = "ds_"
 
 // NavBadgeApprovalInboxPending is the one live count a navigation item may request: the
 // signed-in identity's own pending-approval count (already computed by
-// composition.ApprovalInbox, development-history.md Phase 21 round 2 Step J's own badge). Named as a
+// composition.ApprovalInbox). Named as a
 // constant rather than a free string so a typo in metadata fails validation instead of silently
 // rendering no badge.
 const NavBadgeApprovalInboxPending = "approval_inbox_pending"
@@ -98,8 +98,7 @@ type NavigationItem struct {
 	// metadata.LoadApplication, before AllNavigation freezes -- see the comment there.
 	Heading     string
 	Description string
-	// SettingsHub marks the one navigation item that *is* an Application's Settings landing page
-	// (development-history.md "In progress", "Application Settings hub") -- at most one per Application,
+	// SettingsHub marks the one navigation item that *is* an Application's Settings landing page -- at most one per Application,
 	// validated the same way HomeCard is. Its own Label/Title/Description/Route/Icon are what the
 	// Application chrome's "Settings" link and the hub page's own heading read, the same "declare
 	// it once, read it everywhere" shape HomeRoute already established.

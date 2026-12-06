@@ -15,7 +15,7 @@ import (
 	"menata.app/internal/registry"
 )
 
-// G3 of menata-app-document's audits/2026-10-11-rencana-design-system.md (rencana 2.1, 2026-10-13): a registered
+// Gate G3 (2026-10-13): a registered
 // Component is complete only when four things agree about it -- its contract's Status, the installed manifests, the
 // capabilities.md row that says what it is, and the writing-guide table that tells an author how far to rely on it.
 // Each gate below holds one pair; none of them judges whether a status is *wise*, only whether it is *true*.

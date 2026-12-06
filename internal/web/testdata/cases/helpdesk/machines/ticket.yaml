@@ -1,5 +1,5 @@
-# Case 17, Helpdesk (case-portfolio.md): internal IT support tickets that are handled in no fixed order, carry a
-# priority-driven SLA, escalate on breach and can be reopened. Same shape as Case 7. "WISHED:" marks a key the runtime
+# the helpdesk scenario, Helpdesk (the case list): internal IT support tickets that are handled in no fixed order, carry a
+# priority-driven SLA, escalate on breach and can be reopened. Same shape as the later scenario. "WISHED:" marks a key the runtime
 # does not read yet; the harness strips those and plays the scenario against what is left.
 id: mch_ticket
 name: Tiket

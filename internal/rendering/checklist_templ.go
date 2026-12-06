@@ -14,7 +14,7 @@ import (
 	"menata.app/internal/domain"
 )
 
-// Checklist is a child collection drawn the way Case 19's PM02 draws a card's to-do list: a count, one
+// Checklist is a child collection drawn the way the project-board scenario's PM02 draws a card's to-do list: a count, one
 // row per item with its completion circle, and an input that adds the next. Composition resolves it
 // (composition.Loader.checklistFor) for a child Machine that declares `completion:` and a `title` card
 // field, so the page reads no Field id -- the item's text, the circle's write and the add form's two

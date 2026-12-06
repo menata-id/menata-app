@@ -13,7 +13,7 @@ import (
 	"menata.app/internal/registry"
 )
 
-// TestDocumentedDesignSystemCountsMatchTheCode is GS5 of menata-app-document's guides/menjaga-design-system.md (rule
+// TestDocumentedDesignSystemCountsMatchTheCode is GS5 of the menjaga-design-system guide (rule
 // R7: a number in prose is read from its source, or dated). It holds the two crisp counts that went stale while the
 // code moved, both found by reading, not by any test:
 //   - "Six Theme token categories" in writing-guide.md, beside "All nine" a hundred lines later;

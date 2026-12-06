@@ -15,7 +15,7 @@ import (
 // including /uploads/*. No database, no live server needed -- this is a structural check over
 // router.go's own source, the same static-analysis shape TestHandlersStaySmall and
 // TestNavigationRoutesAreRegistered already use, so it runs in the fast pre-commit gate
-// (menata-app-document's guides/primitive-security-audit.md "where this gets enforced" table).
+// (the primitive-security-audit guide "where this gets enforced" table).
 func TestRoutesRegistersSecureHeaders(t *testing.T) {
 	path := filepath.Join(repoRoot(), "internal", "web", "router.go")
 	fset := token.NewFileSet()
@@ -147,7 +147,7 @@ var routeVerbs = map[string]bool{
 }
 
 // TestUngatedRoutesAreOnlyTheKnownPublicSet is the security-audit-2026-09-19 methodology
-// recommendation (guides/primitive-security-audit.md, menata-app-document): every route inside
+// recommendation: every route inside
 // r.Group(func(pr chi.Router) {...}) is automatically gated by requireAuth (pr.Use(requireAuth...)
 // applies to the whole sub-router, structurally impossible to bypass from within), so the real
 // risk this app's own route registrations face isn't "a route inside pr forgets requireAuth" --

@@ -250,8 +250,7 @@ func TestStore_CreateAndGetCredential(t *testing.T) {
 	const email = "store_test@example.com"
 	cleanupCredentialTest(t, pool, email)
 	store := NewStore(pool)
-	// Credentials are not Workspace-scoped (login identity is global, development-history.md Phase 21 Step
-	// 3) -- an ordinary, unscoped context is correct here, unlike the record-scoped tests above.
+	// Credentials are not Workspace-scoped (login identity is global) -- an ordinary, unscoped context is correct here, unlike the record-scoped tests above.
 	ctx := context.Background()
 
 	if err := store.CreateCredential(ctx, email, "Test Person", "hashed-value", false); err != nil {

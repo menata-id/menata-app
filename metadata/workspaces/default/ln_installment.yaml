@@ -78,7 +78,7 @@ events:
     schedule: { date_field: fld_due_date, when: overdue, guard_field: fld_status, guard_equals: open }
     then: { service: set_field, target_field: fld_status, value: overdue }
 datasets:
-  # The Repayments page (Case 14 C14c).
+  # The Repayments page (the lending scenario C14c).
   - id: ds_ln_installment_figures
     measures:
       - id: msr_overdue

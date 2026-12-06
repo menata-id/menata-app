@@ -11,7 +11,7 @@ import (
 	"menata.app/internal/applog"
 )
 
-// The lines below are read by name by a person's script or by a test (guides/log-review.md; internal/web/logcontract_test.go
+// The lines below are read by name by a person's script or by a test (the log-review guide; internal/web/logcontract_test.go
 // holds every one of them against its reader). Each lives in a function of its own so the shape has one home and one
 // test; the format string is the contract, and a change to it is a change to the reader in the same commit.
 

@@ -43,7 +43,7 @@ var mutatingWriteGuards = map[string]map[string]string{
 }
 
 // transitionGuards names the handlers that must hold a Machine's own declared state model against
-// the write they perform (Case 03 Fase 7), for the same reason the map above exists: what these
+// the write they perform (the document-approval scenario Fase 7), for the same reason the map above exists: what these
 // calls enforce used to be hand-written Go (allowsDecisionChange, naming one Machine and one
 // Field), and dropping the declared replacement would reopen the bypass silently -- a Document
 // could be written straight to `approved` through the generic route with no step decided, exactly

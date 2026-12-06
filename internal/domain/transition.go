@@ -2,9 +2,9 @@ package domain
 
 // Transition is one declared edge in a Machine's own state model: a named move of one status
 // Field from one of its declared options to another, and which Action is allowed to perform it
-// (ROADMAP.md Case 03 Fase 7).
+// (ROADMAP.md the document-approval scenario Fase 7).
 //
-// It is `menata-runtime`'s Process Overlay `transitions[]` implemented rather than re-decided --
+// It is upstream Process Overlay `transitions[]` implemented rather than re-decided --
 // upstream's shipped compiler (`internal/metadata/compile.go`) turns exactly `{name, from, to}`
 // plus an actor into one guarded Event per edge, and its CAP-W05 process map reads that same
 // shape back out. Two deliberate divergences, both because the *shipped* shape of this runtime

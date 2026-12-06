@@ -1,7 +1,7 @@
 // Package applog is how new log lines are written: structured at the call site (a message and key/value attributes, a
 // level, the request id from ctx), and printed in the one shape every reader of app.log already depends on.
 //
-// WHY A HANDLER OF OUR OWN. The log is a contract (audits/2026-12-04-peta-pembaca-log-sebelum-slog.md): scripts and tests
+// WHY A HANDLER OF OUR OWN. The log is a contract: scripts and tests
 // read lines by their date prefix, their field order and which values are quoted. slog's TextHandler writes
 // `time=… level=INFO msg="…" k=v` instead, which leaves every reader running and finding nothing. Handler prints
 //

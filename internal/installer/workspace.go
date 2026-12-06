@@ -15,8 +15,7 @@ import (
 // EnsureWorkspaceManifest makes sure metadata/workspaces/<slug>.yaml exists, writing the empty
 // installation if it does not, and returns the Workspace that file installs, loaded from disk.
 //
-// Creating a Workspace used to write a `workspaces` row and no manifest (found 2026-09-30,
-// menata-app-document's audits/2026-09-30-kajian-workspace-baru-tanpa-manifest.md). Reading
+// Creating a Workspace used to write a `workspaces` row and no manifest (found 2026-09-30). Reading
 // tolerated that -- no manifest resolves to the zero Workspace -- but every write derived its path
 // from that zero Workspace's empty slug, so the first publish into a new Workspace aimed at
 // metadata/workspaces/.yaml. Every manifest that existed had been written by hand.

@@ -35,7 +35,7 @@ import (
 	"menata.app/internal/storage"
 )
 
-// The case corpus (roadmap KZ1; menata-app-document audits/2026-10-15-kajian-strategi §4.1). Each directory under
+// The case corpus (roadmap KZ1). Each directory under
 // testdata/cases holds one business case written the way 001-007 say it should read, plus a scenario. The harness
 // loads the case through the real loader, strips every key the loader does not read yet (that list is the case's
 // backlog), and plays the scenario through the real router. A scenario step that cannot pass is the measurement.
@@ -221,28 +221,28 @@ type ratchetEntry struct {
 }
 
 var caseRatchet = map[string]ratchetEntry{
-	"case01_design_request":       {Rejected: 0, Passed: 13, Steps: 13, Red: nil},
-	"case02_leave_request":        {Rejected: 0, Passed: 10, Steps: 10},
-	"case17_helpdesk":             {Rejected: 0, Passed: 15, Steps: 15},
-	"case19_project_tasks":        {Rejected: 0, Passed: 51, Steps: 51},
-	"case04_maintenance":          {Rejected: 0, Passed: 6, Steps: 6},
-	"case05_inventory":            {Rejected: 0, Passed: 6, Steps: 6},
-	"case06_petty_cash":           {Rejected: 0, Passed: 15, Steps: 15},
-	"case14_lending":              {Rejected: 0, Passed: 9, Steps: 9},
-	"case09_accounting":           {Rejected: 0, Passed: 14, Steps: 14},
-	"case22_production_contracts": {Rejected: 0, Passed: 119, Steps: 119},
-	"case23_number_format":        {Rejected: 0, Passed: 4, Steps: 4},
-	"case24_nested_menu":          {Rejected: 0, Passed: 2, Steps: 2},
-	"case25_visible_to":           {Rejected: 0, Passed: 4, Steps: 4},
-	"case26_count_badge":          {Rejected: 0, Passed: 6, Steps: 6},
-	"case27_show_when":            {Rejected: 0, Passed: 4, Steps: 4},
-	"case28_list_layout":          {Rejected: 0, Passed: 4, Steps: 4},
+	"design_request":       {Rejected: 0, Passed: 13, Steps: 13, Red: nil},
+	"leave_request":        {Rejected: 0, Passed: 10, Steps: 10},
+	"helpdesk":             {Rejected: 0, Passed: 15, Steps: 15},
+	"project_tasks":        {Rejected: 0, Passed: 51, Steps: 51},
+	"maintenance":          {Rejected: 0, Passed: 6, Steps: 6},
+	"inventory":            {Rejected: 0, Passed: 6, Steps: 6},
+	"petty_cash":           {Rejected: 0, Passed: 15, Steps: 15},
+	"lending":              {Rejected: 0, Passed: 9, Steps: 9},
+	"accounting":           {Rejected: 0, Passed: 14, Steps: 14},
+	"production_contracts": {Rejected: 0, Passed: 119, Steps: 119},
+	"number_format":        {Rejected: 0, Passed: 4, Steps: 4},
+	"nested_menu":          {Rejected: 0, Passed: 2, Steps: 2},
+	"visible_to":           {Rejected: 0, Passed: 4, Steps: 4},
+	"count_badge":          {Rejected: 0, Passed: 6, Steps: 6},
+	"show_when":            {Rejected: 0, Passed: 4, Steps: 4},
+	"list_layout":          {Rejected: 0, Passed: 4, Steps: 4},
 }
 
 var unreadKey = regexp.MustCompile(`line (\d+): "([^"]+)" is not a key`)
 
 func TestCaseCorpusOnlyAdvances(t *testing.T) {
-	dirs, err := filepath.Glob(filepath.Join("testdata", "cases", "case*"))
+	dirs, err := filepath.Glob(filepath.Join("testdata", "cases", "*"))
 	if err != nil || len(dirs) == 0 {
 		t.Fatalf("no case under testdata/cases: %v", err)
 	}
@@ -1104,7 +1104,7 @@ func hasNotification(t *testing.T, store *data.Store, ctx context.Context, recip
 // leaving its numbers where they are, so each check is proved here by being handed a wrong expectation.
 func TestCaseHarnessReportsEachKindOfMismatch(t *testing.T) {
 	authTestPool(t)
-	_, manifest, _ := stageCase(t, filepath.Join("testdata", "cases", "case01_design_request"))
+	_, manifest, _ := stageCase(t, filepath.Join("testdata", "cases", "design_request"))
 	app, err := metadata.LoadApplication(manifest)
 	if err != nil {
 		t.Fatal(err)

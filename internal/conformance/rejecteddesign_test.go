@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-// TestRejectedDesignValuesStayOut is GS2 of menata-app-document's guides/menjaga-design-system.md (rule R5: one meaning,
+// TestRejectedDesignValuesStayOut is GS2 of the menjaga-design-system guide (rule R5: one meaning,
 // one value; a rejected value is marked rejected, not left silent). The Design System artifact lists what it rejected
 // for a meaning in a `rejected` token family. This gate reads that family from the repo copy,
 // `internal/rendering/testdata/designsystem/tokens.json`, and refuses the matching Tailwind classes in any hand-written `.templ`, except where

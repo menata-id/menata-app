@@ -12,7 +12,7 @@ icon: board
 color: blue
 summary_machine: mch_ac_entry
 navigation:
-  # Entries (Case 21 C21a): drafts that wait to be posted and what is already in the books. Post is the Machine's
+  # Entries (the later scenario C21a): drafts that wait to be posted and what is already in the books. Post is the Machine's
   # declared edge (supervisor only) and is refused unless the entry's debit and credit balance. No create Form: an
   # entry belongs to a Period (a reference Field, T4) and carries its lines in another Machine (U-01), so an entry is
   # opened from the Journal list.

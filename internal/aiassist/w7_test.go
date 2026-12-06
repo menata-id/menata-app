@@ -21,7 +21,7 @@ func (m machineView) transition(id string) domain.Transition {
 	return domain.Transition{}
 }
 
-// journalApp is Case 9 in the shape the assistant generates: an entry posted only when its lines balance.
+// journalApp is the accounting scenario in the shape the assistant generates: an entry posted only when its lines balance.
 func journalApp() *GeneratedApplication {
 	return &GeneratedApplication{
 		ID: "app_w7_jurnal", Name: "Jurnal", Roles: []string{"akuntan", "penyelia"}, PublisherRole: "penyelia",
@@ -42,7 +42,7 @@ func journalApp() *GeneratedApplication {
 	}
 }
 
-// loanApp is Case 14: disbursing a loan writes its instalments.
+// loanApp is the lending scenario: disbursing a loan writes its instalments.
 func loanApp() *GeneratedApplication {
 	return &GeneratedApplication{
 		ID: "app_w7_pinjaman", Name: "Pinjaman", Roles: []string{"petugas"}, PublisherRole: "petugas",

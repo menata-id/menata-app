@@ -1,4 +1,4 @@
-# Case 4, Maintenance Reminder (case-portfolio.md): equipment maintenance recurs on a schedule. A task becomes due,
+# the maintenance scenario, Maintenance Reminder (the case list): equipment maintenance recurs on a schedule. A task becomes due,
 # escalates when overdue, and on completion records the completion date and advances the next due date by the
 # frequency. Written fresh for the corpus. "WISHED:" marks a key the runtime does not read yet; the harness strips
 # those and plays the scenario against what is left.

@@ -6,7 +6,7 @@ import (
 	"menata.app/internal/registry"
 )
 
-// The editors of the Apps Builder (menata-app-document audits/2026-10-27-kajian-apps-builder.md, §6), and "none" for a
+// The editors of the Apps Builder, and "none" for a
 // key the builder never edits.
 const (
 	EditorField      = "field"      // Fase 4 (and 8)

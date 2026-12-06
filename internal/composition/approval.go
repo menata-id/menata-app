@@ -17,8 +17,7 @@ import (
 	"menata.app/internal/rendering"
 )
 
-// Inbox is the Approval Inbox's composed content, before any SLA filter is applied
-// (development-history.md Phase 15 Step 1, document-approval.html).
+// Inbox is the Approval Inbox's composed content, before any SLA filter is applied.
 //
 // Pending carries every actionable step and Buckets classifies them positionally -- Buckets[i]
 // describes Pending[i]. Two parallel slices rather than a field on SummaryCard because the bucket

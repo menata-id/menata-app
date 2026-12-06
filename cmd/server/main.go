@@ -4,7 +4,7 @@
 //
 // This file is the composition root and nothing else. It reads configuration, loads and
 // validates Runtime Metadata once, opens the pool, and hands the assembled dependencies to
-// internal/web, which owns the route table and the handlers (development-history.md Phase 19).
+// internal/web, which owns the route table and the handlers.
 package main
 
 import (
@@ -542,7 +542,7 @@ func newPrinter(cfg config.Config) *pdf.Printer {
 	return pdf.NewPrinter(browser, 2)
 }
 
-// logWorkspaceUnavailable is the line a Workspace that did not load leaves (guides/log-review.md names it; its test is
+// logWorkspaceUnavailable is the line a Workspace that did not load leaves (the log-review guide names it; its test is
 // TestWorkspaceUnavailableLineKeepsItsShape). The slug is quoted, the cause follows a colon.
 func logWorkspaceUnavailable(slug string, cause error) {
 	log.Printf("WORKSPACE UNAVAILABLE %q: %v", slug, cause)

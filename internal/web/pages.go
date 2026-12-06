@@ -12,7 +12,7 @@ import (
 
 // The screens in this file follow one shape: resolve whatever the request carries, ask
 // internal/composition for the page's content, render it. The joins, rollups and SLA bucketing
-// they used to perform inline now live beside their own tests (development-history.md Phase 19 Step 3).
+// they used to perform inline now live beside their own tests.
 
 // pageChrome resolves the three values every appShell-based screen in this file threads down to
 // its own rendering.XxxPage call -- workspace name, viewer, and the launcher's switch-workspace

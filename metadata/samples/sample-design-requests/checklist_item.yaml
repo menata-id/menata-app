@@ -2,7 +2,7 @@
 # This is this Workspace's own copy: editing it changes nothing anywhere else, and the
 # template it came from is unchanged (internal/installer).
 
-# mch_checklist_item is a Task's to-do list (Case 19 PM02 "Checklist"): each record is one item of one
+# mch_checklist_item is a Task's to-do list (the project-board scenario PM02 "Checklist"): each record is one item of one
 # mch_task. Nothing here is checklist-specific to the runtime -- it is a child collection (Phase 9) whose
 # Machine declares `completion:` and a `title` card field, which is what makes the Task's detail page draw
 # it as "2 of 4" rows with a completion circle and an add-item input instead of a table

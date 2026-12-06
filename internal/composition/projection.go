@@ -84,7 +84,7 @@ func projectedFieldDisplay(f domain.Field, value any, relations rendering.Relati
 // in its *own* markup rather than as a card -- a table cell, a calendar entry, a list row.
 //
 // It exists because Projection and cards are not the same thing (007 §7.6 declares a record's display
-// shape; §12 governs how a Page arranges it). The Case 19 screens each render a bespoke layout matched
+// shape; §12 governs how a Page arranges it). The the project-board scenario screens each render a bespoke layout matched
 // to a retired mockup, and pushing them through a card component to stop them reading
 // Values["fld_title"] would have been a visual change disguised as a refactor. What they needed was
 // the *declaration* -- which Field is the title, which the status, which the date -- and their own

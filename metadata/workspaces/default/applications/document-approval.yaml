@@ -6,7 +6,7 @@ id: app_document_approval
 name: Document Approval
 
 # description, icon and color are the Application's own card face on Workspace Home
-# (ui-sample/case-03-flow1 board 03), following the shape ui-sample/nav-metadata.js declares.
+# (ui-sample/the document-approval scenario-flow1 board 03), following the shape ui-sample/nav-metadata.js declares.
 #
 # icon and color are both closed sets (domain.KnownIcons, domain.KnownApplicationColors): a name
 # the runtime cannot realize fails at load rather than rendering nothing, the same posture as

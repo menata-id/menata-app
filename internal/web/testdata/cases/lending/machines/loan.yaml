@@ -1,4 +1,4 @@
-# Case 14, Lending Services (case-portfolio.md): a borrower applies for a loan, a Loan Officer approves it,
+# the lending scenario, Lending Services (the case list): a borrower applies for a loan, a Loan Officer approves it,
 # disbursement generates the whole monthly repayment schedule, and overdue installments are flagged. Written fresh for
 # the corpus. "WISHED:" marks a key the runtime does not read yet; the harness strips those and plays the scenario
 # against what is left.

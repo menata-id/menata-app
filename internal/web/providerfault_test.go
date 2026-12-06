@@ -15,7 +15,7 @@ import (
 // TestAssistantTurnSaysWhyTheProviderFailed holds the conversation's words and the log line for a failed provider
 // call: a 402 is shown as "unavailable, a retry will not help" and logged by name, not shown as a timeout (the
 // failure of 2026-10-25, when five sessions got "try sending your message again" for a depleted account).
-// Mutation-proved 2026-11-19 (see development-history.md).
+// Mutation-proved 2026-11-19.
 func TestAssistantTurnSaysWhyTheProviderFailed(t *testing.T) {
 	cases := []struct {
 		name    string

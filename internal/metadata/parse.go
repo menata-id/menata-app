@@ -83,7 +83,7 @@ type statusCategoriesDoc struct {
 	Values map[string]string `yaml:"values"`
 }
 
-// transitionDoc is the YAML serialization of a domain.Transition (Case 03 Fase 7).
+// transitionDoc is the YAML serialization of a domain.Transition (the document-approval scenario Fase 7).
 //
 // `action` is omitted for an edge the runtime performs on its own -- see domain.Transition.Action
 // for why such an edge is still written down rather than left out.
@@ -591,7 +591,7 @@ type rollupRuleDoc struct {
 	Set   string `yaml:"set"`
 }
 
-// permissionDoc is the YAML serialization of a Permission (development-history.md Phase 16).
+// permissionDoc is the YAML serialization of a Permission.
 //
 // The three actor_*_field keys are the dynamic actor gate (CAP-F24, Fase 6c-1). They are flat
 // siblings of actor_field rather than a nested block, matching how the struct they build models
@@ -604,7 +604,7 @@ type permissionDoc struct {
 	// WorkspaceRole is the Workspace-level arm (admin), a separate key from roles: because the
 	// two name different namespaces -- see domain.Permission.WorkspaceRole.
 	WorkspaceRole string `yaml:"workspace_role"`
-	// Roles is CAP-P01's own arm (Case 03 Fase 7): role words from the vocabulary declared by the
+	// Roles is CAP-P01's own arm (the document-approval scenario Fase 7): role words from the vocabulary declared by the
 	// Application that claims this Machine, any one of which satisfies it.
 	Roles           []string `yaml:"roles"`
 	ActorTypeField  string   `yaml:"actor_type_field"`

@@ -18,7 +18,7 @@ import (
 	"menata.app/internal/domain"
 )
 
-// approvalStepper renders a domain.ViewStepper View (menata-runtime's CAP-V20, "a View composing
+// approvalStepper renders a domain.ViewStepper View (upstream CAP-V20, "a View composing
 // other Views", ROADMAP.md Planned): a vertical done/current/waiting stepper over a parent
 // record's own children on some OTHER Machine, arranged and gated purely by that child Machine's
 // own domain.Sequencing declaration -- no Machine-specific field is read here. Composed by

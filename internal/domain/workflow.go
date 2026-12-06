@@ -1,9 +1,7 @@
 package domain
 
 // Workflow is how an Application says which runtime workflow engine it runs on, and which of its
-// own Machines plays each role in that engine (development-history.md "Document Approval: closing the last
-// three layers", Stage A; the audit is menata-app-document's
-// audits/2026-09-28-kajian-metadata-based-document-approval.md, Gap C).
+// own Machines plays each role in that engine.
 //
 // It replaces a literal. internal/action's approval engine used to decide "is this Machine mine"
 // by matching the Application id `app_document_approval` and the Machine ids `mch_document` /
@@ -133,7 +131,7 @@ func (w Workspace) inactiveMachine(machineID string) bool {
 
 // WorkflowEngineDocumentApproval is the sequential/parallel multi-step approval engine
 // internal/action implements: a document whose approval steps are decided in order or all at once
-// (006-runtime-model.md names Approve and Reject as Actions; development-history.md Phase 12).
+// (006-runtime-model.md names Approve and Reject as Actions).
 const WorkflowEngineDocumentApproval = "document_approval"
 
 const (

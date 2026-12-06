@@ -162,7 +162,7 @@ func TestReadyCheckFollowsTheDatabaseAndTheStopSignal(t *testing.T) {
 	}
 }
 
-// TestWorkspaceUnavailableLineKeepsItsShape: guides/log-review.md names this line ("WORKSPACE UNAVAILABLE"); the slug is quoted
+// TestWorkspaceUnavailableLineKeepsItsShape: the log-review guide names this line ("WORKSPACE UNAVAILABLE"); the slug is quoted
 // and the cause follows a colon, so a reader can take the slug whole and everything after the colon as the reason.
 func TestWorkspaceUnavailableLineKeepsItsShape(t *testing.T) {
 	var buf bytes.Buffer

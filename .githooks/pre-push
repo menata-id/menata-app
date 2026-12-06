@@ -3,7 +3,7 @@
 # PR gate in between, this is what stops broken code from landing; CI is the safety net after
 # the fact (and runs the full -race suite). Enable with `make install-hooks`.
 #
-# Shape (audits/2026-11-25-audit-waktu-gerbang-commit-dan-push.md in menata-app-document): each check
+# Shape: each check
 # runs ONCE, in order of cost, and a push that cannot change any verdict runs none of them.
 #   FULL_RACE=1 git push   -- also run `go test -race ./...` (everything, what CI runs)
 #   SKIP_PREPUSH_FILTER=1  -- ignore the changed-files filter and run every check

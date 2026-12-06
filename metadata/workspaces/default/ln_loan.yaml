@@ -118,7 +118,7 @@ datasets:
         aggregate: sum
         field: fld_amount
         where: { field: fld_status, op: equals, value: disbursed }
-  # The Applications page (Case 14 C14a): what waits for an officer, what is ready to pay out, and a borrower's own.
+  # The Applications page (the lending scenario C14a): what waits for an officer, what is ready to pay out, and a borrower's own.
   - id: ds_ln_waiting
     select: records
     where: { field: fld_status, op: equals, value: applied }
@@ -143,7 +143,7 @@ datasets:
         machine: mch_ln_installment
         via: fld_loan
         where: { field: fld_status, op: not_equals, value: paid }
-  # Loans paid out, each with how many of its installments are still to be paid (Case 14 C14b, in one line per loan).
+  # Loans paid out, each with how many of its installments are still to be paid (the lending scenario C14b, in one line per loan).
   - id: ds_ln_active
     select: records
     where: { field: fld_status, op: equals, value: disbursed }

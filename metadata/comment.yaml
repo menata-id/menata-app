@@ -1,4 +1,4 @@
-# mch_comment is a Task's discussion (Case 19 PM02 "Comments and activity"): each record is one comment on one
+# mch_comment is a Task's discussion (the project-board scenario PM02 "Comments and activity"): each record is one comment on one
 # mch_task. A child collection (Phase 9) whose Machine gives one Field the `comment` card role, which is what
 # makes the Task's detail page draw it inside the "Comments and activity" feed -- beside the Task's own events,
 # newest first, under a "Write a comment" box -- instead of as a table (composition.RecordExtras).

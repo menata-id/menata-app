@@ -10,15 +10,13 @@ import (
 	"menata.app/internal/metadata"
 )
 
-// Package workflow_binding_test.go holds the property Stage A of development-history.md's "Document Approval:
-// closing the last three layers" exists to give: the approval engine engages because an Application
+// Package workflow_binding_test.go holds the property closing the last three layers of Document Approval exists to give: the approval engine engages because an Application
 // *declares* that it does, not because anything is named a particular way.
 //
 // Until 2026-09-28 action.IsDocument/IsStep matched the literals app_document_approval +
 // mch_document / mch_approval_step. Everything worked, and none of it could be renamed, varied or
 // installed twice -- 001 Principle #2 puts application behavior in the runtime, and an engine that
-// only wakes for one set of names is behavior owned by one application (audit Gap C,
-// menata-app-document's audits/2026-09-28-kajian-metadata-based-document-approval.md).
+// only wakes for one set of names is behavior owned by one application (audit Gap C).
 //
 // Asserted through the real loader over a real manifest, never with a hand-built domain.Machine: the
 // whole claim is that *metadata* decides this, so a fixture that stamped the fields itself would

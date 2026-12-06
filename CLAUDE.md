@@ -1,7 +1,7 @@
 # Menata App — agent instructions
 
 > Condensed 2026-10-17. The full narrative behind each rule and gate (what forced it, what was measured, what a
-> mutation proved) is `menata-app-document`'s `references/claude-md-full-2026-10-17.md`, a frozen snapshot. Each
+> mutation proved) is the claude-md-full-2026-10-17 guide, a frozen snapshot. Each
 > gate's own doc comment in `internal/conformance` (and siblings) is the current, authoritative explanation.
 
 ## What this project is
@@ -38,8 +38,7 @@ is the second row. Do not make agreed architecture re-prove itself as a proposal
 - **Gates preserve what has been achieved; the vision directs the next step.** Order: build the primitive,
   migrate the uses, *then* gate.
 
-Before concluding that something 001–007 directs should not be built yet, read `menata-app-document`'s
-`guides/subordinate-mechanisms-must-not-outrank-the-vision.md`. Short form:
+Before concluding that something 001–007 directs should not be built yet, read the subordinate-mechanisms-must-not-outrank-the-vision guide. Short form:
 
 1. **Check the mechanism's scope against its own sentence** (§27 is about *new* capabilities; §40 is anti-overclaim).
 2. **Look for the imperative word** (`MUST`, `MUST NOT`, *progressively*, *should not require*). A claim that
@@ -50,9 +49,8 @@ Before concluding that something 001–007 directs should not be built yet, read
    name it. Never dress an operating limit as an architectural finding. Warning sign: *"better not to start than
    to start half"*.
 
-**Receiving a request that aims at a mockup** (a board, a screen, a flow): follow `menata-app-document`'s
-`guides/membangun-menuju-mockup.md` first (intake, classify each element a–e, slice vertically, red case from the board),
-then the per-item cycle in `guides/pola-pengembangan-per-butir.md`. The target is the mockup; what the runtime or the
+**Receiving a request that aims at a mockup** (a board, a screen, a flow): follow the membangun-menuju-mockup guide first (intake, classify each element a–e, slice vertically, red case from the board),
+then the per-item cycle in the pola-pengembangan-per-butir guide. The target is the mockup; what the runtime or the
 AI assistant can do today is a work list, never the bound.
 
 The two principles most often violated by an unreviewed edit:
@@ -135,10 +133,10 @@ For any literal that looks like application behaviour (route, label, Machine/Fie
 
 1. **Declared in `metadata/`?** Reference it through an id-keyed lookup or a `domain.Application`/`Workspace` field.
 2. **Metadata can't express it yet?** Allowed only if the site (a) says so in a comment naming the missing
-   capability, (b) cites a forward-checkable pointer — a 007 section, a stage of `menata-app-document`'s top-level
-   roadmap, or a `development-history.md` phase (never a `ROADMAP.md` phase), and (c) is listed in
+   capability, (b) cites a forward-checkable pointer — a 007 section, a stage of top-level
+   roadmap, or a development-notes phase (never a `ROADMAP.md` phase), and (c) is listed in
    `writing-guide.md`'s "What comes free vs. what's hardcoded today" table.
-3. **Needed a second time?** Run it through `menata-app-document`'s decomposition criteria before a third:
+3. **Needed a second time?** Run it through decomposition criteria before a third:
    `workflow-behavior-decomposition-criteria.md` (B1–B5) or `ui-composition-decomposition-criteria.md` (Q1–Q5).
 4. **Exceptions expire.** At each roadmap stage close, re-check standing exceptions against *current* capability.
    **A deferral is a measurement with an expiry date**: "no primitive yet" and "nothing declares it" are both
@@ -155,11 +153,10 @@ port as part of it.
 | Question | Where the answer lives |
 |---|---|
 | What does the runtime render, what can a Workspace override? | **Code**: `internal/domain/theme.go`, readers in `internal/rendering/layout.templ`/`controls.templ`, `registry.Components`, `static/css/input.css` |
-| Tokens, type scale, components of the mockups; accepted/rejected proposals | **Design System artifact "Menata App"** `https://claude.ai/artifact/Xi4TYQPxsMQUmL3chScmaS` (`project/README.md`, `project/tokens.json`); repo copy `internal/rendering/testdata/designsystem/tokens.json` (never hand-edited) |
-| What should a screen look like? | UI mockups `https://claude.ai/artifact/Wzkc6reCNHBJvtq2DJHsU6`; Application Builder `https://claude.ai/artifact/4tdbksPLQdwogQ19a9rPbq` |
-| Why a Theme role was decided that way | `menata-app-document`'s `guides/design-system-decisions.md` |
+| Tokens, type scale and mockups | Design canvases outside this repository; the values are copied to `internal/rendering/testdata/designsystem/tokens.json` (never hand-edited) |
+| Why a Theme role was decided that way | the design-system-decisions guide |
 
-Governance (rules R1–R9, gates GS1–GS7) is `menata-app-document`'s `guides/menjaga-design-system.md`.
+Governance (rules R1–R9, gates GS1–GS7) is the menjaga-design-system guide.
 
 - **Read the Design System artifact's README before proposing a token, a type step, or a mockup component.**
 - **Folding, normalising or replacing a value is a decision, not a tidy-up**: test it on the densest surface,
@@ -169,8 +166,7 @@ Governance (rules R1–R9, gates GS1–GS7) is `menata-app-document`'s `guides/m
   repository; `check` to verify). Never edit one artboard by hand. Artboards reference tokens (`var(--accent)`).
 - **All three homes move together (R8)**: artifact, `internal/rendering/testdata/designsystem/tokens.json` (GS1 holds it to the code), canvases,
   and `make tokens` for the DTCG export.
-- Status lists: design-system work in `audits/2026-10-11-rencana-design-system.md` §"STATUS MENYELURUH"; the
-  **top-level roadmap** is `audits/2026-10-15-peta-jalan-menuju-aplikasi-lengkap.md` (owner order: docs → AI
+- Status lists: the **top-level roadmap** orders the work (owner order: docs → AI
   assistant and `page:` → domain → mockups → process map last). **A new metadata capability lands with its
   AI-assistant slot in the same slice** (or a `registry.Capabilities` entry saying why it has none). Do not keep a
   second status list here.
@@ -231,7 +227,7 @@ test's own doc comment is the authoritative explanation; read it before changing
   `TestTwoWorkspacesCanHoldDifferentMachinesUnderOneID`, `TestCheckDocsMirrorMetadatasOwnKeys` (installer's
   strict-decode mirrors must carry every loader key — **check it whenever you add a key**).
 - **Engine Datasets**: `TestEveryCastRoleProvidesItsEngineDatasets`, `TestEveryEngineDatasetIsNamedByComposition`,
-  `TestGoNamedDatasetsWithNoEngineRequirement` (closed for the engine's Datasets, open for Case 19's).
+  `TestGoNamedDatasetsWithNoEngineRequirement` (closed for the engine's Datasets, open for the project-board scenario's).
 - **Inference is inspectable (001 #6)**: `TestInstalledCastsExplainWithoutDefects` (defects are `undeclared` and
   `input unavailable`; `not applicable` is not one), `TestEveryDerivationIsOwedBySomeRole`,
   `TestEveryDerivationAccessorIsExplainedOrExcused` — a new derivation needs its `Derivation*` constant, its role in
@@ -256,7 +252,7 @@ test's own doc comment is the authoritative explanation; read it before changing
 - **Diagnostics**: `TestQueryDiagnosticsRunsBeforeAuth`, `TestPoolInstallsQueryTracer`,
   `TestDiagnosticLineSurvivesAPanicAndMarksIt`, `TestDiagnosticLineCarriesMethodStatusAndRoutePattern`,
   `TestAnomalyPrefixMarksFailedRequests`, `TestSlowStatementIsLoggedByTextAndNeverByArguments`. Log scripts pick
-  fields **by name** (`guides/log-review.md`). **The log's shape is a contract**: `TestEveryContractLineKeepsItsShape`,
+  fields **by name** (the log-review guide). **The log's shape is a contract**: `TestEveryContractLineKeepsItsShape`,
   `TestTheReportScriptsReadTheLinesTheRuntimeWrites` (runs the real scripts), `TestNoSourceReplacesTheLoggerWithoutTheContract`. A new line is written through `internal/applog` (`applog.L`, never `slog.SetDefault`): it prints the same bytes `log.Printf` would (`TestHandlerWritesWhatLogPrintfWrote`).
 - **Case corpus & capability catalogue**: `TestCaseCorpusOnlyAdvances`, `TestAIGrammarGapIsMeasured`
   (`internal/web/testdata/cases/<case>/`; `registry.Capabilities` one row per loader key with `AIWritable` or a
@@ -340,40 +336,6 @@ test's own doc comment is the authoritative explanation; read it before changing
   `TestClaimMatrixCitesRealArtifacts`, `TestConceptDocsCiteDocumentsThatExist`, `TestRoadmapStaysAReleasePlan`.
 
 If you re-explain the same rule twice in commits, consider whether it should be a conformance test.
-
-## Where a write-up goes: this repo vs. the companion doc repo
-
-| file | holds | shape |
-|---|---|---|
-| `menata-app/ROADMAP.md` | shipped / in progress / planned | **short, feature-level, public** |
-| `menata-app/capabilities.md` | what the runtime can do now | current-state tables |
-| `menata-app-document/development-history.md` | phases, forcing conditions, rationale, verification | append-only, private |
-| `menata-app-document/audits/` | one-off dated findings | review records |
-| `menata-app-document/guides/` | methodology reused ≥2× | standing practice |
-
-A finding's narrative (what forced it, what you measured, what a mutation proved) goes to `development-history.md`.
-`ROADMAP.md` gets a plain feature-level line: no commit hashes, gate names, decision codes or private paths. A
-paragraph containing a commit hash, "measured", "mutation-proved" or "probe" belongs in the other repo.
-`TestRoadmapStaysAReleasePlan` holds volume, not fit. **The same applies to this file**: add a rule here, put its
-story in `development-history.md`.
-
-## Working with other agent sessions
-
-Handoff is a dated work list in `menata-app-document/audits/` (each item: where, why, what done means, what blocks
-it). **Re-measure every number you inherit** — that is the protocol, not distrust.
-
-- **Never `git add -A`**; use **`git commit -- <paths>`** (the index may hold another session's staged work).
-- **Never `git checkout` to restore during mutation testing** — copy to the scratchpad instead. After cp-restore
-  mutations, run `go test -race -a <pkg>` before pushing (stale race objects).
-- An untracked file that is not yours: don't commit it; ask.
-- **`pre-push` runs the whole suite** (every package once, `-race` on the concurrent ones; `FULL_RACE=1 git push` for everything; a docs-only push runs nothing and says so): if another session's test is red, wait — never `--no-verify`. A duplicate-key
-  Postgres failure may be a concurrent-run artifact; re-run it alone.
-- **Lanes** (only when two sessions are active; `audits/2026-10-10-pembagian-dua-sesi-roadmap.md` §10.5): lane A
-  owns runtime packages, lane B owns `internal/rendering`, `ir`, `composition`, screen handlers and Application
-  files; **only lane B edits a `.templ`/runs `make generate`**. `ROADMAP.md`/`roadmap_test.go` change only at a
-  slice's end after `git pull --rebase`.
-- **Since 2026-10-11 development runs in one session**: lane rules are a fallback. Gates, mutation proofs,
-  re-measurement and `git commit -- <paths>` stay. **Deploy waits for the owner's permission.**
 
 ## Commands
 

@@ -314,7 +314,7 @@ func TestEditableByIsJudgedWhereTheAssistantCanStillFixIt(t *testing.T) {
 // TestLoaderFaultsAreSplitAndAddressed holds what LoaderIssues does with what the loader says: one Issue per sentence
 // (not the whole error wrapped into one), each at the part its opening names, and every sentence naming its Machine.
 // Real loader faults, not made-up sentences, so a change to the loader's wording that the reader no longer understands
-// fails here. Mutation-proved 2026-11-19 (see development-history.md).
+// fails here. Mutation-proved 2026-11-19.
 func TestLoaderFaultsAreSplitAndAddressed(t *testing.T) {
 	m := &domain.Machine{ID: "mch_x", Name: "X", Fields: []domain.Field{
 		{ID: "fld_a", Name: "A", Type: domain.FieldTypeStatus},

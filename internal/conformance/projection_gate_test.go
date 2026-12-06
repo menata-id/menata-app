@@ -23,8 +23,7 @@ import (
 //
 // Why a ratchet at all: the Projection primitive (composition.ProjectCardFields, card_fields)
 // shipped its mechanism and then stopped, with every test green, because nothing anywhere measured
-// *adoption* -- the one dimension the conformance suite didn't cover (menata-app-document's
-// audits/2026-09-19-decomposition-maturity-audit.md §5).
+// *adoption* -- the one dimension the conformance suite didn't cover.
 //
 // How complete that stall was is worse than this comment first claimed, and the correction is the
 // point. It said Projection was "a pilot on exactly one screen (Approval Inbox)". It is on zero:
@@ -44,12 +43,12 @@ import (
 // something real and has no role to carry it. Declaring card_fields there would render two
 // identical values on every card: metadata written to make a claim true rather than to serve a
 // screen. Projection gets a consumer that can say something when a Machine's records render as
-// cards generically (CAP-V02 Tier 2 upstream, admitted on Case 3's own inbox), not before.
+// cards generically (CAP-V02 Tier 2 upstream, admitted on the document-approval scenario's own inbox), not before.
 //
 // **That last paragraph was overtaken on 2026-09-28**, and its reasoning is kept because the
 // correction is instructive rather than embarrassing: it was right that Projection had no consumer
 // worth declaring *for mch_approval_step*, and wrong to generalise from that one Machine to the
-// primitive. The Case 19 screens were the consumer all along -- they render a Task's title, status
+// primitive. The the project-board scenario screens were the consumer all along -- they render a Task's title, status
 // and due date, which are exactly three of the five roles -- and four of them now read a real
 // card_fields declaration. `grep -rn card_fields metadata/` no longer returns nothing.
 
@@ -74,7 +73,7 @@ var rawFieldRead = regexp.MustCompile(`Values\[(?:"fld_|[a-z][A-Za-z]*\.Field[A-
 // so none of them is new or undocumented drift -- but the two groups differ in how soon they can
 // leave, which is why they're commented separately rather than pooled into one anonymous list.
 var projectionRatchet = map[string]string{
-	// Case 19's composed Project Management screens. These were ROADMAP.md's own named next step:
+	// the project-board scenario's composed Project Management screens. These were ROADMAP.md's own named next step:
 	// Dataset + Dimension + Measure (007 §7.2-§7.4) resolves their data, Projection resolves their
 	// field shape, and each file leaves this list as it's migrated.
 	//
@@ -99,13 +98,13 @@ var projectionRatchet = map[string]string{
 	// from a declaration. Title/status/date come from card_fields; teamcapacity's weekly number
 	// comes from ds_user_capacity's own `field:`, which already declared it (datasetMeasureField).
 	//
-	// "boardsettings.templ" left on 2026-10-05 (Case 19 PM06), and it was the last entry. It was here because
+	// "boardsettings.templ" left on 2026-10-05 (the project-board scenario PM06), and it was the last entry. It was here because
 	// no card_fields role described a colour token; `color` became that role when board cards drew their
 	// labels, and mch_label's own card_fields now declare it, so Board Settings reads a Label's name and
 	// palette entry through the Projection like every other screen (and, since 2026-10-09, as a declared `page:`). The ratchet is empty and stays
 	// declared: an empty ratchet is an ordinary gate, and the next .templ to read a Field by id fails it.
 
-	// Case 3's bespoke Document Approval flow. These have a stronger claim to stay than the group
+	// the document-approval scenario's bespoke Document Approval flow. These have a stronger claim to stay than the group
 	// above: the stepper and the signature canvas render an orchestration whose own logic is
 	// already assessed as failing B4 (internal/action/decide.go's doc comment), not a generic
 	// record shape. Listed here so the ratchet covers them rather than leaving a silent hole --
@@ -140,7 +139,7 @@ var projectionRatchet = map[string]string{
 	//
 	// "approvalstepper.templ" left the same way detail.templ did in Fase 6b: not by being
 	// migrated to card_fields, but by getting a real declared shape of its own -- domain.ViewStepper
-	// (menata-runtime's CAP-V20, "a View composing other Views", ROADMAP.md Planned). Its
+	// (upstream CAP-V20, "a View composing other Views", ROADMAP.md Planned). Its
 	// action.Field*/action.Decision* reads are gone: sequence and decision now come from
 	// domain.Sequencing's own OrderField/StateField (dynamic field names, not the Machine-specific
 	// constants this gate targets), and the assignee comes from ranging m.Fields for the first
@@ -148,8 +147,8 @@ var projectionRatchet = map[string]string{
 	// Projection/card_fields (which the inbox's own pending-card list already dormantly wires for
 	// this same Machine -- declaring card_fields here too would have silently activated that
 	// screen's own branch with two redundant constant chips, checked directly before ruling it
-	// out). It was the whole of Case 3's own group above -- that group is now empty, and only
-	// Case 19's five composed screens remain.
+	// out). It was the whole of the document-approval scenario's own group above -- that group is now empty, and only
+	// the project-board scenario's five composed screens remain.
 }
 
 func TestRenderingUsesProjectionNotRawValues(t *testing.T) {

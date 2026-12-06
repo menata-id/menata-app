@@ -1,8 +1,7 @@
 package domain
 
 // ActionEffect declares what one named Action writes onto the record it acts on, beyond the value the
-// request already carries (006-runtime-model.md §Domain Model names Approve and Reject as Actions;
-// development-history.md "Document Approval: closing the last three layers", Stage B).
+// request already carries (006-runtime-model.md §Domain Model names Approve and Reject as Actions).
 //
 // It closes the audit's Gap A. `decide` existed here as a *name* long before this: KnownActions carried
 // it, a Permission gated it (prm_decide_own_step), Transitions said which moves it performs -- and what
@@ -117,7 +116,7 @@ func (m *Machine) ActionField(actionName string) string {
 //
 // The five accessors below answer "which Field holds X on this Machine" from declarations that
 // already exist, so code stops naming a Field id that metadata states elsewhere (001 Principle #8;
-// criterion B3 in menata-app-document's workflow-behavior-decomposition-criteria.md -- the existing
+// criterion B3 in workflow-behavior-decomposition-criteria.md -- the existing
 // primitive already fits, so this reads it rather than building anything).
 //
 // **Each one takes the declaration that answers its own question**, which is the discipline that makes

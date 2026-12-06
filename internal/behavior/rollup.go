@@ -13,8 +13,7 @@ import "menata.app/internal/domain"
 // pattern. AllValue applies only when every child holds it. Everything else, including a parent
 // with no children at all, is Default -- and when no Default is declared, false: the parent keeps
 // whatever it holds, so another writer of the same Field (a schedule marking it overdue) is not
-// overwritten by a rollup with nothing to say (K-15, menata-app-document
-// (private plan)).
+// overwritten by a rollup with nothing to say.
 //
 // An empty AnyValue or AllValue disables that arm rather than matching children that hold no
 // value, so a rollup declaring only one of the two behaves as written.

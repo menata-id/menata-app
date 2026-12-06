@@ -34,8 +34,7 @@ var (
 	memberBlockIDPattern = regexp.MustCompile(`^blk_[a-z][a-z0-9_]*$`)
 )
 
-// validateNavigation checks the Application's own navigation: list (development-history.md's "Navigation is
-// code, not metadata" gap, closed by making the topbar a projection of this list). Unlike a
+// validateNavigation checks the Application's own navigation: list. Unlike a
 // Machine's own declarations, a nav item's Route can't be cross-checked against anything else in
 // metadata -- most real routes are bespoke internal/web handlers, not generated from a Machine --
 // so this validates shape only: identity, that a route is named, and that Badge (if present) is
@@ -584,7 +583,7 @@ func validateSchedule(m *domain.Machine, e domain.Event, fieldsByID map[string]d
 	return issues
 }
 
-// validatePermission checks one Permission's own shape (development-history.md Phase 16). Everything it
+// validatePermission checks one Permission's own shape. Everything it
 // needs is on the Machine itself, so unlike a Constraint there is no second, cross-Machine pass:
 // the Action must be one the runtime actually realizes, and actor_field must be a reference Field
 // on this same Machine -- a Permission whose actor can never be resolved would silently protect
@@ -691,7 +690,7 @@ func sortedTransitionSources() []string {
 	return out
 }
 
-// validateTransition checks one declared edge of a Machine's state model (Case 03 Fase 7).
+// validateTransition checks one declared edge of a Machine's state model (the document-approval scenario Fase 7).
 //
 // Every check here exists because its absence fails silently rather than loudly. A transition
 // naming a Field that is not a status Field, or a value that Field does not declare, can never

@@ -4,6 +4,7 @@
 .env
 # Notes about one developer's own host (service names, paths); never part of the public repository.
 CLAUDE.local.md
+.githooks/local.sh
 # One host's own deploy tooling.
 Makefile.local
 /scripts/deploy.sh

@@ -23,12 +23,12 @@ import (
 	"menata.app/internal/data"
 )
 
-// THE LOG IS A CONTRACT (audits/2026-12-04-peta-pembaca-log-sebelum-slog.md).
+// THE LOG IS A CONTRACT.
 //
 // Scripts a person runs (guides/ai-*-report.sh, the awk of log-review.md Appendix B) and tests read these lines by
 // shape: their field order, which values are quoted, the date prefix. A change that keeps every message but moves a
 // field leaves each of those readers running and reporting nothing. Each test below drives the real emitter, then holds
-// the line to its reader: first a pattern copied from the reader, then (when the companion repo is checked out beside
+// the line to its reader: first a pattern copied from the reader, then (when the report scripts are available, see
 // this one) the reader itself. A migration of the logging (slog) has to leave all of them green, untouched.
 
 // captured runs emit with the std logger writing the date prefix to a buffer and returns the line(s) it wrote.
@@ -130,11 +130,11 @@ func TestAIUpdateLineStillMatchesItsReader(t *testing.T) {
 	}
 }
 
-// companion returns the doc repo's guides directory when it is checked out beside this repo, "" otherwise.
+// companion returns the folder of the log report scripts, named by MENATA_LOG_SCRIPTS; "" when it is not set.
 func companion(t *testing.T) string {
 	t.Helper()
-	dir, err := filepath.Abs(filepath.Join("..", "..", "..", "menata-app-document", "guides"))
-	if err != nil {
+	dir := os.Getenv("MENATA_LOG_SCRIPTS")
+	if dir == "" {
 		return ""
 	}
 	if _, err := os.Stat(filepath.Join(dir, "ai-reject-report.sh")); err != nil {
@@ -148,7 +148,7 @@ func companion(t *testing.T) string {
 func TestTheReportScriptsReadTheLinesTheRuntimeWrites(t *testing.T) {
 	guides := companion(t)
 	if guides == "" {
-		t.Skip("menata-app-document is not checked out beside this repo")
+		t.Skip("MENATA_LOG_SCRIPTS does not name the report scripts")
 	}
 	lines := captured(t, func() {
 		logAIReject(data.WithWorkspaceScope(context.Background(), "ws_a"), "sess1", "publish", "returned", 2, errors.New("machine mch_x is already here"))
@@ -180,7 +180,7 @@ func TestTheReportScriptsReadTheLinesTheRuntimeWrites(t *testing.T) {
 func TestTheRouteScriptsReadTheRequestLine(t *testing.T) {
 	guides := companion(t)
 	if guides == "" {
-		t.Skip("menata-app-document is not checked out beside this repo")
+		t.Skip("MENATA_LOG_SCRIPTS does not name the report scripts")
 	}
 	doc, err := os.ReadFile(filepath.Join(guides, "log-review.md"))
 	if err != nil {
@@ -221,7 +221,7 @@ func TestTheRouteScriptsReadTheRequestLine(t *testing.T) {
 // TestNoSourceReplacesTheLoggerWithoutTheContract: the line tests above build their output through the std logger, so a
 // process-wide swap made in main (slog.SetDefault turns every log.Printf into `time=… level=INFO msg="…"`; log.SetFlags or
 // SetPrefix drops the date every reader anchors on) would pass all of them while changing every line in production. Measured
-// 2026-12-04 (audits/2026-12-04-peta-pembaca-log-sebelum-slog.md §3). A migration installs its handler by making the
+// 2026-12-04. A migration installs its handler by making the
 // std logger write the contract's shape, and then edits this list on purpose.
 func TestNoSourceReplacesTheLoggerWithoutTheContract(t *testing.T) {
 	forbidden := regexp.MustCompile(`\b(slog\.SetDefault|log\.SetFlags|log\.SetPrefix)\(`)

@@ -414,7 +414,7 @@ var KnownTileSizes = map[TileSize]bool{TileCompact: true, TileInline: true, Tile
 // `Gap` is a ladder and not a pixel count (§15.2: a logical declaration carrying `size: 40px` has smuggled a
 // physical choice into the plane that must not know about them).
 //
-// Three steps: the four migrated sites used two, and a Board card (Case 19's PM01) is the third. Named for the role the size plays rather than for the
+// Three steps: the four migrated sites used two, and a Board card (the project-board scenario's PM01) is the third. Named for the role the size plays rather than for the
 // measurement, so a change of scale is not a change of vocabulary.
 type AvatarSize string
 
@@ -631,7 +631,7 @@ const (
 	// button would make the loudest thing on the screen it only qualifies.
 	PopoverTriggerPill PopoverTrigger = "pill"
 	// PopoverTriggerLink is its words as a small accent link with no outline: an action that belongs to a section or a row ("+ New list", a row's
-	// "Rename"), which a bordered button would make louder than the thing it acts on (Case 19 PM06).
+	// "Rename"), which a bordered button would make louder than the thing it acts on (the project-board scenario PM06).
 	PopoverTriggerLink PopoverTrigger = "link"
 )
 

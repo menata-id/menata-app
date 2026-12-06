@@ -1,5 +1,4 @@
-# Case 1, Design Request, written the way 001-007 say it should read (menata-app-document audits/2026-10-15-kajian-strategi
-# §4.1). Copied from example-org's mch_design_request, which is the owner's file and stays where it is.
+# the design-request scenario, Design Request, written the way 001-007 say it should read. Copied from example-org's mch_design_request, which is the owner's file and stays where it is.
 #
 # Every key the runtime does not read yet is marked "WISHED:" so a reader can tell the wish from the working part. The
 # harness strips those keys at load, records them as the case's backlog, and runs the scenario against what is left.
@@ -40,7 +39,7 @@ fields:
   - id: fld_designer
     name: Desainer
     type: person
-  # "Banner 2:1 requests require an attachment" (case-portfolio.md, Case 1).
+  # "Banner 2:1 requests require an attachment" (the case list, the design-request scenario).
   - id: fld_reference_file
     name: File Referensi
     type: file

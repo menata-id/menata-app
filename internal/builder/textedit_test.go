@@ -29,7 +29,7 @@ func listDatasetOf(t *testing.T, manifest string) string {
 
 // A free condition written into a list the assistant wrote (installer.EditList, the text-edit pattern) is a person's own addition, so the list is no longer read back
 // as one the model rewrites: the model pattern refuses it rather than rewrite it and drop the condition. Clearing the condition makes it the assistant's list again.
-// This is the coexistence rule between the two write patterns, measured (audits/2026-12-05-t1b-desain-operasi-sunting-daftar.md §9).
+// This is the coexistence rule between the two write patterns, measured.
 func TestAFreeConditionTakesAListOutOfTheModelPatternAndClearingItBringsItBack(t *testing.T) {
 	manifest, nav := installedWithList(t)
 	ds := listDatasetOf(t, manifest)

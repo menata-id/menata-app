@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// ViewGroup is a set of arrangements of one Machine's records that share one header (2026-10-19, Case 19 mockups PM01/PM05/PM08):
+// ViewGroup is a set of arrangements of one Machine's records that share one header (2026-10-19, the project-board scenario mockups PM01/PM05/PM08):
 // a Board, a Table and a Calendar of the same tasks. The header says which records they are (a title, a one-line summary made
 // of counts), lets the viewer move between the arrangements (a segmented switch of links) and, when the records belong to
 // something larger, which one of those they are looking at (Switch project). A screen opts in with `view_group:` on its

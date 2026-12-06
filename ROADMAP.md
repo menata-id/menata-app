@@ -3,8 +3,7 @@
 What Menata App can do today, what is being built now, and what comes next. It is kept at the feature level on
 purpose. Menata App is a runtime: an application is described in metadata (YAML), and the runtime turns that
 description into a working product, without per-application code. The target architecture is described in the
-concept documents (001–007) at the root of this repository. Design notes and the detailed development history are
-kept in a private companion repository.
+concept documents (001–007) at the root of this repository.
 
 ## Shipped
 
@@ -89,6 +88,3 @@ In order. Each stage is broken into small, finished steps.
 - Scaling the data layer (indexes, pagination, a query planner) when real data volume asks for it.
 
 ---
-
-Full build history, architecture decisions, and audit records live in the private
-`menata-app-document` repository.

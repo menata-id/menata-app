@@ -3,7 +3,7 @@
 > **How a new capability earns its way into this runtime**: how to test whether it deserves admission,
 > what makes it whole, and how the runtime grows to absorb it without bloating the core.
 >
-> Ported into `menata-app` 2026-10-02 from `menata-runtime`'s own `capability-lifecycle.md` (Study 9,
+> Ported into `menata-app` 2026-10-02 from upstream own `capability-lifecycle.md` (Study 9,
 > 2026-07-04). **Adapted, not copied** — every reference is remapped to an artifact that exists in this
 > repository, and where the original named a mechanism this runtime does not have, that is stated rather
 > than quietly carried. It is cited by `001`, `002`, `003` and `007` (four citations from §7 alone), which
@@ -53,14 +53,13 @@ All five must hold. Any failure leaves the capability Proposed, with the failing
 
 | # | Criterion | Test, as it applies here |
 |---|---|---|
-| A1 | **Dual evidence** | Named by ≥2 *independent* sources. The original asks for one case plus one benchmark; **this repo has no benchmark suite**, so the second source is `menata-app-document`'s `case-portfolio.md` (a different case), an audit in `audits/`, or a measured count in this tree. A single enthusiastic source is a hypothesis. **A measured count is evidence *for* presence and never *against* it** — see the asymmetry note below, which exists because this criterion produced four wrong rejections in one session. |
+| A1 | **Dual evidence** | Named by ≥2 *independent* sources. The original asks for one case plus one benchmark; **this repo has no benchmark suite**, so the second source is the case list (a different case), a dated audit, or a measured count in this tree. A single enthusiastic source is a hypothesis. **A measured count is evidence *for* presence and never *against* it** — see the asymmetry note below, which exists because this criterion produced four wrong rejections in one session. |
 | A2 | **Universality or declared verticality** | Either most platforms have it, or it is explicitly scoped. Never "we might need it someday". |
 | A3 | **Single responsibility** | Maps to exactly one plane (Domain / Data / Experience, 004) or one declared cross-cutting area. If it needs two, it is two capabilities. |
 | A4 | **Non-composability** | Cannot be built by composing existing supported capabilities. This is the criterion 007 §27's Q1–Q3 ask in more detail, and the one most often answered too fast. |
 | A5 | **Business language exists** | A domain expert can say it. If only an engineer can phrase it, it belongs to the runtime's internals, not to metadata. |
 
-**What this test does *not* govern, and getting that wrong cost three phases of progress** (2026-09-30,
-recorded in `menata-app-document`'s `audits/2026-09-30-kajian-arah-pengembangan-dan-protokol-kolaborasi-agen.md`):
+**What this test does *not* govern, and getting that wrong cost three phases of progress** (2026-09-30):
 it governs **new capabilities**. It does not govern executing architecture `001`–`007` already agreed.
 007 §27 says so in its own first line — *"Before adding a **new** capability"* — and `007 §40`'s
 `PROPOSED` is an anti-overclaim device (*"A PROPOSED row is not admitted by appearing here"*), not
@@ -82,7 +81,7 @@ production). Each was disproved by *reading a screen*, which a grep structurally
 
 So before A1 is used to leave something Proposed:
 
-1. open `case-portfolio.md` — 21 written use cases, 105 lines, and the source I never opened while rejecting;
+1. open the case list — 21 written use cases, 105 lines, and the source I never opened while rejecting;
 2. decompose one **running** application and read its screens, not its class attributes;
 3. check whether established framework vocabulary (Bootstrap, Material, Vue/Svelte slots, CSS Grid) has a name
    for it — if it does, this corpus probably has the shape under different classes;
@@ -90,8 +89,7 @@ So before A1 is used to leave something Proposed:
    the method rather than trusting the number.
 
 The full failure record, including the three further instances where a subordinate mechanism was allowed to
-outrank `001`–`007`, is `menata-app-document`'s
-`guides/subordinate-mechanisms-must-not-outrank-the-vision.md`.
+outrank `001`–`007`, is the subordinate-mechanisms-must-not-outrank-the-vision guide.
 
 ---
 
@@ -126,7 +124,7 @@ remapped to the mechanism this repo actually has — and where it has none, that
 
 | Gate | What stands in for the standard here | Evidence required |
 |---|---|---|
-| **Security** | No threat-profile document. What exists: `menata-app-document`'s `audits/2026-09-19-security-audit.md`, and the structural sweeps — `TestPostRoutesRefuseUnauthenticatedAndUnCSRFed` (every POST refuses no-session and 403s no-CSRF), `TestGetRoutesDoNotWrite`, and `data.WorkspaceScope` in every statement | A negative conformance test (the forbidden action is refused), or an explicit waiver with its reason in `capabilities.md`. **A sweep is middleware wiring, not behaviour coverage** — that distinction is in `TestPostRoutesRefuseUnauthenticatedAndUnCSRFed`'s own comment and must not be blurred in a waiver |
+| **Security** | No threat-profile document. What exists: the structural sweeps — `TestPostRoutesRefuseUnauthenticatedAndUnCSRFed` (every POST refuses no-session and 403s no-CSRF), `TestGetRoutesDoNotWrite`, and `data.WorkspaceScope` in every statement | A negative conformance test (the forbidden action is refused), or an explicit waiver with its reason in `capabilities.md`. **A sweep is middleware wiring, not behaviour coverage** — that distinction is in `TestPostRoutesRefuseUnauthenticatedAndUnCSRFed`'s own comment and must not be blurred in a waiver |
 | **Performance** | No P1–P5 budget classes and no load-test matrix. What exists: per-route query budgets (`web.TestAuthenticatedPageQueryCost`, `TestNavBadgeQueryCost`), the two sweep invariants (`queries == reads`, `repeated == 0`), `make threshold` for volume, and 007 §33's fan-out questions | Either a measurement, or a declared budget with the measurement deferred *and its reason*. **Neither sweep invariant can see an N+1** — their own comment says so; a per-row loop repeats nothing when there is one row. `TestSwitchWorkspaceCostIsFlatInWorkspaceCount` is the shape that catches those |
 | **Architecture** | `TestPlaneBoundaries` + `TestEveryPackageHasARule`, and §4's seam discipline below | The capability lives behind its seam, and the gate is mutation-proved. **A gate not yet shown to bite is not a gate** — this repo has found four whose own text sat inside the data they read, each passing when it should have failed |
 
@@ -142,7 +140,7 @@ rather than patch the core. 007 §14 defers to this section, and quotes it back 
 seam for field/action/view types".
 
 **Read the original's own status note before trusting the table below**, because it is the most useful
-sentence in the document: at ~90 capabilities, `menata-runtime` still dispatched field/action/view types
+sentence in the document: at ~90 capabilities, an earlier research project still dispatched field/action/view types
 through ordinary `switch` statements, and *"the predicted migration triggers fired without the migration
 happening."* A seam named and not built is worse than a switch, because the name suggests otherwise.
 
@@ -201,7 +199,7 @@ has long-term metadata compatibility is claiming more than the code does.
 ```
 
 Admission is recorded in `ROADMAP.md`'s `## Planned`; rejection is recorded too, with its reason — in
-`menata-app-document`'s `audits/` when the reasoning is long. A rejected proposal returning with new
+a separate write-up when the reasoning is long. A rejected proposal returning with new
 evidence restarts at A1, not from memory. Two worked rejections: the `internal/ir` refactor
 (`internal/ir/doc.go` carries the full measurement) and a static fixture-discovery gate deleted for a
 ~50% false-finding rate.
@@ -211,8 +209,8 @@ evidence restarts at A1, not from memory. Two worked rejections: the `internal/i
 # 6. Relationship to the other artifacts
 
 ```text
-menata-app-document/case-portfolio.md   → evidence (business terrain)
-menata-app-document/audits/*            → evidence (measured findings, dated)
+business cases                          → evidence (business terrain)
+dated audits                            → evidence (measured findings)
         │
         ▼  admission test (§2)
 menata-app/ROADMAP.md  ## Planned       → admitted, feature-level
@@ -223,9 +221,9 @@ implementation + internal/conformance
         ▼  ratchet
 menata-app/capabilities.md              → single source of record, Built rows with their proof
 menata-app/ROADMAP.md  ## Shipped       → what a reader of the product sees
-menata-app-document/development-history.md → why, measured, and how it was verified
+commit message / pull request          → why, measured, and how it was verified
 ```
 
-`menata-app-document`'s own README defines which document holds what, and `CLAUDE.md`'s "Where a write-up
+own README defines which document holds what, and `CLAUDE.md`'s "Where a write-up
 goes" carries the operational form. This section is the lifecycle view of the same split and deliberately
 does not restate it (001 #8).

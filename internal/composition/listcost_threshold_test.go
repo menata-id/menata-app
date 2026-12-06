@@ -16,7 +16,7 @@ import (
 )
 
 // TestListCostThreshold measures what a list screen costs at 1,000, 5,000 and 50,000 rows -- the numbers the BRD for
-// flexible presentation (menata-app-document audits/2026-11-19-brd-penyajian-data-fleksibel-ala-views.md, F0) needs
+// flexible presentation needs
 // before any pager, viewer-chosen sort or SQL aggregation is built. TestVolumeThreshold answered only "how long does
 // reading the whole Machine take"; this asks the questions the new controls would put: a filter, a sort by a Field, a
 // text search, a count, a deep page, and an aggregate, each through the same Store statements a screen uses (or, where

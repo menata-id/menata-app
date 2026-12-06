@@ -14,7 +14,7 @@ fields:
     type: number
     required: true
   # What this step is *for*, independent of who happens to hold it -- "Finance Review", "Legal
-  # Review", "Director" (ui-sample/case-03-flow1/10-review-document.html, Fase 6b). Until this
+  # Review", "Director" (ui-sample/the document-approval scenario-flow1/10-review-document.html, Fase 6b). Until this
   # existed, every step's title on screen was its assignee's name, so a process could not say that
   # step 2 is the legal check regardless of which lawyer is on it.
   #
@@ -96,7 +96,7 @@ fields:
 # (internal/rendering/signatureplacement.templ PUTs through the generic route, same as a direct
 # edit) or delete a step outright, not just its own assignee.
 # A Document's own status follows its Approval Steps, declared rather than derived in Go
-# (menata-runtime's capability-registry.md CAP-A08 `aggregate_status`, admitted on Case 3 +
+# (upstream capability-registry.md CAP-A08 `aggregate_status`, admitted on the document-approval scenario +
 # WCP-3/9/19/20, conformance T24/T26 there). Replaces internal/web's own recomputeDocumentStatus
 # and internal/action.DocumentStatus, which computed exactly this by hand for this one Machine
 # pair. Priority matters: one rejection decides the Document immediately, without waiting for the
@@ -184,8 +184,8 @@ signature_placement:
   width_field: fld_signature_width
 
 
-# Approval Steps are acted on in order when their Document says so (menata-runtime's
-# capability-registry.md CAP-A07 `activate_next`, admitted on Case 3 + WCP-1 Sequence, conformance
+# Approval Steps are acted on in order when their Document says so (upstream
+# capability-registry.md CAP-A07 `activate_next`, admitted on the document-approval scenario + WCP-1 Sequence, conformance
 # T22-23/T25 there). Replaces internal/action's own CanDecide, whose rule was already generic --
 # "a sibling earlier in the order is still open" -- but whose field bindings were hardcoded to this
 # one Machine pair. mode_field is read from the parent Document, because whether ordering applies
@@ -199,10 +199,10 @@ sequencing:
   open_value: pending
 
 
-# transitions: this Machine's own declared state model (ROADMAP.md Case 03 Fase 7) -- which moves
+# transitions: this Machine's own declared state model (ROADMAP.md the document-approval scenario Fase 7) -- which moves
 # of fld_decision exist, and which Action performs each.
 #
-# This is `menata-runtime`'s Process Overlay `transitions[]` implemented rather than re-decided
+# This is upstream Process Overlay `transitions[]` implemented rather than re-decided
 # (its shipped compiler turns exactly {name, from, to} into one guarded edge). What it replaces
 # here is internal/web's own allowsDecisionChange: a hand-written Go rule naming this one Machine
 # and this one Field to say "a decision moves only through POST .../decide, never through the
@@ -336,8 +336,8 @@ views:
   - id: vw_approval_step_table
     name: All Steps
     type: table
-  # The Approval Progress stepper on a Document's own detail page (ROADMAP.md's Case 3, closing
-  # the last entry in internal/conformance's projectionRatchet) -- menata-runtime's
+  # The Approval Progress stepper on a Document's own detail page (ROADMAP.md's the document-approval scenario, closing
+  # the last entry in internal/conformance's projectionRatchet) -- upstream
   # capability-registry.md CAP-V20, "a View composing other Views". Declared here, on the child
   # Machine, because sequencing: above already carries every field binding a stepper needs
   # (order/state/open value) -- no new config. Not offered by vw_approval_step_table's own

@@ -27,8 +27,7 @@ Please include:
 
 This repository is a single, continuously-deployed application rather than a versioned library —
 there is no "supported versions" table to maintain. Reports should be scoped to the code and
-configuration in this repository (`menata-app`); the private `menata-runtime` and
-`menata-app-document` repositories are not user-facing and are out of scope.
+configuration in this repository (`menata-app`).
 
 ## Please don't
 

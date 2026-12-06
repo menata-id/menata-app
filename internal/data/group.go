@@ -10,7 +10,7 @@ import (
 )
 
 // Group is a named set of Workspace members that can hold Application roles of its own
-// (migration 009, mirroring menata-runtime's CAP-O07). Assigning a role to a Group once and then
+// (migration 009, mirroring upstream CAP-O07). Assigning a role to a Group once and then
 // managing its membership replaces editing every person's own row.
 type Group struct {
 	ID          string

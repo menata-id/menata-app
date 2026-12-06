@@ -3,7 +3,7 @@ package domain
 import "strings"
 
 // ActionDecide is the cross-record Action the runtime realizes beyond plain record writes:
-// Approve/Reject on an Approval Step (development-history.md Phase 12, `POST .../decide`).
+// Approve/Reject on an Approval Step.
 const ActionDecide = "decide"
 
 // ActionEdit and ActionDelete govern the generic record update/delete routes themselves (PUT/
@@ -121,11 +121,11 @@ type Permission struct {
 	// call site that forgets to resolve the parent therefore denies, visibly, rather than allowing silently.
 	ParentActor *ParentActorGate
 	// Roles are Application roles, any one of which the actor must hold for this Permission to
-	// pass (ROADMAP.md Case 03 Fase 7). Empty means this Permission states nothing about roles,
+	// pass (ROADMAP.md the document-approval scenario Fase 7). Empty means this Permission states nothing about roles,
 	// which is every Permission written before Fase 7 -- so adding the arm changed no existing
 	// answer, the same adoption path DynamicActor took.
 	//
-	// This is `menata-runtime`'s CAP-P01 (role-based event permission, ✅, conformance T11/T12)
+	// This is upstream CAP-P01 (role-based event permission, ✅, conformance T11/T12)
 	// implemented rather than re-decided. Two properties are upstream's, not invented here:
 	//
 	//   - The roles are read from the *Application that claims this Permission's Machine*

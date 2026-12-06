@@ -16,7 +16,7 @@ import (
 // artifact's `label`/`caption`/`eyebrow` styles say 1.5. Measured 2026-10-11 with Playwright over the 16
 // authenticated pages the GET sweep fixture reaches, at 1280 and 390px: 416 of 738 such elements rendered at the
 // parent's ratio (an 11px label at 15.71px instead of 16.5px). Nothing failed and nothing looked broken, which
-// is why it lasted. Record: `menata-app-document`'s `audits/2026-10-11-kajian-sinkron-design-system-kode-css.md`, C2.
+// is why it lasted.
 //
 // It reads `--text-<name>:` declarations, skipping the `--text-<name>--<modifier>` companions themselves, and
 // requires `--text-<name>--line-height` beside each. It does not check the value. 1.5 is the Design System's

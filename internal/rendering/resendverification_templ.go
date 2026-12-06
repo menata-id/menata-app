@@ -10,8 +10,7 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import "menata.app/internal/domain"
 
-// ResendVerificationPage lets someone request a fresh verification link (development-history.md Phase 21
-// round 2, Step D). message, when set, is the same generic confirmation regardless of whether the
+// ResendVerificationPage lets someone request a fresh verification link. message, when set, is the same generic confirmation regardless of whether the
 // email exists or needs verifying at all -- a different message per case would let this be used to
 // enumerate registered emails.
 func ResendVerificationPage(message string) templ.Component {
@@ -101,7 +100,7 @@ func ResendVerificationPage(message string) templ.Component {
 					var templ_7745c5c3_Var6 string
 					templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(message)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/resendverification.templ`, Line: 17, Col: 98}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/resendverification.templ`, Line: 16, Col: 98}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 					if templ_7745c5c3_Err != nil {

@@ -790,8 +790,7 @@ func notificationToggle(name, label string, checked bool) templ.Component {
 // internal/authorization's session model is one signed cookie plus a generation counter per
 // mch_user record (internal/authorization/session.go), with no per-device/browser/location
 // tracking at all, so a fabricated single "This device" row would be exactly the "mockup draws
-// data the app doesn't have" pattern menata-app-document's development-history.md already calls
-// out repeatedly. Two-factor authentication stays marked "(planned)", matching
+// data the app doesn't have" pattern to avoid. Two-factor authentication stays marked "(planned)", matching
 // the retired mockup nav-chrome.js's own convention for a menu item with no primitive behind it yet.
 func SecurityPage(workspaceName string, viewer Viewer, switchWorkspaceHref, passwordErr, passwordOK, signOutOK string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {

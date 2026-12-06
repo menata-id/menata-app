@@ -30,8 +30,7 @@ func pageFromQuery(req *http.Request, totalPages int) int {
 }
 
 // isDetailContext reports whether an HTMX request targets the record-detail page's own
-// container, as opposed to a table row or board card -- the same fragments serve both contexts
-// (development-history.md Phase 8).
+// container, as opposed to a table row or board card -- the same fragments serve both contexts.
 func isDetailContext(req *http.Request) bool {
 	return req.Header.Get("HX-Target") == "record-detail"
 }
@@ -91,7 +90,7 @@ func writeJSON(w http.ResponseWriter, v any) {
 	}
 }
 
-// logActivity appends one mch_activity record (development-history.md Phase 13) -- an ordinary Machine, not
+// logActivity appends one mch_activity record -- an ordinary Machine, not
 // a new system-data-source concept (007 SS4.1's admission question). Best-effort: a logging
 // failure is not allowed to fail the real operation it's describing, only get logged itself.
 func logActivity(ctx context.Context, store *data.Store, machineID, recordID, actorID, summary string) {

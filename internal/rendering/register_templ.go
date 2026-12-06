@@ -10,12 +10,12 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import "menata.app/internal/domain"
 
-// RegistrationPage is login.html's "Create a workspace" flow (development-history.md Phase 21 Step 3):
+// RegistrationPage is login.html's "Create a workspace" flow:
 // registration creates a new Workspace and its first member (that Workspace's Admin) in one step
 // -- there is no path to a bare user account with nowhere to go. errorMsg is shown when a prior
 // attempt failed; empty renders no message.
 //
-// Ported onto the shared authShell kit (Fase 1, 2026-09-20). the retired case-03-flow1 mockups has no
+// Ported onto the shared authShell kit (Fase 1, 2026-09-20). the retired the document-approval scenario-flow1 mockups has no
 // registration board of its own, so this follows board 01's own control sizing and card shape
 // rather than inventing a second visual language for the one screen the design skipped.
 //

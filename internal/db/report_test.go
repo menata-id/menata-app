@@ -68,7 +68,7 @@ func TestIdlePoolIntervalsPrintOnlyEverySixth(t *testing.T) {
 	}
 }
 
-// TestPoolLineKeepsTheShapeItsReadersDependOn: the whole line, not its pieces. guides/log-review.md §1 documents this order and
+// TestPoolLineKeepsTheShapeItsReadersDependOn: the whole line, not its pieces. the log-review guide §1 documents this order and
 // the optional ANOMALY(pool_canceled) prefix; a script that reads it picks fields by name but anchors on the word POOL.
 func TestPoolLineKeepsTheShapeItsReadersDependOn(t *testing.T) {
 	shape := regexp.MustCompile(`^(ANOMALY\(pool_canceled\) )?POOL conns=\d+/\d+ idle=\d+ acquired=\d+ acquires=\+\d+ empty=\+\d+ canceled=\+\d+ avg_wait=[0-9.]+ms goroutines=\d+ heap=[0-9.]+MB$`)

@@ -18,7 +18,7 @@ type FieldType string
 const (
 	FieldTypeText FieldType = "text"
 	// FieldTypeLongText is free text that keeps its line breaks: a multi-line input, and a value drawn
-	// with its newlines intact (Case 19 PM02's Description). Stored as a plain string, so it validates
+	// with its newlines intact (the project-board scenario PM02's Description). Stored as a plain string, so it validates
 	// and parses exactly like FieldTypeText -- only the control and the detail rendering differ.
 	FieldTypeLongText FieldType = "long_text"
 	FieldTypeNumber   FieldType = "number"
@@ -43,7 +43,7 @@ const (
 	// question as the one "CAP-F24's approver_group is what will force". It is answered no: a
 	// Machine mirroring workspace_groups would be a second source of truth for Group identity that
 	// the Fase 4 admin screens do not write to. Upstream reached the same answer and shipped the
-	// same shape (menata-runtime's model.FieldTypeGroup: "Unlike reference, never needs
+	// same shape (upstream model.FieldTypeGroup: "Unlike reference, never needs
 	// Options.TargetMachine -- a Group isn't a Machine").
 	FieldTypeGroup FieldType = "group"
 )
@@ -120,8 +120,7 @@ func FieldTypeLabels() []string {
 	return out
 }
 
-// UserMachineID is the implicit relation target for every FieldTypePerson field
-// (development-history.md Phase 7). Person is a semantic type in its own right, not a spelling of Relation
+// UserMachineID is the implicit relation target for every FieldTypePerson field. Person is a semantic type in its own right, not a spelling of Relation
 // metadata authors write out by hand -- but underneath, it references the same real mch_user
 // records a Relation field would.
 const UserMachineID = "mch_user"
@@ -348,7 +347,7 @@ const (
 	// ComputeSum adds figures. The first case: a water-usage report totalling three meters.
 	ComputeSum ComputeOp = "sum"
 	// ComputeAddDays is a date: a date plus a number of days ("the next maintenance is the completion date plus the
-	// frequency"). Case 4.
+	// frequency"). the maintenance scenario.
 	ComputeAddDays ComputeOp = "add_days"
 	// ComputeSubtract is its first figure less every other one: an instalment's net is its gross less VAT and WHT.
 	ComputeSubtract ComputeOp = "subtract"
@@ -909,8 +908,7 @@ const (
 	// Tahap 6).
 	ServiceSendNotification = "send_notification"
 	// ServiceCompositeSignedDocument burns every approved step's signature and the approval status
-	// banner onto the parent document's PDF and stores the result (development-history.md Stage C, 2026-09-28;
-	// the audit's Gap B). See Composite for what is declared and what deliberately stays Go.
+	// banner onto the parent document's PDF and stores the result. See Composite for what is declared and what deliberately stays Go.
 	ServiceCompositeSignedDocument = "composite_signed_document"
 )
 
@@ -1026,7 +1024,7 @@ type Machine struct {
 	MemberRemovalBlocks []MemberRemovalBlock
 	Permissions         []Permission
 	// Transitions are this Machine's own declared state model: which moves of a status Field
-	// exist, and which Action performs each (ROADMAP.md Case 03 Fase 7). Empty means every status
+	// exist, and which Action performs each (ROADMAP.md the document-approval scenario Fase 7). Empty means every status
 	// Field on this Machine moves freely, the same opt-in posture Sequencing takes.
 	Transitions []Transition
 	// ActionEffects declare what a named Action writes onto the record beyond the submitted values --
@@ -1047,7 +1045,7 @@ type Machine struct {
 	FlowTemplate     *FlowTemplate
 	FlowTemplateStep *FlowTemplateStep
 	// SLAField is a date Field ID on this Machine; when set, that Field renders as an OVERDUE /
-	// "N day(s) left" badge instead of a plain date (development-history.md Phase 13). Machine-level rather
+	// "N day(s) left" badge instead of a plain date. Machine-level rather
 	// than per-View because the record detail page renders it too, and a detail page selects no
 	// View.
 	SLAField string
@@ -1078,7 +1076,7 @@ type Machine struct {
 	// A Permission answers "which actor may"; there is no actor who may edit an audit trail, and
 	// expressing that as a Permission would mean inventing a role nobody can hold -- a rule that
 	// reads as a grant and denies everyone, which is exactly the shape internal/metadata refuses
-	// elsewhere. It is `menata-runtime`'s CAP-R07 (record immutability) narrowed to the one case
+	// elsewhere. It is upstream CAP-R07 (record immutability) narrowed to the one case
 	// that exists here; upstream carries the richer state-triggered form ("frozen once posted"),
 	// which needs a case this repo does not have yet.
 	//

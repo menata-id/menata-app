@@ -52,11 +52,6 @@ func TestClaimMatrixCitesRealArtifacts(t *testing.T) {
 		for _, m := range regexp.MustCompile("`([A-Za-z0-9_./-]+)`").FindAllStringSubmatch(row, -1) {
 			tok := m[1]
 			switch {
-			case strings.HasPrefix(tok, "audits/"):
-				// menata-app-document's, cited with that repo named in the same cell. A different
-				// repository's path is not this gate's to resolve, and pretending otherwise would make it
-				// fail on a correct citation.
-				continue
 			case isSourceFile(tok) && (strings.HasPrefix(tok, "internal/") || strings.HasPrefix(tok, "metadata/")):
 			case regexp.MustCompile(`^[0-9A-Za-z][0-9A-Za-z.-]*\.md$`).MatchString(tok):
 			case strings.HasPrefix(tok, "internal/"):

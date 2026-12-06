@@ -212,7 +212,7 @@ datasets:
       - id: msr_reopened
         aggregate: count
         where: { field: fld_status, op: equals, value: reopened }
-  # The queue's sections (Case 09 C09a). Each is open work, worst first; together they hold every ticket not resolved.
+  # The queue's sections (the accounting scenario C09a). Each is open work, worst first; together they hold every ticket not resolved.
   - id: ds_hd_overdue
     select: records
     where:

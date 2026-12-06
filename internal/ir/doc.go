@@ -46,8 +46,7 @@
 //     bespoke Go functions, a breach that was already live. §24 prescribes the remedy as *progressive*
 //     lowering, which is why this arrived as one block of §15.1's ten-stage pipeline.
 //     **A deferral is a measurement with an expiry date** (CLAUDE.md). This one was cited as a reason to stop
-//     before being re-measured; the failure record is `menata-app-document`'s
-//     `guides/subordinate-mechanisms-must-not-outrank-the-vision.md`.
+//     before being re-measured; the failure record is the subordinate-mechanisms-must-not-outrank-the-vision guide.
 //
 // `internal/planner`'s own doc.go already states this posture for itself ("Status: this mechanism is
 // architecturally PROPOSED (007 §34) ... Build it against real forcing cases, not speculatively"). This
@@ -55,8 +54,7 @@
 //
 // # The audit note this rejects, and why it is recorded rather than deleted
 //
-// `menata-app-document`'s `audits/2026-09-30-kajian-pemutusan-dari-menata-runtime.md` §5.1 proposes
-// `ir.Machine`, constructible only by `metadata.Compile`, so a test fixture cannot write a
+// A proposed `ir.Machine`, constructible only by `metadata.Compile`, so a test fixture cannot write a
 // `domain.Machine{...}` literal and use it as a live Machine. The problem it names is real -- the
 // "Normalize first" rule lives as prose because the type system does not enforce it -- but measuring the
 // population showed the proposal is the wrong answer to it:

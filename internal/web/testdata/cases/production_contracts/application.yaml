@@ -1,4 +1,4 @@
-# Case 22 -- Example Studio's production contracts ((private plan)).
+# the production-contracts scenario -- Example Studio's production contracts ((private plan)).
 # Two Applications in the real Workspace; one here, because the harness grants roles in one Application. What the case
 # measures is the behaviour both share: money that adds up, and an instalment status two writers can hold together.
 id: app_production_contracts

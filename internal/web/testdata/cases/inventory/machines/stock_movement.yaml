@@ -1,4 +1,4 @@
-# Case 5, Inventory / Stock Movement (case-portfolio.md): goods move in and out of a warehouse. A movement is an
+# the inventory scenario, Inventory / Stock Movement (the case list): goods move in and out of a warehouse. A movement is an
 # immutable ledger entry and stock on hand may never go negative. Written fresh for the corpus. "WISHED:" marks a key
 # the runtime does not read yet; the harness strips those and plays the scenario against what is left.
 id: mch_stock_movement

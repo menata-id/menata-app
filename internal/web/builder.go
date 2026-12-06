@@ -70,7 +70,7 @@ func readBuilderRequest(w http.ResponseWriter, req *http.Request) (builderReques
 }
 
 // planBuilderOperations reviews a list of Apps Builder operations against one installed Application of the current
-// Workspace (Fase 1 of menata-app-document audits/2026-10-27-kajian-apps-builder.md). It is a POST because the list is a
+// Workspace It is a POST because the list is a
 // body, not because it writes: it never does. Applying a plan is the one write path, not this route.
 func planBuilderOperations(store *data.Store, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {

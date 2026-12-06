@@ -11,7 +11,7 @@ fields:
 card_fields:
   - { field: fld_name, role: title }
 
-# Board Settings' own selection of Lists (Case 19 PM06): the same records, in the same order, that a board
+# Board Settings' own selection of Lists (the project-board scenario PM06): the same records, in the same order, that a board
 # draws as its columns. Bounded because a Workspace's board has a handful of columns, not hundreds.
 datasets:
   - id: ds_board_lists

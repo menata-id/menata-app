@@ -1,9 +1,9 @@
 -- +goose Up
 -- 009_workspace_groups.sql
 -- Groups: assign a role to a Group once, then add and remove members, instead of touching every
--- person's own row (ROADMAP.md Case 03 Fase 4).
+-- person's own row (ROADMAP.md the document-approval scenario Fase 4).
 --
--- Mirrors menata-runtime's own shipped 023_groups.sql (CAP-O07), adapted to this app: ids follow
+-- Mirrors upstream own shipped 023_groups.sql (CAP-O07), adapted to this app: ids follow
 -- the newID("grp_") convention rather than UUIDs (data.CreateWorkspace sets that precedent with
 -- newID("ws_")), and application_id is not a foreign key because Applications here are metadata
 -- files, not rows -- the same reason records.machine_id and workspace_member_app_roles's own

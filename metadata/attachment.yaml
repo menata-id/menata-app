@@ -1,4 +1,4 @@
-# mch_attachment is a Task's files (Case 19 PM02 "Attachments"): each record is one upload belonging to one
+# mch_attachment is a Task's files (the project-board scenario PM02 "Attachments"): each record is one upload belonging to one
 # mch_task. Nothing here is attachment-specific to the runtime -- it is a child collection (Phase 9) whose
 # Machine gives one Field the `file` card role, which is what makes the Task's detail page draw it as rows
 # (type chip, name, "Added 02 Oct · 2.4 MB", Download, remove) with an "Add an attachment" control instead

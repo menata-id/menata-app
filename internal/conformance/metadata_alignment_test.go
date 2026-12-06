@@ -492,7 +492,7 @@ var templPageShellTitle = regexp.MustCompile(`pageShell\(\s*"([^"]*)"`)
 // scoped to that shape rather than matching arbitrary text -- exactly the same "match the specific
 // shape that's actually at risk" posture templHref already takes for hrefs, not a blanket
 // substring search (which false-positives on prose, per capabilities.md's own
-// TestWritingGuideMachinesMatchMetadata history in menata-app-document's development-history.md).
+// TestWritingGuideMachinesMatchMetadata history).
 var templTagText = regexp.MustCompile(`>[^<{]*?([A-Z][a-zA-Z]+(?:\s[A-Z][a-zA-Z]+)*)\s*<`)
 
 // TestRenderingHasNoHardcodedApplicationLabel is TestRenderingHasNoHardcodedApplicationRoute's
@@ -812,26 +812,16 @@ func TestCapabilitiesComponentsTableMatchesTempl(t *testing.T) {
 	}
 }
 
-// TestCapabilitiesComponentsTableCitesPromotionGuide keeps the "Shared rendering components"
-// table's own admission criteria from silently rotting into an unwritten house opinion again --
-// the same failure mode 007 §40 already flags for the wider composable-runtime target (PROPOSED
-// claims need a citation, not just an assertion). The actual checklist lives in the
-// `menata-app-document` companion repo (`guides/ui-composition-decomposition-criteria.md`,
-// grounded in `references/ui-composition-decomposition-frameworks.md`'s world-class survey), a
-// separate repo this test cannot read -- so this only checks that capabilities.md still names it,
-// the same cross-repo citation-by-name posture CLAUDE.md already uses for the retired mockups.
-func TestCapabilitiesComponentsTableCitesPromotionGuide(t *testing.T) {
+// TestCapabilitiesComponentsTableStatesItsAdmissionRule keeps the "Shared rendering components" table's own
+// admission rule from rotting into an unwritten house opinion: the section must still say when a shape earns a row.
+func TestCapabilitiesComponentsTableStatesItsAdmissionRule(t *testing.T) {
 	doc, err := os.ReadFile(filepath.Join(repoRoot(), "capabilities.md"))
 	if err != nil {
 		t.Fatalf("read capabilities.md: %v", err)
 	}
-	section := markdownSection(t, doc, "### Shared rendering components")
-	for _, line := range section {
-		if strings.Contains(line, "ui-composition-decomposition-criteria.md") {
-			return
-		}
+	if !strings.Contains(strings.Join(markdownSection(t, doc, "### Shared rendering components"), "\n"), "genuinely different Page") {
+		t.Error(`capabilities.md's "Shared rendering components" section no longer says when a shape earns a row (a second, genuinely different Page) -- restore the rule`)
 	}
-	t.Error(`capabilities.md's "Shared rendering components" section no longer cites guides/ui-composition-decomposition-criteria.md (menata-app-document) -- the promotion criteria became an unwritten house opinion again; restore the citation or replace it with wherever the criteria moved to`)
 }
 
 // TestDynamicActorGateIsDeclaredAndResolvable checks the real metadata, not a fixture: CAP-F24's

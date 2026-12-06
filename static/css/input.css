@@ -103,7 +103,7 @@
 	--color-rose-800: oklch(45.5% 0.188 13.697);
 
 	/* The brand mark's own blue (the rounded "M" lockup). Deliberately not a Tailwind scale
-	   value -- the retired case-03-flow1 mockups's boards use #2f80ff here and blue-600 for links, and
+	   value -- the retired mockups' boards use #2f80ff here and blue-600 for links, and
 	   they are genuinely different colors. */
 	--color-brand: #2f80ff;
 
@@ -116,7 +116,7 @@
 	/* Their line height, 1.5 -- the Design System artifact's `label`/`caption`/`eyebrow` value. Tailwind gives
 	   every built-in size a paired `--text-*--line-height`; a custom size without one emits only `font-size`,
 	   so the element silently inherited its parent's line height instead (an 11px label inside a 14px row got
-	   ~15.7px, not 16.5px). menata-app-document audits/2026-10-11-kajian-sinkron-design-system-kode-css.md, C2. */
+	   ~15.7px, not 16.5px). */
 	--text-2xs--line-height: 1.5;
 	--text-3xs--line-height: 1.5;
 
@@ -573,7 +573,7 @@ main:has(> .sheet) > :not(.sheet) {
 	white-space: normal;
 }
 /* The third column of a ruled ledger is the one that carries words (a description), so it is given the room a sentence needs; a
-   Table column that declares its own width would say so (Case 22, slice 2: `width:` on a column). */
+   Table column that declares its own width would say so (the production-contracts scenario, slice 2: `width:` on a column). */
 .sheet td:nth-child(3),
 .sheet th:nth-child(3) {
 	min-width: 120px;

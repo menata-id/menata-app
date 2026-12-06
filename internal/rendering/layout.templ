@@ -877,7 +877,7 @@ func unreadTintClass(ctx context.Context) string {
 // Measured 2026-10-11: three sites carried these exact strings (checklist, the card checklist, Progress), so moving
 // them changes no byte. Five more sites draw a finished mark in emerald-500, the value the artifact rejected for
 // contrast (about 2.1:1 on white); those stay as they are until the owner decides, because moving them darkens the
-// approval screens. Record: menata-app-document audits/2026-10-11-kajian-sinkron-design-system-kode-css.md, B4.
+// approval screens.
 func markGoodFill() string { return "bg-emerald-600" }
 
 func markGoodBorder() string { return "border-emerald-600" }
@@ -955,7 +955,7 @@ func controlHeightCompact() string { return "h-8 pointer-coarse:h-11" }
 // change what renders, and a primitive that quietly restyles its callers is worse than a repeated class.
 //
 // **Measured 2026-10-06: it has one live caller.** The twelve sites above were rewritten into other shapes since
-// (the Case 19 restyles), so the panel/section padding difference is one site wide today.
+// (the the project-board scenario restyles), so the panel/section padding difference is one site wide today.
 templ panelLayout(density domain.PanelDensity, frame domain.PanelFrame) {
 	<section class={ panelClasses(ctx, density) } if frame != "" { data-frame={ string(frame) } }>
 		{ children... }

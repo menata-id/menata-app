@@ -9,7 +9,7 @@ roles:
 icon: board
 color: blue
 navigation:
-  # Due (Case 04 C04a): what needs doing, by when. The four sections together hold every task that is not done, and
+  # Due (the maintenance scenario C04a): what needs doing, by when. The four sections together hold every task that is not done, and
   # "Complete" is the declared edge (technicians only), so the page names no status and no Field.
   - id: nav_maintenance_due
     label: Due

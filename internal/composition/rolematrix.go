@@ -24,7 +24,7 @@ var recordActions = []string{domain.ActionCreate, domain.ActionEdit, domain.Acti
 // a richer view.
 //
 // This used to be RoleMatrix's single-Application half, called once per Application by a
-// Workspace-wide overview page at /authorization-matrix (the retired case-03-flow1 mockups/
+// Workspace-wide overview page at /authorization-matrix (the retired the document-approval scenario-flow1 mockups/
 // 06b-authorization-matrix.html) that also drew a Workspace-level section (workspaceSection,
 // deleted with it). That overview was deleted 2026-09-27 (Q1 of the Flow 2 canvas re-audit,
 // ROADMAP.md, confirmed board-06-new -- this page -- supersedes board-06-old, the deleted one) --
@@ -170,7 +170,7 @@ func capitalizeRole(role string) string {
 // restrictionText is the line under a row: what the rule says *besides* which roles may, in the
 // words the screens use rather than in field ids. whoText already carries the role half, so this
 // never repeats it the way this function's own predecessor (qualifier) did before the Flow 2
-// mockup gave "who may" its own column (development-history.md "Application Settings hub").
+// mockup gave "who may" its own column.
 //
 // It also says so, and says so in amber, when *nothing* is declared. An ungoverned action and a
 // fully granted one read identically in Who ("All roles" either way), and only one of them is

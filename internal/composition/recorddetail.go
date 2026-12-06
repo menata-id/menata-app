@@ -16,7 +16,7 @@ import (
 	"menata.app/internal/storage"
 )
 
-// recordActivityDataset is one record's own history (metadata/activity.yaml, Case 19 PM02). Its two
+// recordActivityDataset is one record's own history (metadata/activity.yaml, the project-board scenario PM02). Its two
 // `$parameters` -- the Machine and the record the page is about -- are what makes it the first Dataset to
 // need a request's own values.
 const recordActivityDataset = "ds_record_activity"

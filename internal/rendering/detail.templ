@@ -14,7 +14,7 @@ import (
 
 // ChildSection is one resolved child collection ready to render: the child Machine, its records
 // (already filtered to the parent being viewed, in sort_order), and the relation options those
-// records' own reference fields need (development-history.md Phase 9).
+// records' own reference fields need.
 type ChildSection struct {
 	Machine   *domain.Machine
 	Records   []*data.Record
@@ -26,7 +26,7 @@ type ChildSection struct {
 }
 
 // RecordExtras is what a record's detail page draws beside its own Fields, resolved by Composition
-// (Case 19 PM02): the tags its Machine declares and the record's own history. ShowActivity is separate
+// (the project-board scenario PM02): the tags its Machine declares and the record's own history. ShowActivity is separate
 // from len(Activity) because "this Workspace keeps no activity log" and "this record has no history yet"
 // are different answers, and only the second draws a section.
 type RecordExtras struct {
@@ -104,11 +104,11 @@ type DocumentSignaturePlacement struct {
 	View PlacementView
 }
 
-// RecordDetailPage is a dedicated per-record view (development-history.md Phase 8), replacing inline-only
+// RecordDetailPage is a dedicated per-record view, replacing inline-only
 // editing (table row / board card) as the host for richer content later phases add (Phase 9's
 // child collections, Phase 13's activity feed).
 // actor is the viewing identity, needed only so an Action the viewer is not permitted to
-// perform isn't offered in the first place (development-history.md Phase 16) -- the server enforces the same
+// perform isn't offered in the first place -- the server enforces the same
 // rule regardless, this only keeps the UI honest about it.
 templ RecordDetailPage(m *domain.Machine, r *data.Record, relations RelationOptions, groups GroupOptions, children []ChildSection, actor domain.Actor, sigPlacement *DocumentSignaturePlacement, workspaceName string, viewer Viewer, switchWorkspaceHref string, extras RecordExtras, now time.Time) {
 	@appShell(m.Name, workspaceName, viewer, switchWorkspaceHref) {
@@ -120,7 +120,7 @@ templ RecordDetailPage(m *domain.Machine, r *data.Record, relations RelationOpti
 }
 
 // detailBackLink is Document/Approval Step's own back-link exception: those two Machines only
-// exist as part of Case 3's Document Approval flow, so their own generic Machine page
+// exist as part of the document-approval scenario's Document Approval flow, so their own generic Machine page
 // (/machines/mch_document, /machines/mch_approval_step) is POC scaffolding no real approver
 // should land on (owner request, 2026-09-19) -- send them back to Approval Inbox instead, via the
 // same routeByID/labelByID idiom documentsubmit.templ's own "← Approval Inbox" link already uses.
@@ -167,8 +167,7 @@ func backOr(back, fallback string) string {
 }
 
 // RecordDetailView is one Record's read-only detail: every Field as a label/value pair, plus one
-// section per child collection -- every record of another Machine that references this one
-// (development-history.md Phase 9), reusing RecordRow exactly as table/board Layouts already do.
+// section per child collection -- every record of another Machine that references this one, reusing RecordRow exactly as table/board Layouts already do.
 templ RecordDetailView(m *domain.Machine, r *data.Record, relations RelationOptions, groups GroupOptions, children []ChildSection, actor domain.Actor, sigPlacement *DocumentSignaturePlacement, extras RecordExtras, now time.Time) {
 	<div id="record-detail" class={ "flex flex-col", layoutGap(ctx, domain.GapComfortable) }>
 		<div class={ "flex flex-col", layoutGap(ctx, domain.GapMicro) }>
@@ -216,7 +215,7 @@ templ RecordDetailView(m *domain.Machine, r *data.Record, relations RelationOpti
 		if action.IsStep(m) {
 			// Fase 6b: the Approve/Reject bar is no longer here. It lived on this generic page only
 			// because an Approval Step had no screen of its own, and it cost the whole detail route
-			// two Case 3 obligations -- reading fld_decision straight off the record, the reason
+			// two the document-approval scenario obligations -- reading fld_decision straight off the record, the reason
 			// this file sat in internal/conformance's projection ratchet, and a signature lookup
 			// run for every Machine's detail page, mch_task included. Board 10 is that screen now;
 			// this links to it rather than rendering a second, quietly diverging copy of the same
@@ -473,7 +472,7 @@ func recordTitle(m *domain.Machine, r *data.Record) string {
 // noise on a detail page" is a judgement metadata cannot express today, because there is no
 // per-Field "hide me on a detail page" declaration and 007 §12.4 says the answer is not a new
 // `detail` ViewType either ("a View MUST NOT be required as the universal composition primitive").
-// Forward-checkable pointer: development-history.md's "A View composing other Views", the entry that would give
+// Forward-checkable pointer: a View composing other Views, the entry that would give
 // a detail screen a declared arrangement.
 func hiddenDetailField(m *domain.Machine, f domain.Field) bool {
 	if !action.IsStep(m) {

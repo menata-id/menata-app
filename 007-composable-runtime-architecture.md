@@ -35,8 +35,7 @@
 > `composable-runtime-blueprint.md` for *how the runtime gets there*; **that document is not in this
 > repository**, and the role is filled here by three: `capability-lifecycle.md` (admission, definition
 > of done, NFR gates, extension architecture), `capabilities.md` (what is built right now, with each
-> Built row's proof), and `ROADMAP.md` (`## Shipped` / `## In progress` / `## Planned`). Design
-> reasoning, measurements and verification steps are kept in a private companion repository.
+> Built row's proof), and `ROADMAP.md` (`## Shipped` / `## In progress` / `## Planned`).
 
 ---
 

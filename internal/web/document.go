@@ -23,7 +23,7 @@ import (
 	"menata.app/internal/storage"
 )
 
-// showDocumentSubmit is Case 3's submission wizard (development-history.md Phase 15 Step 6) -- Document
+// showDocumentSubmit is the document-approval scenario's submission wizard -- Document
 // details + Approval mode + a dynamic, flat approver picker, all on one screen.
 //
 // wizardOptions is everything both wizard renderings need beyond chrome: the two Fields whose
@@ -151,7 +151,7 @@ func newApproverRow(store *data.Store) http.HandlerFunc {
 
 // submitDocumentWizard is the wizard's own single POST: creates one mch_document and its own
 // mch_approval_step records together. Hardcoded to mch_document/mch_approval_step, same posture
-// as internal/action and every other Case 3-specific screen -- not a generic multi-Machine
+// as internal/action and every other the document-approval scenario-specific screen -- not a generic multi-Machine
 // composite-create mechanism, since no second case needs one yet.
 //
 // Two intents share this one handler (Flow 2 gap study Tahap 4, 2026-09-25): the wizard's own
@@ -409,8 +409,7 @@ func continueDocumentWizard(store *data.Store, files *storage.Store, cfg config.
 		}
 		// The *value* is still a literal, deliberately: "submit this draft" shares the `edit` Action
 		// with every ordinary field change, so declaring it as edit's effect would set in_review on
-		// every edit. See mch_document's own actions: block, and development-history.md's Stage B note on what it
-		// leaves. The Field it goes in is the Machine's own, same as the draft path above.
+		// every edit. See mch_document's own actions: block, and what it leaves undeclared. The Field it goes in is the Machine's own, same as the draft path above.
 		values[machine.StatusField()] = action.DocumentStatusInReview
 		if !passesWriteGuards(w, req, store, machines, machine, id, values) {
 			return
@@ -497,7 +496,7 @@ func approverRows(w http.ResponseWriter, req *http.Request, docMachine *domain.M
 // Constraint has one shape only -- block a field transition while a *related Machine* has a
 // matching record -- which cannot condition on a sibling Field of the same record. So fld_assignee
 // is declared optional (see metadata/approval_step.yaml's own comment) and this is the enforcement.
-// Forward pointer: development-history.md's "Conditional required" deferral row; when that lands, this check
+// Forward pointer: conditional required (deferred); when that lands, this check
 // becomes two declarations and this function loses its reason to validate anything.
 //
 // An entirely blank row is skipped rather than rejected: the wizard renders one empty row to start
@@ -786,10 +785,9 @@ func showApprovalFlowTemplateRows(store *data.Store) http.HandlerFunc {
 	}
 }
 
-// showSignaturePlacement is Case 3's signature-coordinate placement screen (development-history.md Phase 15
-// Step 4) -- a real rendered page of the Document's own PDF (Step 3's internal/pdf), one
+// showSignaturePlacement is the document-approval scenario's signature-coordinate placement screen -- a real rendered page of the Document's own PDF (Step 3's internal/pdf), one
 // draggable marker per Approval Step. Hardcoded to mch_document, same posture as decideStep: this
-// is Case 3's own screen, not a generic per-Machine feature.
+// is the document-approval scenario's own screen, not a generic per-Machine feature.
 func showSignaturePlacement(store *data.Store, files *storage.Store, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
 		machines := machinesFor(req.Context())
@@ -913,7 +911,7 @@ const previewWidth, previewHeight = 900, 1200
 
 // servePDFPreview rasterizes one page of a Document's own PDF to PNG (Step 3's internal/pdf),
 // for showSignaturePlacement's own <img> -- not exposed for any other Machine or file field, same
-// hardcoded scope as the rest of Case 3's Action/screen code.
+// hardcoded scope as the rest of the document-approval scenario's Action/screen code.
 func servePDFPreview(store *data.Store, files *storage.Store) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
 		machine, ok := resolveMachine(w, req)

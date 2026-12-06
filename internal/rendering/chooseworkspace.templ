@@ -32,9 +32,7 @@ type WorkspaceChoice struct {
 }
 
 // ChooseWorkspacePage lists the Workspaces a signed-in identity belongs to, posting the pick to
-// action. Two callers share it: the login-time flow (development-history.md Phase 21 Step 4, shown only when
-// an identity belongs to more than one Workspace -- a single-Workspace identity skips straight
-// past it) at action="/choose-workspace", and the mid-session switcher at
+// action. Two callers share it: the login-time flow at action="/choose-workspace", and the mid-session switcher at
 // action="/switch-workspace" (the Workspace Home eyebrow's switch icon, matching
 // the retired mockup workspace-home.html's own three-dot affordance). backHref/backLabel differ the same
 // way: "back to signing in" pre-session, "back to the Workspace" mid-session.
@@ -51,7 +49,7 @@ type WorkspaceChoice struct {
 // CLAUDE.md's decision path: a Workspace role is a `workspace_members.workspace_role` column
 // value ("admin"/"member", written by registration.go and validated in workspacemembers.go), and
 // no metadata/*.yaml declares roles at all -- "role" does not appear in 006 or 007 either. The
-// forward pointer step 2b asks for is ROADMAP.md's Case 03 phase 7, which makes roles a declared
+// forward pointer step 2b asks for is ROADMAP.md's the document-approval scenario phase 7, which makes roles a declared
 // runtime concept; when that lands, this branch should read the declaration instead of the column.
 // capitalizeRole (below) renders it the way a person reads it ("Admin"/"Member") -- deliberately
 // not shared with composition.capitalizeRole (internal/rendering cannot import

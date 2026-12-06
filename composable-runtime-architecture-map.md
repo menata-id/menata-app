@@ -3,7 +3,7 @@
 > **How this repository's documents relate**: which one wins when two overlap, what each is responsible
 > for, and the rules that keep a new composable capability from being recorded in the wrong place.
 >
-> Ported into `menata-app` 2026-10-02 from `menata-runtime`'s own
+> Ported into `menata-app` 2026-10-02 from upstream own
 > `composable-runtime-architecture-map.md` (488 lines), and **only §2, §12 and §13 of it**. Cited by
 > `001` (§109, §272), `002` (§157, §341) and `003` (§129) — four backticked citations that pointed at a
 > file nobody in this repo could open, which is what made the port necessary rather than tidy.
@@ -12,7 +12,7 @@
 > composition model, view lowering, component/data/context contracts, CEP boundary, security ordering) and
 > §14–§16 are all covered normatively by `007-composable-runtime-architecture.md` itself. Porting them
 > would create a second statement of the same contracts, which is 001 #8 and exactly what §13's own rules
-> exist to prevent. §11 "Current Implementation Reality" described `menata-runtime`'s tree.
+> exist to prevent. §11 "Current Implementation Reality" described upstream tree.
 
 ---
 
@@ -43,7 +43,7 @@ capabilities.md                    (evidence: what is Built right now, with its 
         ↓
 ROADMAP.md                         (sequence: Shipped / In progress / Planned)
         ↓
-menata-app-document/               (reasoning: development-history.md, audits/*)
+commit history                   (reasoning and how it was verified)
         ↓
 internal/, metadata/               (the implementation, which may lag the target)
 ```
@@ -72,10 +72,7 @@ the result was a normative document claiming CEL evaluation in a runtime that ha
 
 # 2. Documentation responsibilities
 
-Scoped to this repository's own normative and record-keeping set. **The cross-repository split — which
-work goes to `menata-app-document` and which stays here — is defined by `CLAUDE.md`'s "Where a write-up
-goes" and by that repo's own README, and is deliberately not restated here** (001 #8); this table is about
-the documents in this tree.
+Scoped to this repository's own normative and record-keeping set.
 
 | Document | Responsible for | Should not become |
 |---|---|---|
@@ -121,7 +118,7 @@ the documents in this tree.
    the vocabulary it tracks whenever that vocabulary grows, not maintained by hand.
 9. Record it in `capabilities.md` with the test that proves it, and in `ROADMAP.md` at feature grain.
 10. Put the reasoning, the measurements and what could not be verified in
-    `menata-app-document/development-history.md`, not in `ROADMAP.md`.
+    the commit message or pull request, not in `ROADMAP.md`.
 11. **Do not create a new View type to bypass a composition boundary** — 007 §12.4 states this
     normatively and §24 gives the Specialization Rule. This rule is a pointer, not a second statement.
 12. **Do not introduce a mini-language** where the shared Expression model can express the requirement
@@ -130,7 +127,7 @@ the documents in this tree.
     concluding "this has no case" with the same regex is not, because the absence of a class string is not the
     absence of a meaning. Four capabilities were rejected this way in one session and all four were wrong
     (`row`, `grid`, `columns`, `section` — see `capability-lifecycle.md` §2's asymmetry note). To establish
-    absence, read the running screens and `menata-app-document`'s `case-portfolio.md`, and state your method
+    absence, read the running screens and the case list, and state your method
     beside the claim.
 14. **Re-measure every number you inherit.** Six carried figures failed on measurement in a single
     session; a deferral reading "no primitive exists" is grep-checkable in a minute. A stale measurement

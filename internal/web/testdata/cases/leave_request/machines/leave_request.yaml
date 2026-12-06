@@ -1,4 +1,4 @@
-# Case 2, Leave Request (case-portfolio.md): an employee submits leave, a Manager approves or rejects, and the employee
+# the leave-request scenario, Leave Request (the case list): an employee submits leave, a Manager approves or rejects, and the employee
 # may cancel before approval. Written fresh for the corpus; nobody runs it yet. "WISHED:" marks a key the runtime does
 # not read yet; the harness strips those and plays the scenario against what is left.
 id: mch_leave_request

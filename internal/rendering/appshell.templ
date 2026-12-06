@@ -36,7 +36,7 @@ templ headMeta(title string) {
 }
 
 // appShell is the chrome every Workspace-level screen shares, ported from
-// the retired case-03-flow1 mockups's own boards (03 Workspace home, 04 Workspace members, 05 Edit member):
+// the retired the document-approval scenario-flow1 mockups's own boards (03 Workspace home, 04 Workspace members, 05 Edit member):
 // a 9-dot application launcher, a "Workspace / Page" breadcrumb, and the viewer's avatar.
 //
 // It is the third shell, alongside authShell (no Workspace chosen yet) and pageShell (the
@@ -93,7 +93,7 @@ type Viewer struct {
 //     nothing reads as protection without being it. The server-side gate (requireWorkspaceAdmin)
 //     was always the real one and is untouched; Workspace Home's own "Manage members" link keeps
 //     its separate `workspaceRole != "member"` check, which is the half still capable of leaking.
-//     development-history.md's "Per-user/role navigation filtering" goes back to having no real case.
+//     per-user/role navigation filtering goes back to having no real case.
 //
 // switchWorkspaceHref is the launcher's own "All Workspaces" link target, or "" to omit it --
 // internal/web.viewerWorkspaceContext's second return value. "" exactly for the shared admin
@@ -499,8 +499,7 @@ func sheetRows(items []navMenuItem, withSelf bool) []navMenuItem {
 	return rows
 }
 
-// settingsHubItem finds app's own SettingsHub-marked item, if it declares one (development-history.md "In
-// progress", "Application Settings hub") -- a search, not a fixed id, so applicationMenuRow/
+// settingsHubItem finds app's own SettingsHub-marked item, if it declares one -- a search, not a fixed id, so applicationMenuRow/
 // moreSheet never panic on an Application that declares no hub at all.
 // domain.NavigationItem's own validation guarantees at most one match per Application.
 func settingsHubItem(app domain.Application) (domain.NavigationItem, bool) {
@@ -553,7 +552,7 @@ func bottomBarOverflow(menu []navMenuItem) []navMenuItem {
 
 // appMenuTabLimit is how many of an Application's menu items applicationMenuRow draws as tabs
 // before the rest collapse behind a "More" dropdown -- the desktop twin of bottomBarItems' three.
-// Four because Project Management's mockup (Case 19 canvas, PM01..PM06) draws Board / My Tasks /
+// Four because Project Management's mockup (the project-board scenario canvas, PM01..PM06) draws Board / My Tasks /
 // Dashboard / Calendar and then "More"; Document Approval declares three items, so it never
 // overflows. A Go literal describing behaviour the metadata cannot express yet (no per-item
 // "overflow" declaration exists): 007 §12.2 is the target, and writing-guide.md's "What comes free
@@ -824,7 +823,7 @@ templ moreSheet(app domain.Application, more []navMenuItem) {
 // pinned to the bottom -- and, for the two in the header, an anchored dropdown at `sm` and up.
 //
 // Extracted on 2026-09-24, at the third use rather than the second, which is what
-// menata-app-document's ui-composition-decomposition-criteria.md asks for. The second use is also
+// ui-composition-decomposition-criteria.md asks for. The second use is also
 // what created the bug that forced it: the More sheet was built with a shade and positioned above
 // the bar, the account menu was left as the bare panel it had always been, and the owner found the
 // difference immediately -- its sheet covered the bottom bar, had no shade, and so the only thing

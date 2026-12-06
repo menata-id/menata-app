@@ -144,7 +144,7 @@ func fromAnotherPage(req *http.Request, machine *domain.Machine) bool {
 }
 
 // showRecordRow serves three different renderings of the same Record from one route, depending
-// on who's asking (development-history.md Phase 8): a direct browser navigation gets the full detail page;
+// on who's asking: a direct browser navigation gets the full detail page;
 // an HTMX request targeting the detail page's own container gets just that container's view
 // fragment (used by the detail page's own Cancel-from-edit); any other HTMX request (a table row
 // or board card's Cancel) gets the original RecordRow fragment, unchanged from Phase 1.
@@ -600,7 +600,7 @@ func submittedValues(w http.ResponseWriter, req *http.Request, machine *domain.M
 
 // carryForwardFixedFields keeps a file field that this request did not re-upload, and a stamped Field whatever it says. A browser can't
 // pre-fill <input type="file">, so "no new upload" must not be read as "clear the file" the way
-// an empty text input would be (development-history.md Phase 11).
+// an empty text input would be.
 func carryForwardFixedFields(w http.ResponseWriter, req *http.Request, store *data.Store, machine *domain.Machine, id string, uploaded, values map[string]any) bool {
 	if err := carryForwardStored(req.Context(), store, machine, id, uploaded, values); err != nil {
 		recordError(w, err)
@@ -1139,7 +1139,7 @@ func moveTarget(ids []string, id, direction string) (before string, found, moves
 }
 
 // deleteAllowed guards the generic delete route two ways, business-state and identity, evaluated
-// independently: a hardcoded, Case-3-scoped business-state check for the two Machines whose
+// independently: a hardcoded, the document-approval scenario-scoped business-state check for the two Machines whose
 // records are an audit trail Phase 16/17 exist to protect
 // (action.CanDeleteApprovalStep/CanDeleteDocument, same narrow posture as
 // action.CanDecide/CompositeSignatures, not a generic Machine-level permission engine on its own),
@@ -1266,7 +1266,7 @@ func keepsLockedFields(w http.ResponseWriter, req *http.Request, store *data.Sto
 }
 
 // parseRecordForm parses a create/update request body that may be multipart/form-data (needed
-// for a FieldTypeFile upload -- every form sets hx-encoding for this, development-history.md Phase 11) or a
+// for a FieldTypeFile upload -- every form sets hx-encoding for this) or a
 // plain url-encoded body (any other client, e.g. a direct API caller). ParseMultipartForm always
 // runs ParseForm first regardless of content type, so http.ErrNotMultipart here just means "no
 // file part was present, req.Form is already populated correctly" -- not a real failure.

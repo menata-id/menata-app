@@ -1013,7 +1013,7 @@ func validateCollection(inputs map[string]string) []string {
 
 // metricContract is §12.3's `Metric`: a resolved number and the question it answers.
 //
-// **`hint` and `tone` are optional, added 2026-10-05 for the Project Management Dashboard (Case 19 PM04),
+// **`hint` and `tone` are optional, added 2026-10-05 for the Project Management Dashboard (the project-board scenario PM04),
 // whose four tiles each carry a one-line qualifier ("Past its due date") and whose Overdue and Completed
 // values are drawn as a signal.** Both are resolved by the caller: the hint is text it already composed, the
 // tone is the same closed `BadgeTone` set a status badge takes, so the Component still decides no business

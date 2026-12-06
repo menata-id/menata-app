@@ -67,8 +67,7 @@ type Deps struct {
 	// Workspace is the whole loaded Workspace -- its own navigation and every Application
 	// declared inside it (004 §Navigation Metadata, 006 §Navigation). Routes hands it to
 	// internal/rendering once, at startup, rather than threading it through every handler and
-	// Page function (development-history.md Phase 21 round 2 Step J already chose the equivalent trade-off
-	// for the pending-approval badge).
+	// Page function.
 	//
 	// It replaces the four single-Application fields that used to live here (AppName, Navigation,
 	// PrimaryNavGroup, HomeRoute, AllNavigation): with several Applications none of them has one
@@ -83,8 +82,7 @@ type Deps struct {
 	UnavailableWorkspaces map[string]bool
 
 	// DefaultWorkspaceID is this manifest's own declared Workspace (the default Workspace row) --
-	// requireAuth's fallback Workspace for a session whose subject isn't a real mch_user record id
-	// (development-history.md Phase 21 Step 4).
+	// requireAuth's fallback Workspace for a session whose subject isn't a real mch_user record id.
 	DefaultWorkspaceID string
 
 	// ReloadMetadata re-reads ONE Workspace's manifest from disk (named by slug) and swaps a rebuilt route
@@ -362,7 +360,7 @@ func Routes(d Deps) http.Handler {
 			ar.Get("/workspace-members/{userRecordID}/edit", showRuntimeRecordPage(d.Store, d.Cfg, "nav_workspace_member", "userRecordID").ServeHTTP)
 			// Member deactivation (Flow 2 canvas re-audit, ROADMAP.md, 2026-09-27).
 
-			// Groups (Case 03 Fase 4) -- membership administration, so the same requireWorkspaceAdmin
+			// Groups (the document-approval scenario Fase 4) -- membership administration, so the same requireWorkspaceAdmin
 			// gate as the member routes above.
 			ar.Get("/workspace-groups", showRuntimePage(d.Store, d.Cfg, "nav_workspace_groups").ServeHTTP)
 			ar.Get("/workspace-groups/{groupID}", showRuntimeRecordPage(d.Store, d.Cfg, "nav_workspace_group", "groupID").ServeHTTP)

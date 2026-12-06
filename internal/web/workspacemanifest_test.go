@@ -23,7 +23,7 @@ import (
 
 // These reproduce 2026-09-30 exactly: a Workspace created through the UI had a `workspaces` row and
 // no manifest, its requests carried the zero Workspace, and the first publish into it aimed at
-// metadata/workspaces/.yaml. menata-app-document's audits/2026-09-30-kajian-workspace-baru-tanpa-manifest.md.
+// metadata/workspaces/.yaml.
 
 func realLibrary(t *testing.T) string {
 	t.Helper()

@@ -334,8 +334,7 @@ var KnownBackgroundShades = map[BackgroundShade]bool{BackgroundShadeLightest: tr
 // `bg-red-50 text-red-700`, and so on. So this is the same shape `Gap` has -- the role exists, only the
 // amount was fixed -- and the entry maps tone straight to palette with no second role vocabulary.
 //
-// **Why this had to come before text and background colour** (decision D1 in `menata-app-document`'s
-// `guides/design-system-decisions.md`): those six pairs own 42 of the `-50` tint uses and ~36 of the semantic
+// **Why this had to come before text and background colour** (decision D1 in the design-system-decisions guide): those six pairs own 42 of the `-50` tint uses and ~36 of the semantic
 // text-colour uses. Defining colour roles first would have produced roles overlapping these tones, then
 // required unpicking. And without it a Workspace could remap its surface backgrounds but **not** its badge
 // colours, a split nobody could be told.
@@ -471,8 +470,7 @@ func PaddingAmountAllowed(axis PaddingAxis, a PaddingAmount) bool {
 // business or data dependency", so this is a mapping between two closed vocabularies and nothing else.
 //
 // **All nine categories are declarable (radius, weight, text size, gap, border colour, semantic tone, text colour, background colour, padding), and each is read only by the primitives that draw it -- a measured boundary rather than a staged rollout.** The full token surface is
-// 2,507 usages over 104 values in nine categories (`menata-app-document`'s
-// `audits/2026-10-04-inventaris-token-design-system.md`). Radius is first because its ladder is the cleanest
+// 2,507 usages over 104 values in nine categories. Radius is first because its ladder is the cleanest
 // — three values carry 95% of its uses — so this slice proves the whole mechanism, declaration included,
 // while moving the fewest sites. The other categories arrive one slice each, in the order that inventory
 // sets, with padding and colour last because both certainly move pixels.

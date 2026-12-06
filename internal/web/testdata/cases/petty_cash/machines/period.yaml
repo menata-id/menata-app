@@ -1,4 +1,4 @@
-# Case 6, Petty Cash Ledger (case-portfolio.md): a fixed imprest fund held by one Custodian, every voucher reducing
+# the petty-cash scenario, Petty Cash Ledger (the case list): a fixed imprest fund held by one Custodian, every voucher reducing
 # the available cash, an independent Auditor who reconciles and closes the period, and a closed period that is frozen.
 # Written fresh for the corpus. "WISHED:" marks a key the runtime does not read yet; the harness strips those and
 # plays the scenario against what is left.

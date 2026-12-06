@@ -8,7 +8,7 @@ import (
 )
 
 // Machine ids these screens compose over. Named once here for the same reason internal/action
-// names its own: Case 19's screens are hardcoded to real Machines, and a typo in a string literal
+// names its own: the project-board scenario's screens are hardcoded to real Machines, and a typo in a string literal
 // repeated across six functions is invisible until the page renders empty.
 const (
 	taskMachineID         = "mch_task"

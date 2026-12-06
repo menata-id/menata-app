@@ -14,7 +14,7 @@ import (
 	"menata.app/internal/domain"
 )
 
-// Attachments is a child collection drawn the way Case 19's PM02 draws a card's files: one row per upload
+// Attachments is a child collection drawn the way the project-board scenario's PM02 draws a card's files: one row per upload
 // with a type chip, its name, when it was added and how big it is, a Download link and a remove button,
 // then an "Add an attachment" control. Composition resolves it (composition.attachmentsFor) for a child
 // Machine that declares a `file` card field, so the page names no Field id.

@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// unportedUpstreamDocs are documents the concept docs cite that live only in `menata-runtime`, with the
+// unportedUpstreamDocs are documents the concept docs cite that are not part of this repository, with the
 // reason each is still cited and what closing it requires.
 //
 // **Measured 18 citations across 5 documents on 2026-09-30, by grep; this gate counts 7, and the gate is right** -- it counts only backticked citations, where grep also caught prose mentions. Re-measuring a carried number is the rule this repo keeps relearning, and every one was a
@@ -16,7 +16,7 @@ import (
 //
 // `capability-lifecycle.md` was ported on 2026-10-02 (D1) and the architecture map the same day (D2); the
 // §40 rewrite removed every citation of `capability-registry.md` and `runtime-metadata-schema.md`, and 002's
-// see-also list stopped naming `menata-runtime`'s own roadmap. **What is left is two mentions that are
+// see-also list stopped naming upstream own roadmap. **What is left is two mentions that are
 // already retractions**, and the entry exists so the count cannot creep back up.
 //
 // Shrink-only on the usual terms: a higher count fails, a lower one fails until the entry is updated, and a
@@ -25,16 +25,6 @@ var unportedUpstreamDocs = map[string]struct {
 	Citations int
 	Reason    string
 }{
-	"architecture-benchmark.md": {
-		Citations: 1,
-		Reason: "named once by 002 as **research provenance**, with the sentence saying outright that it " +
-			"lives in the closed `menata-runtime` archive and not here. Deliberately not ported: 510 lines " +
-			"comparing browser engines, Kubernetes, Terraform, React, EMF and VS Code is the study behind " +
-			"the layering, not architecture this runtime carries. The one normative implication -- VS " +
-			"Code's small-core lesson -- is stated directly in capability-lifecycle.md §4. Until " +
-			"2026-10-02 it was a markdown link that read as though the file were in this repo, which is " +
-			"also what exposed this gate's own blind spot: it matched only backticked citations",
-	},
 	"composable-runtime-blueprint.md": {
 		Citations: 2,
 		Reason: "both remaining mentions are **retractions** -- 007's header and §40 preamble say outright " +
@@ -42,16 +32,6 @@ var unportedUpstreamDocs = map[string]struct {
 			"(capability-lifecycle.md, capabilities.md, ROADMAP.md). Nothing to port; the entry exists so " +
 			"the count cannot creep back up",
 	},
-}
-
-// sisterRepoDocs are `menata-app-document`'s own files, which 001-007 legitimately cite with that
-// repository named in the same sentence. A closed list rather than a prefix match, because "is this
-// another repo's path" is not something the filename alone answers -- and the gate found its first one
-// (`development-history.md`, cited by 007's own header) on its first run.
-var sisterRepoDocs = map[string]bool{
-	"development-history.md":     true,
-	"case-portfolio.md":          true,
-	"writing-guide-reference.md": true,
 }
 
 // TestConceptDocsCiteDocumentsThatExist is the document-level twin of TestCitedRoadmapAnchorsResolve:
@@ -85,9 +65,6 @@ func TestConceptDocsCiteDocumentsThatExist(t *testing.T) {
 			name := m[1]
 			if _, err := os.Stat(filepath.Join(repoRoot(), name)); err == nil {
 				continue // resolves, nothing to say
-			}
-			if sisterRepoDocs[name] {
-				continue // another repository's file, cited with that repository named -- not this gate's to resolve
 			}
 			cited[name]++
 		}

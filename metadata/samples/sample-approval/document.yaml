@@ -18,8 +18,7 @@ fields:
     #
     # Changed 2026-09-19 from [Contract, SOP, Policy, Report, Other] (document-submit.html's own
     # five mockup labels, ROADMAP.md UI mockup conformance audit B1) to a local taxonomy, as a
-    # real test of the add-only/disable-not-delete discipline in menata-app-document's
-    # guides/metadata-hot-reload-safety.md §5/§7 -- hot-reload itself isn't built yet, so this was
+    # real test of the add-only/disable-not-delete discipline in the metadata-hot-reload-safety guide §5/§7 -- hot-reload itself isn't built yet, so this was
     # done by hand: edit here, migrate the one existing record's stored value (see git log for
     # this line), then restart. The five old labels are dropped outright (not kept as
     # inactive_options) because that mechanism doesn't exist in code yet either -- this is exactly
@@ -67,7 +66,7 @@ fields:
 # A Document logs its own submission to the Activity feed (ROADMAP.md Phase 21 round 2 Step I),
 # generalized here (2026-09-19) from internal/web's own hardcoded logRecordCreated switch into a
 # declared on_create Event -- workflow-behavior-decomposition-criteria.md's own B1-B5 worked
-# example (menata-app-document), a real third case alongside mch_task/mch_project below proving
+# example, a real third case alongside mch_task/mch_project below proving
 # the creation-trigger shape before it was built.
 events:
   - id: evt_document_submitted
@@ -210,7 +209,7 @@ actions:
       - field: fld_submitted_by
         from: actor
 
-# transitions: fld_status's own state model (ROADMAP.md Case 03 Fase 7).
+# transitions: fld_status's own state model (ROADMAP.md the document-approval scenario Fase 7).
 #
 # Every edge here declares no `action:`, and that is the substance of this block rather than an
 # omission: a Document's status is *derived* -- mch_approval_step's evt_step_decision_rollup
@@ -276,7 +275,7 @@ transitions:
 # used to count with a hardcoded `switch` over three literal status values. The switch's other
 # job -- collecting the in_review Documents themselves into a list -- is record *selection*, not
 # aggregation, so it stays code: selecting records by a predicate is 007 §8's Query Model, which
-# has no real forcing condition yet (menata-app-document's decomposition audit §7).
+# has no real forcing condition yet (decomposition audit §7).
 datasets:
   # Documents with their own Approval Steps attached (007 §7.5 Relation, Tahap A, 2026-09-29).
   #

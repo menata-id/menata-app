@@ -14,8 +14,8 @@ import (
 )
 
 // Package capability_gates_test.go holds the three gates that keep a *new* capability from
-// arriving as Go the runtime alone can reach (owner request, 2026-09-28, after the audit in
-// menata-app-document's audits/2026-09-28-kajian-metadata-based-document-approval.md).
+// arriving as Go the runtime alone can reach (owner request, 2026-09-28, after an audit of
+// what Go alone can reach).
 //
 // What a gate can and cannot do here is worth stating once, because the distinction decides which
 // gates exist. "This capability should have been metadata" is not decidable -- every runtime

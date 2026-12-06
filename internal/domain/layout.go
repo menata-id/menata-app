@@ -20,7 +20,7 @@ package domain
 // The method was the fault, not the corpus: all three were searched for as *class strings* -- `columns-2`,
 // CSS multi-column -- instead of being read as shapes on a screen. That is the same failure that wrongly
 // rejected `row` and `grid` the day before, and it happened three times in one session
-// (`menata-app-document`'s `guides/subordinate-mechanisms-must-not-outrank-the-vision.md`).
+// (the subordinate-mechanisms-must-not-outrank-the-vision guide).
 // `conformance.handWrittenLayoutSites` now counts both, which took its reported debt from 13 sites to 51 --
 // a directive gate that under-reports by four times directs nothing -- §12.2 is a permitted vocabulary, not a quota, and building the rest now would be
 // the shape-before-need 007 §34 forbids.
@@ -33,8 +33,7 @@ package domain
 //
 // **What this does not yet do, stated so a reader is not misled by its existence**: no metadata file
 // declares a layout. The primitives' first consumer is `rendering.pageHeader`, which composes the block
-// eleven screens repeat. A *screen* becomes declarable at Stage 2-3 of the plan in
-// `menata-app-document`'s `audits/2026-09-30-kajian-ui-ir-untuk-apa-dan-bagaimana-merealisasikannya.md`,
+// eleven screens repeat. A *screen* becomes declarable at Stage 2-3 of the plan,
 // because a body needs a bounded Component (§12.3) and a Page tree — Layout and Static Content alone
 // cannot express "a panel per rule, each with a heading and three labelled values".
 type LayoutKind string

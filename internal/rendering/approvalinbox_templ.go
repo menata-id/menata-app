@@ -114,7 +114,7 @@ type PendingApprovalCard struct {
 	// CardFields is mch_approval_step's own card_fields (007 §7.6 Projection), resolved by
 	// composition.ProjectCardFields. Still empty: mch_approval_step declares none, so this branch
 	// has never been taken. Fase 5 gave Projection its first real consumer on mch_document's
-	// `cards` View, not here -- see menata-app-document's own correction of the "one-screen pilot"
+	// `cards` View, not here -- see own correction of the "one-screen pilot"
 	// claim. Kept because the wiring is real and the declaration is a metadata edit away.
 	CardFields []ProjectedField
 }
@@ -149,7 +149,7 @@ type AssignedRow struct {
 	Href   string
 }
 
-// ApprovalInboxPage is Case 3's worklist, ported to the retired mockup 07-approval-inbox.html
+// ApprovalInboxPage is the document-approval scenario's worklist, ported to the retired mockup 07-approval-inbox.html
 // (Fase 6a, 2026-09-20), and since 2026-09-24 the same page's third tab, Assigned to me
 // (board 07b).
 //

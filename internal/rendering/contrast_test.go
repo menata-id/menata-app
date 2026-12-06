@@ -16,7 +16,7 @@ import (
 	"menata.app/internal/domain"
 )
 
-// TestThemeColourPairsMeetContrast is GS3 of menata-app-document's guides/menjaga-design-system.md. It is the
+// TestThemeColourPairsMeetContrast is GS3 of the menjaga-design-system guide. It is the
 // gate that would have caught L7 there: five "finished" marks drawn in emerald-500, 2.46:1 on white, where WCAG
 // 1.4.11 asks 3:1 of a meaningful graphic. Nothing failed then, because no test ever looked at a colour as a
 // colour.

@@ -159,7 +159,7 @@ func TestHandWrittenLayoutSitesOnlyShrink(t *testing.T) {
 		for _, f := range sortedFileNames(got) {
 			switch w := want[f]; {
 			case got[f] > w:
-				t.Errorf("%s: %d hand-written %q layout site(s), frozen at %d -- %s. See domain.LayoutKind for the measured shapes, and menata-app-document's Experience Plane kajian §6 for the plan", f, got[f], kind, w, advice[kind])
+				t.Errorf("%s: %d hand-written %q layout site(s), frozen at %d -- %s. See domain.LayoutKind for the measured shapes, and Experience Plane kajian §6 for the plan", f, got[f], kind, w, advice[kind])
 			case got[f] < w:
 				t.Errorf("%s: %d hand-written %q site(s), down from %d -- lower the entry in this file to lock the migration in", f, got[f], kind, w)
 			}

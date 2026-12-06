@@ -23,7 +23,7 @@ import (
 // list may only shrink -- so every Values[...] the board needs is resolved here and
 // reviewdocument.templ renders a shape that is already decided. That constraint is the reason the
 // record-detail page never had a composition entry point and this one does: the detail page
-// assembles its Case 3 view model inside the handler and the templates, which is exactly the debt
+// assembles its the document-approval scenario view model inside the handler and the templates, which is exactly the debt
 // the ratchet froze.
 //
 // It is keyed on the *step*, not the Document. The inbox already links to the step, and "which of
@@ -134,7 +134,7 @@ func buildReview(step, document *data.Record, siblings []*data.Record, names map
 	// then asking -- is what keeps a Group-held step decidable here; an assignee check ANDed in
 	// front would have silently cancelled the whole capability on this screen.
 	// "Is there still a decision to make" is now read off the Machine's own declared state model
-	// rather than compared against the literal `pending` (Case 03 Fase 7): a step can be decided
+	// rather than compared against the literal `pending` (the document-approval scenario Fase 7): a step can be decided
 	// exactly when some declared edge leaves its current value through the decide Action. Same
 	// answer today -- only `pending` has outgoing edges -- but it is the same declaration the
 	// server's own guard enforces (internal/web's declaredDecision), so the bar and the POST

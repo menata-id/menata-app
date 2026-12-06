@@ -18,10 +18,9 @@ import (
 // convention into decoration.
 //
 // **Measured 2026-09-30: 148 code comments cited a roadmap phase, and 141 named a phase the roadmap does
-// not contain.** Every one resolved in `menata-app-document`'s `development-history.md` instead -- nothing
-// was lost, the pointers simply named the wrong file. Phases moved there on 2026-09-19 when the repo
-// split, which stranded about 83 of them that day; the roadmap migration of 2026-09-30 stranded the rest.
-// Both times the pointers kept compiling, so nothing said so.
+// not contain.** Every one named a phase that had moved out of the roadmap -- nothing
+// was lost, the pointers simply named the wrong place. Phases moved on 2026-09-19 and again on 2026-09-30; both
+// times the pointers kept compiling, so nothing said so.
 //
 // The gate is cheap because the failure is cheap: an anchor is a string, and either the roadmap contains
 // it or the comment should name the file that does.
@@ -60,7 +59,7 @@ func TestCitedRoadmapAnchorsResolve(t *testing.T) {
 			// substring match would resolve a citation against a phase months of work away from the one
 			// it means. Mutation-proved by stripping the real occurrences and leaving the longer ones.
 			if !regexp.MustCompile(regexp.QuoteMeta(anchor) + `\b`).Match(road) {
-				t.Errorf("%s cites %q, which ROADMAP.md does not contain -- phases live in menata-app-document's development-history.md since the 2026-09-19 repo split, so write `development-history.md %s` instead. A pointer that does not resolve makes CLAUDE.md step 2(b) decoration",
+				t.Errorf("%s cites %q, which ROADMAP.md does not contain -- it names no phase, so cite a 007 section or a capabilities.md row instead of `%s`. A pointer that does not resolve makes CLAUDE.md step 2(b) decoration",
 					rel, m[0], anchor)
 			}
 		}

@@ -127,7 +127,7 @@ func hasNavItem(ctx context.Context, id string) bool {
 
 // approvalMachineID is how a Page building a link into one of the approval engine's own screens
 // asks which Machine to name: by the role its Application cast it in, never by retyping
-// `action.DocumentMachineID` (2026-09-28, the slice after development-history.md's Stage A).
+// `action.DocumentMachineID` (2026-09-28).
 //
 // It is routeByID's sibling in intent. routeByID exists because a *route* declared in metadata must
 // not be retyped in a template; this exists because a *Machine id* that appears in a route is the
@@ -443,7 +443,7 @@ templ slaBadge(b experience.SLABadge) {
 
 // MachineList is the landing page: every Machine in the Workspace, linking to its own page.
 // Adding a third Machine requires no code change here -- it appears because it's in the
-// Workspace manifest, per development-history.md Phase 3's exit criterion.
+// Workspace manifest.
 templ MachineList(machines []*domain.Machine, workspaceName string, viewer Viewer, switchWorkspaceHref string) {
 	@appShell("Machines", workspaceName, viewer, switchWorkspaceHref) {
 		@staticText(domain.StaticHeading, "Machines")
@@ -470,7 +470,7 @@ templ MachineList(machines []*domain.Machine, workspaceName string, viewer Viewe
 // (007-composable-runtime-architecture.md §10, §23).
 //
 // actor is the viewing identity, threaded down to RecordRow the same reason detail.templ's
-// RecordDetailPage already takes it (development-history.md Phase 16) -- so an Edit/Delete the viewer is not
+// RecordDetailPage already takes it -- so an Edit/Delete the viewer is not
 // permitted to perform isn't offered in the first place; the server enforces the same rule
 // regardless (allowsRecordEdit/deleteAllowed, internal/web/record.go), this only keeps the UI
 // honest about it.
@@ -484,7 +484,7 @@ templ MachinePage(m *domain.Machine, v domain.View, records []*data.Record, rela
 
 // MachineBody is the fragment every mutating endpoint returns for HTMX to swap into
 // #machine-body, so the full page never needs a hard reload. boardColumns is non-nil only when
-// m's board Layout groups by a relation field (development-history.md Phase 10's ordered Lists) -- fetching
+// m's board Layout groups by a relation field -- fetching
 // those columns is I/O this package doesn't perform, so the caller supplies them; nil means "use
 // the status field's own Options instead" (Phase 5's original behavior, still supported).
 //
@@ -650,7 +650,7 @@ type CardTag struct {
 	Color domain.TagColor
 }
 
-// boardScreen is Case 19's Board page (PM01): a heading and a one-line summary, the View switcher beside a
+// boardScreen is the project-board scenario's Board page (PM01): a heading and a one-line summary, the View switcher beside a
 // "New <machine>" affordance, then the columns. It replaced a Fields table, a record count and an "Add
 // Record" row, none of which belong on a board.
 //
@@ -1310,7 +1310,7 @@ templ createFormRow(m *domain.Machine, relations RelationOptions, groups GroupOp
 // RecordRow is one Record in display mode. A relation field shows its target's label, not the
 // raw record id; the first field links to the record's own detail page (Phase 8). Edit is offered
 // only when authorization.AllowsAction says actor may perform ActionEdit on r
-// (MachinePage/MachineBody's own doc comment explains why, development-history.md Phase 16, decideButtons'
+// (MachinePage/MachineBody's own doc comment explains why, decideButtons'
 // pattern); a Machine with no declared Permission for edit stays open to any actor, same as
 // before this existed. Delete additionally requires action.CanDelete's own business-state check
 // (Approval Step already decided, Document already approved) -- the same AND detail.templ's
