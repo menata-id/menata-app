@@ -343,3 +343,24 @@ func TestAPlaceCanBeMadeAndUndoneForEverySampleTable(t *testing.T) {
 		t.Errorf("only %d sample Tables could be placed; the gate is not looking at what it should", made)
 	}
 }
+
+// A list whose condition is written as one bare condition (no all: or any:) carries it to its place: the copy has the same condition, not a list that shows everything.
+func TestAPlaceCopiesAListsOneBareCondition(t *testing.T) {
+	manifest, _, machineFile := placeFixture(t)
+	b, _ := os.ReadFile(machineFile)
+	bare := strings.Replace(string(b), "    where:\n      all:\n        - { field: fld_t, op: contains, value: $parameters.q, optional: true }\n", "    where: { field: fld_s, op: not_equals, value: Done }\n", 1)
+	if bare == string(b) {
+		t.Fatal("the fixture's list is not where the test looks for it")
+	}
+	if err := os.WriteFile(machineFile, []byte(bare), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := EditList(manifest, place(PlaceEdit{Screen: "nav_summary", Label: "Latest"})); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := os.ReadFile(machineFile)
+	i := strings.Index(string(got), "- id: ds_open_notes_on_nav_summary")
+	if i < 0 || !strings.Contains(string(got)[i:], "{ field: fld_s, op: not_equals, value: Done }") {
+		t.Errorf("the place does not carry the list's one condition:\n%s", got)
+	}
+}

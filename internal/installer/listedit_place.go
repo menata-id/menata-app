@@ -391,11 +391,13 @@ func addPlacedDataset(src []byte, source, newID string, rows int) ([]byte, error
 			}
 			return out, nil
 		}
-		if all, err = keep("all"); err != nil {
-			return nil, err
-		}
-		if anyOf, err = keep("any"); err != nil {
-			return nil, err
+		if wv != nil {
+			if all, err = keep("all"); err != nil {
+				return nil, err
+			}
+			if anyOf, err = keep("any"); err != nil {
+				return nil, err
+			}
 		}
 	}
 	pad := strings.Repeat(" ", ds.Column-3)
