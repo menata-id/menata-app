@@ -189,6 +189,8 @@ var RuntimeActions = map[string]RuntimeAction{
 		{Name: "figure_label", Label: "What the number is called there (empty: the list's name)", Kind: ActionInputRecordLine, Field: "fld_figure_label"},
 		{Name: "figure_sum", Label: "The number is", Kind: ActionInputMachineFields, Field: "fld_figure_sum", Machine: "fld_list_machine", Types: []string{"number", "money"}, None: "How many records there are"},
 		{Name: "figure_remove", Label: "Take the number off that screen again", Kind: ActionInputRecordFlag, Field: "fld_figure_remove"},
+		{Name: "filter_by", Label: "Filter chips above the list, by", Kind: ActionInputMachineFields, Field: "fld_filter_by", Machine: "fld_list_machine", Types: []string{"status"}, None: "No filter chips"},
+		{Name: "search_in", Label: "Search box above the list, over these Fields, one name a line (empty: no search box)", Kind: ActionInputRecordLines, Field: "fld_search_in"},
 		{Name: "row_actions", Label: "Buttons on each row, one name a line: an edge of the workflow by its name, or Delete (a line taken away takes its button away; who sees one is the workflow's own rule)", Kind: ActionInputRecordLines, Field: "fld_row_actions"}},
 		Doc: "stages a change to a list's own condition, how many rows it reads, its order and which columns it draws in which order, as the text-edit operation (installer.EditList) the builder's draft keeps and Publish writes in place -- reviewed, refused as stale when the files it edits changed, snapshotted, load-verified, all or none; about a part of the builder tree that is a screen with a table the assistant's own list form cannot read"},
 	"edit_workflow": {ID: "edit_workflow", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{

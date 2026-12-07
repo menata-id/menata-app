@@ -38,7 +38,7 @@ func PlacedDatasetID(dataset, screen string) string { return dataset + "_on_" + 
 
 func validatePlace(e ListEdit) error {
 	p := e.Place
-	if e.Where != nil || e.Limit != nil || e.Sort != nil || e.Columns != nil || e.SeeAll != nil || e.RowActions != nil || e.Metric != nil {
+	if e.Where != nil || e.Limit != nil || e.Sort != nil || e.Columns != nil || e.SeeAll != nil || e.RowActions != nil || e.Metric != nil || e.Controls != nil {
 		return Rejected(errors.New("showing a list on another screen is a change of its own; ask for it alone"))
 	}
 	if !edgeID.MatchString(p.Screen) {
@@ -320,6 +320,12 @@ func columnsToPlace(src []byte, dataset string) (placedShape, error) {
 // ownConditionsOf reads the conditions of the list's Dataset that are the list's own, as text ready to write: what a screen owns (optional: or if_param:) is left out, one bare
 // condition counts as one, and a value the page gives ($parameters), which another screen does not, is refused.
 func ownConditionsOf(lines []string, ds *yaml.Node) (all, anyOf []entry, err error) {
+	return conditionsOf(lines, ds, false)
+}
+
+// conditionsOf is ownConditionsOf, and for a copy that stays on the list's own screen (inScreen) also what that screen can give it: a condition the screen owns that takes a value from the request and may be left out (a view group's scope), except the two the controls of this edit write. A condition for a view of the list
+// (`if_param:`) is not kept: an aggregate has none.
+func conditionsOf(lines []string, ds *yaml.Node, inScreen bool) (all, anyOf []entry, err error) {
 	if _, wv := yamlGet(ds, "where"); wv != nil {
 		if wv.Kind != yaml.MappingNode {
 			return nil, nil, errors.New("the list's condition has a form this edit cannot copy")
@@ -348,6 +354,14 @@ func ownConditionsOf(lines []string, ds *yaml.Node) (all, anyOf []entry, err err
 					return nil, nil, errors.New("the list asks the page for a value ($parameters), which another screen does not give; use the code view")
 				}
 				all = append(all, entry{text: condText(c), cond: c})
+			} else if inScreen {
+				c := Condition{Field: raw.Field, Op: raw.Op}
+				if raw.Value != nil {
+					c.Value = fmt.Sprint(raw.Value)
+				}
+				if opt != nil && ifp == nil && strings.HasPrefix(c.Value, "$parameters.") && c.Value != filterParam && c.Value != searchParam {
+					all = append(all, entry{text: ownedText(c), cond: c, screen: true, optional: true})
+				}
 			}
 			wv = nil
 		}
@@ -361,11 +375,14 @@ func ownConditionsOf(lines []string, ds *yaml.Node) (all, anyOf []entry, err err
 			}
 			var out []entry
 			for _, e := range es {
-				if !e.screen {
+				switch {
+				case !e.screen:
 					if strings.Contains(e.cond.Value, "$parameters") {
 						return nil, errors.New("the list asks the page for a value ($parameters), which another screen does not give; use the code view")
 					}
 					out = append(out, entry{text: condText(e.cond), cond: e.cond})
+				case inScreen && e.optional && strings.HasPrefix(e.cond.Value, "$parameters.") && e.cond.Value != filterParam && e.cond.Value != searchParam:
+					out = append(out, entry{text: ownedText(e.cond), cond: e.cond, screen: true, optional: true})
 				}
 			}
 			return out, nil

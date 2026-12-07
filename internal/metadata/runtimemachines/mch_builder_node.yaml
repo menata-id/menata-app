@@ -33,6 +33,8 @@ fields:
   - { id: fld_figure_label, name: Number called, type: text }
   - { id: fld_figure_sum, name: Number is, type: text }
   - { id: fld_figure_remove, name: Number taken off, type: text }
+  - { id: fld_filter_by, name: Filter chips by, type: text }
+  - { id: fld_search_in, name: Search box over, type: text }
   - { id: fld_sort, name: Ordered by, type: text }
   - { id: fld_direction, name: Order, type: text }
   - { id: fld_filter, name: Chips, type: text }

@@ -30,7 +30,7 @@ func figureMeasureID(dataset string) string { return "msr_" + strings.TrimPrefix
 
 func validateMetric(e ListEdit) error {
 	m := e.Metric
-	if e.Where != nil || e.Limit != nil || e.Sort != nil || e.Columns != nil || e.SeeAll != nil || e.RowActions != nil || e.Place != nil {
+	if e.Where != nil || e.Limit != nil || e.Sort != nil || e.Columns != nil || e.SeeAll != nil || e.RowActions != nil || e.Place != nil || e.Controls != nil {
 		return Rejected(errors.New("showing a figure of a list on another screen is a change of its own; ask for it alone"))
 	}
 	if !edgeID.MatchString(m.Screen) {
@@ -183,6 +183,12 @@ func metricNodes(root *yaml.Node, dataset string) []*yaml.Node {
 // addFigureDataset appends the figure's own Dataset after the last one: one measure, a count of the records or the sum of a Field, that holds the list's own conditions. A
 // condition about the viewer has no meaning for a number that has no viewer, and is refused.
 func addFigureDataset(src []byte, source, newID, sum string) ([]byte, error) {
+	return addAggregateDataset(src, source, newID, "", sum, "a figure", false)
+}
+
+// addAggregateDataset appends a Dataset of one measure over the list's records to the Machine's `datasets:`: counting them or adding the Field sum up, under the list's own
+// conditions, and by the Field dimension when there is one (what the chips of a filter count by). what is how a refusal names it.
+func addAggregateDataset(src []byte, source, newID, dimension, sum, what string, inScreen bool) ([]byte, error) {
 	lines, ds, err := datasetIn(src, source)
 	if err != nil {
 		return nil, err
@@ -194,19 +200,26 @@ func addFigureDataset(src []byte, source, newID, sum string) ([]byte, error) {
 		return nil, errors.New("the lists are not written as a block list this edit can add to")
 	}
 	if _, sel := yamlGet(ds, "select"); sel == nil || sel.Value != "records" {
-		return nil, errors.New("only a list of records can be shown as a figure")
+		return nil, fmt.Errorf("only a list of records can be shown as %s", what)
 	}
-	all, anyOf, err := ownConditionsOf(lines, ds)
+	all, anyOf, err := conditionsOf(lines, ds, inScreen)
 	if err != nil {
 		return nil, err
 	}
 	for _, c := range append(append([]entry{}, all...), anyOf...) {
+		if inScreen && strings.HasPrefix(c.cond.Value, "$parameters.") {
+			continue // the chips are on the list's own screen, which gives them the request
+		}
 		if strings.HasPrefix(c.cond.Value, "$") && !strings.HasPrefix(c.cond.Value, "$today") && c.cond.Value != "$done" {
-			return nil, fmt.Errorf("the list's condition is about who is looking (%s), and a figure has no viewer; use the code view", c.cond.Value)
+			return nil, fmt.Errorf("the list's condition is about who is looking (%s), and %s has no viewer; use the code view", c.cond.Value, what)
 		}
 	}
 	pad := strings.Repeat(" ", ds.Column-3)
-	add := []string{pad + "- id: " + newID, pad + "  measures:", pad + "    - id: " + figureMeasureID(newID)}
+	add := []string{pad + "- id: " + newID}
+	if dimension != "" {
+		add = append(add, pad+"  dimension: "+dimension)
+	}
+	add = append(add, pad+"  measures:", pad+"    - id: "+figureMeasureID(newID))
 	if sum == "" {
 		add = append(add, pad+"      aggregate: count")
 	} else {

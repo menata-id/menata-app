@@ -57,6 +57,7 @@ func ResolveListEditChange(change GeneratedChange, existing ExistingState) (Reso
 	machine := app.Machines[drawn.MachineID]
 	labels := ColumnLabels(drawn.Node, machine)
 	ctx := ListEditContext{ListItem: nav.ID, ListName: nav.Label, Cards: drawn.Cards}
+	ctx.Filter, ctx.Search = ControlsOf(machine, dataset)
 	for _, n := range app.Navigation {
 		if n.Page != nil {
 			ctx.Screens = append(ctx.Screens, ScreenOption{ID: n.ID, Label: n.Label})

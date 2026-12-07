@@ -291,3 +291,41 @@ func TestAnAssistantListEditMayShowAFigureOnAnotherScreen(t *testing.T) {
 		t.Errorf("the screen does not draw 1 (the two Closed are not counted): %d", page.Code)
 	}
 }
+
+// The assistant gives a list a search box and chips: the review says so in words and shows the files' diff, nothing is written until Publish, and then the screen searches.
+func TestAnAssistantListEditMayGiveAListControls(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "blistaictl", "            - { header: Title, field: fld_title, href: record }\n")
+	appFile := filepath.Join(dir, "applications", "tracking.yaml")
+	change := aiassist.GeneratedChange{Kind: aiassist.KindUpdateApplication, TargetAppID: app, ListEdit: &aiassist.GeneratedListEdit{Item: "nav_listing", Controls: &aiassist.GeneratedControls{FilterBy: "Stage", SearchIn: []string{"Title"}}}}
+	content, _ := json.Marshal(aiassist.Reply{Message: "Chips by Stage and a search by title.", Change: &change})
+	ctx := data.WithWorkspaceScope(context.Background(), s.wsID)
+	session, err := s.store.CreateAISession(ctx, s.wsID, s.actorID, aiassist.KindUpdateApplication)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = s.store.AppendAISessionTurn(ctx, session.ID, "model", string(content))
+	_ = s.store.UpdateAISessionStatus(ctx, s.wsID, session.ID, data.AISessionStatusGenerated)
+	before, _ := os.ReadFile(appFile)
+	review := s.getAs(t, "/new-application/"+session.ID+"/review").Body.String()
+	for _, want := range []string{"filter chips by Stage", "a search box over Title", "ds_listing_list_filter", "component: SearchBox"} {
+		if !strings.Contains(review, want) {
+			t.Errorf("the review does not say %q:\n%s", want, review)
+		}
+	}
+	if now, _ := os.ReadFile(appFile); string(now) != string(before) {
+		t.Fatal("the review wrote the page")
+	}
+	if pub := s.postTo(t, "/new-application/"+session.ID+"/publish", url.Values{}); pub.Code != http.StatusSeeOther {
+		t.Fatalf("publishing: %d %s", pub.Code, pub.Body.String())
+	}
+	for _, title := range []string{"AiCtl-Alpha", "AiCtl-Beta"} {
+		rec, err := s.store.CreateRecord(ctx, "mch_document", map[string]any{"fld_title": title, "fld_stage": "Open"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = s.store.DeleteRecord(ctx, "mch_document", rec.ID) })
+	}
+	if page := s.getAs(t, "/pages/nav_listing?q=ctl-alp").Body.String(); !strings.Contains(page, "AiCtl-Alpha") || strings.Contains(page, "AiCtl-Beta") {
+		t.Errorf("the screen does not search:\n%s", page)
+	}
+}

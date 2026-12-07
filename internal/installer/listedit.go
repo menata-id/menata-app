@@ -56,6 +56,8 @@ type ListEdit struct {
 	Place *PlaceEdit
 	// Metric shows a figure of the list on another screen (how many records, or the sum of a Field), or takes it away. It is a change of its own.
 	Metric *MetricEdit
+	// Controls is what the list's screen offers to narrow it by, filter chips and a search box (nil leaves them alone). It is a change of its own.
+	Controls *ControlsEdit
 }
 
 // SeeAllEdit says what the list's "see all" link is: its words, or Remove to take it away. Exactly one of the two.
@@ -105,8 +107,11 @@ func EditList(workspaceManifestPath string, e ListEdit) (changed bool, err error
 
 // validateListEdit refuses an edit that asks for something no list can be, before any file is read.
 func validateListEdit(e ListEdit) error {
-	if e.Where == nil && e.Limit == nil && e.Sort == nil && e.Columns == nil && e.SeeAll == nil && e.RowActions == nil && e.Place == nil && e.Metric == nil {
+	if e.Where == nil && e.Limit == nil && e.Sort == nil && e.Columns == nil && e.SeeAll == nil && e.RowActions == nil && e.Place == nil && e.Metric == nil && e.Controls == nil {
 		return Rejected(errors.New("the edit names nothing to change"))
+	}
+	if e.Controls != nil {
+		return validateControls(e)
 	}
 	if e.Metric != nil {
 		return validateMetric(e)
@@ -173,6 +178,9 @@ func listEditFiles(workspaceManifestPath string, e ListEdit) (map[string][]byte,
 	}
 	if e.Metric != nil {
 		return metricFiles(workspaceManifestPath, e)
+	}
+	if e.Controls != nil {
+		return controlsFiles(workspaceManifestPath, e)
 	}
 	files := map[string][]byte{}
 	checks := map[string]func(string, []byte) error{}
@@ -358,7 +366,9 @@ type entry struct {
 	text   string   // one-line flow text, ready to write
 	block  []string // a block mapping's lines, the first without its "- " and the rest without the item's own indent
 	screen bool     // carries optional: or if_param:
-	cond   Condition
+	// optional is set when it carries optional: and not if_param: (an aggregate may hold one, and an if_param is a view of a list that it may not).
+	optional bool
+	cond     Condition
 }
 
 var closingBrackets = regexp.MustCompile(`^\s*[\]\}]+\s*(#.*)?$`)
@@ -414,53 +424,63 @@ func readEntries(wv *yaml.Node, lines []string, listKey string) ([]entry, error)
 	}
 	var out []entry
 	for _, it := range seq.Content {
-		var raw struct {
-			Field string `yaml:"field"`
-			Op    string `yaml:"op"`
-			Value any    `yaml:"value"`
-		}
-		_ = it.Decode(&raw)
-		_, opt := yamlGet(it, "optional")
-		_, ifp := yamlGet(it, "if_param")
-		e := entry{screen: opt != nil || ifp != nil}
-		if raw.Value != nil {
-			e.cond = Condition{raw.Field, raw.Op, fmt.Sprint(raw.Value)}
-		} else {
-			e.cond = Condition{Field: raw.Field, Op: raw.Op}
-		}
-		if e.screen {
-			if it.Kind != yaml.MappingNode {
-				return nil, errors.New("a condition a screen owns is not a mapping, so it cannot be kept by this edit; use the code view")
-			}
-			last := yamlLastLine(it, lines)
-			switch {
-			case it.Style&yaml.FlowStyle != 0 && last == it.Line:
-				e.text = flowItemText(it, lines)
-				if e.text == "" {
-					return nil, errors.New("a condition a screen owns could not be read back as written; use the code view")
-				}
-			case it.Style&yaml.FlowStyle == 0:
-				if hasCommentLine(lines, it.Line, last) {
-					return nil, errors.New("a condition a screen owns holds comment lines this edit would move; use the code view")
-				}
-				indent := strings.Repeat(" ", it.Column-1)
-				for n := it.Line; n <= last; n++ {
-					l := lines[n-1]
-					if n == it.Line {
-						e.block = append(e.block, string([]rune(l)[it.Column-1:]))
-					} else if strings.HasPrefix(l, indent) {
-						e.block = append(e.block, strings.TrimPrefix(l, indent))
-					} else {
-						return nil, errors.New("a condition a screen owns is laid out in a way this edit cannot keep; use the code view")
-					}
-				}
-			default:
-				return nil, errors.New("a condition a screen owns spans several lines in flow style, so it cannot be kept by this edit; use the code view")
-			}
+		e, err := readEntry(it, lines)
+		if err != nil {
+			return nil, err
 		}
 		out = append(out, e)
 	}
 	return out, nil
+}
+
+// readEntry reads one condition, keeping what a screen owns as it is written so that it can be written back as it was.
+func readEntry(it *yaml.Node, lines []string) (entry, error) {
+	var raw struct {
+		Field string `yaml:"field"`
+		Op    string `yaml:"op"`
+		Value any    `yaml:"value"`
+	}
+	_ = it.Decode(&raw)
+	_, opt := yamlGet(it, "optional")
+	_, ifp := yamlGet(it, "if_param")
+	e := entry{screen: opt != nil || ifp != nil, optional: opt != nil && ifp == nil}
+	if raw.Value != nil {
+		e.cond = Condition{raw.Field, raw.Op, fmt.Sprint(raw.Value)}
+	} else {
+		e.cond = Condition{Field: raw.Field, Op: raw.Op}
+	}
+	if !e.screen {
+		return e, nil
+	}
+	if it.Kind != yaml.MappingNode {
+		return e, errors.New("a condition a screen owns is not a mapping, so it cannot be kept by this edit; use the code view")
+	}
+	last := yamlLastLine(it, lines)
+	switch {
+	case it.Style&yaml.FlowStyle != 0 && last == it.Line:
+		e.text = flowItemText(it, lines)
+		if e.text == "" {
+			return e, errors.New("a condition a screen owns could not be read back as written; use the code view")
+		}
+	case it.Style&yaml.FlowStyle == 0:
+		if hasCommentLine(lines, it.Line, last) {
+			return e, errors.New("a condition a screen owns holds comment lines this edit would move; use the code view")
+		}
+		indent := strings.Repeat(" ", it.Column-1)
+		for n := it.Line; n <= last; n++ {
+			l := lines[n-1]
+			if n == it.Line {
+				e.block = append(e.block, string([]rune(l)[it.Column-1:]))
+			} else if strings.HasPrefix(l, indent) {
+				e.block = append(e.block, strings.TrimPrefix(l, indent))
+			} else {
+				return e, errors.New("a condition a screen owns is laid out in a way this edit cannot keep; use the code view")
+			}
+		}
+	default:
+		return e, errors.New("a condition a screen owns spans several lines in flow style, so it cannot be kept by this edit; use the code view")
+	}
+	return e, nil
 }
 
 // flowItemText is the text of a one-line flow mapping item as it stands in the file (yaml.v3 columns count characters).
@@ -505,6 +525,29 @@ func sameFree(es []entry, want []Condition) bool {
 
 // editWhere returns src with the Dataset's free where conditions replaced by w, or nil when it already is so.
 func editWhere(src []byte, dataset string, w WhereEdit) ([]byte, error) {
+	return editWhereWith(src, dataset, func(all, any []entry) ([]entry, []entry, bool, error) {
+		if sameFree(all, w.All) && sameFree(any, w.Any) {
+			return nil, nil, false, nil
+		}
+		build := func(old []entry, free []Condition) []entry {
+			var out []entry
+			for _, e := range old {
+				if e.screen {
+					out = append(out, e)
+				}
+			}
+			for _, c := range free {
+				out = append(out, entry{text: condText(c)})
+			}
+			return out
+		}
+		return build(all, w.All), build(any, w.Any), true, nil
+	})
+}
+
+// editWhereWith reads the Dataset's where conditions (all: and any:, each as the entries it holds), asks change for the entries it is to have instead, and writes them as text, the
+// rest of the file as it was. change answers false when nothing is to change, and then nothing is written (nil, nil).
+func editWhereWith(src []byte, dataset string, change func(all, any []entry) (newAll, newAny []entry, changed bool, err error)) ([]byte, error) {
 	var root yaml.Node
 	if err := yaml.Unmarshal(src, &root); err != nil {
 		return nil, err
@@ -527,6 +570,7 @@ func editWhere(src []byte, dataset string, w WhereEdit) ([]byte, error) {
 		_, a1 := yamlGet(wv, "all")
 		_, a2 := yamlGet(wv, "any")
 		if a1 == nil && a2 == nil {
+			// Written back as all:, one bare condition could not be given back as it was, so a bare condition is left to the code view.
 			return nil, errors.New("a where with one bare condition is not handled yet; use the code view")
 		}
 		var err error
@@ -537,22 +581,13 @@ func editWhere(src []byte, dataset string, w WhereEdit) ([]byte, error) {
 			return nil, err
 		}
 	}
-	if sameFree(all, w.All) && sameFree(any, w.Any) {
+	newAll, newAny, changed, err := change(all, any)
+	if err != nil {
+		return nil, err
+	}
+	if !changed {
 		return nil, nil
 	}
-	build := func(old []entry, free []Condition) []entry {
-		var out []entry
-		for _, e := range old {
-			if e.screen {
-				out = append(out, e)
-			}
-		}
-		for _, c := range free {
-			out = append(out, entry{text: condText(c)})
-		}
-		return out
-	}
-	newAll, newAny := build(all, w.All), build(any, w.Any)
 
 	flow := ds.Style&yaml.FlowStyle != 0
 	if flow {
@@ -1023,6 +1058,15 @@ func ListEditVersion(workspaceManifestPath string, e ListEdit) (string, error) {
 		return "", err
 	}
 	paths = append(paths, path)
+	if e.Controls != nil {
+		p, err := listFile(workspaceManifestPath, e.Dataset)
+		if err != nil {
+			return "", err
+		}
+		if !slices.Contains(paths, p) {
+			paths = append(paths, p)
+		}
+	}
 	if e.Metric != nil {
 		p, err := screenFile(workspaceManifestPath, e.Metric.Screen)
 		if err != nil {

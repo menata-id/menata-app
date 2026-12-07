@@ -168,7 +168,7 @@ func composableSurface() string {
   other value, including an empty one, stays exactly as the current definition shows it.
 - A change to what one existing list shows, and nothing else: a condition of the person's own ("only
   the ones not Closed"), how many rows it reads, its order, which of its table's columns it keeps and in
-  what order, a link under it that opens the whole list ("See all"), a button on each row ("add a Finish button", "take Delete off"), showing the list on another screen as a small table of its newest records ("the five newest on the Summary screen"), and showing a figure of it on another screen as a number ("how many are open, on the Summary screen"). Use kind "update_application" with target_app_id and "list_edit", and leave "application"
+  what order, a link under it that opens the whole list ("See all"), a button on each row ("add a Finish button", "take Delete off"), showing the list on another screen as a small table of its newest records ("the five newest on the Summary screen"), showing a figure of it on another screen as a number ("how many are open, on the Summary screen"), and filter chips or a search box above it ("let me filter by Stage", "add a search by title"). Use kind "update_application" with target_app_id and "list_edit", and leave "application"
   out. Change one list per change; ask which list when the person has not said. Name the list by its menu item id,
   a field by its name as the person sees it, and a column exactly as the list's columns are named in the
   lists below. In a condition, say a value as a person would: "me" for a person field; "today", "today + 3" or a date for
@@ -176,7 +176,7 @@ func composableSurface() string {
   no value. A button is added or taken away by its name as the lists below give it ("add_actions": ["Finish"], "remove_actions": ["Delete"]); who is shown it
   is what the machine's own rules say for it, so never promise a button to a role. To show a list on another screen use "place_on" with the screen by its name as the lists below
   give it, alone: a change of its own, never with another change to the list. To show a figure of a list use "show_figure" the same way: it counts the records, or adds up one number or
-  amount field when you name it; a condition about who is looking ("mine") cannot be a figure. Say what you will do in "message" first; the person reviews the files before anything is
+  amount field when you name it; a condition about who is looking ("mine") cannot be a figure. To give a list chips or a search box use "controls", alone too: "filter_by" is a status field, "search_in" up to four text fields, and what you leave out stays as the list has it; a list that already has a filter or a search of its own, written another way, cannot be given a second. Say what you will do in "message" first; the person reviews the files before anything is
   written. To change anything else about the application, make a separate change.
 
 What you may NEVER generate, because it would need new Go code to work, not metadata:

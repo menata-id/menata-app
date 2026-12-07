@@ -466,7 +466,7 @@ var generatedListConditionSchema = geminiSchema{
 }
 
 var generatedListEditSchema = geminiSchema{
-	PropertyOrdering: []string{"item", "only", "clear_only", "limit", "sort_field", "sort_direction", "columns", "see_all", "remove_see_all", "add_actions", "remove_actions", "place_on", "show_figure"},
+	PropertyOrdering: []string{"item", "only", "clear_only", "limit", "sort_field", "sort_direction", "columns", "see_all", "remove_see_all", "add_actions", "remove_actions", "place_on", "show_figure", "controls"},
 	Type:             "OBJECT",
 	Required:         []string{"item"},
 	Properties: map[string]geminiSchema{
@@ -491,6 +491,12 @@ var generatedListEditSchema = geminiSchema{
 			"label":  {Type: "STRING", Description: "Optional: what the figure is called, in the person's language; the list's name when left out."},
 			"sum":    {Type: "STRING", Description: "Optional: a number or amount field of the list to add up, by its name or id; left out, the figure counts the records."},
 			"remove": {Type: "BOOLEAN", Description: "Optional: true takes the figure off that screen again."},
+		}},
+		"controls": {Type: "OBJECT", PropertyOrdering: []string{"filter_by", "search_in", "remove_filter", "remove_search"}, Description: "Optional: give the list filter chips and a search box above it, or take them away. Ask for it alone, never with another change to the list. What you leave out stays as the list has it.", Properties: map[string]geminiSchema{
+			"filter_by":     {Type: "STRING", Description: "Optional: a status field of the list to filter by with chips (one chip for each of its values, with a count), by its name or id."},
+			"search_in":     {Type: "ARRAY", Items: &geminiSchema{Type: "STRING"}, Description: "Optional: up to four text fields the search box looks in, by their names or ids."},
+			"remove_filter": {Type: "BOOLEAN", Description: "Optional: true takes the chips away."},
+			"remove_search": {Type: "BOOLEAN", Description: "Optional: true takes the search box away."},
 		}},
 		"remove_actions": {Type: "ARRAY", Items: &stringSchema, Description: "Optional: buttons to take off each row, by the same names. Never the same name as in add_actions."},
 	},

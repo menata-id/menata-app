@@ -43,6 +43,8 @@ type GeneratedListEdit struct {
 	PlaceOn *GeneratedPlace `json:"place_on,omitempty"`
 	// ShowFigure shows a figure of the list on another screen as a Metric (how many records, or the total of a number Field), or takes it away. It is asked for alone.
 	ShowFigure *GeneratedFigure `json:"show_figure,omitempty"`
+	// Controls gives the list chips and a search box above it, or takes them away. It is asked for alone.
+	Controls *GeneratedControls `json:"controls,omitempty"`
 }
 
 // GeneratedPlace is a list shown on another screen: the screen by its menu item id or its name, how many of the newest records (1 to 50, 5 when left out), the words of the link
@@ -61,7 +63,10 @@ type ScreenOption struct{ ID, Label string }
 // place borrows for its heading.
 type ListEditContext struct {
 	// Cards says the list is drawn as cards (a Collection), which have no columns.
-	Cards    bool
+	Cards bool
+	// Filter and Search are the Fields the list's chips filter by and its search box looks in now.
+	Filter   string
+	Search   []string
 	Screens  []ScreenOption
 	ListItem string
 	ListName string
@@ -182,6 +187,9 @@ func ResolveListEdit(g GeneratedListEdit, machine *domain.Machine, dataset strin
 	var c ListEditContext
 	if len(ctx) > 0 {
 		c = ctx[0]
+	}
+	if g.Controls != nil {
+		return resolveControls(g, e, machine, c)
 	}
 	if g.ShowFigure != nil {
 		return resolveFigure(g, e, machine, c)
@@ -314,6 +322,9 @@ func cardsRefusal(g GeneratedListEdit) *ListEditRefusal {
 
 // DescribeListEdit says in words what a resolved edit would do to the list named list, for a draft bar or a review: its condition, its rows, its order, its columns.
 func DescribeListEdit(list string, e installer.ListEdit, machine *domain.Machine, labels []string, ctx ...ListEditContext) string {
+	if e.Controls != nil {
+		return "list " + list + ": " + controlsWords(e.Controls, machine)
+	}
 	if e.Place != nil {
 		var c ListEditContext
 		if len(ctx) > 0 {

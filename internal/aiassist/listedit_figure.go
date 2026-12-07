@@ -21,7 +21,7 @@ type GeneratedFigure struct {
 // resolveFigure reads a wish to show a figure of the list on another screen: the screen as for a place, the Field to add up (a number or money Field of the Machine, by name or id,
 // two of one name not guessed between), the words it is called by, and the wish asked for alone.
 func resolveFigure(g GeneratedListEdit, e installer.ListEdit, machine *domain.Machine, ctx ListEditContext) (installer.ListEdit, *ListEditRefusal) {
-	if g.Only != nil || g.ClearOnly || g.Limit != nil || g.SortField != "" || g.Columns != nil || g.SeeAll != "" || g.RemoveSeeAll || len(g.AddActions)+len(g.RemoveActions) > 0 || g.PlaceOn != nil {
+	if g.Only != nil || g.ClearOnly || g.Limit != nil || g.SortField != "" || g.Columns != nil || g.SeeAll != "" || g.RemoveSeeAll || len(g.AddActions)+len(g.RemoveActions) > 0 || g.PlaceOn != nil || g.Controls != nil {
 		return e, &ListEditRefusal{Message: "showing a figure of the list on another screen is a change of its own: ask for it alone"}
 	}
 	f := g.ShowFigure

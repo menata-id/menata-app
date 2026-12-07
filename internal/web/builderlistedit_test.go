@@ -824,3 +824,93 @@ func TestBuilderViewTabChangesAListDrawnAsCards(t *testing.T) {
 		t.Errorf("the link is not written after the cards:\n%s", got)
 	}
 }
+
+// A list is given filter chips and a search box from the View tab: the form offers them, refuses what cannot be (a text Field for chips, a status for the box, more than the one change),
+// stages nothing until Publish, and then the screen really narrows -- the search finds one of two, a chip filters by its value, and the Closed record the list's own condition leaves out
+// stays out. Saved as drawn it changes nothing, and taking them away gives back both files.
+func TestBuilderViewTabGivesAListFilterChipsAndASearchBox(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "bviewcontrols", "            - { header: Title, field: fld_title, href: record }\n            - { header: Stage, field: fld_stage }\n")
+	appFile, machineFile := filepath.Join(dir, "applications", "tracking.yaml"), filepath.Join(dir, "document.yaml")
+	read := func(p string) string { b, _ := os.ReadFile(p); return string(b) }
+	appBefore, machineBefore := read(appFile), read(machineFile)
+	s.deps.Cfg.BackupDir = t.TempDir()
+	s.handler = Routes(s.deps)
+	node := app + "/navigation/nav_listing"
+	stage := func(v url.Values) *httptest.ResponseRecorder {
+		return s.postTo(t, "/runtime-actions/edit_list_text?record="+url.QueryEscape(node), v)
+	}
+	form := func() string {
+		return s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String()
+	}
+	if body := form(); !strings.Contains(body, `name="filter_by"`) || !strings.Contains(body, `name="search_in"`) || !strings.Contains(body, `value="fld_stage"`) || regexp.MustCompile(`name="filter_by"[\s\S]{0,700}value="fld_title"`).MatchString(body) {
+		t.Errorf("the form does not offer the controls, with a status Field for the chips and not a text one:\n%s", body)
+	}
+	for name, c := range map[string]struct {
+		v    url.Values
+		code int
+		say  string
+	}{
+		"chips by a text Field": {url.Values{"filter_by": {"fld_title"}}, http.StatusBadRequest, "status Field"},
+		"a box over a status":   {url.Values{"search_in": {"Stage"}}, http.StatusBadRequest, "text Fields"},
+		"with a limit":          {url.Values{"filter_by": {"fld_stage"}, "limit": {"5"}}, http.StatusBadRequest, "alone"},
+		"a Field not there":     {url.Values{"search_in": {"Nowhere"}}, http.StatusUnprocessableEntity, "no Field"},
+	} {
+		if rec := stage(c.v); rec.Code != c.code || !strings.Contains(rec.Body.String(), c.say) {
+			t.Errorf("%s: %d %q, want %d naming %q", name, rec.Code, rec.Body.String(), c.code, c.say)
+		}
+	}
+	if read(appFile) != appBefore || read(machineFile) != machineBefore {
+		t.Fatal("a refused wish wrote a file")
+	}
+	if rec := stage(url.Values{"filter_by": {"fld_stage"}, "search_in": {"Title"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("staging the controls: %d %s", rec.Code, rec.Body.String())
+	}
+	if read(appFile) != appBefore || read(machineFile) != machineBefore {
+		t.Fatal("staging wrote a file")
+	}
+	if bar := s.getAs(t, "/builder/"+app).Body.String(); !strings.Contains(bar, "Draft · 1 change not published") || !strings.Contains(bar, "above it: filter chips by Stage and a search box over Title") {
+		t.Errorf("the draft bar does not say what the controls would be:\n%s", bar)
+	}
+	if code := s.postTo(t, "/runtime-actions/publish_draft?record="+app, url.Values{}).Code; code != http.StatusSeeOther {
+		t.Fatalf("publishing the controls: %d", code)
+	}
+	ctx := data.WithWorkspaceScope(context.Background(), s.wsID)
+	for _, c := range [][2]string{{"Alpha", "Open"}, {"Beta", "Open"}, {"Gamma", "Closed"}} {
+		rec, err := s.store.CreateRecord(ctx, "mch_document", map[string]any{"fld_title": c[0], "fld_stage": c[1]})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = s.store.DeleteRecord(ctx, "mch_document", rec.ID) })
+	}
+	page := func(query string) string { return s.getAs(t, "/pages/nav_listing"+query).Body.String() }
+	all := page("")
+	if !strings.Contains(all, "Alpha") || !strings.Contains(all, "Beta") || strings.Contains(all, "Gamma") || !strings.Contains(all, `name="q"`) {
+		t.Errorf("the screen does not show the two open records with a search box:\n%s", all)
+	}
+	if found := page("?q=alp"); !strings.Contains(found, "Alpha") || strings.Contains(found, "Beta") {
+		t.Errorf("searching alp does not find Alpha alone:\n%s", found)
+	}
+	if chip := page("?filter=Open"); !strings.Contains(chip, "Alpha") || !strings.Contains(chip, "Beta") || strings.Contains(chip, "Gamma") {
+		t.Errorf("the Open chip does not keep the two open records (and the Closed one stays out):\n%s", chip)
+	}
+	if body := form(); !regexp.MustCompile(`name="filter_by"[\s\S]{0,900}value="fld_stage"[^>]*selected`).MatchString(body) || !regexp.MustCompile(`>\s*Title\s*</textarea>`).MatchString(body) {
+		t.Errorf("the form does not show the controls the list has:\n%s", body)
+	}
+	if rec := stage(url.Values{"filter_by": {"fld_stage"}, "search_in": {"Title"}}); rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "nothing to change") {
+		t.Errorf("the form as it was drawn: %d %q", rec.Code, rec.Body.String())
+	}
+	// The form always sends the controls it drew: another change saved with them as they were is that change alone.
+	if rec := stage(url.Values{"filter_by": {"fld_stage"}, "search_in": {"Title"}, "limit": {"9"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("a number of rows saved with the controls as drawn: %d %s", rec.Code, rec.Body.String())
+	}
+	s.postTo(t, "/runtime-actions/discard_draft?record="+app, url.Values{})
+	if rec := stage(url.Values{"filter_by": {""}, "search_in": {""}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("staging taking them away: %d %s", rec.Code, rec.Body.String())
+	}
+	if code := s.postTo(t, "/runtime-actions/publish_draft?record="+app, url.Values{}).Code; code != http.StatusSeeOther {
+		t.Fatalf("publishing taking them away: %d", code)
+	}
+	if read(appFile) != appBefore || read(machineFile) != machineBefore {
+		t.Error("taking the controls away did not give back both files")
+	}
+}

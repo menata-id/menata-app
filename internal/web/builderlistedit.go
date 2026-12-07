@@ -52,6 +52,7 @@ func listEditFromForm(form url.Values, machine *domain.Machine, dataset string, 
 	}
 	g.PlaceOn = placeWish(form, now.place)
 	g.ShowFigure = figureWish(form, now.figure)
+	g.Controls = controlsWish(form, now, machine)
 	e, refusal := aiassist.ResolveListEdit(g, machine, dataset, labels, ctx)
 	switch {
 	case refusal == nil:
@@ -73,10 +74,13 @@ type placement struct {
 // (empty when it counts the records).
 type figurePlacement struct{ screen, label, sum string }
 
-// listNow is what the list is shown as on other screens now: the small Table and the figure.
+// listNow is what the list is shown as on other screens now (the small Table and the figure) and what its own screen offers to narrow it by (the Field its chips filter by and the
+// Fields its search box looks in).
 type listNow struct {
 	place  placement
 	figure figurePlacement
+	filter string
+	search []string
 }
 
 // nowOf finds both, and the screens the Application has that draw a page.
@@ -104,7 +108,8 @@ func nowOf(ctx context.Context, appID, item, dataset string, machine *domain.Mac
 			}
 		}
 	}
-	return listNow{place: place, figure: fig}, screens
+	filter, search := aiassist.ControlsOf(machine, dataset)
+	return listNow{place: place, figure: fig, filter: filter, search: search}, screens
 }
 
 // figureWish reads the form's figure into the wish: nothing when no screen is chosen or the form is as it was drawn (the same screen, the same Field, words empty or as they are), else
@@ -164,7 +169,48 @@ func placeValues(ctx context.Context, appID, item, dataset string, machine *doma
 		rows = strconv.Itoa(here.rows)
 	}
 	return [][2]string{{"fld_place_screen", here.screen}, {"fld_place_rows", rows}, {"fld_place_words", here.words},
-		{"fld_figure_screen", now.figure.screen}, {"fld_figure_label", now.figure.label}, {"fld_figure_sum", now.figure.sum}}
+		{"fld_figure_screen", now.figure.screen}, {"fld_figure_label", now.figure.label}, {"fld_figure_sum", now.figure.sum},
+		{"fld_filter_by", now.filter}, {"fld_search_in", strings.Join(fieldNames(machine, now.search), "\n")}}
+}
+
+// fieldNames are the names of the Fields with these ids, in that order.
+func fieldNames(machine *domain.Machine, ids []string) []string {
+	var out []string
+	for _, id := range ids {
+		for _, f := range machine.Fields {
+			if f.ID == id {
+				out = append(out, f.Name)
+			}
+		}
+	}
+	return out
+}
+
+// controlsWish reads the form's chips and search box into the wish: nothing when the form does not mention them or says what the list has now (the form as it was drawn changes
+// nothing), else the chips' Field or their removal and the box's Fields or its removal, each only where it differs.
+func controlsWish(form url.Values, now listNow, machine *domain.Machine) *aiassist.GeneratedControls {
+	_, hasFilter := form["filter_by"]
+	_, hasSearch := form["search_in"]
+	if !hasFilter && !hasSearch {
+		return nil
+	}
+	w := aiassist.GeneratedControls{}
+	if filter := strings.TrimSpace(form.Get("filter_by")); hasFilter && filter != now.filter {
+		w.FilterBy, w.RemoveFilter = filter, filter == ""
+	}
+	var lines []string
+	for _, line := range strings.Split(strings.Join(form["search_in"], "\n"), "\n") {
+		if line = strings.TrimSpace(line); line != "" {
+			lines = append(lines, line)
+		}
+	}
+	if hasSearch && !slices.EqualFunc(lines, fieldNames(machine, now.search), strings.EqualFold) {
+		w.SearchIn, w.RemoveSearch = lines, len(lines) == 0
+	}
+	if w.FilterBy == "" && !w.RemoveFilter && len(w.SearchIn) == 0 && !w.RemoveSearch {
+		return nil
+	}
+	return &w
 }
 
 // placeWish reads the form's place into the wish: nothing when no screen is chosen or when what is chosen is what the list already has (the form as it was drawn changes nothing),
@@ -283,7 +329,7 @@ func runEditListText(w http.ResponseWriter, req *http.Request, env actionEnv, re
 	}
 	labels := aiassist.ColumnLabels(list.table, machine)
 	now, screens := nowOf(ctx, appID, item, list.dataset, machine)
-	lctx := aiassist.ListEditContext{Screens: screens, ListItem: item, ListName: list.label, Cards: list.cards}
+	lctx := aiassist.ListEditContext{Screens: screens, ListItem: item, ListName: list.label, Cards: list.cards, Filter: now.filter, Search: now.search}
 	edit, status, message := listEditFromForm(req.PostForm, machine, list.dataset, labels, aiassist.RowActionsOf(list.table, machine), now, lctx)
 	if message != "" {
 		http.Error(w, message, status)
