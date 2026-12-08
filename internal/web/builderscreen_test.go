@@ -1656,3 +1656,45 @@ func TestBuilderInspectorHasThreeTabsAndSettingsHoldsWhatFiveHeld(t *testing.T) 
 		t.Errorf("the Ask AI tab holds the question and none of the settings:\n%s", ask)
 	}
 }
+
+// The builder has one top bar, as the mockup's U02/U03: the Application's name, who the preview is drawn as, and the state of the draft with Publish and
+// Discard. They sit above the three columns, not in the centre one and not in a bar that comes and goes: with nothing staged the draft says so.
+func TestBuilderTopBarHoldsTheNamePreviewRoleAndDraftAboveTheColumns(t *testing.T) {
+	s := newInstallTestSetup(t, "btopbar")
+	app := "app_document_tracking"
+	field := app + "/machines/mch_document/fields/fld_title"
+	columns := func(page string) int { return strings.Index(page, "sm:grid-cols-[220px_minmax(0,1fr)]") }
+	order := func(t *testing.T, page string, words ...string) {
+		t.Helper()
+		last, cols := -1, columns(page)
+		if cols < 0 {
+			t.Fatal("the three columns are not on the page")
+		}
+		for _, w := range words {
+			at := strings.Index(page, w)
+			if at < 0 {
+				t.Errorf("the top bar lacks %q", w)
+				continue
+			}
+			if at < last || at > cols {
+				t.Errorf("%q is out of order or below the columns (at %d, after %d, columns at %d)", w, at, last, cols)
+			}
+			last = at
+		}
+	}
+
+	order(t, s.getAs(t, "/builder/"+app).Body.String(), "Document Tracking", "As the builder", "No unpublished changes")
+
+	if code := s.postTo(t, "/runtime-actions/edit_field?record="+url.QueryEscape(field), url.Values{"name": {"Headline"}}).Code; code != http.StatusSeeOther {
+		t.Fatalf("staging was refused: %d", code)
+	}
+	staged := s.getAs(t, "/builder/"+app).Body.String()
+	order(t, staged, "Document Tracking", "As the builder", "Draft · 1 change not published", "publish_draft", "discard_draft")
+	if strings.Contains(staged, "No unpublished changes") {
+		t.Error("a change is staged and the bar says there is none")
+	}
+	// The chips are not drawn a second time in the centre column.
+	if n := strings.Count(staged, ">As the builder<"); n != 1 {
+		t.Errorf("the preview-as-a-role chips are drawn %d times, want once", n)
+	}
+}
