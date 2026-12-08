@@ -144,7 +144,7 @@ page:
                     - component: SegmentedControl
                       label: Inspector
                       query: tab
-                      options: "details=Details\nedit=Edit\nview=View\ntest=Try\nrules=Rules\nask=Ask AI\ncode=Code"
+                      options: "settings=Settings\nask=Ask AI\ncode=Code"
                     - static: overline
                       from: { text: subtitle }
                     - static: heading
@@ -163,6 +163,41 @@ page:
                           from: { text: summary }
                         - static: code
                           from: { text: detail }
+                    - component: Form
+                      when: { role: status, is: SettingsMachine }
+                      submit: Add field
+                      binding: { write: action, action: add_field }
+                    - component: Form
+                      when: { role: status, is: SettingsMachine }
+                      submit: Add the rule
+                      binding: { write: action, action: add_rule }
+                    - component: Form
+                      when: { role: status, is: SettingsList }
+                      submit: Save view
+                      binding: { write: action, action: edit_list }
+                    - component: Form
+                      when: { role: status, is: SettingsList }
+                      submit: Save menu item
+                      binding: { write: action, action: edit_menu_item }
+                    - component: Form
+                      when: { role: status, is: SettingsOwnList }
+                      submit: Save list
+                      binding: { write: action, action: edit_list_text }
+                    - component: Form
+                      when: { role: status, is: SettingsOwnList }
+                      submit: Save menu item
+                      binding: { write: action, action: edit_menu_item }
+                    - component: Form
+                      when: { role: status, is: SettingsRule }
+                      submit: Save rule
+                      binding: { write: action, action: edit_rule }
+                    - component: Form
+                      when: { role: status, is: SettingsRule }
+                      submit: Try the rule
+                      binding: { write: action, action: try_rule }
+                    - static: code
+                      when: { role: status, is: SettingsRule }
+                      from: { text: detail }
                     - component: Form
                       when: { role: status, is: Edit }
                       submit: Save field

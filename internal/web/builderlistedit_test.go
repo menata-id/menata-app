@@ -26,8 +26,8 @@ func TestBuilderViewTabEditsAListThatCarriesItsOwnCondition(t *testing.T) {
 	read := func() string { b, _ := os.ReadFile(machineFile); return string(b) }
 	bar := func() string { return s.getAs(t, "/builder/"+app).Body.String() }
 
-	body := s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String()
-	for _, want := range []string{"/runtime-actions/edit_list_text?record=", `name="only_field"`, `name="only_op"`, `name="only_value"`, `name="limit"`, `name="sort"`, `name="direction"`, `name="columns"`, "Save list"} {
+	body := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(node)).Body.String()
+	for _, want := range []string{"/runtime-actions/edit_list_text?record=", `name="only_field"`, `name="only_op"`, `name="only_value"`, `name="limit"`, `name="sort"`, `name="direction"`, `name="columns"`, "Save list", "/runtime-actions/edit_menu_item?record="} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the View tab of a list with its own condition is missing %q", want)
 		}
@@ -105,7 +105,7 @@ func TestBuilderViewTabKeepsAndOrdersTheColumnsOfAListThatCarriesItsOwnCondition
 	if err != nil {
 		t.Fatal(err)
 	}
-	body := s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String()
+	body := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(node)).Body.String()
 	if !strings.Contains(body, `name="columns"`) || !regexp.MustCompile(`>\s*Title\nStage\nNote\s*</textarea>`).MatchString(body) {
 		t.Errorf("the form does not offer the columns as they are drawn, one header a line:\n%s", body)
 	}
@@ -257,7 +257,7 @@ func TestBuilderViewTabGivesAndTakesAwayTheLinkToTheWholeList(t *testing.T) {
 	original := read()
 	bar := func() string { return s.getAs(t, "/builder/"+app).Body.String() }
 	view := func() string {
-		return s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String()
+		return s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(node)).Body.String()
 	}
 	stage := func(form url.Values) *httptest.ResponseRecorder {
 		return s.postTo(t, "/runtime-actions/edit_list_text?record="+url.QueryEscape(node), form)
@@ -315,7 +315,7 @@ func TestBuilderViewTabReadsAConditionAgainstItsField(t *testing.T) {
 	}
 	publish := func() int { return s.postTo(t, "/runtime-actions/publish_draft?record="+app, url.Values{}).Code }
 	for _, want := range []string{`value="is_empty"`, `value="lt"`, `value="gte"`} {
-		if !strings.Contains(s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String(), want) {
+		if !strings.Contains(s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(node)).Body.String(), want) {
 			t.Errorf("the form does not offer the comparison %s", want)
 		}
 	}
@@ -375,7 +375,7 @@ func TestBuilderViewTabPutsButtonsOnEachRowOfAListThatCarriesItsOwnCondition(t *
 	if err != nil {
 		t.Fatal(err)
 	}
-	body := s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String()
+	body := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(node)).Body.String()
 	if !strings.Contains(body, `name="row_actions"`) {
 		t.Errorf("the form does not offer the buttons on each row:\n%s", body)
 	}
@@ -415,7 +415,7 @@ func TestBuilderViewTabPutsButtonsOnEachRowOfAListThatCarriesItsOwnCondition(t *
 		t.Error("the page records a role of its own for a button")
 	}
 	version2, _ := builder.Version(s.manifestPath)
-	body = s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String()
+	body = s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(node)).Body.String()
 	if !regexp.MustCompile(`>\s*Close\nDelete\s*</textarea>`).MatchString(body) {
 		t.Errorf("the box does not show the buttons the Table has now:\n%s", body)
 	}
@@ -546,7 +546,7 @@ func TestBuilderViewTabShowsAListOnAnotherScreen(t *testing.T) {
 	s.handler = Routes(s.deps)
 	node := app + "/navigation/nav_listing"
 	form := func() string {
-		return s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String()
+		return s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(node)).Body.String()
 	}
 	stage := func(v url.Values) *httptest.ResponseRecorder {
 		return s.postTo(t, "/runtime-actions/edit_list_text?record="+url.QueryEscape(node), v)
@@ -661,7 +661,7 @@ func TestBuilderViewTabShowsAFigureOfAListOnAnotherScreen(t *testing.T) {
 	s.handler = Routes(s.deps)
 	node := app + "/navigation/nav_listing"
 	form := func() string {
-		return s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String()
+		return s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(node)).Body.String()
 	}
 	stage := func(v url.Values) *httptest.ResponseRecorder {
 		return s.postTo(t, "/runtime-actions/edit_list_text?record="+url.QueryEscape(node), v)
@@ -744,7 +744,7 @@ func TestAFigureThatAddsAFieldUpIsShownKeptAndNotChangedIntoACount(t *testing.T)
 	save := func(v url.Values) *httptest.ResponseRecorder {
 		return s.postBuilder(t, "/runtime-actions/edit_list_text?record="+url.QueryEscape(node), v)
 	}
-	if body := s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String(); !strings.Contains(body, `value="fld_amount"`) || regexp.MustCompile(`name="figure_sum"[\s\S]{0,900}value="fld_title"`).MatchString(body) {
+	if body := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(node)).Body.String(); !strings.Contains(body, `value="fld_amount"`) || regexp.MustCompile(`name="figure_sum"[\s\S]{0,900}value="fld_title"`).MatchString(body) {
 		t.Errorf("the form does not offer exactly the number Fields to add up:\n%s", body)
 	}
 	if rec := save(url.Values{"figure_screen": {"nav_summary"}, "figure_label": {"Total"}, "figure_sum": {"fld_amount"}}); rec.Code != http.StatusSeeOther {
@@ -761,7 +761,7 @@ func TestAFigureThatAddsAFieldUpIsShownKeptAndNotChangedIntoACount(t *testing.T)
 	if page := s.getAs(t, "/pages/nav_summary"); !regexp.MustCompile(`>\s*15\s*</div><div[^>]*>Total<`).MatchString(page.Body.String()) {
 		t.Errorf("the screen does not draw 15, the total of the Open records:\n%d", page.Code)
 	}
-	if body := s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String(); !regexp.MustCompile(`name="figure_sum"[\s\S]{0,900}<option[^>]*value="fld_amount"[^>]*selected`).MatchString(body) {
+	if body := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(node)).Body.String(); !regexp.MustCompile(`name="figure_sum"[\s\S]{0,900}<option[^>]*value="fld_amount"[^>]*selected`).MatchString(body) {
 		t.Errorf("the form does not start the figure as adding Amount up:\n%s", body)
 	}
 	if rec := save(url.Values{"figure_screen": {"nav_summary"}, "figure_label": {"Total"}, "figure_sum": {"fld_amount"}}); rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "nothing to change") {
@@ -790,7 +790,7 @@ func TestBuilderViewTabChangesAListDrawnAsCards(t *testing.T) {
 	node := app + "/navigation/nav_listing"
 	read := func(p string) string { b, _ := os.ReadFile(p); return string(b) }
 	before := read(appFile)
-	if body := s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String(); !strings.Contains(body, `name="see_all"`) {
+	if body := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(node)).Body.String(); !strings.Contains(body, `name="see_all"`) {
 		t.Fatalf("the View tab does not offer the list of cards its form:\n%s", body)
 	}
 	stage := func(v url.Values) *httptest.ResponseRecorder {
@@ -840,7 +840,7 @@ func TestBuilderViewTabGivesAListFilterChipsAndASearchBox(t *testing.T) {
 		return s.postTo(t, "/runtime-actions/edit_list_text?record="+url.QueryEscape(node), v)
 	}
 	form := func() string {
-		return s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String()
+		return s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(node)).Body.String()
 	}
 	if body := form(); !strings.Contains(body, `name="filter_by"`) || !strings.Contains(body, `name="search_in"`) || !strings.Contains(body, `value="fld_stage"`) || regexp.MustCompile(`name="filter_by"[\s\S]{0,700}value="fld_title"`).MatchString(body) {
 		t.Errorf("the form does not offer the controls, with a status Field for the chips and not a text one:\n%s", body)

@@ -342,7 +342,7 @@ func runEditListText(w http.ResponseWriter, req *http.Request, env actionEnv, re
 	}
 	// A wish the list already satisfies stages nothing, as a form nobody changed writes nothing.
 	if plan, err := builder.ReviewListEdit(manifest, edit); err == nil && len(plan) == 0 {
-		return "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"view"}}.Encode(), true
+		return "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"settings"}}.Encode(), true
 	}
 	op, err := builder.NewEditListText(manifest, item, edit, aiassist.DescribeListEdit(list.label, edit, machine, labels, lctx)+aiassist.AlsoReadByNote(existingStateFor(rendering.CurrentWorkspace(ctx)).OtherReadersOf(list.dataset, appID, item)))
 	var rejected *installer.RejectedError
@@ -353,7 +353,7 @@ func runEditListText(w http.ResponseWriter, req *http.Request, env actionEnv, re
 		serverError(w, err)
 		return "", false
 	}
-	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"view"}}.Encode()
+	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"settings"}}.Encode()
 	return stageBuilderOps(w, req, env, appID, []builder.Op{op}, back)
 }
 

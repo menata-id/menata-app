@@ -47,20 +47,14 @@ func builderPlaceName(name string) string {
 // share a Machine; the address selects it with `?node=`. Nothing here is written: the builder's writes are `builder.Apply` through its own routes.
 func builderNodesProvider(store *data.Store, cfg config.Config) composition.RuntimeProvider {
 	return func(ctx context.Context, l *composition.Loader, viewer domain.Actor) ([]*data.Record, error) {
-		selected, tab := l.SourceParam("builder_nodes", "node"), "Details"
+		// The inspector has three tabs (mockup U01-U03): Settings, Ask AI and Code. Every other word, the Details, Edit, View, Try and Rules of an address from before,
+		// opens Settings, so a redirect or a link kept anywhere still lands on the part's settings.
+		selected, tab := l.SourceParam("builder_nodes", "node"), "Setup"
 		switch l.SourceParam("builder_nodes", "tab") {
 		case "code":
 			tab = "Code"
-		case "edit":
-			tab = "Edit"
 		case "ask":
 			tab = "Ask"
-		case "view":
-			tab = "View"
-		case "test":
-			tab = "Test"
-		case "rules":
-			tab = "Rules"
 		}
 		rec := l.SourceParam("builder_nodes", "rec")
 		workspaceID, _ := data.WorkspaceScope(ctx)
@@ -85,35 +79,8 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 			add := func(place, path, kind, detail string, own ...[2]string) {
 				id := app.ID + "/" + path
 				tab := tab
-				switch {
-				case tab == "Rules" && kind == "Machine":
-					tab = "RuleNew" // a rule started from an example
-				case tab == "Rules":
-					tab = "Fixed"
-				case tab == "Test" && (kind == "Rule" || kind == "Fixed rule"):
-					tab = "RuleTest" // a rule tried on a real record, in words
-				case tab == "Test":
-					tab = "Fixed"
-				case tab == "View" && kind == "List":
-					tab = "ListEdit" // a list the assistant wrote: its columns, order, chips and search
-				case tab == "View" && kind == "Own list":
-					tab = "ListText" // a list the assistant's pattern cannot read: a condition, how many rows, the order, written in the Workspace's own file
-				case tab == "View":
-					tab = "Fixed"
-				case tab == "Edit" && (kind == "Screen" || kind == "Declared page" || kind == "List" || kind == "Own list"):
-					tab = "MenuItem" // a screen the menu lists: its name, its place, taking it out
-				case tab == "Edit" && kind == "Menu":
-					tab = "MenuAdd" // the menu itself: a new item
-				case tab == "Edit" && kind == "Rule":
-					tab = "Switch" // a rule: switched on or off
-				case tab == "Edit" && kind == "Workflow":
-					tab = "Flow" // the lifecycle: a new status, a new move between statuses
-				case tab == "Edit" && kind == "Permission":
-					tab = "Access" // a Permission's Edit tab is the roles that may do what it governs
-				case tab == "Edit" && kind == "Machine":
-					tab = "Add" // a Machine's Edit tab is the form that adds a Field to it
-				case tab == "Edit" && kind != "Field":
-					tab = "Fixed" // the Edit tab has a form for a Field and a Machine only, and says so for anything else
+				if tab == "Setup" {
+					tab = settingsOf(kind)
 				}
 				out = append(out, &data.Record{ID: id, MachineID: "mch_builder_node", WorkspaceID: workspaceID, Values: map[string]any{
 					"fld_id": id, "fld_app": app.ID, "fld_title": place, "fld_about": kind + " · " + detail, "fld_kind": kind, "fld_path": path,
@@ -216,7 +183,7 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 			}
 		}
 		// The Test tab of a rule: what the rule would do for the record the request names, in words. It reads the record and the people the rule would tell, and writes nothing.
-		if tab == "Test" && rec != "" {
+		if tab == "Setup" && rec != "" {
 			appID, rest, _ := strings.Cut(selected, "/")
 			if p := strings.Split(rest, "/"); len(p) == 4 && p[0] == "machines" && p[2] == "events" {
 				if m := machinesFor(ctx)[p[1]]; m != nil {
@@ -240,7 +207,7 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 			_ = appID
 		}
 		// A menu item's Edit tab likewise starts from the menu as the viewer's draft leaves it.
-		if tab == "Edit" {
+		if tab == "Setup" {
 			appID, rest, _ := strings.Cut(selected, "/")
 			if item, ok := strings.CutPrefix(rest, "navigation/"); ok && item != "" {
 				if raw, err := store.ListAppDrafts(ctx, workspaceID, viewer.ID, "the menu item form"); err == nil && raw[appID] != nil {
@@ -272,7 +239,7 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 			}
 		}
 		// The Edit tab starts from the Field as the viewer's draft leaves it, so a form shows what is staged and a change staged earlier can be undone.
-		if tab == "Edit" {
+		if tab == "Setup" {
 			appID, rest, _ := strings.Cut(selected, "/")
 			if p := strings.Split(rest, "/"); len(p) == 4 && p[0] == "machines" && p[2] == "fields" {
 				if raw, err := store.ListAppDrafts(ctx, workspaceID, viewer.ID, "the field form"); err == nil && raw[appID] != nil {
@@ -300,6 +267,34 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 		}
 		return out, nil
 	}
+}
+
+// settingsOf is what the Settings tab draws for a kind of part: the form that changes it, and where a part has a second thing to do (a list's menu entry,
+// a rule's trial, a Machine's new rule) both, in the order a person reaches for them. A kind with nothing to change is read.
+func settingsOf(kind string) string {
+	switch kind {
+	case "Machine":
+		return "SettingsMachine" // a new Field, and a rule started from an example
+	case "List":
+		return "SettingsList" // its columns, order, chips and search, and its place in the menu
+	case "Own list":
+		return "SettingsOwnList" // a condition, how many rows and the order, written in the Workspace's own file, and its place in the menu
+	case "Screen", "Declared page":
+		return "MenuItem"
+	case "Menu":
+		return "MenuAdd"
+	case "Field":
+		return "Edit"
+	case "Permission":
+		return "Access"
+	case "Rule":
+		return "SettingsRule" // switched on or off, and tried on a real record
+	case "Fixed rule":
+		return "RuleTest"
+	case "Workflow":
+		return "Flow"
+	}
+	return "Details"
 }
 
 // machineIsRead says whether the selected part ("<app>/machines/<machine>[/...]") is the Machine or one of its Fields or Permissions.

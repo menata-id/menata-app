@@ -43,8 +43,11 @@ func TestBuilderScreenListsTheApplicationsPartsAndReadsTheSelectedOne(t *testing
 	if len(row) != 1 || !strings.Contains(row[0][1], ">Title<") {
 		t.Fatalf("want exactly the Title field marked, got %v", row)
 	}
-	if !strings.Contains(sel, "machines/mch_document/fields/fld_title") || strings.Contains(sel, "Choose a part of the application to read it.") {
-		t.Errorf("the inspector does not read the selected part:\n%s", sel)
+	if strings.Contains(sel, "Choose a part of the application to read it.") || !strings.Contains(sel, "/runtime-actions/edit_field?record=") {
+		t.Errorf("the inspector does not read the selected part, nor offer the settings of a Field:\n%s", sel)
+	}
+	if code := s.getAs(t, "/builder/app_document_tracking?tab=code&node="+strings.ReplaceAll(node, "/", "%2F")).Body.String(); !strings.Contains(code, "machines/mch_document/fields/fld_title") {
+		t.Errorf("the Code tab does not name the part it reads:\n%s", code)
 	}
 
 	if rec := s.getAs(t, "/builder/app_nobody"); rec.Code != http.StatusNotFound {
@@ -300,7 +303,7 @@ func TestBuilderEditTabRenamesAndRequiresAField(t *testing.T) {
 	s := newInstallTestSetup(t, "bedit")
 	field := "app_document_tracking/machines/mch_document/fields/fld_title"
 	edit := func(node string) string {
-		return s.getAs(t, "/builder/app_document_tracking?tab=edit&node="+url.QueryEscape(node)).Body.String()
+		return s.getAs(t, "/builder/app_document_tracking?tab=settings&node="+url.QueryEscape(node)).Body.String()
 	}
 	body := edit(field)
 	for _, want := range []string{`/runtime-actions/edit_field?record=`, `name="name"`, `name="required"`, "Save field"} {
@@ -320,7 +323,7 @@ func TestBuilderEditTabRenamesAndRequiresAField(t *testing.T) {
 	if rec.Code != http.StatusSeeOther {
 		t.Fatalf("saving a Field: status %d: %s", rec.Code, rec.Body.String())
 	}
-	if loc := rec.Header().Get("Location"); !strings.Contains(loc, "/builder/app_document_tracking") || !strings.Contains(loc, "tab=edit") {
+	if loc := rec.Header().Get("Location"); !strings.Contains(loc, "/builder/app_document_tracking") || !strings.Contains(loc, "tab=settings") {
 		t.Errorf("saving does not return to the part: %q", loc)
 	}
 	if staged, _ := os.ReadFile(file); strings.Contains(string(staged), "Headline") {
@@ -336,7 +339,7 @@ func TestBuilderEditTabRenamesAndRequiresAField(t *testing.T) {
 	if !strings.Contains(string(written), "Headline") {
 		t.Errorf("the Field's new name is not in its Machine's file:\n%s", written)
 	}
-	if body := s.getAs(t, "/builder/app_document_tracking?tab=edit&node="+url.QueryEscape(field)).Body.String(); !strings.Contains(body, `value="Headline"`) || !strings.Contains(body, "checked") {
+	if body := s.getAs(t, "/builder/app_document_tracking?tab=settings&node="+url.QueryEscape(field)).Body.String(); !strings.Contains(body, `value="Headline"`) || !strings.Contains(body, "checked") {
 		t.Errorf("the form does not start from the saved name and requirement:\n%s", body)
 	}
 	// An unticked box is "not required": the Field's own block loses its `required`.
@@ -376,7 +379,7 @@ func TestBuilderEditTabEditsTheChoicesOfAField(t *testing.T) {
 	live, _ := os.ReadFile(file)
 	writeTestFile(t, file, string(live)+"  - id: fld_kind\n    name: Kind\n    type: status\n    options: [Draft, Under Review, Approved, Rejected]\n")
 	s.reloadWorkspace(t)
-	body := s.getAs(t, "/builder/app_document_tracking?tab=edit&node="+url.QueryEscape(field)).Body.String()
+	body := s.getAs(t, "/builder/app_document_tracking?tab=settings&node="+url.QueryEscape(field)).Body.String()
 	for _, want := range []string{`name="options"`, "Under Review", "Rejected"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the Edit tab does not offer the choices (%q):\n%s", want, body)
@@ -415,7 +418,7 @@ func TestBuilderEditTabAddsAFieldToAMachine(t *testing.T) {
 	s := newInstallTestSetup(t, "badd")
 	machine := "app_document_tracking/machines/mch_document"
 	file := filepath.Join(filepath.Dir(s.manifestPath), s.slug, "document.yaml")
-	body := s.getAs(t, "/builder/app_document_tracking?tab=edit&node="+url.QueryEscape(machine)).Body.String()
+	body := s.getAs(t, "/builder/app_document_tracking?tab=settings&node="+url.QueryEscape(machine)).Body.String()
 	for _, want := range []string{"/runtime-actions/add_field?record=", `name="type"`, `name="options"`, "Add field", "Choice list (or status)"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("a Machine's Edit tab is missing %q", want)
@@ -489,7 +492,7 @@ func TestBuilderEditTabColoursTheChoicesOfAStatus(t *testing.T) {
 		t.Fatalf("the colours are not in the file:\n%s", got)
 	}
 	field := machine + "/fields/fld_stage"
-	if body := s.getAs(t, "/builder/app_document_tracking?tab=edit&node="+url.QueryEscape(field)).Body.String(); !strings.Contains(body, "Closed | done") {
+	if body := s.getAs(t, "/builder/app_document_tracking?tab=settings&node="+url.QueryEscape(field)).Body.String(); !strings.Contains(body, "Closed | done") {
 		t.Errorf("the box does not show the colours back:\n%s", body)
 	}
 	edit := func(lines string) int {
@@ -533,7 +536,7 @@ func TestBuilderEditTabSetsWhoMayDoWhatAPermissionGoverns(t *testing.T) {
 	s.reloadWorkspace(t)
 	part := "app_document_tracking/machines/mch_document/permissions/prm_create_doc"
 	page := func() string {
-		return s.getAs(t, "/builder/app_document_tracking?tab=edit&node="+url.QueryEscape(part)).Body.String()
+		return s.getAs(t, "/builder/app_document_tracking?tab=settings&node="+url.QueryEscape(part)).Body.String()
 	}
 	body := page()
 	for _, want := range []string{"Who may create", "/runtime-actions/set_permission_roles?record=", `value="author"`, `value="reviewer"`, "Save who may"} {
@@ -582,7 +585,7 @@ func TestBuilderEditTabSetsWhoMayChangeAField(t *testing.T) {
 	field := "app_document_tracking/machines/mch_document/fields/fld_title"
 	file := filepath.Join(filepath.Dir(s.manifestPath), s.slug, "document.yaml")
 	read := func() string { b, _ := os.ReadFile(file); return string(b) }
-	body := s.getAs(t, "/builder/app_document_tracking?tab=edit&node="+url.QueryEscape(field)).Body.String()
+	body := s.getAs(t, "/builder/app_document_tracking?tab=settings&node="+url.QueryEscape(field)).Body.String()
 	for _, want := range []string{`name="editable_by"`, `value="author"`, `value="reviewer"`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the Edit tab does not offer %q", want)
@@ -594,7 +597,7 @@ func TestBuilderEditTabSetsWhoMayChangeAField(t *testing.T) {
 	if code := save("reviewer"); code != http.StatusSeeOther || !strings.Contains(read(), "editable_by") {
 		t.Fatalf("setting who may change: %d\n%s", code, read())
 	}
-	if body := s.getAs(t, "/builder/app_document_tracking?tab=edit&node="+url.QueryEscape(field)).Body.String(); !strings.Contains(body, `value="reviewer" checked`) {
+	if body := s.getAs(t, "/builder/app_document_tracking?tab=settings&node="+url.QueryEscape(field)).Body.String(); !strings.Contains(body, `value="reviewer" checked`) {
 		t.Errorf("the form does not start from the roles the Field has:\n%s", body)
 	}
 	before := read()
@@ -759,7 +762,7 @@ func TestBuilderFormsCompareWithTheDraftNotTheInstallation(t *testing.T) {
 	}
 	before := read()
 	stage(url.Values{"name": {"Headline"}, "required": {"on"}})
-	if body := s.getAs(t, "/builder/"+app+"?tab=edit&node="+url.QueryEscape(field)).Body.String(); !strings.Contains(body, `value="Headline"`) {
+	if body := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(field)).Body.String(); !strings.Contains(body, `value="Headline"`) {
 		t.Errorf("the form does not show the staged name:\n%s", body)
 	}
 	if code := stage(url.Values{"name": {"Title"}}); code != http.StatusSeeOther { // back to the old name, unticked: everything undone
@@ -891,7 +894,7 @@ func TestBuilderMenuEditorAddsRenamesMovesAndRemoves(t *testing.T) {
 	file := filepath.Join(filepath.Dir(s.manifestPath), s.slug, "applications", "tracking.yaml")
 	read := func() string { b, _ := os.ReadFile(file); return string(b) }
 	tabEdit := func(node string) string {
-		return s.getAs(t, "/builder/"+app+"?tab=edit&node="+url.QueryEscape(node)).Body.String()
+		return s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(node)).Body.String()
 	}
 	first := app + "/navigation/nav_document_tracking"
 	body := tabEdit(first)
@@ -973,7 +976,7 @@ func TestBuilderEditTabSetsWhenAFieldIsAskedFor(t *testing.T) {
 	s.reloadWorkspace(t)
 	field := app + "/machines/mch_document/fields/fld_ref"
 	read := func() string { b, _ := os.ReadFile(file); return string(b) }
-	body := s.getAs(t, "/builder/"+app+"?tab=edit&node="+url.QueryEscape(field)).Body.String()
+	body := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(field)).Body.String()
 	for _, want := range []string{`name="show_when"`, `<option value="fld_kind:Contract"`, "Kind is Contract", `<option value=""`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the Edit tab does not offer %q", want)
@@ -988,7 +991,7 @@ func TestBuilderEditTabSetsWhenAFieldIsAskedFor(t *testing.T) {
 	if code := save("fld_kind:Contract"); code != http.StatusSeeOther || !strings.Contains(read(), "show_when") {
 		t.Fatalf("asking only for a Contract: %d\n%s", code, read())
 	}
-	if body := s.getAs(t, "/builder/"+app+"?tab=edit&node="+url.QueryEscape(field)).Body.String(); !strings.Contains(body, `<option value="fld_kind:Contract" selected`) {
+	if body := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(field)).Body.String(); !strings.Contains(body, `<option value="fld_kind:Contract" selected`) {
 		t.Errorf("the form does not start from the condition the Field has:\n%s", body)
 	}
 	before := read()
@@ -1045,7 +1048,7 @@ func TestBuilderMenuEditorSetsParentVisibleToAndBadge(t *testing.T) {
 	idLine := text[strings.LastIndex(text[:i], "id: "):i]
 	second = app + "/navigation/" + strings.TrimSpace(strings.TrimPrefix(strings.Split(idLine, "\n")[0], "id: "))
 
-	body := s.getAs(t, "/builder/"+app+"?tab=edit&node="+url.QueryEscape(second)).Body.String()
+	body := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(second)).Body.String()
 	for _, want := range []string{`name="parent"`, `<option value="nav_document_tracking"`, `name="visible_to"`, `value="reviewer"`, `name="badge"`, `<option value="ds_all"`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the item's Edit tab is missing %q", want)
@@ -1072,7 +1075,7 @@ func TestBuilderMenuEditorSetsParentVisibleToAndBadge(t *testing.T) {
 			t.Errorf("the Application's file lacks %q:\n%s", want, read())
 		}
 	}
-	if body := s.getAs(t, "/builder/"+app+"?tab=edit&node="+url.QueryEscape(second)).Body.String(); !strings.Contains(body, `<option value="nav_document_tracking" selected`) || !strings.Contains(body, `<option value="ds_all" selected`) {
+	if body := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(second)).Body.String(); !strings.Contains(body, `<option value="nav_document_tracking" selected`) || !strings.Contains(body, `<option value="ds_all" selected`) {
 		t.Errorf("the form does not start from what the item has:\n%s", body)
 	}
 	before := read()
@@ -1098,7 +1101,7 @@ func TestBuilderMenuFormKeepsADeclaredKindOfCount(t *testing.T) {
 	live, _ := os.ReadFile(appFile)
 	writeTestFile(t, appFile, strings.Replace(string(live), "    route: /machines/mch_document\n", "    route: /machines/mch_document\n    badge: approval_inbox_pending\n", 1))
 	s.reloadWorkspace(t)
-	body := s.getAs(t, "/builder/"+app+"?tab=edit&node="+url.QueryEscape(app+"/navigation/nav_document_tracking")).Body.String()
+	body := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(app+"/navigation/nav_document_tracking")).Body.String()
 	if !strings.Contains(body, `<option value="approval_inbox_pending" selected`) {
 		t.Errorf("the picker does not keep the declared kind of count selected:\n%s", body)
 	}
@@ -1120,16 +1123,16 @@ func TestBuilderViewTabChangesAListsColumnsOrderChipsAndSearch(t *testing.T) {
 	writeTestFile(t, appFile, string(live)+"  - id: nav_listing\n    label: Listing\n    route: /pages/nav_listing\n    icon: board\n    page:\n      layout: stack\n      gap: default\n      children:\n        - component: Table\n          label: Listing\n          empty: Nothing yet.\n          framed: true\n          columns:\n            - { header: Title, field: fld_title, href: record }\n          binding: { dataset: ds_listing_list, rows: records }\n")
 	s.reloadWorkspace(t)
 	node := app + "/navigation/nav_listing"
-	body := s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(node)).Body.String()
-	for _, want := range []string{"/runtime-actions/edit_list?record=", `name="columns"`, `name="sort"`, `name="direction"`, `name="filter"`, `name="search"`, `name="density"`, `name="group_by"`, `name="row_tone"`, "Save view"} {
+	body := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(node)).Body.String()
+	for _, want := range []string{"/runtime-actions/edit_list?record=", `name="columns"`, `name="sort"`, `name="direction"`, `name="filter"`, `name="search"`, `name="density"`, `name="group_by"`, `name="row_tone"`, "Save view", "/runtime-actions/edit_menu_item?record="} {
 		if !strings.Contains(body, want) {
-			t.Errorf("the View tab of a list is missing %q", want)
+			t.Errorf("the Settings tab of a list is missing %q", want)
 		}
 	}
 	if !strings.Contains(body, `<option value="fld_stage"`) || !strings.Contains(body, `<option value="created_at"`) {
 		t.Errorf("the pickers do not offer the Machine's Fields:\n%s", body)
 	}
-	if body := s.getAs(t, "/builder/"+app+"?tab=view&node="+url.QueryEscape(app+"/navigation/nav_document_tracking")).Body.String(); !strings.Contains(body, "can be edited so far") || strings.Contains(body, "edit_list") {
+	if body := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(app+"/navigation/nav_document_tracking")).Body.String(); !strings.Contains(body, "/runtime-actions/edit_menu_item?record=") || strings.Contains(body, "/runtime-actions/edit_list?record=") {
 		t.Errorf("a screen that is not a list is offered the list form")
 	}
 	save := func(form url.Values) int {
@@ -1227,7 +1230,7 @@ func TestBuilderWorkflowEditAddsAStatusAndAMove(t *testing.T) {
 		"  - { id: trn_park, name: Park, field: fld_stage, from: Review, to: Stuck, action: edit }\n")
 	s.reloadWorkspace(t)
 	node := app + "/machines/mch_document/workflow"
-	form := s.getAs(t, "/builder/"+app+"?tab=edit&node="+url.QueryEscape(node)).Body.String()
+	form := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(node)).Body.String()
 	for _, want := range []string{"/runtime-actions/edit_workflow?record=", `name="status"`, `name="meaning"`, `name="step"`, `name="from"`, `name="to"`, `<option value="+new"`, `<option value="Stuck"`, `value="manager"`} {
 		if !strings.Contains(form, want) {
 			t.Errorf("the Workflow part's Edit tab is missing %q", want)
@@ -1350,7 +1353,7 @@ func TestBuilderRulesAreListedSwitchedAndTheirRunsShown(t *testing.T) {
 		}
 	}
 	// The switch.
-	form := s.getAs(t, "/builder/"+app+"?tab=edit&node="+url.QueryEscape(rule)).Body.String()
+	form := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(rule)).Body.String()
 	if !strings.Contains(form, "/runtime-actions/edit_rule?record=") || !strings.Contains(form, `name="enabled"`) {
 		t.Errorf("the rule's Edit tab has no switch:\n%s", form)
 	}
@@ -1395,7 +1398,7 @@ func TestBuilderTryARuleOnARealRecordWritesNothing(t *testing.T) {
 		t.Fatal(err)
 	}
 	rule := app + "/machines/mch_document/events/evt_done"
-	form := s.getAs(t, "/builder/"+app+"?tab=test&node="+url.QueryEscape(rule)).Body.String()
+	form := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(rule)).Body.String()
 	if !strings.Contains(form, "/runtime-actions/try_rule?record=") || !strings.Contains(form, `<option value="`+rec.ID+`"`) || !strings.Contains(form, "Quarterly report") {
 		t.Errorf("the Try tab does not offer the record to try it on:\n%s", form)
 	}
@@ -1410,7 +1413,7 @@ func TestBuilderTryARuleOnARealRecordWritesNothing(t *testing.T) {
 			t.Errorf("the trial's answer lacks %q:\n%s", want, said)
 		}
 	}
-	if other := s.getAs(t, "/builder/"+app+"?tab=test&rec=rec_nowhere&node="+url.QueryEscape(rule)).Body.String(); !strings.Contains(other, "not one of this Machine") {
+	if other := s.getAs(t, "/builder/"+app+"?tab=settings&rec=rec_nowhere&node="+url.QueryEscape(rule)).Body.String(); !strings.Contains(other, "not one of this Machine") {
 		t.Errorf("a record that is not the Machine's:\n%s", other)
 	}
 	after, _ := s.store.ListRecords(wsCtx, "mch_activity")
@@ -1444,7 +1447,7 @@ func TestBuilderRulesTabStartsARuleFromAnExample(t *testing.T) {
 	writeTestFile(t, s.manifestPath, strings.Replace(string(manifest), "machines:\n", "machines:\n  - "+s.slug+"/notification.yaml\n", 1))
 	s.reloadWorkspace(t)
 	machine := app + "/machines/mch_document"
-	form := s.getAs(t, "/builder/"+app+"?tab=rules&node="+url.QueryEscape(machine)).Body.String()
+	form := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(machine)).Body.String()
 	for _, want := range []string{"/runtime-actions/add_rule?record=", `name="example"`, `<option value="assigned"`, `<option value="close"`, `name="watch"`, `<option value="fld_owner"`, "Add the rule"} {
 		if !strings.Contains(form, want) {
 			t.Errorf("the Rules tab is missing %q", want)
@@ -1599,5 +1602,57 @@ func TestBuilderScreenIsThreeColumnsAndAMachinesFieldsOpenWithIt(t *testing.T) {
 	}
 	if all := get(contracts); strings.Contains(all, ">Contract no.<") || strings.Contains(all, ">Who may delete<") {
 		t.Error("nothing is selected and a Machine's parts are listed")
+	}
+}
+
+// The inspector has three tabs, as the mockup's U01-U03: Settings, Ask AI and Code. What Details, Edit, View, Try and Rules showed one at a time is
+// what Settings shows together for the kind of part selected (a Machine adds a Field and starts a rule, a rule is switched and tried), and an
+// address from before the change, `tab=settings`, opens the same tab.
+func TestBuilderInspectorHasThreeTabsAndSettingsHoldsWhatFiveHeld(t *testing.T) {
+	s := newInstallTestSetup(t, "bthreetabs")
+	app := "app_document_tracking"
+	dir := filepath.Join(filepath.Dir(s.manifestPath), s.slug)
+	docFile := filepath.Join(dir, "document.yaml")
+	doc, _ := os.ReadFile(docFile)
+	writeTestFile(t, docFile, string(doc)+
+		"  - id: fld_stage\n    name: Stage\n    type: status\n    default: Open\n    options: [Open, Done]\n"+
+		"events:\n  - id: evt_done\n    on: fld_stage\n    when_equals: Done\n    then: { service: log_activity, summary: \"{fld_title} is done\" }\n")
+	s.reloadWorkspace(t)
+	at := func(node, tab string) string {
+		q := "?node=" + url.QueryEscape(node)
+		if tab != "" {
+			q += "&tab=" + tab
+		}
+		return s.getAs(t, "/builder/"+app+q).Body.String()
+	}
+	machine := app + "/machines/mch_document"
+	rule := machine + "/events/evt_done"
+
+	page := at(machine, "")
+	for _, gone := range []string{`>Try<`, `>Edit<`, `>View<`, `>Details<`} {
+		if strings.Contains(page, gone) {
+			t.Errorf("the inspector still has the tab %s", gone)
+		}
+	}
+	for _, want := range []string{">Settings<", ">Ask AI<", ">Code<"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("the inspector lacks the tab %s", want)
+		}
+	}
+	for _, want := range []string{"Add field", "Add the rule"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("a Machine's Settings tab lacks the form %q:\n%s", want, page)
+		}
+	}
+	if r := at(rule, ""); !strings.Contains(r, "Save rule") || !strings.Contains(r, "Try the rule") {
+		t.Errorf("a rule's Settings tab holds its switch and its trial:\n%s", r)
+	}
+	for _, old := range []string{"edit", "view", "rules", "test", "details"} {
+		if !strings.Contains(at(machine, old), "Add field") {
+			t.Errorf("an address with tab=%s does not open the Settings tab", old)
+		}
+	}
+	if ask := at(machine, "ask"); !strings.Contains(ask, "Ask the assistant") || strings.Contains(ask, "Add field") {
+		t.Errorf("the Ask AI tab holds the question and none of the settings:\n%s", ask)
 	}
 }

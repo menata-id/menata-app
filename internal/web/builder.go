@@ -249,7 +249,7 @@ func runEditField(w http.ResponseWriter, req *http.Request, env actionEnv, recor
 		http.Error(w, "this Field offers no choices to edit", http.StatusBadRequest)
 		return "", false
 	}
-	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"edit"}}.Encode()
+	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"settings"}}.Encode()
 	if len(ops) == 0 {
 		return back, true
 	}
@@ -368,7 +368,7 @@ func runAddField(w http.ResponseWriter, req *http.Request, env actionEnv, record
 	}
 	op := builder.Op{Kind: builder.OpAddField, Machine: m.ID, Field: newFieldID(m, name), Value: name, Type: string(typ), Flag: req.PostForm.Get("required") != "", Options: options, Categories: categories}
 	// Back to the Machine: the new Field is staged, not yet a part of the tree, so there is nothing of it to select until Publish.
-	return stageBuilderOps(w, req, env, appID, []builder.Op{op}, "/builder/"+url.PathEscape(appID)+"?"+url.Values{"node": {record}, "tab": {"edit"}}.Encode())
+	return stageBuilderOps(w, req, env, appID, []builder.Op{op}, "/builder/"+url.PathEscape(appID)+"?"+url.Values{"node": {record}, "tab": {"settings"}}.Encode())
 }
 
 // newFieldID makes a Field's id from its name ("fld_" and the name in lower case with words joined by "_") and keeps it unique within the Machine as the draft
@@ -489,7 +489,7 @@ func runSetPermissionRoles(w http.ResponseWriter, req *http.Request, env actionE
 		http.Error(w, "this Permission is not in this Application", http.StatusNotFound)
 		return "", false
 	}
-	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"edit"}}.Encode()
+	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"settings"}}.Encode()
 	if slices.Equal(slices.Sorted(slices.Values(roles)), slices.Sorted(slices.Values(current.Roles))) {
 		return back, true
 	}
@@ -553,7 +553,7 @@ func runEditMenuItem(w http.ResponseWriter, req *http.Request, env actionEnv, re
 		http.Error(w, "this screen is not in the menu of this Application", http.StatusNotFound)
 		return "", false
 	}
-	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"edit"}}.Encode()
+	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"settings"}}.Encode()
 	var ops []builder.Op
 	switch {
 	case req.PostForm.Get("remove") != "":
@@ -609,7 +609,7 @@ func runAddMenuItem(w http.ResponseWriter, req *http.Request, env actionEnv, rec
 		http.Error(w, "a menu item needs a name and the Machine it opens", http.StatusBadRequest)
 		return "", false
 	}
-	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"edit"}}.Encode()
+	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"settings"}}.Encode()
 	return stageBuilderOps(w, req, env, appID, []builder.Op{{Kind: builder.OpAddMenuItem, Machine: machine, Value: label}}, back)
 }
 
@@ -674,7 +674,7 @@ func runEditList(w http.ResponseWriter, req *http.Request, env actionEnv, record
 		http.Error(w, "a list needs at least one column", http.StatusBadRequest)
 		return "", false
 	}
-	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"view"}}.Encode()
+	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"settings"}}.Encode()
 	var ops []builder.Op
 	if !slices.Equal(columns, list.Columns) {
 		ops = append(ops, builder.Op{Kind: builder.OpSetListColumns, Item: item, Fields: columns})
@@ -806,7 +806,7 @@ func runEditWorkflow(w http.ResponseWriter, req *http.Request, env actionEnv, re
 		}
 		ops = append(ops, builder.Op{Kind: builder.OpAddTransition, Machine: machine.ID, Field: field.ID, Value: step, From: from, To: to, Roles: roles})
 	}
-	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"edit"}}.Encode()
+	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"settings"}}.Encode()
 	return stageBuilderOps(w, req, env, appID, ops, back)
 }
 
@@ -841,7 +841,7 @@ func runEditRule(w http.ResponseWriter, req *http.Request, env actionEnv, record
 		http.Error(w, "this rule is not one this editor can switch yet (a rule that runs on a date or moves a parent is carried through unchanged)", http.StatusUnprocessableEntity)
 		return "", false
 	}
-	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"edit"}}.Encode()
+	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"settings"}}.Encode()
 	on := req.PostForm.Get("enabled") != ""
 	if on == !current.Disabled {
 		return back, true
@@ -863,7 +863,7 @@ func runTryRule(w http.ResponseWriter, req *http.Request, env actionEnv, record 
 		http.Error(w, "choose a record to try the rule on", http.StatusBadRequest)
 		return "", false
 	}
-	return "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"test"}, "rec": {rec}}.Encode(), true
+	return "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"settings"}, "rec": {rec}}.Encode(), true
 }
 
 // runAddRule is the Rules tab of a Machine: a rule started from one of the examples (builder.RuleExamples) and then an ordinary rule. The record is "<app>/machines/<machine>"; the form names
@@ -910,6 +910,6 @@ func runAddRule(w http.ResponseWriter, req *http.Request, env actionEnv, record 
 		http.Error(w, err.Error(), http.StatusUnprocessableEntity)
 		return "", false
 	}
-	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"rules"}}.Encode()
+	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"settings"}}.Encode()
 	return stageBuilderOps(w, req, env, appID, []builder.Op{op}, back)
 }
