@@ -133,6 +133,9 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 			for _, m := range owned {
 				place := builderSectionData + "/" + builderPlaceName(m.Name)
 				add(place, "machines/"+m.ID, "Machine", plural2(len(m.Fields), "field"), [2]string{"fld_list_machine", m.ID})
+				if !machineIsRead(selected, app.ID, m.ID) {
+					continue // the tree lists a Machine's Fields and Permissions while the Machine, or one of them, is the part being read (mockup U03 lists Machines only)
+				}
 				for _, f := range m.Fields {
 					detail := string(f.Type)
 					if f.Required {
@@ -143,6 +146,9 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 				}
 			}
 			for _, m := range owned {
+				if !machineIsRead(selected, app.ID, m.ID) {
+					continue
+				}
 				for _, p := range m.Permissions {
 					add(builderSectionData+"/"+builderPlaceName(m.Name)+"/Who may "+builderPlaceName(p.Action), "machines/"+m.ID+"/permissions/"+p.ID, "Permission",
 						strings.Join(p.Roles, ", "), [2]string{"fld_roles", strings.Join(p.Roles, "\n")})
@@ -294,6 +300,12 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 		}
 		return out, nil
 	}
+}
+
+// machineIsRead says whether the selected part ("<app>/machines/<machine>[/...]") is the Machine or one of its Fields or Permissions.
+func machineIsRead(selected, appID, machineID string) bool {
+	prefix := appID + "/machines/" + machineID
+	return selected == prefix || strings.HasPrefix(selected, prefix+"/fields/") || strings.HasPrefix(selected, prefix+"/permissions/")
 }
 
 // stagedChoiceLines is choiceLines for a Field as the draft leaves it.

@@ -28,7 +28,7 @@ func TestBuilderScreenListsTheApplicationsPartsAndReadsTheSelectedOne(t *testing
 		t.Fatalf("GET = %d: %s", page.Code, page.Body.String())
 	}
 	body := page.Body.String()
-	for _, want := range []string{"Document Tracking", ">Data &amp; form</summary>", ">Tracked Document</summary>", ">Title<", ">Views</summary>", ">Documents<", ">Menu</summary>", "Choose a part of the application to read it."} {
+	for _, want := range []string{"Document Tracking", ">Data &amp; form</summary>", ">Tracked Document<", ">Views</summary>", ">Documents<", ">Menu</summary>", "Choose a part of the application to read it."} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the builder does not show %q:\n%s", want, body)
 		}
@@ -451,7 +451,7 @@ func TestBuilderEditTabAddsAFieldToAMachine(t *testing.T) {
 	if page := s.getAs(t, "/machines/mch_document").Body.String(); !strings.Contains(page, "Reference no.") {
 		t.Errorf("the Machine's page does not offer the new Field")
 	}
-	if page := s.getAs(t, "/builder/app_document_tracking").Body.String(); !strings.Contains(page, "Stage") {
+	if page := s.getAs(t, "/builder/app_document_tracking?node="+url.QueryEscape(machine)).Body.String(); !strings.Contains(page, "Stage") {
 		t.Errorf("the builder's tree does not list the new Field")
 	}
 	before := string(written)
@@ -1537,4 +1537,67 @@ func current0(t *testing.T, s *installTestSetup, word string) string {
 	}
 	t.Fatalf("no rule ends in _%s", word)
 	return ""
+}
+
+// The builder is three columns on one screen, as the mockup draws it (U02/U03): the parts as a tree, the application as it runs in the middle, and the
+// inspector beside the part it reads, on the right -- not under the frame, a screen away. And the tree does not lay out every Field of every Machine: a
+// Machine's Fields and Permissions are listed while the Machine, or one of them, is the part being read.
+func TestBuilderScreenIsThreeColumnsAndAMachinesFieldsOpenWithIt(t *testing.T) {
+	s := newInstallTestSetup(t, "bthree")
+	const app = "/builder/app_document_tracking"
+	machine := "app_document_tracking/machines/mch_document"
+	node := func(p string) string { return app + "?node=" + url.QueryEscape(p) }
+
+	plain := s.getAs(t, app).Body.String()
+	if !strings.Contains(plain, ">Tracked Document<") {
+		t.Errorf("the Machine is not a row of the tree:\n%s", plain)
+	}
+	if strings.Contains(plain, ">Title<") {
+		t.Error("nothing is selected and the Fields of every Machine are laid out all the same")
+	}
+
+	for name, p := range map[string]string{"the Machine": machine, "one of its Fields": machine + "/fields/fld_title"} {
+		page := s.getAs(t, node(p)).Body.String()
+		if !strings.Contains(page, ">Title<") {
+			t.Errorf("%s is selected and its Fields are not listed:\n%s", name, page)
+		}
+		tree, frame, inspector := strings.Index(page, "sm:grid-cols-[220px_minmax(0,1fr)]"), strings.Index(page, "<iframe"), strings.Index(page, `aria-label="Inspector"`)
+		inner := strings.Index(page, "lg:grid-cols-[minmax(0,1fr)_360px]")
+		if tree < 0 || inner < 0 || frame < 0 || inspector < 0 {
+			t.Fatalf("%s: the tree, the frame and the inspector do not sit in two splits (tree %d, inner %d, frame %d, inspector %d)", name, tree, inner, frame, inspector)
+		}
+		if !(tree < inner && inner < frame && frame < inspector) {
+			t.Errorf("%s: the order is tree, then a split of the frame and the inspector (tree %d, inner %d, frame %d, inspector %d)", name, tree, inner, frame, inspector)
+		}
+		// The frame's column closes before the inspector's opens: they are two cells of the inner split, not one stack.
+		between := page[frame:inspector]
+		if !strings.Contains(between, "</div>") || strings.Count(page[inner:frame], "<div") < 1 {
+			t.Errorf("%s: the frame and the inspector are not two cells", name)
+		}
+	}
+	// Only the Machine read lists its parts: in an Application of several, the others stay as one row each.
+	h, cookie, _ := newPerRecordSweepSetup(t, "bthree2")
+	get := func(path string) string {
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		req.AddCookie(&http.Cookie{Name: authorization.SessionCookieName, Value: cookie})
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec.Body.String()
+	}
+	const contracts = "/builder/app_production_contracts"
+	one := get(contracts + "?node=" + url.QueryEscape("app_production_contracts/machines/mch_contract"))
+	for _, want := range []string{">Contract no.<", ">Contracted party<"} {
+		if !strings.Contains(one, want) {
+			t.Errorf("the Contract Machine is read and its Field %q is not listed", want)
+		}
+	}
+	if strings.Contains(one, ">Milestone<") || strings.Contains(one, ">Gross<") {
+		t.Error("the Contract Machine is read and the Fields of the Instalment Machine are listed too")
+	}
+	if n := strings.Count(one, ">Who may delete<"); n != 1 {
+		t.Errorf("the Machine read lists its own Permissions, and only its own: %d rows of 'Who may delete', want 1", n)
+	}
+	if all := get(contracts); strings.Contains(all, ">Contract no.<") || strings.Contains(all, ">Who may delete<") {
+		t.Error("nothing is selected and a Machine's parts are listed")
+	}
 }

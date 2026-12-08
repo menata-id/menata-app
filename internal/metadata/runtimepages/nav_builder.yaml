@@ -48,7 +48,7 @@ page:
     - layout: split
       side: start
       aside: compact
-      gap: loose
+      gap: comfortable
       children:
         - component: Tree
           label: Parts of this application
@@ -58,34 +58,80 @@ page:
           children:
             - static: link
               from: { text: "title:leaf", href: link }
-        - layout: stack
+        - layout: split
+          side: end
+          aside: wide
           gap: comfortable
           children:
-            - component: Collection
-              gap: tight
-              inline: true
-              binding: { dataset: ds_runtime_builder_roles, rows: records }
+            - layout: stack
+              gap: comfortable
               children:
-                - layout: row
+                - component: Collection
                   gap: tight
+                  inline: true
+                  binding: { dataset: ds_runtime_builder_roles, rows: records }
                   children:
-                    - static: link
-                      variant: chip
-                      when: { role: status, is: Other }
-                      from: { text: title, href: link }
-                    - static: link
-                      variant: plain
-                      when: { role: status, is: Current }
-                      from: { text: title, href: link }
-            - component: Collection
-              gap: tight
-              block: true
-              binding: { dataset: ds_runtime_workspace_application, rows: records }
-              children:
-                - component: Frame
-                  label: The application as it runs
-                  query: node
-                  from: { src: link }
+                    - layout: row
+                      gap: tight
+                      children:
+                        - static: link
+                          variant: chip
+                          when: { role: status, is: Other }
+                          from: { text: title, href: link }
+                        - static: link
+                          variant: plain
+                          when: { role: status, is: Current }
+                          from: { text: title, href: link }
+                - component: Collection
+                  gap: tight
+                  block: true
+                  binding: { dataset: ds_runtime_workspace_application, rows: records }
+                  children:
+                    - component: Frame
+                      label: The application as it runs
+                      query: node
+                      from: { src: link }
+                - component: Collection
+                  gap: tight
+                  block: true
+                  binding: { dataset: ds_runtime_builder_runs, rows: records }
+                  children:
+                    - layout: row
+                      gap: tight
+                      children:
+                        - static: caption
+                          from: { text: title }
+                        - component: StatusBadge
+                          from: { label: status, tone: "status:tone" }
+                        - static: caption
+                          from: { text: subtitle }
+                        - static: caption
+                          from: { text: detail }
+                - component: Collection
+                  gap: tight
+                  block: true
+                  binding: { dataset: ds_runtime_builder_steps, rows: records }
+                  children:
+                    - layout: panel
+                      children:
+                        - layout: row
+                          gap: tight
+                          children:
+                            - static: heading
+                              from: { text: title }
+                            - component: StatusBadge
+                              from: { label: status, tone: "status:tone" }
+                            - static: caption
+                              from: { text: subtitle }
+                        - static: caption
+                          from: { text: summary }
+                        - static: caption
+                          from: { text: detail }
+                        - static: link
+                          variant: quiet
+                          text: Try the flow from here
+                          from: { href: link }
+
             - component: Collection
               gap: comfortable
               block: true
@@ -171,43 +217,3 @@ page:
                     - static: caption
                       when: { role: status, is: Fixed }
                       text: Only a field, who may use a machine, a field added to a machine, the menu, a list, a workflow and a rule that runs on a write can be edited so far.
-            - component: Collection
-              gap: tight
-              block: true
-              binding: { dataset: ds_runtime_builder_runs, rows: records }
-              children:
-                - layout: row
-                  gap: tight
-                  children:
-                    - static: caption
-                      from: { text: title }
-                    - component: StatusBadge
-                      from: { label: status, tone: "status:tone" }
-                    - static: caption
-                      from: { text: subtitle }
-                    - static: caption
-                      from: { text: detail }
-            - component: Collection
-              gap: tight
-              block: true
-              binding: { dataset: ds_runtime_builder_steps, rows: records }
-              children:
-                - layout: panel
-                  children:
-                    - layout: row
-                      gap: tight
-                      children:
-                        - static: heading
-                          from: { text: title }
-                        - component: StatusBadge
-                          from: { label: status, tone: "status:tone" }
-                        - static: caption
-                          from: { text: subtitle }
-                    - static: caption
-                      from: { text: summary }
-                    - static: caption
-                      from: { text: detail }
-                    - static: link
-                      variant: quiet
-                      text: Try the flow from here
-                      from: { href: link }
