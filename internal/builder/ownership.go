@@ -57,6 +57,7 @@ var Ownership = map[string]Owner{
 	"viewDoc.add_column":         {EditorView, "a board's add-list tile"},
 	"applicationDoc.view_groups": {EditorView, "screens that share a header and a scope"},
 	"navItemDoc.view_group":      {EditorView, "which group a screen belongs to"},
+	"navItemDoc.page":            {EditorView, "the properties of a screen's components, set in the Settings tab (edit_page_node); order, adding and removing follow (route N4 P3-P4)"},
 	"navItemDoc.summary":         {EditorView, "the words of a group's header"},
 
 	// Workflow and automation (Fase 7, 10).

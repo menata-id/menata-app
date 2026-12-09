@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"menata.app/internal/pageprops"
 	"net/url"
 	"slices"
 	"sort"
@@ -1373,6 +1374,16 @@ func bindingAction(ctx context.Context, l *Loader, viewer domain.Actor, b domain
 				}
 			}
 			spec.Inputs = append(spec.Inputs, domain.FormInput{FieldID: in.Name, Label: in.Label, Kind: domain.InputSelect, Options: options, Required: false})
+		case registry.ActionInputPartProperties:
+			values, err := sourceRecordText(ctx, l, viewer, a.Source, recordID, in.Field)
+			if err != nil {
+				return ir.FormSpec{}, err
+			}
+			node, err := sourceRecordText(ctx, l, viewer, a.Source, recordID, in.Machine)
+			if err != nil {
+				return ir.FormSpec{}, err
+			}
+			spec.Inputs = append(spec.Inputs, PartPropertyInputs(node, values)...)
 		case registry.ActionInputChoice:
 			here, err := sourceRecordText(ctx, l, viewer, a.Source, recordID, in.Field)
 			if err != nil {
@@ -1679,4 +1690,44 @@ func keepDeclared(options []string, here string) []string {
 		}
 	}
 	return append(options, here+domain.InputChoiceSep+here+" (as declared)")
+}
+
+// PartPropertyInputPrefix starts the name of each control PartPropertyInputs makes, so a handler reads the controls and nothing else a form carries.
+const PartPropertyInputPrefix = "p_"
+
+// PartPropertyInputs is the form of a component's properties: one control for each the capability says its kind ("layout/stack") may carry
+// (internal/pageprops) -- a choice among the closed vocabulary, a choice of true and false for a switch, words for the rest -- starting as the component
+// declares it (values: a line "name=value" for a property it sets, "name~" for one it reads from data, which the form does not offer: it is not a value to type).
+func PartPropertyInputs(node, values string) []domain.FormInput {
+	kind, typ, _ := strings.Cut(node, "/")
+	have, fromData := map[string]string{}, map[string]bool{}
+	for _, line := range strings.Split(values, "\n") {
+		if name, ok := strings.CutSuffix(line, "~"); ok {
+			fromData[name] = true
+		} else if name, v, ok := strings.Cut(line, "="); ok {
+			have[name] = v
+		}
+	}
+	var out []domain.FormInput
+	for _, s := range pageprops.For(kind, typ) {
+		if fromData[s.Name] {
+			continue
+		}
+		in := domain.FormInput{FieldID: PartPropertyInputPrefix + s.Name, Label: strings.ReplaceAll(s.Name, "_", " "), Default: have[s.Name]}
+		switch s.Control {
+		case pageprops.Choice, pageprops.Toggle:
+			choices := s.Choices
+			if s.Control == pageprops.Toggle {
+				choices = []string{"true", "false"}
+			}
+			in.Kind, in.Options = domain.InputSelect, []string{domain.InputChoiceSep + "Not set (the default)"}
+			for _, c := range choices {
+				in.Options = append(in.Options, c+domain.InputChoiceSep+c)
+			}
+		default:
+			in.Kind = domain.InputText
+		}
+		out = append(out, in)
+	}
+	return out
 }

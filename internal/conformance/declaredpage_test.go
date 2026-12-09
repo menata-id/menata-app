@@ -1378,3 +1378,56 @@ func TestEveryInstalledWorkspacePageLowersAndValidates(t *testing.T) {
 		t.Fatal("no installed Workspace declares a page of its own: this gate measured nothing")
 	}
 }
+
+// TestNoInstalledPageWritesALoweredInput holds what a Component's contract says about its inputs: one marked Lowered is written by lowering from something else
+// the page declares and is never typed, so the builder's property panel does not offer it. A page of any installed Workspace that did write one would make the
+// claim false and the panel hide a property a page uses. It fails if no page is measured, and if no contract marks anything.
+func TestNoInstalledPageWritesALoweredInput(t *testing.T) {
+	lowered := map[string]map[string]bool{}
+	marked := 0
+	for typ, c := range registry.Components {
+		for _, in := range c.Contract.Inputs {
+			if in.Lowered {
+				if lowered[string(typ)] == nil {
+					lowered[string(typ)] = map[string]bool{}
+				}
+				lowered[string(typ)][in.Name] = true
+				marked++
+			}
+		}
+	}
+	if marked < 10 {
+		t.Fatalf("only %d inputs are marked Lowered -- the claim measures too little", marked)
+	}
+	wss, err := loadInstalledWorkspaces()
+	if err != nil {
+		t.Fatalf("load workspaces: %v", err)
+	}
+	nodes := 0
+	var walk func(where string, n domain.PageNode)
+	walk = func(where string, n domain.PageNode) {
+		nodes++
+		if n.Kind == "component" {
+			for key := range n.Props {
+				if lowered[n.Type][key] {
+					t.Errorf("%s: a %s writes %q, which its contract says only lowering writes", where, n.Type, key)
+				}
+			}
+		}
+		for _, c := range n.Children {
+			walk(where, c)
+		}
+	}
+	for _, slug := range sortedKeys(wss) {
+		for _, app := range wss[slug].Workspace.Applications {
+			for _, item := range app.AllNavigation {
+				if item.Page != nil {
+					walk(slug+"/"+app.ID+"/"+item.ID, *item.Page)
+				}
+			}
+		}
+	}
+	if nodes < 100 {
+		t.Fatalf("measured %d page nodes -- the gate measures too little", nodes)
+	}
+}

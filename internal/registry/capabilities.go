@@ -158,6 +158,7 @@ var Capabilities = []Capability{
 	key("navItemDoc", "parent", "structure", "experience", true, ""),
 	key("navItemDoc", "badge", "presentation", "experience", true, ""),
 	key("navItemDoc", "visible_to", "authorization", "experience", true, ""),
+	key("navItemDoc", "page", "structure", "experience", false, "a screen's `page:` is arranged by a person in the builder (edit_page_node, one property of one component, held by the same lock, version check and load-verified write as every other edit); the assistant writes no `page:` yet -- its slot waits for the builder's AI proposal (route N3, postponed by the owner 2026-12-08), which proposes the same operations"),
 	key("navItemDoc", "view_group", "presentation", "experience", false, "makes a screen one arrangement of an Application's view group; authored with the group"),
 	key("navItemDoc", "summary", "presentation", "experience", false, "words a view group's header with its counts; authored with the group"),
 

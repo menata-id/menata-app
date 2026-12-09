@@ -39,6 +39,9 @@ func For(kind, typ string) []Spec {
 	names := ir.PermittedProps(ir.NodeKind(kind), typ)
 	out := make([]Spec, 0, len(names))
 	for _, name := range names {
+		if lowered(kind, typ, name) {
+			continue
+		}
 		out = append(out, specOf(kind, typ, name))
 	}
 	return out
@@ -110,6 +113,8 @@ var kindChoices = map[string]func() []string{
 	"PopoverDensity": func() []string { return members(domain.KnownPopoverDensities) },
 	"ListDensity":    func() []string { return members(domain.KnownListDensities) },
 	"Gap":            func() []string { return members(domain.KnownGaps) },
+	"TableDensity":   func() []string { return members(domain.KnownTableDensities) },
+	"TableRowTone":   func() []string { return keysOf(domain.TableRowTones) },
 }
 
 // layoutChoices is the closed set of each Layout property, keyed like ir's own value check (`<type>/<key>` first, then `<key>`); a Layout property
@@ -164,4 +169,19 @@ func stringsOf[K ~string](list []K) []string {
 		out[i] = string(k)
 	}
 	return out
+}
+
+// lowered says lowering writes the property from something else the page declares, so no page types it (the Component's contract says so: ComponentInput.Lowered).
+func lowered(kind, typ, name string) bool {
+	if kind != "component" {
+		return false
+	}
+	if c, ok := registry.Components[domain.ComponentType(typ)]; ok {
+		for _, in := range c.Contract.Inputs {
+			if in.Name == name {
+				return in.Lowered
+			}
+		}
+	}
+	return false
 }

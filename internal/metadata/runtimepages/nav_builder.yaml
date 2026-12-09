@@ -167,6 +167,10 @@ page:
                           from: { text: summary }
                         - static: code
                           from: { text: detail }
+                    - component: Form
+                      when: { role: status, is: SettingsNode }
+                      submit: Save properties
+                      binding: { write: action, action: edit_page_node }
                     - layout: stack
                       gap: default
                       when: { role: status, is: Code }

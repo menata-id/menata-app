@@ -1835,3 +1835,51 @@ func TestBuilderSettingsOfAComponentListsItsPropertiesAndTheirChoices(t *testing
 		t.Errorf("a property read from data: %q", m)
 	}
 }
+
+// P2: the Settings tab of a page component is a form of its properties -- a choice where the capability closes the vocabulary, words where it does not -- that
+// stages like every builder form: refused in words when a value is not one the capability takes, kept in the draft in words, and written on Publish where the
+// component is, with every other line of the file as it was.
+func TestBuilderSettingsOfAComponentStagesAndPublishesItsProperties(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "bnodeedit", "            - { header: Title, field: fld_title, href: record }\n")
+	node := app + "/navigation/nav_listing/page"
+	appFile := filepath.Join(dir, "applications", "tracking.yaml")
+	read := func() string { b, _ := os.ReadFile(appFile); return string(b) }
+	before := read()
+
+	body := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(node)).Body.String()
+	for _, want := range []string{"/runtime-actions/edit_page_node?record=", `name="p_gap"`, `name="p_anchor"`, "Save properties"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("the Settings tab of the page's root is missing %q", want)
+		}
+	}
+	if !regexp.MustCompile(`<option value="default"[^>]*selected`).MatchString(body) {
+		t.Error("the form does not start from the gap the page declares")
+	}
+	save := func(form url.Values) *httptest.ResponseRecorder {
+		return s.postTo(t, "/runtime-actions/edit_page_node?record="+url.QueryEscape(node), form)
+	}
+	if rec := save(url.Values{"p_gap": {"enormous"}}); rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "comfortable") {
+		t.Errorf("a gap that is not one: %d %q", rec.Code, rec.Body.String())
+	}
+	if rec := save(url.Values{"p_gap": {"default"}}); rec.Code != http.StatusSeeOther {
+		t.Errorf("the form as it was drawn stages nothing and goes back: %d", rec.Code)
+	}
+	if strings.Contains(s.getAs(t, "/builder/"+app).Body.String(), "not published") {
+		t.Error("a refused or unchanged form was staged")
+	}
+	if rec := save(url.Values{"p_gap": {"tight"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("staging: %d %s", rec.Code, rec.Body.String())
+	}
+	if read() != before {
+		t.Fatal("staging wrote the file")
+	}
+	if bar := s.getAs(t, "/builder/"+app).Body.String(); !strings.Contains(bar, "Draft · 1 change not published") {
+		t.Errorf("the draft bar does not show the staged change:\n%s", bar)
+	}
+	if code := s.postTo(t, "/runtime-actions/publish_draft?record="+app, url.Values{}).Code; code != http.StatusSeeOther {
+		t.Fatalf("publishing: %d", code)
+	}
+	if want := strings.Replace(before, "      gap: default\n", "      gap: tight\n", 1); read() != want {
+		t.Errorf("Publish did not write exactly the one line:\n%s", read())
+	}
+}

@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -153,7 +154,7 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 					[2]string{"fld_parent", item.Parent}, [2]string{"fld_visible_to", strings.Join(item.VisibleTo, "\n")}, [2]string{"fld_badge", item.Badge})...)
 				for _, part := range pageParts(item, selected) {
 					// The Settings tab reads a part's properties from the card's `detail` role (the roles are a closed set); the Code tab reads the file from it.
-					var own [][2]string
+					own := [][2]string{{"fld_node", part.Node}, {"fld_values", part.Values}}
 					if tab != "Code" {
 						own = append(own, [2]string{"fld_code", part.Props})
 					}
@@ -739,6 +740,8 @@ type pagePart struct {
 	Kind, Detail string
 	// Props is the node's properties as pageProps words them.
 	Props string
+	// Node is "<kind>/<type>" and Values the properties it declares ("name=value", "name~" for one read from data): what the Settings form is made from.
+	Node, Values string
 }
 
 // pageParts lists the components of item's `page:` -- the root first, then each part in document order -- while that screen, or one of its parts,
@@ -763,7 +766,7 @@ func pageParts(item domain.NavigationItem, selected string) []pagePart {
 		if text := n.Props["text"]; text != "" {
 			detail += ": " + text
 		}
-		out = append(out, pagePart{Path: path, Place: place, Kind: kind, Detail: detail, Props: pageProps(n)})
+		out = append(out, pagePart{Path: path, Place: place, Kind: kind, Detail: detail, Props: pageProps(n), Node: n.Kind + "/" + n.Type, Values: pageValues(n)})
 		for i, c := range n.Children {
 			name := strconv.Itoa(i+1) + " " + c.Type
 			walk(c, path+".children["+strconv.Itoa(i)+"]", place+"/"+builderPlaceName(name))
@@ -794,4 +797,44 @@ func pageProps(n domain.PageNode) string {
 		lines = append(lines, line)
 	}
 	return strings.Join(lines, "\n")
+}
+
+// pageValues is what a node declares for each property its kind may carry: a line "name=value" for one it sets, "name~" for one it reads from data.
+func pageValues(n domain.PageNode) string {
+	var lines []string
+	for _, s := range pageprops.For(n.Kind, n.Type) {
+		if n.From[s.Name] != "" {
+			lines = append(lines, s.Name+"~")
+		} else if v := n.Props[s.Name]; v != "" {
+			lines = append(lines, s.Name+"="+v)
+		}
+	}
+	return strings.Join(lines, "\n")
+}
+
+// pageNodeAddress reads "navigation/<item>/page.children[1].children[0]" into the item and the child indexes from the page's root.
+var pageNodeAddress = regexp.MustCompile(`^navigation/([^/]+)/page((?:\.children\[\d+\])*)$`)
+
+func parsePageNodeAddress(rest string) (nav string, path []int, ok bool) {
+	m := pageNodeAddress.FindStringSubmatch(rest)
+	if m == nil {
+		return "", nil, false
+	}
+	for _, step := range regexp.MustCompile(`\d+`).FindAllString(m[2], -1) {
+		i, _ := strconv.Atoi(step)
+		path = append(path, i)
+	}
+	return m[1], path, true
+}
+
+// pageNodeAt is the node of page at those child indexes, nil when there is none.
+func pageNodeAt(page domain.PageNode, path []int) *domain.PageNode {
+	n := &page
+	for _, i := range path {
+		if i < 0 || i >= len(n.Children) {
+			return nil
+		}
+		n = &n.Children[i]
+	}
+	return n
 }

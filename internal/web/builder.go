@@ -19,6 +19,7 @@ import (
 	"menata.app/internal/data"
 	"menata.app/internal/domain"
 	"menata.app/internal/installer"
+	"menata.app/internal/pageprops"
 	"menata.app/internal/rendering"
 )
 
@@ -912,4 +913,68 @@ func runAddRule(w http.ResponseWriter, req *http.Request, env actionEnv, record 
 	}
 	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"settings"}}.Encode()
 	return stageBuilderOps(w, req, env, appID, []builder.Op{op}, back)
+}
+
+// runEditPageNode is the Settings tab of a component of a declared page: the record is "<app>/navigation/<item>/page.children[...]", and the form carries one
+// control for each property the capability says that kind of component may carry (composition.PartPropertyInputs). Each control that differs from what the
+// component declares becomes an edit_page_node operation of the admin's draft, in words; Publish writes the Workspace's own file where the component is. A value the
+// capability does not take is refused in words, with the choices, and stages nothing.
+func runEditPageNode(w http.ResponseWriter, req *http.Request, env actionEnv, record string) (string, bool) {
+	ctx := req.Context()
+	appID, rest, _ := strings.Cut(record, "/")
+	nav, path, ok := parsePageNodeAddress(rest)
+	if !ok || appID == "" {
+		http.Error(w, "this part is not a component of a declared page", http.StatusBadRequest)
+		return "", false
+	}
+	var node *domain.PageNode
+	for _, app := range rendering.CurrentWorkspace(ctx).Applications {
+		if app.ID != appID {
+			continue
+		}
+		for _, item := range app.AllNavigation {
+			if item.ID == nav && item.Page != nil {
+				node = pageNodeAt(*item.Page, path)
+			}
+		}
+	}
+	if node == nil {
+		http.Error(w, "this component is not part of a declared page of this Workspace", http.StatusNotFound)
+		return "", false
+	}
+	manifest, _, err := workspaceInstallation(ctx, env.store, env.cfg)
+	if err != nil {
+		serverError(w, err)
+		return "", false
+	}
+	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"settings"}}.Encode()
+	var ops []builder.Op
+	for _, spec := range pageprops.For(node.Kind, node.Type) {
+		key := composition.PartPropertyInputPrefix + spec.Name
+		if node.From[spec.Name] != "" || !req.PostForm.Has(key) {
+			continue
+		}
+		want := strings.TrimSpace(req.PostForm.Get(key))
+		if want == node.Props[spec.Name] {
+			continue
+		}
+		words := "Set " + spec.Name + " of the " + node.Type + " to " + want
+		if want == "" {
+			words = "Take " + spec.Name + " off the " + node.Type + " (back to its default)"
+		}
+		op, err := builder.NewEditPageNode(manifest, installer.PageNodeEdit{Nav: nav, Path: path, Key: spec.Name, Value: want}, words)
+		var rejected *installer.RejectedError
+		if errors.As(err, &rejected) {
+			http.Error(w, rejected.Error(), http.StatusUnprocessableEntity)
+			return "", false
+		} else if err != nil {
+			serverError(w, err)
+			return "", false
+		}
+		ops = append(ops, op)
+	}
+	if len(ops) == 0 {
+		return back, true
+	}
+	return stageBuilderOps(w, req, env, appID, ops, back)
 }

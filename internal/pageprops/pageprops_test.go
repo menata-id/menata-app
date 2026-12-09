@@ -37,7 +37,13 @@ func TestThePanelListsExactlyWhatAPageMayWrite(t *testing.T) {
 			got = append(got, s.Name)
 		}
 		slices.Sort(got)
-		if want := ir.PermittedProps(ir.NodeKind(n.kind), n.typ); !slices.Equal(got, want) {
+		var want []string
+		for _, k := range ir.PermittedProps(ir.NodeKind(n.kind), n.typ) {
+			if !lowered(n.kind, n.typ, k) {
+				want = append(want, k)
+			}
+		}
+		if !slices.Equal(got, want) {
 			t.Errorf("%s/%s: the panel lists %v, a page may write %v", n.kind, n.typ, got, want)
 		}
 	}
@@ -83,6 +89,25 @@ func TestEveryContractKindIsPlainOrHasItsChoices(t *testing.T) {
 	for kind, set := range kindChoices {
 		if len(set()) < 1 {
 			t.Errorf("Kind %s lists %v", kind, set())
+		}
+	}
+}
+
+// What lowering writes is not offered: a person cannot type a Table's `headers`, which the columns make.
+func TestThePanelDoesNotOfferWhatLoweringWrites(t *testing.T) {
+	for _, s := range For("component", "Table") {
+		switch s.Name {
+		case "headers", "aligns", "hidden", "truncated", "footer", "groups", "rowtones":
+			t.Errorf("a Table's %s is written by lowering and the panel offers it", s.Name)
+		}
+	}
+	names := map[string]bool{}
+	for _, s := range For("component", "Table") {
+		names[s.Name] = true
+	}
+	for _, want := range []string{"label", "density", "row_tone", "framed"} {
+		if !names[want] {
+			t.Errorf("a Table's %s is written by a page and the panel does not offer it", want)
 		}
 	}
 }

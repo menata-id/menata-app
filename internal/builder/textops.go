@@ -33,15 +33,42 @@ func NewEditListText(workspaceManifestPath, item string, e installer.ListEdit, s
 }
 
 // splitOps separates the operations that change the model from the text edits, each in the order given.
+// PageNodeOp is what an edit_page_node operation carries: the edit, the fingerprint of the file it was made against (a draft made against an older file is stale) and
+// the words the review shows.
+type PageNodeOp struct {
+	Edit    installer.PageNodeEdit `json:"edit"`
+	Base    string                 `json:"base"`
+	Summary string                 `json:"summary"`
+}
+
+// NewEditPageNode is the operation that sets one property of one component of a page, made against the file as it is now.
+func NewEditPageNode(workspaceManifestPath string, e installer.PageNodeEdit, summary string) (Op, error) {
+	base, err := installer.PageNodeEditVersion(workspaceManifestPath, e)
+	if err != nil {
+		return Op{}, err
+	}
+	return Op{Kind: OpEditPageNode, Item: e.Nav, PageNode: &PageNodeOp{Edit: e, Base: base, Summary: summary}}, nil
+}
+
 func splitOps(ops []Op) (model, text []Op) {
 	for _, op := range ops {
-		if op.Kind == OpEditListText {
+		if op.Kind == OpEditListText || op.Kind == OpEditPageNode {
 			text = append(text, op)
 		} else {
 			model = append(model, op)
 		}
 	}
 	return model, text
+}
+
+// carryOut writes one text operation against the Workspace at manifest and answers the words that say what it did.
+func carryOut(manifest string, op Op) (string, error) {
+	if op.Kind == OpEditPageNode {
+		_, err := installer.EditPageNode(manifest, op.PageNode.Edit)
+		return op.PageNode.Summary, err
+	}
+	_, err := installer.EditList(manifest, op.ListEdit.Edit)
+	return op.ListEdit.Summary, err
 }
 
 func hasModelOps(ops []Op) bool { m, _ := splitOps(ops); return len(m) > 0 }
@@ -55,6 +82,25 @@ func HasTextEdits(ops []Op) bool { _, t := splitOps(ops); return len(t) > 0 }
 func checkTextEdits(workspaceManifestPath string, model, text []Op) error {
 	seen := map[string]bool{}
 	for _, op := range text {
+		if op.Kind == OpEditPageNode {
+			if op.PageNode == nil {
+				return installer.Rejected(errors.New("a page edit carries no edit"))
+			}
+			e := op.PageNode.Edit
+			id := fmt.Sprint(e.Nav, "/", e.Path, "/", e.Key)
+			if seen[id] {
+				return installer.Rejected(fmt.Errorf("this draft already changes %s of that component: publish or discard that change first", e.Key))
+			}
+			seen[id] = true
+			now, err := installer.PageNodeEditVersion(workspaceManifestPath, e)
+			if err != nil {
+				return err
+			}
+			if now != op.PageNode.Base {
+				return ErrStale
+			}
+			continue
+		}
 		if op.ListEdit == nil {
 			return installer.Rejected(errors.New("a list edit carries no edit"))
 		}
@@ -111,10 +157,11 @@ func reviewWithTextEdits(workspaceManifestPath, appID string, model, text []Op) 
 		}
 	}
 	for _, op := range text {
-		if _, err := installer.EditList(staged, op.ListEdit.Edit); err != nil {
+		what, err := carryOut(staged, op)
+		if err != nil {
 			return out, err
 		}
-		out.Plan.Items = append(out.Plan.Items, aiassist.PlanItem{Op: "change", What: op.ListEdit.Summary})
+		out.Plan.Items = append(out.Plan.Items, aiassist.PlanItem{Op: "change", What: what})
 	}
 	return out, nil
 }
@@ -134,7 +181,7 @@ func commitWithTextEdits(workspaceManifestPath string, plan Plan, ops []Op, conf
 		}
 	}
 	for _, op := range text {
-		if _, err := installer.EditList(workspaceManifestPath, op.ListEdit.Edit); err != nil {
+		if _, err := carryOut(workspaceManifestPath, op); err != nil {
 			return errors.Join(err, restore())
 		}
 	}

@@ -100,6 +100,10 @@ const (
 	// ActionInputAppScreens is a select of "not on another screen" and the screens of the record's Application that draw a page (not the record's own screen), starting as the
 	// record's `Field`: the screen's menu item id is what it holds.
 	ActionInputAppScreens = "app_screens"
+	// ActionInputPartProperties expands to one control per property the record's component may carry (internal/pageprops): a choice where the capability closes the
+	// vocabulary, a choice of true and false for a switch, words for the rest, each starting as the component declares it. `Machine` is the record's field holding
+	// "<kind>/<type>" of the component and `Field` the one holding its values, a line "name=value" for a property it sets and "name~" for one it reads from data.
+	ActionInputPartProperties = "part_properties"
 )
 
 // RuntimeActions is the closed set a binding's `action:` may name.
@@ -158,6 +162,9 @@ var RuntimeActions = map[string]RuntimeAction{
 		{Name: "badge", Label: "Shows a count of", Kind: ActionInputAppDatasets, Field: "fld_badge"},
 		{Name: "remove", Label: "Take it out of the menu (the screen's records stay; only an item that opens a Machine can be taken out)", Kind: ActionInputFlag}},
 		Doc: "renames a menu item, moves it to another place or takes it out, as the rename_menu_item, move_menu_item and remove_menu_item operations a conversation uses; about a part of the builder tree that is a screen the menu lists"},
+	"edit_page_node": {ID: "edit_page_node", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
+		{Name: "properties", Label: "Properties", Kind: ActionInputPartProperties, Machine: "fld_node", Field: "fld_values"}},
+		Doc: "sets the properties of one component of a screen's page: block -- a choice where the capability closes the vocabulary, words where it does not -- as the edit_page_node operations of the builder's draft; written on Publish in the Workspace's own file, where the component is, and nothing else in the file changes; about a part of the builder tree that is a component of a declared page"},
 	"add_menu_item": {ID: "add_menu_item", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
 		{Name: "label", Label: "Name in the menu", Required: true},
 		{Name: "machine", Label: "Opens the records of", Required: true, Kind: ActionInputAppMachine}},

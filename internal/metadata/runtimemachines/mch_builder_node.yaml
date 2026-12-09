@@ -23,6 +23,8 @@ fields:
   - { id: fld_badge, name: Count, type: text }
   - { id: fld_list_machine, name: List of, type: text }
   - { id: fld_columns, name: Columns, type: long_text }
+  - { id: fld_node, name: Component, type: text }
+  - { id: fld_values, name: Property values, type: long_text }
   - { id: fld_see_all, name: Link to the whole list, type: text }
   - { id: fld_row_actions, name: Buttons on each row, type: long_text }
   - { id: fld_place_screen, name: Shown on, type: text }

@@ -118,7 +118,7 @@ var stepperContract = domain.ComponentContract{
 	Status: domain.ComponentStatusStable,
 	Inputs: []domain.ComponentInput{
 		{Name: "label", Kind: "string", Required: true},
-		{Name: "steps", Kind: "string", Required: true},
+		{Name: "steps", Kind: "string", Required: true, Lowered: true},
 	},
 	Accessibility: "an ordered list named by `label`; the current step carries aria-current=\"step\", and each step's state is in its text for a reader that does not see colour",
 	Renderer:      "stepper",
@@ -174,7 +174,7 @@ var filterChipsContract = domain.ComponentContract{
 		{Name: "query", Kind: "string", Required: true},
 		{Name: "options", Kind: "string"},
 		{Name: "all", Kind: "string"},
-		{Name: "chips", Kind: "string"},
+		{Name: "chips", Kind: "string", Lowered: true},
 	},
 	DataRequirements: []string{"an aggregate Dataset with a dimension and a measure: `binding: {dataset, measure, rows: dimension}`"},
 	Accessibility:    "a <nav> named by `label` holding one link per chip; the chip the request selected is a <span aria-current=\"true\">, and each chip's count is part of its text, so it is read with the label",
@@ -208,9 +208,9 @@ var filterSelectContract = domain.ComponentContract{
 		{Name: "label", Kind: "string", Required: true},
 		{Name: "query", Kind: "string", Required: true},
 		{Name: "all", Kind: "string", Required: true},
-		{Name: "choices", Kind: "string"},
-		{Name: "selected", Kind: "string"},
-		{Name: "keep", Kind: "string"},
+		{Name: "choices", Kind: "string", Lowered: true},
+		{Name: "selected", Kind: "string", Lowered: true},
+		{Name: "keep", Kind: "string", Lowered: true},
 	},
 	DataRequirements: []string{"an aggregate Dataset with a dimension and a measure: `binding: {dataset, measure, rows: dimension}`"},
 	Accessibility:    "a GET form holding one <select> named by a real <label> (visually hidden); it submits on change, and a submit button inside <noscript> does the same without script",
@@ -280,28 +280,28 @@ var tableContract = domain.ComponentContract{
 	Inputs: []domain.ComponentInput{
 		{Name: "label", Kind: "string", Required: true},
 		{Name: "empty", Kind: "string"},
-		{Name: "headers", Kind: "string", Required: true},
-		{Name: "aligns", Kind: "string"},
+		{Name: "headers", Kind: "string", Required: true, Lowered: true},
+		{Name: "aligns", Kind: "string", Lowered: true},
 		// hidden is lowered from the columns' `hide_header: true`: the places (0-based, comma-joined) whose header words are kept
 		// for assistive technology and not drawn. Never written.
-		{Name: "hidden", Kind: "string"},
+		{Name: "hidden", Kind: "string", Lowered: true},
 		// truncated is lowered from `complete: true` when the Dataset's bound cut the list: "100", or "100/340" when the
 		// count it was cut from is known. Never written.
-		{Name: "truncated", Kind: "string"},
+		{Name: "truncated", Kind: "string", Lowered: true},
 		// framed draws the table on a surface (the bordered card the mockups put a list in); absent, it is unframed and
 		// the layout around it decides.
 		{Name: "framed", Kind: "boolean"},
 		// footer is the total row lowering produced from the columns' `total:` (and the Table's `totals:` Dataset, which
 		// lowering reads and drops), one tab-separated cell per column, never written.
-		{Name: "footer", Kind: "string"},
+		{Name: "footer", Kind: "string", Lowered: true},
 		// density is how close the rows sit (compact, regular, roomy), written by the page. group_by is a Field of the records whose value folds the rows into groups, each with its
 		// count in the header, and row_tone a derived role (date:tone, status:tone) whose tone each row takes -- both written by the page. groups and rowtones are what lowering makes
 		// of them (one "label<TAB>rows" line per group in order; one tone per row, comma-joined) and are never written.
-		{Name: "density", Kind: "string"},
+		{Name: "density", Kind: "TableDensity"},
 		{Name: "group_by", Kind: "string"},
-		{Name: "row_tone", Kind: "string"},
-		{Name: "groups", Kind: "string"},
-		{Name: "rowtones", Kind: "string"},
+		{Name: "row_tone", Kind: "TableRowTone"},
+		{Name: "groups", Kind: "string", Lowered: true},
+		{Name: "rowtones", Kind: "string", Lowered: true},
 	},
 	DataRequirements: nil,
 	Slots:            []string{"cell"},
@@ -667,8 +667,8 @@ var formContract = domain.ComponentContract{
 		{Name: "method", Kind: "string"},
 		// multipart is lowered when the form asks for a file; carries is a transition form's move (`field=to`), sent as
 		// a hidden input. Neither is written.
-		{Name: "multipart", Kind: "bool"},
-		{Name: "carries", Kind: "string"},
+		{Name: "multipart", Kind: "bool", Lowered: true},
+		{Name: "carries", Kind: "string", Lowered: true},
 		// then: record opens the record a create Form made (its record page when its Machine has one) instead of
 		// redrawing the form.
 		{Name: "then", Kind: "string"},
@@ -922,15 +922,15 @@ var fieldContract = domain.ComponentContract{
 		{Name: "for", Kind: "string", Required: true},
 		// note and flag belong to a proposed value (a document reader's answer): where it was read, and the words of a
 		// warning when it was inferred rather than quoted. Lowering derives them; nobody types them.
-		{Name: "note", Kind: "string"},
-		{Name: "flag", Kind: "string"},
+		{Name: "note", Kind: "string", Lowered: true},
+		{Name: "flag", Kind: "string", Lowered: true},
 		// node is the metadata path of the Field the control edits; lowering writes it for a declared form, and a builder preview names the part by it.
-		{Name: "node", Kind: "string"},
+		{Name: "node", Kind: "string", Lowered: true},
 		// watch, when and hidden carry a Field's `show_when:` (asked only while the control named watch holds the value when); lowering writes them from the
 		// Field, and hidden from the value the form starts with. Nobody types them.
-		{Name: "watch", Kind: "string"},
-		{Name: "when", Kind: "string"},
-		{Name: "hidden", Kind: "bool"},
+		{Name: "watch", Kind: "string", Lowered: true},
+		{Name: "when", Kind: "string", Lowered: true},
+		{Name: "hidden", Kind: "bool", Lowered: true},
 	},
 	DataRequirements: nil,
 	Slots:            []string{"control"},
@@ -961,10 +961,10 @@ var collectionContract = domain.ComponentContract{
 		{Name: "block", Kind: "bool"},
 		{Name: "inline", Kind: "bool"},
 		{Name: "density", Kind: "ListDensity"},
-		{Name: "truncated", Kind: "int"},
+		{Name: "truncated", Kind: "int", Lowered: true},
 		{Name: "heading", Kind: "string"},
 		{Name: "hint", Kind: "string"},
-		{Name: "move_routes", Kind: "string"},
+		{Name: "move_routes", Kind: "string", Lowered: true},
 	},
 	DataRequirements: nil,
 	Slots:            []string{"item"},
@@ -1298,7 +1298,7 @@ var searchBoxContract = domain.ComponentContract{
 		{Name: "label", Kind: "string", Required: true},
 		{Name: "query", Kind: "string", Required: true},
 		{Name: "placeholder", Kind: "string"},
-		{Name: "value", Kind: "string"},
+		{Name: "value", Kind: "string", Lowered: true},
 		{Name: "action", Kind: "string"},
 		{Name: "submit", Kind: "string"},
 		{Name: "keep", Kind: "string"},

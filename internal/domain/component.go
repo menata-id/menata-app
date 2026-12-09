@@ -554,6 +554,10 @@ type ComponentInput struct {
 	Name     string
 	Kind     string
 	Required bool
+	// Lowered marks an input that lowering writes from something else the page declares (a Table's `headers` from its `columns:`, a Stepper's `steps` from a status
+	// Field) and that no page types. It is still an input of the renderer, so the contract lists it; the builder's property panel does not offer it, and
+	// TestNoInstalledPageWritesALoweredInput holds the claim.
+	Lowered bool
 }
 
 // StatusProblems checks the contract's own status fields, which need no registry: the status is one of the known
