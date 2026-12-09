@@ -314,6 +314,12 @@ func gridColsKnown(v string) bool {
 	return false
 }
 
+// PropValueAllowed is whether a node of this kind and type may carry value for key: the check a page's own declaration goes through, read from
+// outside the package so a list of choices can be held to it.
+func PropValueAllowed(kind NodeKind, typ, key, value string) bool {
+	return propValueAllowed(UINode{Kind: kind, Type: typ}, key, value)
+}
+
 func propValueAllowed(n UINode, key, value string) bool {
 	if n.Kind != NodeLayout || value == "" {
 		return true

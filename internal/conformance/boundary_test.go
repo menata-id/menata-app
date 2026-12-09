@@ -113,6 +113,11 @@ var rules = []rule{
 		because:   "internal/ir doc.go: IR must not embed HTML, CSS classes, SQL or other physical implementation",
 	},
 	{
+		pkg:       "pageprops",
+		forbidden: []string{postgres, sqlPkg, httpPkg, templ, internalPkg("db"), internalPkg("data"), internalPkg("rendering")},
+		because:   "what the builder's property panel offers for a page node is read from the vocabulary (domain), the page contract (ir) and the Component contracts (registry); it draws nothing and reads no data",
+	},
+	{
 		pkg:       "planner",
 		forbidden: []string{httpPkg, templ, internalPkg("rendering")},
 		because:   "007 §18: the CEP plans; it does not render, and it does not own transport",

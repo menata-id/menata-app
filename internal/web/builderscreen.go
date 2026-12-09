@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"menata.app/internal/pageprops"
 	"net/http"
 	"net/url"
 	"os"
@@ -151,7 +152,12 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 					[2]string{"fld_name", item.Label}, [2]string{"fld_position", strconv.Itoa(i + 1)}, [2]string{"fld_count", strconv.Itoa(len(app.AllNavigation))},
 					[2]string{"fld_parent", item.Parent}, [2]string{"fld_visible_to", strings.Join(item.VisibleTo, "\n")}, [2]string{"fld_badge", item.Badge})...)
 				for _, part := range pageParts(item, selected) {
-					add(builderSectionViews+"/"+builderPlaceName(item.Label)+"/"+part.Place, part.Path, part.Kind, part.Detail)
+					// The Settings tab reads a part's properties from the card's `detail` role (the roles are a closed set); the Code tab reads the file from it.
+					var own [][2]string
+					if tab != "Code" {
+						own = append(own, [2]string{"fld_code", part.Props})
+					}
+					add(builderSectionViews+"/"+builderPlaceName(item.Label)+"/"+part.Place, part.Path, part.Kind, part.Detail, own...)
 				}
 			}
 			if len(owned) > 0 {
@@ -284,6 +290,8 @@ func settingsOf(kind string) string {
 		return "SettingsOwnList" // a condition, how many rows and the order, written in the Workspace's own file, and its place in the menu
 	case "Screen", "Declared page":
 		return "MenuItem"
+	case "Layout", "Text", "Component":
+		return "SettingsNode" // the properties its kind may carry, with their choices (read from the capability; changing them is the next step)
 	case "Menu":
 		return "MenuAdd"
 	case "Field":
@@ -729,6 +737,8 @@ type pagePart struct {
 	Place string
 	// Kind is Layout, Text or Component, and Detail what it is: its type and, for words, the words.
 	Kind, Detail string
+	// Props is the node's properties as pageProps words them.
+	Props string
 }
 
 // pageParts lists the components of item's `page:` -- the root first, then each part in document order -- while that screen, or one of its parts,
@@ -753,7 +763,7 @@ func pageParts(item domain.NavigationItem, selected string) []pagePart {
 		if text := n.Props["text"]; text != "" {
 			detail += ": " + text
 		}
-		out = append(out, pagePart{Path: path, Place: place, Kind: kind, Detail: detail})
+		out = append(out, pagePart{Path: path, Place: place, Kind: kind, Detail: detail, Props: pageProps(n)})
 		for i, c := range n.Children {
 			name := strconv.Itoa(i+1) + " " + c.Type
 			walk(c, path+".children["+strconv.Itoa(i)+"]", place+"/"+builderPlaceName(name))
@@ -761,4 +771,27 @@ func pageParts(item domain.NavigationItem, selected string) []pagePart {
 	}
 	walk(*item.Page, "navigation/"+item.ID+"/page", "Page")
 	return out
+}
+
+// pageProps words a node's properties for the Settings tab, one per line: what the node's kind may carry (internal/pageprops), the value it has here
+// ("(not set)" when it takes the default, "from the record: role" when the page reads it from data), and for a closed vocabulary its choices.
+func pageProps(n domain.PageNode) string {
+	var lines []string
+	for _, s := range pageprops.For(n.Kind, n.Type) {
+		value := "(not set)"
+		if v := n.Props[s.Name]; v != "" {
+			value = v
+		} else if v := n.From[s.Name]; v != "" {
+			value = "from the record: " + v
+		}
+		line := s.Name + " = " + value
+		switch s.Control {
+		case pageprops.Choice:
+			line += "   [" + strings.Join(s.Choices, " | ") + "]"
+		case pageprops.Toggle:
+			line += "   [true]"
+		}
+		lines = append(lines, line)
+	}
+	return strings.Join(lines, "\n")
 }

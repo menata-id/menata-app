@@ -1745,7 +1745,7 @@ func TestBuilderPreviewRouteShowsTheSelectedScreen(t *testing.T) {
 	for node, want := range map[string]string{
 		"":                         "/home?builder=1",
 		"app_a/navigation/nav_two": "/pages/nav_two?builder=1&x=1",
-		"app_a/navigation/nav_two/page.children[1]": "/pages/nav_two?builder=1&x=1",
+		"app_a/navigation/nav_two/page.children[1]": "/pages/nav_two?builder=1&pick=app_a%2Fnavigation%2Fnav_two%2Fpage.children%5B1%5D&x=1", // the preview is told which component to outline
 		"app_a/machines/mch_x/fields/fld_y":         "/home?builder=1",
 		"app_a/navigation":                          "/home?builder=1",
 		"app_a/navigation/nav_rec":                  "/home?builder=1", // a screen that needs a record has no address of its own to frame
@@ -1811,5 +1811,27 @@ func TestBuilderScreenListsTheOpenedPagesPartsAndFramesItsScreen(t *testing.T) {
 	}
 	if strings.Contains(other, "nav_payment_plans/page.children") || strings.Contains(other, "nav_payment_plans%2Fpage.children") {
 		t.Errorf("the parts of a screen nobody opened are listed")
+	}
+}
+
+// P1c: the Settings tab of a component lists the properties its kind may carry, each with its value on this node and, for a closed vocabulary, the
+// choices -- read from the capability (internal/pageprops), not typed here.
+func TestBuilderSettingsOfAComponentListsItsPropertiesAndTheirChoices(t *testing.T) {
+	h, cookie, _ := newPerRecordSweepSetup(t, "bprops")
+	req := httptest.NewRequest(http.MethodGet, "/builder/app_instalments_payments?node="+url.QueryEscape("app_instalments_payments/navigation/nav_payment_plans/page"), nil)
+	req.AddCookie(&http.Cookie{Name: authorization.SessionCookieName, Value: cookie})
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	body := rec.Body.String()
+	for _, want := range []string{"gap = ", "comfortable | default | hair", "anchor = (not set)"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("the Settings tab of the page's root lacks %q", want)
+		}
+	}
+	if m := pageProps(domain.PageNode{Kind: "static", Type: "heading", Props: map[string]string{"text": "Hi"}}); m != "text = Hi" {
+		t.Errorf("a heading: %q", m)
+	}
+	if m := pageProps(domain.PageNode{Kind: "static", Type: "paragraph", From: map[string]string{"text": "title"}}); !strings.Contains(m, "text = from the record: title") {
+		t.Errorf("a property read from data: %q", m)
 	}
 }

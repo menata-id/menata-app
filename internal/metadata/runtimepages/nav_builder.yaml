@@ -161,6 +161,14 @@ page:
                           from: { text: summary }
                     - layout: stack
                       gap: default
+                      when: { role: status, is: SettingsNode }
+                      children:
+                        - static: caption
+                          from: { text: summary }
+                        - static: code
+                          from: { text: detail }
+                    - layout: stack
+                      gap: default
                       when: { role: status, is: Code }
                       children:
                         - static: caption
