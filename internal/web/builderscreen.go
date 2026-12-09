@@ -150,6 +150,9 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 				add(builderSectionViews+"/"+builderPlaceName(item.Label), "navigation/"+item.ID, kind, item.Route, append(own,
 					[2]string{"fld_name", item.Label}, [2]string{"fld_position", strconv.Itoa(i + 1)}, [2]string{"fld_count", strconv.Itoa(len(app.AllNavigation))},
 					[2]string{"fld_parent", item.Parent}, [2]string{"fld_visible_to", strings.Join(item.VisibleTo, "\n")}, [2]string{"fld_badge", item.Badge})...)
+				for _, part := range pageParts(item, selected) {
+					add(builderSectionViews+"/"+builderPlaceName(item.Label)+"/"+part.Place, part.Path, part.Kind, part.Detail)
+				}
 			}
 			if len(owned) > 0 {
 				for _, m := range owned {
@@ -716,4 +719,46 @@ func builderRunsProvider(store *data.Store) composition.RuntimeProvider {
 		}
 		return out, nil
 	}
+}
+
+// pagePart is one component of a declared page as the builder's tree lists it.
+type pagePart struct {
+	// Path is the part's address, the one the preview names it by (`navigation/<item>/page.children[1]`).
+	Path string
+	// Place is where the tree shows it under its screen: the names of the parts it sits in, then its own.
+	Place string
+	// Kind is Layout, Text or Component, and Detail what it is: its type and, for words, the words.
+	Kind, Detail string
+}
+
+// pageParts lists the components of item's `page:` -- the root first, then each part in document order -- while that screen, or one of its parts,
+// is the one being read. Any other selection lists none: a Workspace's tree stays one row per screen until a screen is opened, however many
+// components its pages hold.
+func pageParts(item domain.NavigationItem, selected string) []pagePart {
+	_, rest, _ := strings.Cut(selected, "/")
+	if item.Page == nil || (rest != "navigation/"+item.ID && !strings.HasPrefix(rest, "navigation/"+item.ID+"/")) {
+		return nil
+	}
+	var out []pagePart
+	var walk func(n domain.PageNode, path, place string)
+	walk = func(n domain.PageNode, path, place string) {
+		kind := "Component"
+		switch n.Kind {
+		case "layout":
+			kind = "Layout"
+		case "static":
+			kind = "Text"
+		}
+		detail := n.Type
+		if text := n.Props["text"]; text != "" {
+			detail += ": " + text
+		}
+		out = append(out, pagePart{Path: path, Place: place, Kind: kind, Detail: detail})
+		for i, c := range n.Children {
+			name := strconv.Itoa(i+1) + " " + c.Type
+			walk(c, path+".children["+strconv.Itoa(i)+"]", place+"/"+builderPlaceName(name))
+		}
+	}
+	walk(*item.Page, "navigation/"+item.ID+"/page", "Page")
+	return out
 }

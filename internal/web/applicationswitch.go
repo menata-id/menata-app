@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 
 	"menata.app/internal/composition"
@@ -92,7 +93,7 @@ func workspaceApplicationsProvider() composition.RuntimeProvider {
 				detail += ". Published by the assistant just now: you can take it back until " + at.Add(domain.PublishUndoWindow).Local().Format("15:04") + "."
 			}
 			out = append(out, &data.Record{ID: app.ID, MachineID: "mch_workspace_application", WorkspaceID: workspaceID,
-				Values: map[string]any{"fld_id": app.ID, "fld_title": app.Name, "fld_detail": detail, "fld_state": state, "fld_undo": undo, "fld_open": builderPreviewRoute(app, l.SourceParam("workspace_applications", "as"))}})
+				Values: map[string]any{"fld_id": app.ID, "fld_title": app.Name, "fld_detail": detail, "fld_state": state, "fld_undo": undo, "fld_open": builderPreviewRoute(app, l.SourceParam("workspace_applications", "as"), l.SourceParam("workspace_applications", "node"))}})
 		}
 		return out, nil
 	}
@@ -177,13 +178,23 @@ func runUndoPublish(w http.ResponseWriter, req *http.Request, env actionEnv, app
 	return "", true
 }
 
-// builderPreviewRoute is the address the builder frames to show an Application: its home screen asked for in builder mode. "" for an Application with
-// no screen of its own to show.
-func builderPreviewRoute(app domain.Application, as string) string {
-	if app.HomeRoute == "" {
+// builderPreviewRoute is the address the builder frames to show an Application: the screen being read (the selected part is that screen, or one of its
+// parts) asked for in builder mode, else its home screen. A screen that needs a record to open has no address of its own to frame, so it shows the
+// home screen. "" for an Application with no screen of its own to show.
+func builderPreviewRoute(app domain.Application, as, node string) string {
+	route := app.HomeRoute
+	if rest, ok := strings.CutPrefix(node, app.ID+"/navigation/"); ok {
+		id, _, _ := strings.Cut(rest, "/")
+		for _, item := range app.AllNavigation {
+			if item.ID == id && item.Route != "" && !strings.ContainsAny(item.Route, "{}") {
+				route = item.Route
+			}
+		}
+	}
+	if route == "" {
 		return ""
 	}
-	u, err := url.Parse(app.HomeRoute)
+	u, err := url.Parse(route)
 	if err != nil {
 		return ""
 	}

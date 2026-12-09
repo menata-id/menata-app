@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
@@ -212,7 +213,7 @@ func TestBuilderPreviewMayBeFramedByThisOriginOnly(t *testing.T) {
 // The address the builder frames keeps whatever query the home route already has.
 func TestBuilderPreviewRouteKeepsTheHomeRoutesOwnQuery(t *testing.T) {
 	for route, want := range map[string]string{"/machines/x": "/machines/x?builder=1", "/a?tab=mine": "/a?builder=1&tab=mine", "": ""} {
-		if got := builderPreviewRoute(domain.Application{HomeRoute: route}, ""); got != want {
+		if got := builderPreviewRoute(domain.Application{HomeRoute: route}, "", ""); got != want {
 			t.Errorf("%q -> %q, want %q", route, got, want)
 		}
 	}
@@ -1733,4 +1734,82 @@ func pageNodeExists(page domain.PageNode, address string) bool {
 		n, rest = n.Children[i], tail
 	}
 	return true
+}
+
+// P1b (builder route N4): the preview shows the screen being read, and the tree lists the parts of a declared page once that screen -- or one of
+// its parts -- is the one read, with the address the preview names each part by.
+func TestBuilderPreviewRouteShowsTheSelectedScreen(t *testing.T) {
+	app := domain.Application{ID: "app_a", HomeRoute: "/home", AllNavigation: []domain.NavigationItem{
+		{ID: "nav_home", Route: "/home"}, {ID: "nav_two", Route: "/pages/nav_two?x=1"}, {ID: "nav_rec", Route: "/pages/nav_rec/{id}"},
+	}}
+	for node, want := range map[string]string{
+		"":                         "/home?builder=1",
+		"app_a/navigation/nav_two": "/pages/nav_two?builder=1&x=1",
+		"app_a/navigation/nav_two/page.children[1]": "/pages/nav_two?builder=1&x=1",
+		"app_a/machines/mch_x/fields/fld_y":         "/home?builder=1",
+		"app_a/navigation":                          "/home?builder=1",
+		"app_a/navigation/nav_rec":                  "/home?builder=1", // a screen that needs a record has no address of its own to frame
+		"app_b/navigation/nav_two":                  "/home?builder=1", // another Application's part is not this one's screen
+		"app_a/navigation/nav_missing":              "/home?builder=1",
+	} {
+		if got := builderPreviewRoute(app, "", node); got != want {
+			t.Errorf("%q -> %q, want %q", node, got, want)
+		}
+	}
+}
+
+func TestBuilderListsAPagesPartsOnlyWhileThatScreenIsRead(t *testing.T) {
+	page := domain.PageNode{Kind: "layout", Type: "stack", Children: []domain.PageNode{
+		{Kind: "static", Type: "heading", Props: map[string]string{"text": "Recent notes"}},
+		{Kind: "layout", Type: "row", Children: []domain.PageNode{{Kind: "component", Type: "Metric"}}},
+	}}
+	item := domain.NavigationItem{ID: "nav_n", Label: "Notes", Page: &page}
+	if got := pageParts(item, "app_a/machines/mch_x"); len(got) != 0 {
+		t.Fatalf("a part of another screen is read, so the page's parts are not listed: %v", got)
+	}
+	for _, selected := range []string{"app_a/navigation/nav_n", "app_a/navigation/nav_n/page.children[1]"} {
+		got := pageParts(item, selected)
+		var paths []string
+		for _, p := range got {
+			paths = append(paths, p.Path)
+		}
+		want := []string{"navigation/nav_n/page", "navigation/nav_n/page.children[0]", "navigation/nav_n/page.children[1]", "navigation/nav_n/page.children[1].children[0]"}
+		if !reflect.DeepEqual(paths, want) {
+			t.Errorf("selected %q lists %v, want %v", selected, paths, want)
+		}
+	}
+	got := pageParts(item, "app_a/navigation/nav_n")
+	if got[1].Kind != "Text" || !strings.Contains(got[1].Detail, "Recent notes") || got[3].Kind != "Component" || got[0].Kind != "Layout" {
+		t.Errorf("kinds and details: %+v", got)
+	}
+}
+
+// Through the whole screen: with a declared page's screen read, the tree lists its parts and the frame shows that screen; with another part read, neither.
+func TestBuilderScreenListsTheOpenedPagesPartsAndFramesItsScreen(t *testing.T) {
+	h, cookie, _ := newPerRecordSweepSetup(t, "bpage")
+	get := func(node string) string {
+		req := httptest.NewRequest(http.MethodGet, "/builder/app_instalments_payments?node="+url.QueryEscape(node), nil)
+		req.AddCookie(&http.Cookie{Name: authorization.SessionCookieName, Value: cookie})
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%s: %d", node, rec.Code)
+		}
+		return rec.Body.String()
+	}
+	open := get("app_instalments_payments/navigation/nav_payment_plans")
+	if !strings.Contains(open, "navigation%2Fnav_payment_plans%2Fpage.children%5B2%5D") && !strings.Contains(open, "nav_payment_plans/page.children[2]") {
+		t.Errorf("the opened screen's parts are not in the tree")
+	}
+	frame := regexp.MustCompile(`<iframe[^>]*src="([^"]*)"`)
+	if m := frame.FindStringSubmatch(open); m == nil || !strings.Contains(m[1], "/pages/nav_payment_plans") || !strings.Contains(m[1], "builder=1") {
+		t.Errorf("the frame does not show the opened screen: %v", m)
+	}
+	other := get("app_instalments_payments/navigation/nav_instalments_due")
+	if m := frame.FindStringSubmatch(other); m == nil || !strings.Contains(m[1], "/pages/nav_instalments_due") {
+		t.Errorf("the frame does not follow the selection: %v", m)
+	}
+	if strings.Contains(other, "nav_payment_plans/page.children") || strings.Contains(other, "nav_payment_plans%2Fpage.children") {
+		t.Errorf("the parts of a screen nobody opened are listed")
+	}
 }
