@@ -1634,6 +1634,19 @@ templ uiLayout(n ir.UINode) {
 // rather than guessing, and `ir.Validate` is what refuses one before it gets here -- which is the division
 // §15.3 states ("the compiler MUST reject") and the reason the walker stays this small.
 templ uiNode(n ir.UINode) {
+	if attrs := pageNodeAttrs(ctx, n.Identity); attrs != nil {
+		// A builder preview names the part of the screen's `page:` this node came from. The wrapper has no box (`contents`), so the page is laid out
+		// exactly as it is without it, and it exists only in a preview.
+		<div class="contents" { attrs... }>
+			@uiNodePlaced(n)
+		</div>
+	} else {
+		@uiNodePlaced(n)
+	}
+}
+
+// uiNodePlaced is uiNode's node as the row or grid it sits in places it.
+templ uiNodePlaced(n ir.UINode) {
 	if n.Track != "" {
 		// A child of a row that declares `tracks:` keeps its column; the column is a box around the child, so the child itself is drawn as it always is.
 		<div class={ rowTrackClasses(n.Track) }>

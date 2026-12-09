@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -124,6 +125,9 @@ func TestBuilderPreviewNamesOnlyPartsTheTreeLists(t *testing.T) {
 				if path == "navigation/"+item.ID {
 					return true
 				}
+				if rest, ok := strings.CutPrefix(path, "navigation/"+item.ID+"/"); ok && item.Page != nil && pageNodeExists(*item.Page, rest) {
+					return true
+				}
 			}
 			for _, id := range app.Machines {
 				if path == "machines/"+id {
@@ -137,7 +141,7 @@ func TestBuilderPreviewNamesOnlyPartsTheTreeLists(t *testing.T) {
 		return false
 	}
 	pattern := regexp.MustCompile(`data-node-path="([^"]*)"`)
-	swept, named, fields := 0, 0, 0
+	swept, named, fields, pageParts := 0, 0, 0, 0
 	for _, app := range fx.ws.Applications {
 		if app.Inactive {
 			continue
@@ -167,6 +171,9 @@ func TestBuilderPreviewNamesOnlyPartsTheTreeLists(t *testing.T) {
 				if strings.Contains(path, "/fields/") {
 					fields++
 				}
+				if strings.Contains(path, "/page") {
+					pageParts++
+				}
 				// A screen of a Machine another Application shares is named by the Application the request resolved to; every name must be one of its parts.
 				if !ok || !listed(appID, path) {
 					t.Errorf("%s names %q, which the builder's tree does not list for that Application", item.Route, m[1])
@@ -180,7 +187,10 @@ func TestBuilderPreviewNamesOnlyPartsTheTreeLists(t *testing.T) {
 	if fields == 0 {
 		t.Fatal("no control of any form named its Field -- the form naming stopped, and every name that is left is still listed")
 	}
-	t.Logf("swept %d screens, %d named parts, %d of them Fields", swept, named, fields)
+	if pageParts == 0 {
+		t.Fatal("no component of any declared page named its place in the page -- the builder cannot say which part of a screen a click is on")
+	}
+	t.Logf("swept %d screens, %d named parts, %d of them Fields, %d of them parts of a declared page", swept, named, fields, pageParts)
 }
 
 // The preview is the one response that may be framed, and only by this origin; every other response still refuses a frame. (Without this the
@@ -1697,4 +1707,30 @@ func TestBuilderTopBarHoldsTheNamePreviewRoleAndDraftAboveTheColumns(t *testing.
 	if n := strings.Count(staged, ">As the builder<"); n != 1 {
 		t.Errorf("the preview-as-a-role chips are drawn %d times, want once", n)
 	}
+}
+
+// pageNodeExists says whether address ("page", "page.children[1].children[0]") names a node of the page as written.
+func pageNodeExists(page domain.PageNode, address string) bool {
+	rest, ok := strings.CutPrefix(address, "page")
+	if !ok {
+		return false
+	}
+	n := page
+	for rest != "" {
+		var i int
+		after, ok := strings.CutPrefix(rest, ".children[")
+		if !ok {
+			return false
+		}
+		num, tail, ok := strings.Cut(after, "]")
+		if !ok {
+			return false
+		}
+		i, err := strconv.Atoi(num)
+		if err != nil || i < 0 || i >= len(n.Children) {
+			return false
+		}
+		n, rest = n.Children[i], tail
+	}
+	return true
 }

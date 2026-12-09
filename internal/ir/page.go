@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -535,6 +536,26 @@ func Lower(root domain.PageNode, r Resolver) (UINode, error) {
 // lower expands one node. record is non-nil exactly while lowering inside a records template, which is what
 // makes `from:` legal and a nested Binding illegal.
 func lower(n domain.PageNode, r Resolver, path string, record map[string]string, writes *RecordWrites) ([]UINode, error) {
+	nodes, err := lowerNode(n, r, path, record, writes)
+	if err != nil || r.PageID == "" || !sourceAddress.MatchString(path) {
+		return nodes, err
+	}
+	// Every node says which part of the screen's `page:` it came from (the builder's preview names it; 007 §15.2's stable identity). A node a
+	// deeper call already named keeps its name.
+	for i := range nodes {
+		if nodes[i].Identity == "" {
+			nodes[i].Identity = "navigation/" + r.PageID + "/" + path
+		}
+	}
+	return nodes, nil
+}
+
+// sourceAddress is a path that names a node of the page as written ("page.children[1].children[0]"); a path with any other step in it (a Table's row
+// actions, a cell) is a part the runtime draws for the node and not a node the author wrote.
+var sourceAddress = regexp.MustCompile(`^page(\.children\[\d+\])*$`)
+
+// lowerNode is lower without the address.
+func lowerNode(n domain.PageNode, r Resolver, path string, record map[string]string, writes *RecordWrites) ([]UINode, error) {
 	if n.HintFigure != nil && (n.Binding == nil || n.Binding.Rows != domain.PageRowsTotal || n.Type != string(domain.ComponentMetric)) {
 		return nil, fmt.Errorf("%s: hint_figure: words a hint around a figure of the bound Dataset, so it is valid only on a Metric bound with rows: %s", path, domain.PageRowsTotal)
 	}

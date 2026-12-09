@@ -2052,3 +2052,36 @@ func TestLower_aConditionalControlFollowsOnlyAControlTheFormAsks(t *testing.T) {
 		t.Errorf("a form that does not ask the watched control still carries the condition: %v", p)
 	}
 }
+
+// P1 (builder route N4): a node lowered from a screen's `page:` keeps the address of the node it came from -- the navigation item and the
+// child indexes from the page's root -- so the builder's preview can say which part of the page a viewer is looking at. A template cloned
+// once per record keeps its one source address on every clone; a page lowered with no navigation item names nothing.
+func TestLower_nodesKeepTheAddressOfTheirSource(t *testing.T) {
+	page := domain.PageNode{Kind: "layout", Type: "stack", Children: []domain.PageNode{
+		{Kind: "static", Type: "heading", Props: map[string]string{"text": "One"}},
+		{Kind: "layout", Type: "row", Children: []domain.PageNode{
+			{Kind: "static", Type: "paragraph", Props: map[string]string{"text": "Two"}},
+		}},
+	}}
+	got, err := Lower(page, Resolver{PageID: "nav_x"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Identity != "navigation/nav_x/page" || got.Children[0].Identity != "navigation/nav_x/page.children[0]" ||
+		got.Children[1].Children[0].Identity != "navigation/nav_x/page.children[1].children[0]" {
+		t.Fatalf("identities: %q, %q, %q", got.Identity, got.Children[0].Identity, got.Children[1].Children[0].Identity)
+	}
+	anon, err := Lower(page, Resolver{})
+	if err != nil || anon.Identity != "" || anon.Children[0].Identity != "" {
+		t.Fatalf("a page with no navigation item names nothing: %q %q err=%v", anon.Identity, anon.Children[0].Identity, err)
+	}
+	cloned, err := Lower(domain.PageNode{Kind: "layout", Type: "stack", Children: []domain.PageNode{listBound(domain.PageNode{Kind: "static", Type: "paragraph", From: map[string]string{"text": "title"}})}},
+		Resolver{PageID: "nav_x", Records: fixedRecords(map[string]string{"title": "a"}, map[string]string{"title": "b"}).Records})
+	if err != nil {
+		t.Fatal(err)
+	}
+	list := cloned.Children[0]
+	if len(list.Children) != 2 || list.Children[0].Identity != "navigation/nav_x/page.children[0].children[0]" || list.Children[1].Identity != list.Children[0].Identity {
+		t.Fatalf("a template's clones keep one source address: %+v", list.Children)
+	}
+}

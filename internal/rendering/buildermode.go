@@ -2,6 +2,7 @@ package rendering
 
 import (
 	"context"
+	"strings"
 
 	"github.com/a-h/templ"
 )
@@ -53,4 +54,13 @@ func WithPreviewRole(ctx context.Context, role string) context.Context {
 func PreviewRole(ctx context.Context) (string, bool) {
 	role, ok := ctx.Value(previewRoleKey{}).(string)
 	return role, ok && role != ""
+}
+
+// pageNodeAttrs is NodePathAttr for a node lowered from a screen's `page:` (ir.UINode.Identity, "navigation/<item>/page.children[0]"), or nil when the
+// request is not a builder preview or the node came from no navigation item.
+func pageNodeAttrs(ctx context.Context, identity string) templ.Attributes {
+	if !strings.HasPrefix(identity, "navigation/") {
+		return nil
+	}
+	return nodeAttrs(ctx, identity)
 }
