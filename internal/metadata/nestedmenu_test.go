@@ -101,3 +101,28 @@ func TestNavigationParentMustBeInTheMenuAndAddressesMayRepeat(t *testing.T) {
 		t.Errorf("a child of an item the menu does not list was accepted: %q", issues)
 	}
 }
+
+// A screen's width is `full` or nothing: a typo is a refused load, not a narrow page, and the builder's own screen is the first to ask for it.
+func TestAScreensWidthIsFullOrTheColumn(t *testing.T) {
+	item := domain.NavigationItem{ID: "nav_a", Label: "A", Route: "/a"}
+	if issues := validateNavigation([]domain.NavigationItem{item}); len(issues) != 0 {
+		t.Errorf("no width was refused: %v", issues)
+	}
+	item.Width = domain.PageWidthFull
+	if issues := validateNavigation([]domain.NavigationItem{item}); len(issues) != 0 {
+		t.Errorf("full was refused: %v", issues)
+	}
+	item.Width = "huge"
+	if issues := strings.Join(validateNavigation([]domain.NavigationItem{item}), "\n"); !strings.Contains(issues, "not one of the known widths") {
+		t.Errorf("a width that is not known was accepted: %q", issues)
+	}
+	pages, err := loadRuntimePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range pages {
+		if p.ID == "nav_builder" && p.Width != domain.PageWidthFull {
+			t.Errorf("the builder's screen is drawn at %q, not full", p.Width)
+		}
+	}
+}

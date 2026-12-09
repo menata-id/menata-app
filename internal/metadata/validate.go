@@ -54,6 +54,9 @@ func validateNavigation(items []domain.NavigationItem) []string {
 		}
 		seen[n.ID] = true
 
+		if n.Width != "" && !domain.KnownPageWidths[n.Width] {
+			issues = append(issues, fmt.Sprintf("navigation item %q: width %q is not one of the known widths", n.ID, n.Width))
+		}
 		if n.Label == "" {
 			issues = append(issues, fmt.Sprintf("navigation item %q: label is required", n.ID))
 		}

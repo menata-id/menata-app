@@ -50,9 +50,25 @@ func NewEditPageNode(workspaceManifestPath string, e installer.PageNodeEdit, sum
 	return Op{Kind: OpEditPageNode, Item: e.Nav, PageNode: &PageNodeOp{Edit: e, Base: base, Summary: summary}}, nil
 }
 
+// PageMoveOp is what a move_page_node operation carries, as PageNodeOp does for an edit.
+type PageMoveOp struct {
+	Move    installer.PageNodeMove `json:"move"`
+	Base    string                 `json:"base"`
+	Summary string                 `json:"summary"`
+}
+
+// NewMovePageNode is the operation that moves one component of a page one place among its siblings, made against the file as it is now.
+func NewMovePageNode(workspaceManifestPath string, m installer.PageNodeMove, summary string) (Op, error) {
+	base, err := installer.PageNodeMoveVersion(workspaceManifestPath, m)
+	if err != nil {
+		return Op{}, err
+	}
+	return Op{Kind: OpMovePageNode, Item: m.Nav, PageMove: &PageMoveOp{Move: m, Base: base, Summary: summary}}, nil
+}
+
 func splitOps(ops []Op) (model, text []Op) {
 	for _, op := range ops {
-		if op.Kind == OpEditListText || op.Kind == OpEditPageNode {
+		if op.Kind == OpEditListText || op.Kind == OpEditPageNode || op.Kind == OpMovePageNode {
 			text = append(text, op)
 		} else {
 			model = append(model, op)
@@ -63,6 +79,10 @@ func splitOps(ops []Op) (model, text []Op) {
 
 // carryOut writes one text operation against the Workspace at manifest and answers the words that say what it did.
 func carryOut(manifest string, op Op) (string, error) {
+	if op.Kind == OpMovePageNode {
+		_, err := installer.MovePageNode(manifest, op.PageMove.Move)
+		return op.PageMove.Summary, err
+	}
 	if op.Kind == OpEditPageNode {
 		_, err := installer.EditPageNode(manifest, op.PageNode.Edit)
 		return op.PageNode.Summary, err
@@ -81,8 +101,31 @@ func HasTextEdits(ops []Op) bool { _, t := splitOps(ops); return len(t) > 0 }
 // against positions the first has moved), and an edit whose files are no longer what they were when it was staged.
 func checkTextEdits(workspaceManifestPath string, model, text []Op) error {
 	seen := map[string]bool{}
+	moved := map[string]bool{}
 	for _, op := range text {
+		if op.Kind == OpMovePageNode {
+			if op.PageMove == nil {
+				return installer.Rejected(errors.New("a page move carries no move"))
+			}
+			m := op.PageMove.Move
+			if moved[m.Nav] {
+				return installer.Rejected(fmt.Errorf("this draft already moves a component of %s: publish or discard that change first", m.Nav))
+			}
+			moved[m.Nav] = true
+			now, err := installer.PageNodeMoveVersion(workspaceManifestPath, m)
+			if err != nil {
+				return err
+			}
+			if now != op.PageMove.Base {
+				return ErrStale
+			}
+			continue
+		}
 		if op.Kind == OpEditPageNode {
+			if moved[op.PageNode.Edit.Nav] {
+				// A move changes the places its siblings are addressed by, and a later edit was addressed before it.
+				return installer.Rejected(fmt.Errorf("this draft already moves a component of %s, so the places in it have changed: publish or discard that move first", op.PageNode.Edit.Nav))
+			}
 			if op.PageNode == nil {
 				return installer.Rejected(errors.New("a page edit carries no edit"))
 			}

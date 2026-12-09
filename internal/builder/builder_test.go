@@ -83,7 +83,7 @@ func TestEveryOperationNamesAWritableCatalogueKey(t *testing.T) {
 			t.Errorf("%s names %q, which registry.Capabilities does not list", k, Capability(k))
 			continue
 		}
-		if !c.AIWritable && !(k == OpEditPageNode && c.AIReason != "") {
+		if !c.AIWritable && !((k == OpEditPageNode || k == OpMovePageNode) && c.AIReason != "") {
 			// edit_page_node is the one operation of a key with no slot yet, and it says why in the catalogue: the assistant writes no `page:`, and its slot is the
 			// builder's AI proposal (route N3, postponed). The edit still goes through the installer's own checks and the load-verified write, like every other.
 			t.Errorf("%s edits %s, which has no assistant slot (%s): give the key its slot first", k, c.ID, c.AIReason)

@@ -52,6 +52,8 @@ const (
 	// OpEditPageNode is a property of one component of a screen's `page:` set to a value, written as text in the Workspace's own file (installer.EditPageNode); like
 	// OpEditListText it leaves the model as it is and Review and Commit carry it out (textops.go).
 	OpEditPageNode = "edit_page_node"
+	// OpMovePageNode is one component of a screen's `page:` moved one place among its siblings, written as text like OpEditPageNode (installer.MovePageNode).
+	OpMovePageNode = "move_page_node"
 )
 
 // Op is one edit. Machine, Field and Permission are ids (a name is never an identity); Value is a new name or
@@ -88,6 +90,8 @@ type Op struct {
 	ListEdit *ListEditOp `json:"list_edit,omitempty"`
 	// PageNode is what edit_page_node carries.
 	PageNode *PageNodeOp `json:"page_node,omitempty"`
+	// PageMove is what move_page_node carries.
+	PageMove *PageMoveOp `json:"page_move,omitempty"`
 }
 
 // capabilityOf maps each operation to the registry.Capabilities entry of the key it writes.
@@ -122,6 +126,7 @@ var capabilityOf = map[string]string{
 	OpAddScheduledRule:   "eventDoc.schedule",
 	OpEditListText:       "navItemDoc.route",
 	OpEditPageNode:       "navItemDoc.page",
+	OpMovePageNode:       "navItemDoc.page",
 }
 
 // Capability is the catalogue id of the key an operation of this kind edits, or "" for an unknown kind.
@@ -151,7 +156,7 @@ func Apply(current aiassist.GeneratedApplication, ops []Op) (aiassist.GeneratedA
 
 func apply(app *aiassist.GeneratedApplication, op Op) error {
 	switch op.Kind {
-	case OpEditListText, OpEditPageNode:
+	case OpEditListText, OpEditPageNode, OpMovePageNode:
 		return nil // a text edit leaves the model as it is; Review and Commit carry it out against the files
 	case OpRenameMenuItem, OpMoveMenuItem, OpRemoveMenuItem, OpSetMenuParent, OpSetMenuVisibleTo, OpSetMenuBadge, OpSetListColumns, OpSetListSort, OpSetListFilter, OpSetListSearch, OpSetListLayout:
 		i := slices.IndexFunc(app.Navigation, func(n aiassist.GeneratedMenuItem) bool { return n.ID == op.Item })

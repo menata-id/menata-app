@@ -165,6 +165,9 @@ var RuntimeActions = map[string]RuntimeAction{
 	"edit_page_node": {ID: "edit_page_node", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
 		{Name: "properties", Label: "Properties", Kind: ActionInputPartProperties, Machine: "fld_node", Field: "fld_values"}},
 		Doc: "sets the properties of one component of a screen's page: block -- a choice where the capability closes the vocabulary, words where it does not -- as the edit_page_node operations of the builder's draft; written on Publish in the Workspace's own file, where the component is, and nothing else in the file changes; about a part of the builder tree that is a component of a declared page"},
+	"move_page_node": {ID: "move_page_node", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
+		{Name: "direction", Label: "Move", Required: true, Kind: ActionInputChoice, Field: "fld_nobody", Extra: []string{"up\tUp one place", "down\tDown one place"}}},
+		Doc: "moves one component of a screen's page: block one place up or down among its siblings, as a move_page_node operation of the builder's draft; written on Publish in the Workspace's own file, the component's lines moving with its comment; about a part of the builder tree that is a component of a declared page"},
 	"add_menu_item": {ID: "add_menu_item", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
 		{Name: "label", Label: "Name in the menu", Required: true},
 		{Name: "machine", Label: "Opens the records of", Required: true, Kind: ActionInputAppMachine}},

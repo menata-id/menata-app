@@ -151,3 +151,70 @@ func TestEditPageNodeJudgesTheValueBeforeAnythingIsWritten(t *testing.T) {
 		}
 	}
 }
+
+// P3 (route N4): a component moves one place among its siblings, taking its own comment and every line of its block with it; nothing else in the file changes.
+func TestMovePageNodeSwapsTwoSiblingsAndTheirCommentsTravel(t *testing.T) {
+	manifest, file := pageFixture(t)
+	before, _ := os.ReadFile(file)
+
+	changed, err := MovePageNode(manifest, PageNodeMove{Nav: "nav_notes", Path: []int{0}, By: 1})
+	if err != nil || !changed {
+		t.Fatalf("changed=%v err=%v", changed, err)
+	}
+	got, _ := os.ReadFile(file)
+	want := strings.Replace(string(before),
+		"        # The heading a person reads first.\n        - static: subheading\n          text: Recent notes   # trailing comment\n        - static: paragraph\n          text: Nothing else on this page.\n",
+		"        - static: paragraph\n          text: Nothing else on this page.\n        # The heading a person reads first.\n        - static: subheading\n          text: Recent notes   # trailing comment\n", 1)
+	if string(got) != want {
+		t.Fatalf("the blocks did not swap as they stand:\n%s", got)
+	}
+	if _, err := metadata.LoadApplication(manifest); err != nil {
+		t.Fatalf("does not load after the move: %v", err)
+	}
+	// Moving the other way brings the file back.
+	if _, err := MovePageNode(manifest, PageNodeMove{Nav: "nav_notes", Path: []int{1}, By: -1}); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(file); string(got) != string(before) {
+		t.Fatalf("moving back does not bring the file back:\n%s", got)
+	}
+}
+
+// A move that has nowhere to go, or no component to move, is refused in words and writes nothing.
+func TestMovePageNodeRefusesWhatCannotMoveAndWritesNothing(t *testing.T) {
+	manifest, file := pageFixture(t)
+	before, _ := os.ReadFile(file)
+	for name, m := range map[string]PageNodeMove{
+		"up from the first":   {Nav: "nav_notes", Path: []int{0}, By: -1},
+		"down from the last":  {Nav: "nav_notes", Path: []int{1}, By: 1},
+		"the root":            {Nav: "nav_notes", Path: []int{}, By: 1},
+		"no such child":       {Nav: "nav_notes", Path: []int{9}, By: 1},
+		"no such screen":      {Nav: "nav_missing", Path: []int{0}, By: 1},
+		"more than one place": {Nav: "nav_notes", Path: []int{0}, By: 2},
+		"no place at all":     {Nav: "nav_notes", Path: []int{0}, By: 0},
+	} {
+		_, err := MovePageNode(manifest, m)
+		var rej *RejectedError
+		if !errors.As(err, &rej) {
+			t.Errorf("%s: want a RejectedError, got %v", name, err)
+		}
+		if got, _ := os.ReadFile(file); string(got) != string(before) {
+			t.Errorf("%s: the file changed", name)
+		}
+	}
+}
+
+// With a third component after the pair, the block of the one moved down runs to where the third begins (a blank line between them goes with it) and the third stays where it is.
+func TestMovePageNodeLeavesAThirdSiblingWhereItIs(t *testing.T) {
+	src := strings.Replace(pageApp, "          text: Nothing else on this page.\n", "          text: Nothing else on this page.\n\n        - static: caption\n          text: Last words.\n", 1)
+	next, err := movePageNode([]byte(src), PageNodeMove{Nav: "nav_notes", Path: []int{0}, By: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := strings.Replace(src,
+		"        # The heading a person reads first.\n        - static: subheading\n          text: Recent notes   # trailing comment\n        - static: paragraph\n          text: Nothing else on this page.\n\n",
+		"        - static: paragraph\n          text: Nothing else on this page.\n\n        # The heading a person reads first.\n        - static: subheading\n          text: Recent notes   # trailing comment\n", 1)
+	if string(next) != want {
+		t.Fatalf("the third sibling moved or the pair did not swap:\n%s", next)
+	}
+}

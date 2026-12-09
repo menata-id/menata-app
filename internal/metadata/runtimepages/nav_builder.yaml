@@ -2,6 +2,7 @@
 # (its Machines with their Fields, its screens, its menu, the workflow of each Machine with statuses) and the part the request selects
 # (?node=) on the other. Changes go through /builder/{app}/plan and /apply. Admin only (the default).
 id: nav_builder
+width: full
 page:
   layout: stack
   gap: comfortable
@@ -171,6 +172,10 @@ page:
                       when: { role: status, is: SettingsNode }
                       submit: Save properties
                       binding: { write: action, action: edit_page_node }
+                    - component: Form
+                      when: { role: status, is: SettingsNode }
+                      submit: Move
+                      binding: { write: action, action: move_page_node }
                     - layout: stack
                       gap: default
                       when: { role: status, is: Code }

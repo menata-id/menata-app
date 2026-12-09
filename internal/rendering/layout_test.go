@@ -1352,7 +1352,7 @@ func TestRadii_followTheThemeAtMigratedSites(t *testing.T) {
 		c          templ.Component
 		want, gone string
 	}{
-		"control: the overflow menu's row": {applicationMenuRow([]navMenuItem{{Label: "A", Href: "/a"}}, domain.Application{}), "rounded-full px-2.5", "rounded-md px-2.5"},
+		"control: the overflow menu's row": {applicationMenuRow([]navMenuItem{{Label: "A", Href: "/a"}}, domain.Application{}, ""), "rounded-full px-2.5", "rounded-md px-2.5"},
 		"pill: the approver chip":          {approverChip(StepApprover{Name: "Ana", State: "done"}), "rounded-md py-0.5", "rounded-full py-0.5"},
 	} {
 		got := render(tc.c)
@@ -1707,5 +1707,23 @@ func TestSheetIsThePaperLayerAndAPanelFrameIsOnlyAnAttribute(t *testing.T) {
 	}
 	if strings.Contains(buf.String(), "data-frame") {
 		t.Errorf("a panel with no frame must draw as it always did; got %q", buf.String())
+	}
+}
+
+// A screen that declares `width: full` has the page and the top bar lose the shell's 1180px column together, so they still share one edge; any other
+// width keeps it.
+func TestAFullWidthScreenDropsTheShellsColumnInBothBarAndPage(t *testing.T) {
+	render := func(width string) string {
+		var buf bytes.Buffer
+		if err := appShellOfWidth(width, "T", "W", Viewer{}, "").Render(context.Background(), &buf); err != nil {
+			t.Fatal(err)
+		}
+		return buf.String()
+	}
+	if got := render(""); !strings.Contains(got, "max-w-[1180px]") {
+		t.Error("the default screen lost its column")
+	}
+	if got := render(domain.PageWidthFull); strings.Contains(got, "max-w-[1180px]") {
+		t.Error("a full-width screen is still held to the column")
 	}
 }

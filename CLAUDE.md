@@ -270,7 +270,7 @@ test's own doc comment is the authoritative explanation; read it before changing
   `TestNoPageClaimsCompletenessOverAWindow`, `TestEveryInstalledFormNamesNoRouteOrField`,
   `TestHandWrittenCreateFormsOnlyShrink`, `TestEveryInstalledButtonIsADeclaredRecordWrite` (delete/move/transition).
   A list screen's vocabulary (2026-10-17): Table `columns: [{field: fld_x}]`, `where:` `contains` + `optional: true`,
-  `FilterChips`/`FilterSelect` (dimension-bound), `ActionBar` (lifted into the header), link `variant:`, nav `in_menu: false`,
+  `FilterChips`/`FilterSelect` (dimension-bound), `ActionBar` (lifted into the header), link `variant:`, nav `in_menu: false` and `width: full` (2026-12-09: the screen and the top bar lose the 1180px column),
   **view groups** (Application `view_groups:`, nav `view_group:`/`summary: counts`; a Board/Table/Calendar of one Machine share a declared header and a scope parameter that every Dataset of the group must carry as an `optional: true` comparison),
   a `when: {workspace: applications, is: none}` (Home's empty-Workspace welcome), a calendar's `$month`/`?range=`/`fill: weeks`/`moves: true`, a link's `set:`/`icon:`/`variant: quiet`/`variant: plain`, a panel's `density: compact`, a row's `wrap: nowrap`, a Machine's `plural:`, a view group scope's `new:` (a "New project" form in the Switch menu), 
   a board View's `column_actions: [rename, move, delete]` and `add_column: {to, label, note}` (a relation-grouped board's column menu and "add list" tile), `Popover` `trigger: quiet|pill`, a Dataset `sort:` key's `by:` (the related record's column), a record-template paragraph's `tone:`,

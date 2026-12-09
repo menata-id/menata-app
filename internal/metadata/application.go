@@ -425,6 +425,8 @@ type navItemDoc struct {
 	Page *pageNodeDoc `yaml:"page"`
 	// OpenTo -- see domain.NavigationItem.OpenTo. Optional; only on a Workspace page.
 	OpenTo string `yaml:"open_to"`
+	// Width -- see domain.NavigationItem.Width. Optional; absent means the shell's column.
+	Width string `yaml:"width"`
 	// InMenu -- see domain.NavigationItem.NotInMenu. Optional; absent means true.
 	InMenu *bool `yaml:"in_menu"`
 	// RecordOf -- see domain.NavigationItem.RecordOf. Optional.
@@ -1092,6 +1094,7 @@ func toNavigationItems(docs []navItemDoc) []domain.NavigationItem {
 			SettingsHubMember: n.SettingsHubMember,
 			Page:              page,
 			OpenTo:            n.OpenTo,
+			Width:             n.Width,
 			NotInMenu:         (n.InMenu != nil && !*n.InMenu) || n.RecordOf != "",
 			RecordOf:          n.RecordOf,
 			BackTo:            n.BackTo,

@@ -1,5 +1,13 @@
 package domain
 
+// PageWidthFull is a screen that takes the whole width of the window (`width: full` on a navigation item, or on a runtime page; 2026-12-09, the
+// builder route N4): the page and the top bar lose the 1180px column the shell centres every other screen in. Absent means the column, which is what
+// every screen was before the key existed. A closed set of one value beyond the default, so a typo fails the load instead of drawing a narrow page.
+const PageWidthFull = "full"
+
+// KnownPageWidths is the values `width:` may take.
+var KnownPageWidths = map[string]bool{PageWidthFull: true}
+
 // NavBadgeDatasetPrefix starts a navigation item's `badge:` that names a Dataset of the Application (`badge: ds_pending`): the item shows how many records
 // that Dataset selects for the viewer now (2026-10-28, Apps Builder Fase 8c), and nothing while there are none. Anything else is one of KnownNavigationBadges.
 const NavBadgeDatasetPrefix = "ds_"
@@ -125,6 +133,8 @@ type NavigationItem struct {
 	// "New contract" form a list's action opens (mockup K01b). It keeps its route and is resolved by id like any item
 	// (Application.AllNavigation); only the Application's menu leaves it out.
 	NotInMenu bool
+	// Width (`width: full`, 2026-12-09) says the screen is drawn the full width of the window; empty is the shell's centred column. See PageWidthFull.
+	Width string
 	// RecordOf (`record_of: mch_x`, 2026-10-17, plan B1) makes this page one record's page: it is opened at
 	// `/pages/<id>/<record id>`, reads the record as `$parameters.id`, draws its own heading, and is no menu entry. Every
 	// link to a record of that Machine opens it (Machine.RecordPage).

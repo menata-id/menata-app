@@ -1,6 +1,7 @@
 package web
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -927,17 +928,7 @@ func runEditPageNode(w http.ResponseWriter, req *http.Request, env actionEnv, re
 		http.Error(w, "this part is not a component of a declared page", http.StatusBadRequest)
 		return "", false
 	}
-	var node *domain.PageNode
-	for _, app := range rendering.CurrentWorkspace(ctx).Applications {
-		if app.ID != appID {
-			continue
-		}
-		for _, item := range app.AllNavigation {
-			if item.ID == nav && item.Page != nil {
-				node = pageNodeAt(*item.Page, path)
-			}
-		}
-	}
+	node := declaredPageNode(ctx, appID, nav, path)
 	if node == nil {
 		http.Error(w, "this component is not part of a declared page of this Workspace", http.StatusNotFound)
 		return "", false
@@ -977,4 +968,63 @@ func runEditPageNode(w http.ResponseWriter, req *http.Request, env actionEnv, re
 		return back, true
 	}
 	return stageBuilderOps(w, req, env, appID, ops, back)
+}
+
+// declaredPageNode is the component of a screen's declared page at those child indexes, nil when the Workspace has no such component.
+func declaredPageNode(ctx context.Context, appID, nav string, path []int) *domain.PageNode {
+	for _, app := range rendering.CurrentWorkspace(ctx).Applications {
+		if app.ID != appID {
+			continue
+		}
+		for _, item := range app.AllNavigation {
+			if item.ID == nav && item.Page != nil {
+				return pageNodeAt(*item.Page, path)
+			}
+		}
+	}
+	return nil
+}
+
+// runMovePageNode is the Move control of a component of a declared page: one place up or down among its siblings, as a move_page_node operation of the admin's draft,
+// in words. A component that is already the first or the last of its place is told so, and nothing is staged.
+func runMovePageNode(w http.ResponseWriter, req *http.Request, env actionEnv, record string) (string, bool) {
+	ctx := req.Context()
+	appID, rest, _ := strings.Cut(record, "/")
+	nav, path, ok := parsePageNodeAddress(rest)
+	if !ok || appID == "" || len(path) == 0 {
+		http.Error(w, "this part is not a component that has siblings to move among", http.StatusBadRequest)
+		return "", false
+	}
+	by := map[string]int{"up": -1, "down": 1}[req.PostForm.Get("direction")]
+	if by == 0 {
+		http.Error(w, "choose up or down", http.StatusUnprocessableEntity)
+		return "", false
+	}
+	node := declaredPageNode(ctx, appID, nav, path)
+	siblings := declaredPageNode(ctx, appID, nav, path[:len(path)-1])
+	if node == nil || siblings == nil {
+		http.Error(w, "this component is not part of a declared page of this Workspace", http.StatusNotFound)
+		return "", false
+	}
+	if to := path[len(path)-1] + by; to < 0 || to >= len(siblings.Children) {
+		http.Error(w, "that component is already at the end of its place in that direction", http.StatusUnprocessableEntity)
+		return "", false
+	}
+	manifest, _, err := workspaceInstallation(ctx, env.store, env.cfg)
+	if err != nil {
+		serverError(w, err)
+		return "", false
+	}
+	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"settings"}}.Encode()
+	words := "Move the " + node.Type + " " + map[int]string{-1: "up", 1: "down"}[by] + " one place"
+	op, err := builder.NewMovePageNode(manifest, installer.PageNodeMove{Nav: nav, Path: path, By: by}, words)
+	var rejected *installer.RejectedError
+	if errors.As(err, &rejected) {
+		http.Error(w, rejected.Error(), http.StatusUnprocessableEntity)
+		return "", false
+	} else if err != nil {
+		serverError(w, err)
+		return "", false
+	}
+	return stageBuilderOps(w, req, env, appID, []builder.Op{op}, back)
 }

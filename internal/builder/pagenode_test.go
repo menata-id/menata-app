@@ -20,6 +20,8 @@ const pageNav = `  - id: nav_hello
       children:
         - static: heading
           text: Hello
+        - static: paragraph
+          text: Goodbye
 `
 
 // installedWithPage is installed plus one screen drawn by a `page:`, and the file that holds it.
@@ -114,5 +116,83 @@ func TestAPageNodeEditMadeAgainstAnOlderFileIsStale(t *testing.T) {
 	}
 	if err := Commit(manifest, appID, []Op{op}, version, nil); err == nil {
 		t.Error("Commit applied an edit made against an older file")
+	}
+}
+
+// P3: moving a component is an operation of the draft too -- reviewed in words, written by Commit, and one move to a screen: a second move, or an edit after one, was
+// addressed by places the first has changed, so it is refused until the first is published or discarded. An edit before a move is addressed by the places as they are.
+func TestAPageNodeMoveIsAnOperationOfTheDraft(t *testing.T) {
+	manifest, file := installedWithPage(t)
+	before, _ := os.ReadFile(file)
+	move, err := NewMovePageNode(manifest, installer.PageNodeMove{Nav: "nav_hello", Path: []int{0}, By: 1}, "Move the heading down")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if move.Kind != OpMovePageNode || Capability(move.Kind) != "navItemDoc.page" {
+		t.Fatalf("op %q, capability %q", move.Kind, Capability(move.Kind))
+	}
+	plan, err := Review(manifest, appID, []Op{move})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(file); string(got) != string(before) {
+		t.Fatal("reviewing wrote the file")
+	}
+	var said bool
+	for _, it := range plan.Plan.Items {
+		said = said || strings.Contains(it.What, "Move the heading down")
+	}
+	if !said {
+		t.Fatalf("the plan does not say what changes: %+v", plan.Plan.Items)
+	}
+	if err := Commit(manifest, appID, []Op{move}, plan.Version, nil); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := os.ReadFile(file)
+	if strings.Index(string(got), "Goodbye") > strings.Index(string(got), "text: Hello") {
+		t.Fatalf("the heading did not move below the paragraph:\n%s", got)
+	}
+}
+
+func TestAMoveLeavesNoLaterOperationOnThatPageAddressedByOldPlaces(t *testing.T) {
+	manifest, _ := installedWithPage(t)
+	mv := func(path int, by int) Op {
+		op, err := NewMovePageNode(manifest, installer.PageNodeMove{Nav: "nav_hello", Path: []int{path}, By: by}, "x")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return op
+	}
+	ed := func(path int) Op {
+		op, err := NewEditPageNode(manifest, installer.PageNodeEdit{Nav: "nav_hello", Path: []int{path}, Key: "text", Value: "A"}, "x")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return op
+	}
+	if _, err := Review(manifest, appID, []Op{mv(0, 1), mv(1, -1)}); err == nil {
+		t.Error("two moves on one screen were accepted")
+	}
+	if _, err := Review(manifest, appID, []Op{mv(0, 1), ed(0)}); err == nil {
+		t.Error("an edit after a move, addressed by the places before it, was accepted")
+	}
+	if _, err := Review(manifest, appID, []Op{ed(0), mv(0, 1)}); err != nil {
+		t.Errorf("an edit before a move: %v", err)
+	}
+}
+
+// A move made against a page that has changed since is not applied blind either.
+func TestAPageNodeMoveMadeAgainstAnOlderFileIsStale(t *testing.T) {
+	manifest, file := installedWithPage(t)
+	op, err := NewMovePageNode(manifest, installer.PageNodeMove{Nav: "nav_hello", Path: []int{0}, By: 1}, "x")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(file)
+	if err := os.WriteFile(file, []byte(strings.Replace(string(b), "gap: default", "gap: tight", 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Review(manifest, appID, []Op{op}); !errors.Is(err, ErrStale) {
+		t.Errorf("Review: %v, want ErrStale", err)
 	}
 }

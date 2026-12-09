@@ -31,6 +31,7 @@ var runtimeMachineFiles embed.FS
 type runtimePageDoc struct {
 	ID     string       `yaml:"id"`
 	OpenTo string       `yaml:"open_to"`
+	Width  string       `yaml:"width"`
 	Page   *pageNodeDoc `yaml:"page"`
 }
 
@@ -73,6 +74,10 @@ func loadRuntimePages() ([]domain.NavigationItem, error) {
 		item := *screen
 		page := doc.Page.toDomain()
 		item.Page, item.OpenTo = &page, doc.OpenTo
+		if doc.Width != "" && !domain.KnownPageWidths[doc.Width] {
+			return nil, fmt.Errorf("runtime page %s: width %q is not one of the known widths", e.Name(), doc.Width)
+		}
+		item.Width = doc.Width
 		items = append(items, item)
 	}
 	sort.Slice(items, func(i, j int) bool { return items[i].ID < items[j].ID })

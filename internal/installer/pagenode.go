@@ -45,19 +45,24 @@ func EditPageNode(workspaceManifestPath string, e PageNodeEdit) (changed bool, e
 	if next == nil {
 		return false, nil
 	}
+	return true, writePageSource(workspaceManifestPath, path, next)
+}
+
+// writePageSource writes the file strictly and loads the Workspace again, and puts the file back when either fails.
+func writePageSource(workspaceManifestPath, path string, next []byte) error {
 	written := NewWriteSet()
 	if err := written.Note(path); err != nil {
-		return false, err
+		return err
 	}
 	if err := WriteFileStrict[FullApplicationCheckDoc](path, next); err != nil {
 		written.Rollback()
-		return false, err
+		return err
 	}
 	if _, err := metadata.LoadApplication(workspaceManifestPath); err != nil {
 		written.Rollback()
-		return false, Rejected(fmt.Errorf("the change was written but the Workspace does not load, so it has been put back: %w", err))
+		return Rejected(fmt.Errorf("the change was written but the Workspace does not load, so it has been put back: %w", err))
 	}
-	return true, nil
+	return nil
 }
 
 // navigationFile finds the one Application file of this Workspace's own that declares the navigation item.

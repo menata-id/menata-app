@@ -1883,3 +1883,49 @@ func TestBuilderSettingsOfAComponentStagesAndPublishesItsProperties(t *testing.T
 		t.Errorf("Publish did not write exactly the one line:\n%s", read())
 	}
 }
+
+// P3: the Move control of a component of a declared page stages one move_page_node operation of the draft, says in words when the component is already at the end of its
+// place, and Publish writes the Workspace's own file with the two components swapped and every other line as it was.
+func TestBuilderMoveOfAComponentStagesAndPublishesItsNewPlace(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "bnodemove", "            - { header: Title, field: fld_title, href: record }\n")
+	appFile := filepath.Join(dir, "applications", "tracking.yaml")
+	live, _ := os.ReadFile(appFile)
+	writeTestFile(t, appFile, string(live)+"        - static: paragraph\n          text: After the table.\n")
+	s.reloadWorkspace(t)
+	before := string(live) + "        - static: paragraph\n          text: After the table.\n"
+	read := func() string { b, _ := os.ReadFile(appFile); return string(b) }
+	first := app + "/navigation/nav_listing/page.children[0]"
+	last := app + "/navigation/nav_listing/page.children[1]"
+	move := func(node, dir string) *httptest.ResponseRecorder {
+		return s.postTo(t, "/runtime-actions/move_page_node?record="+url.QueryEscape(node), url.Values{"direction": {dir}})
+	}
+
+	if body := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(first)).Body.String(); !strings.Contains(body, "/runtime-actions/move_page_node?record=") {
+		t.Error("the Settings tab of a component has no Move control")
+	}
+	if rec := move(first, "up"); rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "already") {
+		t.Errorf("up from the first: %d %q", rec.Code, rec.Body.String())
+	}
+	if rec := move(last, "down"); rec.Code != http.StatusUnprocessableEntity {
+		t.Errorf("down from the last: %d", rec.Code)
+	}
+	if strings.Contains(s.getAs(t, "/builder/"+app).Body.String(), "not published") {
+		t.Error("a refused move was staged")
+	}
+	if rec := move(first, "down"); rec.Code != http.StatusSeeOther {
+		t.Fatalf("staging: %d %s", rec.Code, rec.Body.String())
+	}
+	if read() != before {
+		t.Fatal("staging wrote the file")
+	}
+	if code := s.postTo(t, "/runtime-actions/publish_draft?record="+app, url.Values{}).Code; code != http.StatusSeeOther {
+		t.Fatalf("publishing: %d", code)
+	}
+	got := read()
+	if strings.Index(got, "After the table.") > strings.Index(got, "component: Table") {
+		t.Errorf("the paragraph did not come before the table:\n%s", got)
+	}
+	if len(got) != len(before) {
+		t.Errorf("a move changes no length, and this one did: %d to %d", len(before), len(got))
+	}
+}
