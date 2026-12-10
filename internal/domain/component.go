@@ -268,7 +268,7 @@ const LinkChip ButtonVariant = "chip"
 
 // KnownLinkIcons is the closed set of marks a link may carry (`icon:`). On a link drawn as a button the mark replaces its words: the two chevrons
 // a window stepper ("previous", "next") is drawn with. On a plain link (no `variant:`) the mark sits before its words: the gear of "Workspace settings". The words are still the link's accessible name, so a screen reader hears "Previous week".
-var KnownLinkIcons = map[string]bool{"chevron-left": true, "chevron-right": true, "settings": true}
+var KnownLinkIcons = map[string]bool{"chevron-left": true, "chevron-right": true, "settings": true, "plus": true}
 
 // SearchParamsReserved are the query names a SearchBox may not use: the runtime owns them (the Application a page is
 // drawn in, a record page's id, the calendar's week).

@@ -30,7 +30,7 @@ func TestBuilderScreenListsTheApplicationsPartsAndReadsTheSelectedOne(t *testing
 		t.Fatalf("GET = %d: %s", page.Code, page.Body.String())
 	}
 	body := page.Body.String()
-	for _, want := range []string{"Document Tracking", ">Data &amp; form</summary>", ">Tracked Document<", ">Views</summary>", ">Documents<", ">Menu</summary>", "Choose a part of the application to read it."} {
+	for _, want := range []string{"Document Tracking", ">Data &amp; form</a>", ">Tracked Document<", ">Views</a>", ">Documents<", ">Menu</a>", ">Tell the AI</a>", "Choose a part of the application to read it."} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the builder does not show %q:\n%s", want, body)
 		}
@@ -2012,5 +2012,48 @@ func TestBuilderTreeNamesEachPartsKindAndDrawsAParentOnce(t *testing.T) {
 		if strings.Contains(body, not) {
 			t.Errorf("the tree still says %q", not)
 		}
+	}
+}
+
+// N5b (mockup U03/U05): each section of the tree is a part with a "+" beside its heading that opens the form which adds to it, and the last row, "Tell the AI",
+// is the whole Application: no section is picked, and what is said may reach any of them.
+func TestBuilderSectionsAreAddedToFromTheirHeadingAndTheAIIsToldOfTheWholeApplication(t *testing.T) {
+	s := newInstallTestSetup(t, "bsect")
+	app := "app_document_tracking"
+	tree := s.getAs(t, "/builder/"+app).Body.String()
+	for _, key := range []string{"data", "views", "menu"} {
+		if !strings.Contains(tree, url.QueryEscape(app+"/sections/"+key)) {
+			t.Errorf("the %s section has no link in the tree", key)
+		}
+	}
+	for _, c := range []struct{ key, want string }{
+		{"menu", "Add to the menu"},
+		{"views", "Add to the menu"},
+		{"data", "not added by hand yet"},
+	} {
+		body := s.getAs(t, "/builder/"+app+"?node="+url.QueryEscape(app+"/sections/"+c.key)).Body.String()
+		if !strings.Contains(body, c.want) {
+			t.Errorf("the %s section's pane lacks %q", c.key, c.want)
+		}
+	}
+	// A page is added from the Views heading by the same operation the menu uses.
+	if code := s.postTo(t, "/runtime-actions/add_menu_item?record="+url.QueryEscape(app+"/sections/views"), url.Values{"label": {"Everything"}, "machine": {"mch_document"}}).Code; code != http.StatusSeeOther {
+		t.Errorf("adding from the Views heading: %d", code)
+	}
+	if code := s.postTo(t, "/runtime-actions/add_menu_item?record="+url.QueryEscape(app+"/sections/data"), url.Values{"label": {"Everything"}, "machine": {"mch_document"}}).Code; code < 400 {
+		t.Errorf("adding to the menu from the Data heading was accepted: %d", code)
+	}
+	// The whole Application: its pane is the Ask tab, and what is asked carries no part.
+	body := s.getAs(t, "/builder/"+app+"?node="+url.QueryEscape(app)).Body.String()
+	if !strings.Contains(body, "Ask the assistant") || strings.Contains(body, "Add field") {
+		t.Errorf("the whole Application's pane is not the Ask tab")
+	}
+	rec := s.postTo(t, "/runtime-actions/ask_assistant_about?record="+url.QueryEscape(app), url.Values{"wish": {"add an approval step and a report"}})
+	if rec.Code != http.StatusSeeOther {
+		t.Fatalf("asking about the whole Application: %d", rec.Code)
+	}
+	loc, _ := url.Parse(rec.Header().Get("Location"))
+	if idea := loc.Query().Get("idea"); !strings.Contains(idea, app) || !strings.Contains(idea, "add an approval step and a report") || strings.Contains(idea, "about ") {
+		t.Errorf("the idea: %q", idea)
 	}
 }

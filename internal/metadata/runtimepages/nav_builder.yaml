@@ -83,7 +83,13 @@ page:
                 - static: link
                   from: { text: "title:leaf", href: link }
                 - static: caption
+                  when: { role: icon, is_not: plus }
                   from: { text: subtitle }
+                - static: link
+                  variant: secondary
+                  icon: plus
+                  when: { role: icon, is: plus }
+                  from: { text: subtitle, href: link }
         - layout: split
           side: end
           aside: wide
@@ -267,6 +273,9 @@ page:
                       when: { role: status, is: Flow }
                       submit: Save workflow
                       binding: { write: action, action: edit_workflow }
+                    - static: caption
+                      when: { role: status, is: SectionData }
+                      text: A new data type or form is not added by hand yet. Tell the AI what it should hold, from the link under the tree; it may change several sections at once.
                     - component: Form
                       when: { role: status, is: MenuAdd }
                       submit: Add to the menu

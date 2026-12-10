@@ -48,8 +48,9 @@ fields:
   - { id: fld_enabled, name: Switched on, type: text }
   - { id: fld_path, name: Metadata path, type: text }
   - { id: fld_link, name: Select at, type: text }
-  - { id: fld_tab, name: Inspector tab, type: status, options: [Details, SettingsNode, SettingsMachine, SettingsList, SettingsOwnList, SettingsRule, Edit, Add, Access, MenuItem, MenuAdd, ListEdit, ListText, Flow, Switch, RuleTest, RuleNew, Fixed, Ask, Code] }
+  - { id: fld_tab, name: Inspector tab, type: status, options: [Details, SettingsNode, SettingsMachine, SettingsList, SettingsOwnList, SettingsRule, Edit, Add, Access, MenuItem, MenuAdd, ListEdit, ListText, Flow, Switch, RuleTest, RuleNew, Fixed, Ask, Code, SectionData] }
   - { id: fld_code, name: Metadata file, type: long_text }
+  - { id: fld_icon, name: Mark beside it, type: text }
 card_fields:
   - { field: fld_title, role: title }
   - { field: fld_about, role: subtitle }
@@ -57,6 +58,7 @@ card_fields:
   - { field: fld_link, role: link }
   - { field: fld_tab, role: status }
   - { field: fld_code, role: detail }
+  - { field: fld_icon, role: icon }
 datasets:
   - id: ds_runtime_builder_nodes
     select: records

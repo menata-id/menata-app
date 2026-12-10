@@ -61,11 +61,23 @@ func builderKindWord(kind string) string {
 		return "check"
 	case "Menu":
 		return "menu"
+	case "Section":
+		return "section"
+	case "Application":
+		return "app"
 	case "Workflow":
 		return "workflow"
 	}
 	return strings.ToLower(kind)
 }
+
+// A section of the tree is a part of its own (U03/U05): a heading a person can select, with a "+" beside it that opens the form which adds to the section. Its id
+// is "<app>/sections/<key>"; the whole Application is the part "<app>" itself, which the tree does not list and the "Tell the AI" link at its foot selects.
+const (
+	builderSectionKeyData  = "data"
+	builderSectionKeyViews = "views"
+	builderSectionKeyMenu  = "menu"
+)
 
 // builderPlaceName is a name as one segment of a part's place: a slash would read as a folder.
 func builderPlaceName(name string) string {
@@ -131,6 +143,13 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 					owned = append(owned, m)
 				}
 			}
+			section := func(key, name, detail string) {
+				add(name, "sections/"+key, "Section", detail, [2]string{"fld_icon", "plus"})
+				if key == builderSectionKeyData && tab == "Setup" {
+					out[len(out)-1].Values["fld_tab"] = "SectionData" // nothing adds a Machine by hand yet: the pane says so and points at the AI
+				}
+			}
+			section(builderSectionKeyData, builderSectionData, plural2(len(owned), "part"))
 			for _, m := range owned {
 				place := builderSectionData + "/" + builderPlaceName(m.Name)
 				add(place, "machines/"+m.ID, "Machine", plural2(len(m.Fields), "field"), [2]string{"fld_list_machine", m.ID})
@@ -155,6 +174,7 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 						strings.Join(p.Roles, ", "), [2]string{"fld_roles", strings.Join(p.Roles, "\n")})
 				}
 			}
+			section(builderSectionKeyViews, builderSectionViews, plural2(len(app.AllNavigation), "screen"))
 			for i, item := range app.AllNavigation {
 				kind := "Screen"
 				if item.Page != nil {
@@ -216,6 +236,7 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 			for i, c := range builderChecks(app, owned) {
 				add(builderSectionChecks+"/"+builderPlaceName(c.Text), "checks/"+strconv.Itoa(i+1), "Check", c.Detail)
 			}
+			section(builderSectionKeyMenu, builderSectionMenu, plural2(len(app.Navigation), "entry"))
 			add(builderSectionMenu+"/Application menu", "navigation", "Menu", strconv.Itoa(len(app.Navigation))+" entries in the menu")
 			for _, m := range owned {
 				if f := statusFieldOf(m); f != nil {
@@ -223,6 +244,12 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 						[2]string{"fld_list_machine", m.ID})
 				}
 			}
+			// The last row: the Application as a whole, for whatever is easier told than clicked together, across sections. It is selected by the Application's own id and its
+			// pane is the Ask tab alone.
+			add("Tell the AI", "", "Application", app.Name)
+			last := out[len(out)-1]
+			last.ID, last.Values["fld_id"], last.Values["fld_about"] = app.ID, app.ID, ""
+			last.Values["fld_link"] = "/builder/" + url.PathEscape(app.ID) + "?" + url.Values{"node": {app.ID}}.Encode()
 		}
 		// The Test tab of a rule: what the rule would do for the record the request names, in words. It reads the record and the people the rule would tell, and writes nothing.
 		if tab == "Setup" && rec != "" {
@@ -325,8 +352,10 @@ func settingsOf(kind string) string {
 		return "MenuItem"
 	case "Layout", "Text", "Component":
 		return "SettingsNode" // the properties its kind may carry, with their choices (read from the capability; changing them is the next step)
-	case "Menu":
-		return "MenuAdd"
+	case "Menu", "Section":
+		return "MenuAdd" // a section's "+" adds to it (the Data section overrides this: nothing adds a Machine by hand yet)
+	case "Application":
+		return "Ask" // the whole Application is only ever asked about
 	case "Field":
 		return "Edit"
 	case "Permission":
