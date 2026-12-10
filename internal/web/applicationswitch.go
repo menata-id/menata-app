@@ -103,6 +103,9 @@ func plural2(n int, noun string) string {
 	if n == 1 {
 		return "1 " + noun
 	}
+	if base, ok := strings.CutSuffix(noun, "y"); ok && !strings.HasSuffix(base, "a") && !strings.HasSuffix(base, "e") && !strings.HasSuffix(base, "o") {
+		return strconv.Itoa(n) + " " + base + "ies" // 4 entries, not 4 entrys
+	}
 	return strconv.Itoa(n) + " " + noun + "s"
 }
 

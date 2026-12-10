@@ -294,6 +294,9 @@ page:
                       when: { role: status, is: SectionViews }
                       submit: Add a list of a Machine's records
                       binding: { write: action, action: add_menu_item }
+                    - static: caption
+                      when: { role: status, is: MenuAdd }
+                      text: Drag a menu item in the tree to put it before or after another, under another (one level), or onto a group's name to put it in that group. Nothing is written until you publish.
                     - component: Form
                       when: { role: status, is: MenuAdd }
                       submit: Add to the menu

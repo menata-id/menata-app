@@ -119,3 +119,14 @@ func TestTheMenuSectionsRowsAreMovableAndAGroupsHeadingTakesADrop(t *testing.T) 
 		t.Errorf("a tree that is not showing the menu's arrangement carries the drag")
 	}
 }
+
+func TestPluralTakesIesAfterAConsonantY(t *testing.T) {
+	for n, want := range map[string]string{"entry": "4 entries", "screen": "4 screens", "day": "4 days", "key": "4 keys"} {
+		if got := plural2(4, n); got != want {
+			t.Errorf("%s: %q, want %q", n, got, want)
+		}
+	}
+	if plural2(1, "entry") != "1 entry" {
+		t.Error("one entry")
+	}
+}

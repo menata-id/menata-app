@@ -145,6 +145,9 @@ func TestTree_aMovableRowIsDraggableAndATargetNamesWhatADropMeans(t *testing.T) 
 			t.Errorf("the tree lacks %q:\n%s", want, got)
 		}
 	}
+	if !strings.Contains(got, "cursor-grab") || !strings.Contains(got, "<svg") {
+		t.Errorf("a row that can be picked up shows no grip and no grab cursor:\n%s", got)
+	}
 	if n := strings.Count(got, `draggable="true"`); n != 1 {
 		t.Errorf("%d draggable rows, want only the one with a move path", n)
 	}

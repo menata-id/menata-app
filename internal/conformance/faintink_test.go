@@ -34,6 +34,7 @@ var faintInkSites = map[string]struct {
 	"detail.templ:RecordDetailEdit":             {1, "the same technical id in the aside"},
 	"inference.templ:inferenceRoleBlock":        {3, "the developer inspector's not-applicable rows, its em dash for no value, and the `uncast` badge in the muted tone: de-emphasised on purpose (muted's own reason in TestThemeColourPairsMeetContrast)"},
 	"inference.templ:inferenceStepBlock":        {2, "the same inspector's not-applicable rows and em dash, for a step"},
+	"tree.templ:treeGrip":                       {1, "the grip before a Tree row that can be dragged: decoration, aria-hidden (the row and the form beside the tree do the same work)"},
 	"layout.templ:rowChevron":                   {1, "the disclosure chevron at the end of a row that opens something: decoration, aria-hidden (the five hand-written ones it replaced were each listed here)"},
 	"layout.templ:collectionBody":               {2, "a Collection's ordinal, aria-hidden because the <ol> announces position"},
 	"machine.templ:avatarClasses":               {1, "a pending member's initials in a dashed ring; the avatar's name is its aria-label"},

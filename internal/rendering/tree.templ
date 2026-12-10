@@ -119,9 +119,16 @@ templ treeBranch(kids []*treeNode, items []templ.Component, depth int) {
 					if k.Onto != "" {
 						data-tree-onto={ k.Onto }
 					}
-					class={ "min-w-0 px-3 py-1.5 [&_a]:min-w-0 [&_a]:line-clamp-2", radiusClass(ctx, domain.RadiusControl), textClass(ctx, domain.RoleBody), templ.KV(backgroundClass(ctx, domain.BackgroundSunken), k.Current), templ.KV(weightClass(ctx, domain.WeightEmphasis), k.Current) }
+					class={ "min-w-0 px-3 py-1.5 [&_a]:min-w-0 [&_a]:line-clamp-2", radiusClass(ctx, domain.RadiusControl), textClass(ctx, domain.RoleBody), templ.KV(backgroundClass(ctx, domain.BackgroundSunken), k.Current), templ.KV(weightClass(ctx, domain.WeightEmphasis), k.Current), templ.KV("flex cursor-grab items-center", k.Move != ""), templ.KV(layoutGap(ctx, domain.GapTight), k.Move != "") }
 				>
-					@items[k.Item]
+					if k.Move != "" {
+						@treeGrip()
+						<div class="min-w-0 grow">
+							@items[k.Item]
+						</div>
+					} else {
+						@items[k.Item]
+					}
 				</li>
 			} else if k.Item >= 0 {
 				<li>
@@ -137,8 +144,11 @@ templ treeBranch(kids []*treeNode, items []templ.Component, depth int) {
 							if k.Onto != "" {
 								data-tree-onto={ k.Onto }
 							}
-							class={ "flex cursor-pointer items-center px-3 py-1.5", radiusClass(ctx, domain.RadiusControl), textClass(ctx, domain.RoleMeta), weightClass(ctx, domain.WeightEmphasis), inkClass(ctx, domain.InkSecondary), templ.KV(backgroundClass(ctx, domain.BackgroundSunken), k.Current) }
+							class={ "flex cursor-pointer items-center px-3 py-1.5", templ.KV(layoutGap(ctx, domain.GapTight), k.Move != ""), radiusClass(ctx, domain.RadiusControl), textClass(ctx, domain.RoleMeta), weightClass(ctx, domain.WeightEmphasis), inkClass(ctx, domain.InkSecondary), templ.KV(backgroundClass(ctx, domain.BackgroundSunken), k.Current) }
 						>
+							if k.Move != "" {
+								@treeGrip()
+							}
 							<div class="min-w-0 grow [&_a]:min-w-0 [&_a]:line-clamp-2">
 								@items[k.Item]
 							</div>
@@ -220,4 +230,11 @@ templ treeMoveScript() {
 			});
 		})();
 	</script>
+}
+
+// treeGrip is the mark that says a row can be picked up: the grip a reordered list draws on its rows, here before the row. It is decoration; the whole row is what is dragged.
+templ treeGrip() {
+	<span aria-hidden="true" class={ "grid shrink-0 place-items-center", inkClass(ctx, domain.InkFaint) }>
+		@icon("grip", "size-4")
+	</span>
 }
