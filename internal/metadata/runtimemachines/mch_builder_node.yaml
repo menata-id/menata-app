@@ -8,7 +8,8 @@ fields:
   - { id: fld_id, name: Id, type: text }
   - { id: fld_app, name: Application, type: text }
   - { id: fld_title, name: Place, type: text, required: true }
-  - { id: fld_about, name: About it, type: text }
+  - { id: fld_about, name: What it is, type: text }
+  - { id: fld_note, name: About it, type: text }
   - { id: fld_kind, name: Kind, type: text }
   - { id: fld_name, name: Name, type: text }
   - { id: fld_required, name: Required, type: text }
@@ -52,7 +53,7 @@ fields:
 card_fields:
   - { field: fld_title, role: title }
   - { field: fld_about, role: subtitle }
-  - { field: fld_path, role: summary }
+  - { field: fld_note, role: summary }
   - { field: fld_link, role: link }
   - { field: fld_tab, role: status }
   - { field: fld_code, role: detail }

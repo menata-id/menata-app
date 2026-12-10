@@ -66,3 +66,26 @@ func TestTree_withNoRowsSaysWhy(t *testing.T) {
 		t.Errorf("an empty tree says why and draws no list:\n%s", got)
 	}
 }
+
+// A row that heads a folder (the next rows sit under a folder of its own name) is that folder's heading, not a row and then a second heading of the same
+// name: the builder's "Page" with its components is drawn once, and the row keeps its place as the folder's summary.
+func TestTree_aRowThatHeadsAFolderIsTheFoldersHeadingNotASecondOne(t *testing.T) {
+	got := renderTree(t, "v\t0\tPage\nv/Page\t1\tone\nv/Page\t0\ttwo", "head", "one", "two")
+	if n := strings.Count(got, "<details"); n != 2 {
+		t.Fatalf("want the folder v and the row Page as the heading of its own (not a third), got %d <details>:\n%s", n, got)
+	}
+	if strings.Contains(got, ">Page</summary>") {
+		t.Errorf("a second heading named Page was drawn:\n%s", got)
+	}
+	i := strings.Index(got, "head")
+	if i < 0 || !strings.Contains(got[strings.LastIndex(got[:i], "<summary"):i], "<summary") {
+		t.Errorf("the Page row is not a summary:\n%s", got)
+	}
+	if strings.Count(got, `aria-current="true"`) != 1 || !strings.Contains(got[strings.Index(got, `aria-current="true"`):], "one") {
+		t.Errorf("the selection stays on the row it names:\n%s", got)
+	}
+	// A row that is not followed by a folder of its name stays a row, whatever the leaf of the one before it.
+	if got := renderTree(t, "v\t0\tPage\nv/Other\t0\tx", "head", "x"); !strings.Contains(got, ">Other</summary>") {
+		t.Errorf("a folder with another name is not the row's:\n%s", got)
+	}
+}

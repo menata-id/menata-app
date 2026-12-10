@@ -77,8 +77,13 @@ page:
           empty: This application has no parts to show.
           binding: { dataset: ds_runtime_builder_nodes, rows: records }
           children:
-            - static: link
-              from: { text: "title:leaf", href: link }
+            - layout: row
+              gap: tight
+              children:
+                - static: link
+                  from: { text: "title:leaf", href: link }
+                - static: caption
+                  from: { text: subtitle }
         - layout: split
           side: end
           aside: wide
@@ -154,18 +159,12 @@ page:
                       from: { text: subtitle }
                     - static: heading
                       from: { text: "title:leaf" }
-                    - layout: stack
-                      gap: default
-                      when: { role: status, is: Details }
-                      children:
-                        - static: caption
-                          from: { text: summary }
+                    - static: caption
+                      from: { text: summary }
                     - layout: stack
                       gap: default
                       when: { role: status, is: SettingsNode }
                       children:
-                        - static: caption
-                          from: { text: summary }
                         - static: code
                           from: { text: detail }
                     - component: Form
@@ -188,8 +187,6 @@ page:
                       gap: default
                       when: { role: status, is: Code }
                       children:
-                        - static: caption
-                          from: { text: summary }
                         - static: code
                           from: { text: detail }
                     - component: Form

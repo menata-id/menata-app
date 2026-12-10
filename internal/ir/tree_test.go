@@ -40,7 +40,7 @@ func TestLowerTree_outlinesTheFoldersAndMarksTheSelectedRow(t *testing.T) {
 	if tree.Type != "Tree" || len(tree.Children) != 4 {
 		t.Fatalf("tree = %+v", tree)
 	}
-	if want := "applications\t0\napplications\t1\nmachines/m\t0\n\t0"; tree.Props["outline"] != want {
+	if want := "applications\t0\ta.yaml\napplications\t1\tb.yaml\nmachines/m\t0\tx.yaml\n\t0\troot.yaml"; tree.Props["outline"] != want {
 		t.Errorf("outline = %q, want %q", tree.Props["outline"], want)
 	}
 	if got := tree.Children[2].Props["text"]; got != "x.yaml" {
@@ -56,7 +56,7 @@ func TestLowerTree_noRowIsSelectedWhenTheRequestNamesNone(t *testing.T) {
 		Query: func(string) string { return "" },
 	}
 	out, err := lowerTree(treeBound(map[string]string{"label": "Files", "query": "path"}), r, "p")
-	if err != nil || out[0].Props["outline"] != "a\t0" {
+	if err != nil || out[0].Props["outline"] != "a\t0\tb.yaml" {
 		t.Fatalf("%v %v", out, err)
 	}
 }
@@ -101,7 +101,7 @@ func TestLowerTree_oddTitlesAndEmptyRowsDoNotBendTheOutline(t *testing.T) {
 	if len(lines) != len(tree.Children) || len(lines) != 3 {
 		t.Fatalf("one outline line per drawn row: %q for %d rows", tree.Props["outline"], len(tree.Children))
 	}
-	if want := "a b\t0\nx 1 y/z\t0\n\t0"; tree.Props["outline"] != want {
+	if want := "a b\t0\tc.yaml\nx 1 y/z\t0\tq.yaml\n\t0\ttop.yaml"; tree.Props["outline"] != want {
 		t.Errorf("outline = %q", tree.Props["outline"])
 	}
 }

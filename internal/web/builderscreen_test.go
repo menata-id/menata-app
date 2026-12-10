@@ -1993,3 +1993,24 @@ func TestBuilderAddsAndRemovesAComponentOfADeclaredPage(t *testing.T) {
 	}
 	discard()
 }
+
+// N5: a part in the tree is named with the plain word for its kind (the mockup's "Vendor data", "Home page"), and a part that has parts of its own is drawn once,
+// as its own heading, not as a row and then a second heading of the same name.
+func TestBuilderTreeNamesEachPartsKindAndDrawsAParentOnce(t *testing.T) {
+	h, cookie, _ := newPerRecordSweepSetup(t, "bkind")
+	req := httptest.NewRequest(http.MethodGet, "/builder/app_instalments_payments?node="+url.QueryEscape("app_instalments_payments/navigation/nav_payment_plans"), nil)
+	req.AddCookie(&http.Cookie{Name: authorization.SessionCookieName, Value: cookie})
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	body := rec.Body.String()
+	for _, want := range []string{">data<", ">page<", ">layout<"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("the tree does not say %q", want)
+		}
+	}
+	for _, not := range []string{"Declared page", ">Machine<", ">Page</summary>"} {
+		if strings.Contains(body, not) {
+			t.Errorf("the tree still says %q", not)
+		}
+	}
+}

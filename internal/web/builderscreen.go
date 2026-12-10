@@ -35,6 +35,38 @@ const (
 	builderSectionChecks   = "Needs checking"
 )
 
+// builderKindWord is what the tree and the inspector's heading call a kind of part, in the plain words of the mockup's tree (U03: "Vendor data", "Home page",
+// "Pending component"): the person's word for it, not the runtime's. The kind itself (`fld_kind`) stays what the builder branches on.
+func builderKindWord(kind string) string {
+	switch kind {
+	case "Machine":
+		return "data"
+	case "Field":
+		return "field"
+	case "Permission":
+		return "access"
+	case "Screen", "Declared page":
+		return "page"
+	case "List", "Own list":
+		return "list"
+	case "Layout":
+		return "layout"
+	case "Text":
+		return "text"
+	case "Component":
+		return "component"
+	case "Rule", "Fixed rule":
+		return "rule"
+	case "Check":
+		return "check"
+	case "Menu":
+		return "menu"
+	case "Workflow":
+		return "workflow"
+	}
+	return strings.ToLower(kind)
+}
+
 // builderPlaceName is a name as one segment of a part's place: a slash would read as a folder.
 func builderPlaceName(name string) string {
 	name = strings.TrimSpace(strings.ReplaceAll(name, "/", "-"))
@@ -85,7 +117,7 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 					tab = settingsOf(kind)
 				}
 				out = append(out, &data.Record{ID: id, MachineID: "mch_builder_node", WorkspaceID: workspaceID, Values: map[string]any{
-					"fld_id": id, "fld_app": app.ID, "fld_title": place, "fld_about": kind + " · " + detail, "fld_kind": kind, "fld_path": path,
+					"fld_id": id, "fld_app": app.ID, "fld_title": place, "fld_about": builderKindWord(kind), "fld_note": detail + " · " + path, "fld_kind": kind, "fld_path": path,
 					"fld_link": "/builder/" + url.PathEscape(app.ID) + "?" + url.Values{"node": {id}}.Encode(), "fld_tab": tab,
 					"fld_code": codeOf(wantsCode(id, selected, tab), ctx, store, cfg, app.ID, path),
 				}})

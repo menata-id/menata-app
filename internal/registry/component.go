@@ -1427,7 +1427,7 @@ var treeContract = domain.ComponentContract{
 	Renderer:         "tree",
 }
 
-// validateTree checks a use against the declared inputs and that the outline, when present, is a folder and a 0 or 1 per line with at most one 1.
+// validateTree checks a use against the declared inputs and that the outline, when present, is a folder, a 0 or 1 and optionally the row's own name per line, with at most one 1.
 func validateTree(inputs map[string]string) []string {
 	issues := checkDeclaredInputs(treeContract, inputs, "Tree")
 	selected := 0
@@ -1436,7 +1436,7 @@ func validateTree(inputs map[string]string) []string {
 			continue
 		}
 		p := strings.Split(line, "\t")
-		if len(p) != 2 || (p[1] != "0" && p[1] != "1") {
+		if len(p) < 2 || len(p) > 3 || (p[1] != "0" && p[1] != "1") {
 			issues = append(issues, fmt.Sprintf("Tree outline line %q is not a folder and a 0 or 1", line))
 			continue
 		}
