@@ -96,6 +96,15 @@ func menuOrder(menu []domain.NavigationItem) []domain.NavigationItem {
 	return out
 }
 
+// menuIsRead lists the menu's entries only while the menu is the part being read (its section, or the menu itself), as a Machine's Fields are listed only while it is: every
+// screen is already a row of the tree under Views, and the tree stays one row to a screen until the menu's arrangement is wanted.
+func menuIsRead(selected, appID string, menu []domain.NavigationItem) []domain.NavigationItem {
+	if selected == appID+"/sections/"+builderSectionKeyMenu || selected == appID+"/navigation" {
+		return menu
+	}
+	return nil
+}
+
 func menuLabel(menu []domain.NavigationItem, id string) string {
 	for _, n := range menu {
 		if n.ID == id {
@@ -281,7 +290,7 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 			add(builderSectionMenu+"/Application menu", "navigation", "Menu", strconv.Itoa(len(app.Navigation))+" entries in the menu")
 			// The menu's order (mockup U03, "Susunan menu"): each entry in the place the menu draws it, an item under its parent, so the arrangement reads as one list. An entry is
 			// a way to the screen it opens, which is where its own settings are (rename, move, nest, who is offered it, its count), so its link selects that screen.
-			for _, e := range menuOrder(app.Navigation) {
+			for _, e := range menuOrder(menuIsRead(selected, app.ID, app.Navigation)) {
 				place := builderSectionMenu + "/" + builderPlaceName(e.Label)
 				if e.Parent != "" {
 					place = builderSectionMenu + "/" + builderPlaceName(menuLabel(app.Navigation, e.Parent)) + "/" + builderPlaceName(e.Label)

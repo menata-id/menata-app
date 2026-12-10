@@ -2109,8 +2109,13 @@ func TestBuilderMenuSectionListsTheEntriesInTheMenusOrder(t *testing.T) {
 	}
 	s := newInstallTestSetup(t, "bmenuorder")
 	app := "app_document_tracking"
-	body := s.getAs(t, "/builder/"+app).Body.String()
-	if !strings.Contains(body, ">menu item<") || !strings.Contains(body, url.QueryEscape(app+"/navigation/")) {
-		t.Errorf("the menu's entries are not in the tree, each leading to its screen")
+	if body := s.getAs(t, "/builder/"+app).Body.String(); strings.Contains(body, ">menu item<") {
+		t.Errorf("the menu's entries are listed while the menu is not the part read")
+	}
+	for _, node := range []string{app + "/sections/menu", app + "/navigation"} {
+		body := s.getAs(t, "/builder/"+app+"?node="+url.QueryEscape(node)).Body.String()
+		if !strings.Contains(body, ">menu item<") || !strings.Contains(body, url.QueryEscape(app+"/navigation/")) {
+			t.Errorf("reading %s: the menu's entries are not in the tree, each leading to its screen", node)
+		}
 	}
 }

@@ -81,6 +81,12 @@ page:
               gap: tight
               children:
                 - static: link
+                  variant: plain
+                  when: { role: icon, is_not: plus }
+                  from: { text: "title:leaf", href: link }
+                - static: link
+                  variant: quiet
+                  when: { role: icon, is: plus }
                   from: { text: "title:leaf", href: link }
                 - static: caption
                   when: { role: icon, is_not: plus }
