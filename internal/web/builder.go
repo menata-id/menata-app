@@ -1028,3 +1028,78 @@ func runMovePageNode(w http.ResponseWriter, req *http.Request, env actionEnv, re
 	}
 	return stageBuilderOps(w, req, env, appID, []builder.Op{op}, back)
 }
+
+// runAddPageNode is the Add control of a layout of a declared page: the chosen kind of component is added at the end of its children, as an add_page_node operation of the
+// admin's draft. What may be chosen is what the capability offers for that layout (pageprops.Addable); anything else is refused in words and stages nothing.
+func runAddPageNode(w http.ResponseWriter, req *http.Request, env actionEnv, record string) (string, bool) {
+	ctx := req.Context()
+	appID, rest, _ := strings.Cut(record, "/")
+	nav, path, ok := parsePageNodeAddress(rest)
+	if !ok || appID == "" {
+		http.Error(w, "this part is not a component of a declared page", http.StatusBadRequest)
+		return "", false
+	}
+	node := declaredPageNode(ctx, appID, nav, path)
+	if node == nil {
+		http.Error(w, "this component is not part of a declared page of this Workspace", http.StatusNotFound)
+		return "", false
+	}
+	kind, typ, _ := strings.Cut(req.PostForm.Get("add"), "/")
+	if kind == "" || typ == "" {
+		http.Error(w, "choose what to add", http.StatusUnprocessableEntity)
+		return "", false
+	}
+	manifest, _, err := workspaceInstallation(ctx, env.store, env.cfg)
+	if err != nil {
+		serverError(w, err)
+		return "", false
+	}
+	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"settings"}}.Encode()
+	op, err := builder.NewAddPageNode(manifest, installer.PageNodeAdd{Nav: nav, Path: path, Kind: kind, Type: typ}, "Add a "+typ+" at the end of the "+node.Type)
+	var rejected *installer.RejectedError
+	if errors.As(err, &rejected) {
+		http.Error(w, rejected.Error(), http.StatusUnprocessableEntity)
+		return "", false
+	} else if err != nil {
+		serverError(w, err)
+		return "", false
+	}
+	return stageBuilderOps(w, req, env, appID, []builder.Op{op}, back)
+}
+
+// runRemovePageNode is the Remove control of a component of a declared page: it is taken out, with the lines it is written in, as a remove_page_node operation of the
+// admin's draft. Nothing is staged unless the box is ticked.
+func runRemovePageNode(w http.ResponseWriter, req *http.Request, env actionEnv, record string) (string, bool) {
+	ctx := req.Context()
+	appID, rest, _ := strings.Cut(record, "/")
+	nav, path, ok := parsePageNodeAddress(rest)
+	if !ok || appID == "" || len(path) == 0 {
+		http.Error(w, "this part is not a component that can be taken out of its place", http.StatusBadRequest)
+		return "", false
+	}
+	node := declaredPageNode(ctx, appID, nav, path)
+	if node == nil {
+		http.Error(w, "this component is not part of a declared page of this Workspace", http.StatusNotFound)
+		return "", false
+	}
+	if req.PostForm.Get("confirm") == "" {
+		http.Error(w, "tick the box to take this component out", http.StatusUnprocessableEntity)
+		return "", false
+	}
+	manifest, _, err := workspaceInstallation(ctx, env.store, env.cfg)
+	if err != nil {
+		serverError(w, err)
+		return "", false
+	}
+	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"tab": {"settings"}, "node": {record[:strings.LastIndex(record, ".children[")]}}.Encode()
+	op, err := builder.NewRemovePageNode(manifest, installer.PageNodeRemove{Nav: nav, Path: path}, "Remove the "+node.Type)
+	var rejected *installer.RejectedError
+	if errors.As(err, &rejected) {
+		http.Error(w, rejected.Error(), http.StatusUnprocessableEntity)
+		return "", false
+	} else if err != nil {
+		serverError(w, err)
+		return "", false
+	}
+	return stageBuilderOps(w, req, env, appID, []builder.Op{op}, back)
+}

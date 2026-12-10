@@ -196,3 +196,61 @@ func TestAPageNodeMoveMadeAgainstAnOlderFileIsStale(t *testing.T) {
 		t.Errorf("Review: %v, want ErrStale", err)
 	}
 }
+
+// P4: adding and removing a component are operations of the draft too, held to the same one-change-to-a-screen rule as a move, because a removal moves the places after it.
+func TestAddingAndRemovingAComponentAreOperationsOfTheDraft(t *testing.T) {
+	manifest, file := installedWithPage(t)
+	before, _ := os.ReadFile(file)
+	add, err := NewAddPageNode(manifest, installer.PageNodeAdd{Nav: "nav_hello", Path: []int{}, Kind: "static", Type: "caption"}, "Add a caption")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rm, err := NewRemovePageNode(manifest, installer.PageNodeRemove{Nav: "nav_hello", Path: []int{1}}, "Remove the paragraph")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, op := range []Op{add, rm} {
+		if Capability(op.Kind) != "navItemDoc.page" {
+			t.Errorf("%s edits %q", op.Kind, Capability(op.Kind))
+		}
+	}
+	if _, err := Review(manifest, appID, []Op{add, rm}); err == nil {
+		t.Error("an addition and a removal on one screen were both accepted")
+	}
+	plan, err := Review(manifest, appID, []Op{add})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(file); string(got) != string(before) {
+		t.Fatal("reviewing wrote the file")
+	}
+	if err := Commit(manifest, appID, []Op{add}, plan.Version, nil); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := os.ReadFile(file)
+	if !strings.HasSuffix(string(got), "        - static: caption\n          text: New caption\n") {
+		t.Fatalf("the caption is not the last child:\n%s", got)
+	}
+	// What is staged against an older file is not applied blind.
+	if _, err := Review(manifest, appID, []Op{rm}); !errors.Is(err, ErrStale) {
+		t.Errorf("a removal staged before the file changed: %v, want ErrStale", err)
+	}
+}
+
+func TestARemovalIsWrittenByCommit(t *testing.T) {
+	manifest, file := installedWithPage(t)
+	rm, err := NewRemovePageNode(manifest, installer.PageNodeRemove{Nav: "nav_hello", Path: []int{1}}, "Remove the paragraph")
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := Review(manifest, appID, []Op{rm})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := Commit(manifest, appID, []Op{rm}, plan.Version, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(file); strings.Contains(string(got), "Goodbye") {
+		t.Fatalf("the paragraph is still there:\n%s", got)
+	}
+}

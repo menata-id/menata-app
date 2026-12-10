@@ -109,8 +109,3 @@ func blockStart(n *yaml.Node, lines []string) int {
 	}
 	return start
 }
-
-// PageNodeMoveVersion is a fingerprint of the file the move would change, so a draft made against one file is not applied to another.
-func PageNodeMoveVersion(workspaceManifestPath string, m PageNodeMove) (string, error) {
-	return PageNodeEditVersion(workspaceManifestPath, PageNodeEdit{Nav: m.Nav})
-}

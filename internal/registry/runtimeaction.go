@@ -104,6 +104,9 @@ const (
 	// vocabulary, a choice of true and false for a switch, words for the rest, each starting as the component declares it. `Machine` is the record's field holding
 	// "<kind>/<type>" of the component and `Field` the one holding its values, a line "name=value" for a property it sets and "name~" for one it reads from data.
 	ActionInputPartProperties = "part_properties"
+	// ActionInputPartAdditions is one select of what may be added inside the record's component (pageprops.Addable), each option "<kind>/<type>" with its name; `Machine` is
+	// the record's field holding the component's "<kind>/<type>". A component that holds nothing offers one option that says so.
+	ActionInputPartAdditions = "part_additions"
 )
 
 // RuntimeActions is the closed set a binding's `action:` may name.
@@ -168,6 +171,12 @@ var RuntimeActions = map[string]RuntimeAction{
 	"move_page_node": {ID: "move_page_node", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
 		{Name: "direction", Label: "Move", Required: true, Kind: ActionInputChoice, Field: "fld_nobody", Extra: []string{"up\tUp one place", "down\tDown one place"}}},
 		Doc: "moves one component of a screen's page: block one place up or down among its siblings, as a move_page_node operation of the builder's draft; written on Publish in the Workspace's own file, the component's lines moving with its comment; about a part of the builder tree that is a component of a declared page"},
+	"add_page_node": {ID: "add_page_node", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
+		{Name: "add", Label: "Add inside this component", Required: true, Kind: ActionInputPartAdditions, Machine: "fld_node"}},
+		Doc: "adds one component at the end of a layout of a screen's page: block, chosen from what the runtime's vocabulary says a layout may hold and can load on its own, as an add_page_node operation of the builder's draft; written on Publish in the Workspace's own file; about a part of the builder tree that is a layout of a declared page"},
+	"remove_page_node": {ID: "remove_page_node", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
+		{Name: "confirm", Label: "Yes, take this component out of the page", Required: true, Kind: ActionInputFlag}},
+		Doc: "takes one component out of a screen's page: block, with every line it is written in, as a remove_page_node operation of the builder's draft; written on Publish; a place never loses its last component; about a part of the builder tree that is a component of a declared page"},
 	"add_menu_item": {ID: "add_menu_item", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
 		{Name: "label", Label: "Name in the menu", Required: true},
 		{Name: "machine", Label: "Opens the records of", Required: true, Kind: ActionInputAppMachine}},

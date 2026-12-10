@@ -141,3 +141,63 @@ func TestThePanelNamesTheControlOfWhatItKnows(t *testing.T) {
 		t.Errorf("Metric tone: %+v", s)
 	}
 }
+
+// P4 (route N4): what the builder offers to add is read from the runtime's own vocabulary and never listed. Every static kind is either offered or named here with the reason
+// it is not, so a kind the runtime learns is offered the day it is declared or this test says why it was left out; only a layout holds children, and what it is offered is
+// what loads on its own.
+func TestEveryStaticKindIsOfferedToALayoutOrHasAReason(t *testing.T) {
+	notOffered := map[domain.StaticKind]string{
+		domain.StaticLink: "a link needs somewhere to go (to:, list_of: or from:), which a form must ask for",
+	}
+	offered := map[string]bool{}
+	for _, a := range Addable("layout", "stack") {
+		if a.Kind != "static" {
+			continue
+		}
+		offered[a.Type] = true
+	}
+	for k := range domain.KnownStaticKinds {
+		if why := notOffered[k]; !offered[string(k)] && why == "" {
+			t.Errorf("static %q is neither offered nor excused", k)
+		}
+		if offered[string(k)] && notOffered[k] != "" {
+			t.Errorf("static %q is excused and offered", k)
+		}
+	}
+	for typ := range offered {
+		if !domain.KnownStaticKinds[domain.StaticKind(typ)] {
+			t.Errorf("%q is offered but is no static kind", typ)
+		}
+	}
+}
+
+func TestOnlyALayoutIsOfferedAnythingToAdd(t *testing.T) {
+	for _, parent := range [][2]string{{"static", "heading"}, {"component", "Table"}, {"component", "Collection"}} {
+		if got := Addable(parent[0], parent[1]); len(got) != 0 {
+			t.Errorf("%s %s is offered %d additions", parent[0], parent[1], len(got))
+		}
+	}
+	for k := range domain.KnownLayoutKinds {
+		if len(Addable("layout", string(k))) == 0 {
+			t.Errorf("layout %s is offered nothing", k)
+		}
+	}
+}
+
+// Whatever is offered carries every property its type needs to load: a text-bearing kind has its words, and nothing carries a property its type does not permit.
+func TestAnAdditionCarriesWhatItsTypeNeedsAndNothingItDoesNot(t *testing.T) {
+	for _, a := range Addable("layout", "stack") {
+		permitted := map[string]bool{}
+		for _, n := range ir.PermittedProps(ir.NodeKind(a.Kind), a.Type) {
+			permitted[n] = true
+		}
+		for name := range a.Props {
+			if !permitted[name] {
+				t.Errorf("%s %s is offered with %q, which its type does not permit", a.Kind, a.Type, name)
+			}
+		}
+		if permitted["text"] && a.Props["text"] == "" {
+			t.Errorf("%s %s takes words and is offered with none", a.Kind, a.Type)
+		}
+	}
+}

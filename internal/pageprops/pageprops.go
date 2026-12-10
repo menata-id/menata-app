@@ -9,6 +9,7 @@ package pageprops
 import (
 	"slices"
 	"strconv"
+	"strings"
 
 	"menata.app/internal/domain"
 	"menata.app/internal/ir"
@@ -184,4 +185,35 @@ func lowered(kind, typ, name string) bool {
 		}
 	}
 	return false
+}
+
+// Addition is one component the builder offers to add inside a layout: the node as it is first written, with every property its type needs to load.
+type Addition struct {
+	Kind, Type string
+	// Props are the properties it starts with (its words, when its type takes words).
+	Props map[string]string
+}
+
+// Addable lists what may be added inside a node of this kind and type (route N4, P4). Only a layout holds children; a Component's slot repeats its children for each
+// record, which is a different thing to add and waits for the Collection's own form. What is offered is read from the runtime's closed vocabulary (domain.KnownStaticKinds)
+// and from what each type permits (ir.PermittedProps), never listed: a static kind that takes words starts with some; a kind with no property starts with none. A kind that
+// cannot load on its own is left out -- a link needs somewhere to go, a layout or a Component that is bound needs a Dataset, and the form that asks for those comes later --
+// and the test beside this names why for each.
+func Addable(parentKind, parentType string) []Addition {
+	if parentKind != "layout" || !domain.KnownLayoutKinds[domain.LayoutKind(parentType)] {
+		return nil
+	}
+	var out []Addition
+	for k := range domain.KnownStaticKinds {
+		if k == domain.StaticLink {
+			continue
+		}
+		a := Addition{Kind: "static", Type: string(k), Props: map[string]string{}}
+		if slices.Contains(ir.PermittedProps(ir.NodeStatic, string(k)), "text") {
+			a.Props["text"] = "New " + string(k)
+		}
+		out = append(out, a)
+	}
+	slices.SortFunc(out, func(a, b Addition) int { return strings.Compare(a.Type, b.Type) })
+	return out
 }

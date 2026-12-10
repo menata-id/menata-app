@@ -52,8 +52,11 @@ const (
 	// OpEditPageNode is a property of one component of a screen's `page:` set to a value, written as text in the Workspace's own file (installer.EditPageNode); like
 	// OpEditListText it leaves the model as it is and Review and Commit carry it out (textops.go).
 	OpEditPageNode = "edit_page_node"
-	// OpMovePageNode is one component of a screen's `page:` moved one place among its siblings, written as text like OpEditPageNode (installer.MovePageNode).
-	OpMovePageNode = "move_page_node"
+	// OpMovePageNode, OpAddPageNode and OpRemovePageNode change the shape of a screen's `page:` -- a component moved one place among its siblings, one added at the end of
+	// a layout, one taken out -- written as text like OpEditPageNode (installer.MovePageNode, AddPageNode, RemovePageNode).
+	OpMovePageNode   = "move_page_node"
+	OpAddPageNode    = "add_page_node"
+	OpRemovePageNode = "remove_page_node"
 )
 
 // Op is one edit. Machine, Field and Permission are ids (a name is never an identity); Value is a new name or
@@ -90,8 +93,8 @@ type Op struct {
 	ListEdit *ListEditOp `json:"list_edit,omitempty"`
 	// PageNode is what edit_page_node carries.
 	PageNode *PageNodeOp `json:"page_node,omitempty"`
-	// PageMove is what move_page_node carries.
-	PageMove *PageMoveOp `json:"page_move,omitempty"`
+	// PageShape is what move_page_node, add_page_node and remove_page_node carry.
+	PageShape *PageShapeOp `json:"page_shape,omitempty"`
 }
 
 // capabilityOf maps each operation to the registry.Capabilities entry of the key it writes.
@@ -127,6 +130,8 @@ var capabilityOf = map[string]string{
 	OpEditListText:       "navItemDoc.route",
 	OpEditPageNode:       "navItemDoc.page",
 	OpMovePageNode:       "navItemDoc.page",
+	OpAddPageNode:        "navItemDoc.page",
+	OpRemovePageNode:     "navItemDoc.page",
 }
 
 // Capability is the catalogue id of the key an operation of this kind edits, or "" for an unknown kind.
@@ -156,7 +161,7 @@ func Apply(current aiassist.GeneratedApplication, ops []Op) (aiassist.GeneratedA
 
 func apply(app *aiassist.GeneratedApplication, op Op) error {
 	switch op.Kind {
-	case OpEditListText, OpEditPageNode, OpMovePageNode:
+	case OpEditListText, OpEditPageNode, OpMovePageNode, OpAddPageNode, OpRemovePageNode:
 		return nil // a text edit leaves the model as it is; Review and Commit carry it out against the files
 	case OpRenameMenuItem, OpMoveMenuItem, OpRemoveMenuItem, OpSetMenuParent, OpSetMenuVisibleTo, OpSetMenuBadge, OpSetListColumns, OpSetListSort, OpSetListFilter, OpSetListSearch, OpSetListLayout:
 		i := slices.IndexFunc(app.Navigation, func(n aiassist.GeneratedMenuItem) bool { return n.ID == op.Item })

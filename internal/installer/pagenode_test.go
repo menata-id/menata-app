@@ -218,3 +218,104 @@ func TestMovePageNodeLeavesAThirdSiblingWhereItIs(t *testing.T) {
 		t.Fatalf("the third sibling moved or the pair did not swap:\n%s", next)
 	}
 }
+
+// P4: a component is added at the end of a layout's children, written as the runtime's own vocabulary has it, and it is the only thing added to the file.
+func TestAddPageNodeAppendsAComponentAfterTheLastChild(t *testing.T) {
+	manifest, file := pageFixture(t)
+	before, _ := os.ReadFile(file)
+	changed, err := AddPageNode(manifest, PageNodeAdd{Nav: "nav_notes", Path: []int{}, Kind: "static", Type: "heading"})
+	if err != nil || !changed {
+		t.Fatalf("changed=%v err=%v", changed, err)
+	}
+	got, _ := os.ReadFile(file)
+	if want := string(before) + "        - static: heading\n          text: New heading\n"; string(got) != want {
+		t.Fatalf("the heading is not the last child, one block, nothing else changed:\n%s", got)
+	}
+	loaded, err := metadata.LoadApplication(manifest)
+	if err != nil {
+		t.Fatalf("does not load after the add: %v", err)
+	}
+	app, _ := loaded.Workspace.ApplicationByID("app_notes")
+	if n := len(app.AllNavigation[0].Page.Children); n != 3 {
+		t.Fatalf("the page has %d children", n)
+	}
+}
+
+func TestAddPageNodeRefusesWhatIsNotOfferedAndWritesNothing(t *testing.T) {
+	manifest, file := pageFixture(t)
+	before, _ := os.ReadFile(file)
+	for name, a := range map[string]PageNodeAdd{
+		"a link":                {Nav: "nav_notes", Path: []int{}, Kind: "static", Type: "link"},
+		"a kind that is none":   {Nav: "nav_notes", Path: []int{}, Kind: "static", Type: "nonsense"},
+		"inside a static":       {Nav: "nav_notes", Path: []int{0}, Kind: "static", Type: "heading"},
+		"inside nothing":        {Nav: "nav_notes", Path: []int{9}, Kind: "static", Type: "heading"},
+		"on no screen":          {Nav: "nav_missing", Path: []int{}, Kind: "static", Type: "heading"},
+		"a layout with nothing": {Nav: "nav_notes", Path: []int{}, Kind: "layout", Type: "stack"},
+	} {
+		_, err := AddPageNode(manifest, a)
+		var rej *RejectedError
+		if !errors.As(err, &rej) {
+			t.Errorf("%s: want a RejectedError, got %v", name, err)
+		}
+		if got, _ := os.ReadFile(file); string(got) != string(before) {
+			t.Errorf("%s: the file changed", name)
+		}
+	}
+}
+
+// A component is removed with every line of its block and the comment above it; a layout is never left with no child, which the loader would refuse.
+func TestRemovePageNodeTakesTheBlockAndItsCommentAndNeverEmptiesALayout(t *testing.T) {
+	manifest, file := pageFixture(t)
+	before, _ := os.ReadFile(file)
+	if changed, err := RemovePageNode(manifest, PageNodeRemove{Nav: "nav_notes", Path: []int{0}}); err != nil || !changed {
+		t.Fatalf("changed=%v err=%v", changed, err)
+	}
+	got, _ := os.ReadFile(file)
+	want := strings.Replace(string(before), "        # The heading a person reads first.\n        - static: subheading\n          text: Recent notes   # trailing comment\n", "", 1)
+	if string(got) != want {
+		t.Fatalf("more or less than the one block went:\n%s", got)
+	}
+	if _, err := metadata.LoadApplication(manifest); err != nil {
+		t.Fatalf("does not load after the removal: %v", err)
+	}
+	mid, _ := os.ReadFile(file)
+	for name, r := range map[string]PageNodeRemove{
+		"the last child of the layout": {Nav: "nav_notes", Path: []int{0}},
+		"the page's own root":          {Nav: "nav_notes", Path: []int{}},
+		"no such child":                {Nav: "nav_notes", Path: []int{4}},
+	} {
+		_, err := RemovePageNode(manifest, r)
+		var rej *RejectedError
+		if !errors.As(err, &rej) {
+			t.Errorf("%s: want a RejectedError, got %v", name, err)
+		}
+	}
+	if after, _ := os.ReadFile(file); string(after) != string(mid) {
+		t.Error("a refused removal changed the file")
+	}
+	// The last of three goes without a trace of the others.
+	src := strings.Replace(pageApp, "          text: Nothing else on this page.\n", "          text: Nothing else on this page.\n        - static: caption\n          text: Last words.\n", 1)
+	next, err := removePageNode([]byte(src), PageNodeRemove{Nav: "nav_notes", Path: []int{2}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(next) != pageApp {
+		t.Fatalf("removing the last child did not bring the page back:\n%s", next)
+	}
+}
+
+// The text edit itself refuses to empty a place, with no Workspace to load; and a blank line that follows the removed block goes with it.
+func TestRemovePageNodeJudgesTheTextAlone(t *testing.T) {
+	one := strings.Replace(pageApp, "        - static: paragraph\n          text: Nothing else on this page.\n", "", 1)
+	if next, err := removePageNode([]byte(one), PageNodeRemove{Nav: "nav_notes", Path: []int{0}}); next != nil || err == nil {
+		t.Errorf("the only child was removed: err=%v", err)
+	}
+	src := strings.Replace(pageApp, "          text: Recent notes   # trailing comment\n", "          text: Recent notes   # trailing comment\n\n", 1)
+	next, err := removePageNode([]byte(src), PageNodeRemove{Nav: "nav_notes", Path: []int{0}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(next), "\n\n") {
+		t.Errorf("the blank line after the removed block stayed:\n%s", next)
+	}
+}

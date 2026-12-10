@@ -67,6 +67,8 @@ var runtimeActionRunners = map[string]actionRunner{
 	"edit_menu_item":         runEditMenuItem,
 	"edit_page_node":         runEditPageNode,
 	"move_page_node":         runMovePageNode,
+	"add_page_node":          runAddPageNode,
+	"remove_page_node":       runRemovePageNode,
 	"edit_list":              runEditList,
 	"edit_list_text":         runEditListText,
 	"edit_workflow":          runEditWorkflow,

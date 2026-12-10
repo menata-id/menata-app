@@ -1384,6 +1384,12 @@ func bindingAction(ctx context.Context, l *Loader, viewer domain.Actor, b domain
 				return ir.FormSpec{}, err
 			}
 			spec.Inputs = append(spec.Inputs, PartPropertyInputs(node, values)...)
+		case registry.ActionInputPartAdditions:
+			node, err := sourceRecordText(ctx, l, viewer, a.Source, recordID, in.Machine)
+			if err != nil {
+				return ir.FormSpec{}, err
+			}
+			spec.Inputs = append(spec.Inputs, PartAdditionInput(in.Name, in.Label, node))
 		case registry.ActionInputChoice:
 			here, err := sourceRecordText(ctx, l, viewer, a.Source, recordID, in.Field)
 			if err != nil {
@@ -1690,6 +1696,20 @@ func keepDeclared(options []string, here string) []string {
 		}
 	}
 	return append(options, here+domain.InputChoiceSep+here+" (as declared)")
+}
+
+// PartAdditionInput is the one select of what may be added inside a component of this "<kind>/<type>" (internal/pageprops): each option's value is "<kind>/<type>" and its
+// words are the type, so what the form offers is what the capability says. A component that holds nothing offers one option that says so, and nothing to choose.
+func PartAdditionInput(name, label, node string) domain.FormInput {
+	kind, typ, _ := strings.Cut(node, "/")
+	in := domain.FormInput{FieldID: name, Label: label, Kind: domain.InputSelect}
+	for _, a := range pageprops.Addable(kind, typ) {
+		in.Options = append(in.Options, a.Kind+"/"+a.Type+domain.InputChoiceSep+a.Type)
+	}
+	if len(in.Options) == 0 {
+		in.Options = []string{domain.InputChoiceSep + "Nothing can be added to this component"}
+	}
+	return in
 }
 
 // PartPropertyInputPrefix starts the name of each control PartPropertyInputs makes, so a handler reads the controls and nothing else a form carries.

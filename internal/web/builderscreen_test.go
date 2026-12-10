@@ -1929,3 +1929,67 @@ func TestBuilderMoveOfAComponentStagesAndPublishesItsNewPlace(t *testing.T) {
 		t.Errorf("a move changes no length, and this one did: %d to %d", len(before), len(got))
 	}
 }
+
+// P4: the Settings tab of a layout offers to add what the capability says a layout may hold, and of a component offers to take it out; both stage one operation of the
+// draft, refuse in words what the capability does not offer, and Publish writes the Workspace's own file.
+func TestBuilderAddsAndRemovesAComponentOfADeclaredPage(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "bnodeshape", "            - { header: Title, field: fld_title, href: record }\n")
+	appFile := filepath.Join(dir, "applications", "tracking.yaml")
+	live, _ := os.ReadFile(appFile)
+	writeTestFile(t, appFile, string(live)+"        - static: paragraph\n          text: After the table.\n")
+	s.reloadWorkspace(t)
+	before := string(live) + "        - static: paragraph\n          text: After the table.\n"
+	read := func() string { b, _ := os.ReadFile(appFile); return string(b) }
+	root := app + "/navigation/nav_listing/page"
+	table := root + ".children[0]"
+	post := func(action, node string, form url.Values) *httptest.ResponseRecorder {
+		return s.postTo(t, "/runtime-actions/"+action+"?record="+url.QueryEscape(node), form)
+	}
+	discard := func() { s.postTo(t, "/runtime-actions/discard_draft?record="+app, url.Values{}) }
+
+	body := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(root)).Body.String()
+	for _, want := range []string{"/runtime-actions/add_page_node?record=", `value="static/heading"`, `value="static/divider"`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("the Settings tab of the page's root is missing %q", want)
+		}
+	}
+	if strings.Contains(body, `value="static/link"`) {
+		t.Error("a link is offered, and it cannot load on its own")
+	}
+	if rec := post("add_page_node", root, url.Values{"add": {"static/link"}}); rec.Code != http.StatusUnprocessableEntity {
+		t.Errorf("a link: %d", rec.Code)
+	}
+	if rec := post("add_page_node", table, url.Values{"add": {"static/heading"}}); rec.Code != http.StatusUnprocessableEntity {
+		t.Errorf("a heading inside a table: %d", rec.Code)
+	}
+	if rec := post("remove_page_node", table, url.Values{}); rec.Code != http.StatusUnprocessableEntity {
+		t.Errorf("a removal with the box not ticked: %d", rec.Code)
+	}
+	if strings.Contains(s.getAs(t, "/builder/"+app).Body.String(), "not published") {
+		t.Error("a refused change was staged")
+	}
+
+	if rec := post("add_page_node", root, url.Values{"add": {"static/heading"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("staging an addition: %d %s", rec.Code, rec.Body.String())
+	}
+	if read() != before {
+		t.Fatal("staging wrote the file")
+	}
+	if code := s.postTo(t, "/runtime-actions/publish_draft?record="+app, url.Values{}).Code; code != http.StatusSeeOther {
+		t.Fatalf("publishing: %d", code)
+	}
+	if got := read(); got != before+"        - static: heading\n          text: New heading\n" {
+		t.Fatalf("the heading is not the one new block at the end:\n%s", got)
+	}
+	s.reloadWorkspace(t)
+	if rec := post("remove_page_node", table, url.Values{"confirm": {"on"}}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("staging a removal: %d %s", rec.Code, rec.Body.String())
+	}
+	if code := s.postTo(t, "/runtime-actions/publish_draft?record="+app, url.Values{}).Code; code != http.StatusSeeOther {
+		t.Fatalf("publishing the removal: %d", code)
+	}
+	if got := read(); strings.Contains(got, "component: Table") || !strings.Contains(got, "After the table.") {
+		t.Errorf("the table did not go alone:\n%s", got)
+	}
+	discard()
+}

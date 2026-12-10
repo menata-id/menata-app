@@ -50,25 +50,56 @@ func NewEditPageNode(workspaceManifestPath string, e installer.PageNodeEdit, sum
 	return Op{Kind: OpEditPageNode, Item: e.Nav, PageNode: &PageNodeOp{Edit: e, Base: base, Summary: summary}}, nil
 }
 
-// PageMoveOp is what a move_page_node operation carries, as PageNodeOp does for an edit.
-type PageMoveOp struct {
-	Move    installer.PageNodeMove `json:"move"`
-	Base    string                 `json:"base"`
-	Summary string                 `json:"summary"`
+// PageShapeOp is what a move_page_node, add_page_node or remove_page_node operation carries: the one change it makes, the fingerprint of the file it was made against and the
+// words the review shows. A change of the page's shape moves the places its components are addressed by, so a draft holds one such change to a screen (checkTextEdits).
+type PageShapeOp struct {
+	Move    *installer.PageNodeMove   `json:"move,omitempty"`
+	Add     *installer.PageNodeAdd    `json:"add,omitempty"`
+	Remove  *installer.PageNodeRemove `json:"remove,omitempty"`
+	Base    string                    `json:"base"`
+	Summary string                    `json:"summary"`
+}
+
+// nav is the screen the change is to.
+func (p PageShapeOp) nav() string {
+	switch {
+	case p.Move != nil:
+		return p.Move.Nav
+	case p.Add != nil:
+		return p.Add.Nav
+	case p.Remove != nil:
+		return p.Remove.Nav
+	}
+	return ""
+}
+
+func newPageShape(kind, workspaceManifestPath string, shape PageShapeOp, summary string) (Op, error) {
+	base, err := installer.PageNodeEditVersion(workspaceManifestPath, installer.PageNodeEdit{Nav: shape.nav()})
+	if err != nil {
+		return Op{}, err
+	}
+	shape.Base, shape.Summary = base, summary
+	return Op{Kind: kind, Item: shape.nav(), PageShape: &shape}, nil
 }
 
 // NewMovePageNode is the operation that moves one component of a page one place among its siblings, made against the file as it is now.
 func NewMovePageNode(workspaceManifestPath string, m installer.PageNodeMove, summary string) (Op, error) {
-	base, err := installer.PageNodeMoveVersion(workspaceManifestPath, m)
-	if err != nil {
-		return Op{}, err
-	}
-	return Op{Kind: OpMovePageNode, Item: m.Nav, PageMove: &PageMoveOp{Move: m, Base: base, Summary: summary}}, nil
+	return newPageShape(OpMovePageNode, workspaceManifestPath, PageShapeOp{Move: &m}, summary)
+}
+
+// NewAddPageNode is the operation that adds a component at the end of a layout of a page.
+func NewAddPageNode(workspaceManifestPath string, a installer.PageNodeAdd, summary string) (Op, error) {
+	return newPageShape(OpAddPageNode, workspaceManifestPath, PageShapeOp{Add: &a}, summary)
+}
+
+// NewRemovePageNode is the operation that takes one component out of a page.
+func NewRemovePageNode(workspaceManifestPath string, r installer.PageNodeRemove, summary string) (Op, error) {
+	return newPageShape(OpRemovePageNode, workspaceManifestPath, PageShapeOp{Remove: &r}, summary)
 }
 
 func splitOps(ops []Op) (model, text []Op) {
 	for _, op := range ops {
-		if op.Kind == OpEditListText || op.Kind == OpEditPageNode || op.Kind == OpMovePageNode {
+		if op.Kind == OpEditListText || op.Kind == OpEditPageNode || isPageShape(op.Kind) {
 			text = append(text, op)
 		} else {
 			model = append(model, op)
@@ -79,9 +110,17 @@ func splitOps(ops []Op) (model, text []Op) {
 
 // carryOut writes one text operation against the Workspace at manifest and answers the words that say what it did.
 func carryOut(manifest string, op Op) (string, error) {
-	if op.Kind == OpMovePageNode {
-		_, err := installer.MovePageNode(manifest, op.PageMove.Move)
-		return op.PageMove.Summary, err
+	if isPageShape(op.Kind) {
+		var err error
+		switch {
+		case op.PageShape.Move != nil:
+			_, err = installer.MovePageNode(manifest, *op.PageShape.Move)
+		case op.PageShape.Add != nil:
+			_, err = installer.AddPageNode(manifest, *op.PageShape.Add)
+		case op.PageShape.Remove != nil:
+			_, err = installer.RemovePageNode(manifest, *op.PageShape.Remove)
+		}
+		return op.PageShape.Summary, err
 	}
 	if op.Kind == OpEditPageNode {
 		_, err := installer.EditPageNode(manifest, op.PageNode.Edit)
@@ -103,20 +142,20 @@ func checkTextEdits(workspaceManifestPath string, model, text []Op) error {
 	seen := map[string]bool{}
 	moved := map[string]bool{}
 	for _, op := range text {
-		if op.Kind == OpMovePageNode {
-			if op.PageMove == nil {
-				return installer.Rejected(errors.New("a page move carries no move"))
+		if isPageShape(op.Kind) {
+			p := op.PageShape
+			if p == nil || p.nav() == "" {
+				return installer.Rejected(errors.New("a change of a page's shape carries no change"))
 			}
-			m := op.PageMove.Move
-			if moved[m.Nav] {
-				return installer.Rejected(fmt.Errorf("this draft already moves a component of %s: publish or discard that change first", m.Nav))
+			if moved[p.nav()] {
+				return installer.Rejected(fmt.Errorf("this draft already changes the shape of %s (a component moved, added or removed): publish or discard that change first", p.nav()))
 			}
-			moved[m.Nav] = true
-			now, err := installer.PageNodeMoveVersion(workspaceManifestPath, m)
+			moved[p.nav()] = true
+			now, err := installer.PageNodeEditVersion(workspaceManifestPath, installer.PageNodeEdit{Nav: p.nav()})
 			if err != nil {
 				return err
 			}
-			if now != op.PageMove.Base {
+			if now != p.Base {
 				return ErrStale
 			}
 			continue
@@ -124,7 +163,7 @@ func checkTextEdits(workspaceManifestPath string, model, text []Op) error {
 		if op.Kind == OpEditPageNode {
 			if moved[op.PageNode.Edit.Nav] {
 				// A move changes the places its siblings are addressed by, and a later edit was addressed before it.
-				return installer.Rejected(fmt.Errorf("this draft already moves a component of %s, so the places in it have changed: publish or discard that move first", op.PageNode.Edit.Nav))
+				return installer.Rejected(fmt.Errorf("this draft already changes the shape of %s, so the places in it have changed: publish or discard that change first", op.PageNode.Edit.Nav))
 			}
 			if op.PageNode == nil {
 				return installer.Rejected(errors.New("a page edit carries no edit"))
@@ -292,4 +331,8 @@ func captureInstallation(workspaceManifestPath string) (restore func() error, er
 func StaleTextEdits(workspaceManifestPath string, ops []Op) error {
 	model, text := splitOps(ops)
 	return checkTextEdits(workspaceManifestPath, model, text)
+}
+
+func isPageShape(kind string) bool {
+	return kind == OpMovePageNode || kind == OpAddPageNode || kind == OpRemovePageNode
 }
