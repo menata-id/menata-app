@@ -186,6 +186,10 @@ var RuntimeActions = map[string]RuntimeAction{
 		{Name: "label", Label: "Name in the menu", Required: true},
 		{Name: "machine", Label: "Opens the records of", Required: true, Kind: ActionInputAppMachine}},
 		Doc: "adds a menu item opening a Machine of the Application, as the add_menu_item operation a conversation uses; about the menu part of the builder tree"},
+	"move_menu_item": {ID: "move_menu_item", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
+		{Name: "onto", Label: "What it is dropped on (item:<id> or group:<name>)"},
+		{Name: "place", Label: "Before, after or into that item"}},
+		Doc: "a menu item dropped in the menu's arrangement: before, after or into another item, or at the end of a group; stages the same place, parent and group changes the item's own form does, written on Publish"},
 	"add_page": {ID: "add_page", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
 		{Name: "label", Label: "Name (shown in the menu)", Required: true},
 		{Name: "title", Label: "Heading, when it is not the name"},

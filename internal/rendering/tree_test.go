@@ -135,3 +135,20 @@ func TestTree_aNestedFolderStartsClosedUnlessTheSelectedRowIsInside(t *testing.T
 		t.Errorf("a folder holding the selected row is closed:\n%s", got)
 	}
 }
+
+// A row with a move path is picked up (draggable) and a row with an onto word takes a drop; both travel as data for the one script that moves rows,
+// and the tree carries the looks a drop shows (read from the Theme), so the script writes no colour.
+func TestTree_aMovableRowIsDraggableAndATargetNamesWhatADropMeans(t *testing.T) {
+	got := renderTree(t, "m\t0\ta\t/runtime-actions/move?record=x\titem:a\nm\t0\tb\t\tgroup:G\nm\t0\tc", "one", "two", "three")
+	for _, want := range []string{`draggable="true"`, `data-tree-move="/runtime-actions/move?record=x"`, `data-tree-onto="item:a"`, `data-tree-onto="group:G"`, `data-tree-into=`, `data-tree-before=`, `data-tree-after=`, "menataTreeMove"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("the tree lacks %q:\n%s", want, got)
+		}
+	}
+	if n := strings.Count(got, `draggable="true"`); n != 1 {
+		t.Errorf("%d draggable rows, want only the one with a move path", n)
+	}
+	if plain := renderTree(t, "m\t0\ta", "one"); strings.Contains(plain, "menataTreeMove") || strings.Contains(plain, "data-tree-into") {
+		t.Errorf("a tree nothing moves in carries the script or the looks:\n%s", plain)
+	}
+}

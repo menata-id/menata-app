@@ -945,6 +945,9 @@ func fillCreatedAndLink(item map[string]string, src *domain.Machine, r *data.Rec
 	if _, has := item[string(domain.CardFieldRoleLink)]; has && !domain.SafeInAppPath(item[string(domain.CardFieldRoleLink)]) {
 		item[string(domain.CardFieldRoleLink)] = ""
 	}
+	if _, has := item[string(domain.CardFieldRoleMove)]; has && !domain.SafeInAppPath(item[string(domain.CardFieldRoleMove)]) {
+		item[string(domain.CardFieldRoleMove)] = "" // a drag is posted only to a route of this app, as a link leads only to one
+	}
 }
 
 // fillDerivedDate puts the two derived date roles (domain.PageDerivedRole) in a record's map, for a Machine that

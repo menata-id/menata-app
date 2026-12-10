@@ -80,6 +80,7 @@ var runtimeActionRunners = map[string]actionRunner{
 	"discard_draft":          runDiscardDraft,
 	"ask_assistant_about":    runAskAssistantAbout,
 	"add_page":               runAddPage,
+	"move_menu_item":         runMoveMenuItem,
 	"set_permission_roles":   runSetPermissionRoles,
 }
 

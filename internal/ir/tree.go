@@ -7,7 +7,7 @@ import (
 	"menata.app/internal/domain"
 )
 
-// treeOutlineProp is the Tree input lowering alone writes: one line per item, in item order, `folder<TAB>selected<TAB>leaf`. The folder is the
+// treeOutlineProp is the Tree input lowering alone writes: one line per item, in item order, `folder<TAB>selected<TAB>leaf<TAB>move<TAB>onto` (the last two are blank for a row nobody moves or drops on). The folder is the
 // directory part of the record's `title` read as a path ("" for a row at the top); leaf is the row's own name (the renderer draws a row as the heading of the folder that follows it and carries its name); selected is "1" for the one row whose id the request
 // carried under the Tree's `query`. A page that writes one is refused, as it is for `selected` on a SegmentedControl: it cannot know either.
 const treeOutlineProp = "outline"
@@ -63,7 +63,15 @@ func lowerTree(n domain.PageNode, r Resolver, path string) ([]UINode, error) {
 		if selected != "" && rec[domain.PageRecordIDRole] == selected {
 			current = "1"
 		}
-		outline = append(outline, folder+"\t"+current+"\t"+treeLeaf(rec[domain.PageTitleLeafRole]))
+		move := rec[string(domain.CardFieldRoleMove)]
+		if !domain.SafeInAppPath(move) {
+			move = ""
+		}
+		line := folder + "\t" + current + "\t" + treeLeaf(rec[domain.PageTitleLeafRole])
+		if onto := treeLeaf(rec[string(domain.CardFieldRoleOnto)]); move != "" || onto != "" {
+			line += "\t" + treeLeaf(move) + "\t" + onto // written only for a row that can be moved or dropped on, so every other outline stays as it was
+		}
+		outline = append(outline, line)
 		out.Children = append(out.Children, items...)
 	}
 	props[treeOutlineProp] = strings.Join(outline, "\n")

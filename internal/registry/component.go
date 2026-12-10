@@ -1436,7 +1436,7 @@ func validateTree(inputs map[string]string) []string {
 			continue
 		}
 		p := strings.Split(line, "\t")
-		if len(p) < 2 || len(p) > 3 || (p[1] != "0" && p[1] != "1") {
+		if len(p) < 2 || len(p) > 5 || (p[1] != "0" && p[1] != "1") {
 			issues = append(issues, fmt.Sprintf("Tree outline line %q is not a folder and a 0 or 1", line))
 			continue
 		}

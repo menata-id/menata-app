@@ -82,6 +82,11 @@ const (
 	// `color`, which is a Tag's palette entry: a tag and an Application are tinted from different closed sets.
 	CardFieldRoleIcon CardFieldRole = "icon"
 	CardFieldRoleTint CardFieldRole = "tint"
+	// CardFieldRoleMove is a text Field holding the in-app route a drag of this record is posted to, and CardFieldRoleOnto one word naming what a drop ON this record
+	// means (`item:<id>`, `group:<name>`): together they make a Tree's rows movable (the builder's menu arrangement). Like `link`, `move` is handed to a page only
+	// when it is a path inside the app (`SafeInAppPath`); a record with neither is a row that is neither picked up nor a place to drop.
+	CardFieldRoleMove CardFieldRole = "move"
+	CardFieldRoleOnto CardFieldRole = "onto"
 )
 
 // SafeInAppPath reports whether s is a route inside this app: one slash then something that is not a second slash or
@@ -158,6 +163,8 @@ var KnownCardFieldRoles = map[CardFieldRole]bool{
 	CardFieldRoleSummary:   true,
 	CardFieldRoleIcon:      true,
 	CardFieldRoleTint:      true,
+	CardFieldRoleMove:      true,
+	CardFieldRoleOnto:      true,
 }
 
 // CardField names one of this Machine's own Fields to project onto a composed card (Approval

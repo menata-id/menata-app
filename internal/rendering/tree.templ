@@ -12,10 +12,12 @@ type treeNode struct {
 	Item    int
 	Current bool
 	Leaf    string // the row's own name, to know that the folder after it is its own
+	Move    string // the route a drag of this row is posted to; empty is a row nobody picks up
+	Onto    string // what a drop on this row means (`item:<id>`, `group:<name>`); empty is a row that takes none
 	Kids    []*treeNode
 }
 
-// treeNodes builds the folders from the outline lowering wrote (`folder<TAB>selected<TAB>leaf`, one line per item, in item order). A folder is found among
+// treeNodes builds the folders from the outline lowering wrote (`folder<TAB>selected<TAB>leaf[<TAB>move<TAB>onto]`, one line per item, in item order). A folder is found among
 // the last place's siblings by name, so rows of one folder that arrive together stay together and a folder named twice apart is drawn twice, in the
 // order it was given: the Tree reorders nothing. An item without a line is a row at the top. A row whose leaf names the folder that comes right after it
 // is that folder's heading: it is drawn once, as the summary, and not as a row followed by a second heading of the same name.
@@ -23,11 +25,13 @@ func treeNodes(outline string, count int) []*treeNode {
 	lines := strings.Split(outline, "\n")
 	var root treeNode
 	for i := 0; i < count; i++ {
-		folder, current, leaf := "", false, ""
+		folder, current, leaf, move, onto := "", false, "", "", ""
 		if i < len(lines) {
 			folder = lines[i]
 			if f, rest, ok := strings.Cut(lines[i], "\t"); ok {
-				sel, l, _ := strings.Cut(rest, "\t")
+				sel, rest, _ := strings.Cut(rest, "\t")
+				l, rest, _ := strings.Cut(rest, "\t")
+				move, onto, _ = strings.Cut(rest, "\t")
 				folder, current, leaf = f, sel == "1", l
 			}
 		}
@@ -43,7 +47,7 @@ func treeNodes(outline string, count int) []*treeNode {
 				at = next
 			}
 		}
-		at.Kids = append(at.Kids, &treeNode{Item: i, Current: current, Leaf: leaf})
+		at.Kids = append(at.Kids, &treeNode{Item: i, Current: current, Leaf: leaf, Move: move, Onto: onto})
 	}
 	return root.Kids
 }
@@ -53,13 +57,34 @@ func treeNodes(outline string, count int) []*treeNode {
 // Settings sidebar's current row (`sunken`), so a selection reads the same on both. `query` is the request parameter that carries the selection;
 // it travels on the <nav> as `data-selection` for the builder's preview (Fase 3c), which selects by writing that same parameter.
 templ tree(label, query, empty, outline string, items []templ.Component) {
-	<nav aria-label={ label } data-selection={ query }>
+	<nav
+		aria-label={ label }
+		data-selection={ query }
+		if treeMovable(outline) {
+			data-tree-into={ "ring-2 " + accentRingClass(ctx) + " " + accentEdgeClass(ctx) }
+			data-tree-before={ "border-t-2 " + accentEdgeClass(ctx) }
+			data-tree-after={ "border-b-2 " + accentEdgeClass(ctx) }
+		}
+	>
 		if len(items) == 0 && empty != "" {
 			@staticText(domain.StaticMessage, empty)
 		} else {
 			@treeBranch(treeNodes(outline, len(items)), items, 0)
 		}
 	</nav>
+	if treeMovable(outline) {
+		@treeMoveScript()
+	}
+}
+
+// treeMovable says whether any row of the outline is picked up or takes a drop, which is when the tree carries the looks of a drop and the script that moves rows.
+func treeMovable(outline string) bool {
+	for _, line := range strings.Split(outline, "\n") {
+		if p := strings.Split(line, "\t"); len(p) == 5 && (p[3] != "" || p[4] != "") {
+			return true
+		}
+	}
+	return false
 }
 
 // treeHolds says whether the Current row is this node or somewhere under it.
@@ -87,6 +112,13 @@ templ treeBranch(kids []*treeNode, items []templ.Component, depth int) {
 					if k.Current {
 						aria-current="true"
 					}
+					if k.Move != "" {
+						draggable="true"
+						data-tree-move={ k.Move }
+					}
+					if k.Onto != "" {
+						data-tree-onto={ k.Onto }
+					}
 					class={ "min-w-0 px-3 py-1.5 [&_a]:min-w-0 [&_a]:line-clamp-2", radiusClass(ctx, domain.RadiusControl), textClass(ctx, domain.RoleBody), templ.KV(backgroundClass(ctx, domain.BackgroundSunken), k.Current), templ.KV(weightClass(ctx, domain.WeightEmphasis), k.Current) }
 				>
 					@items[k.Item]
@@ -97,6 +129,13 @@ templ treeBranch(kids []*treeNode, items []templ.Component, depth int) {
 						<summary
 							if k.Current {
 								aria-current="true"
+							}
+							if k.Move != "" {
+								draggable="true"
+								data-tree-move={ k.Move }
+							}
+							if k.Onto != "" {
+								data-tree-onto={ k.Onto }
 							}
 							class={ "flex cursor-pointer items-center px-3 py-1.5", radiusClass(ctx, domain.RadiusControl), textClass(ctx, domain.RoleMeta), weightClass(ctx, domain.WeightEmphasis), inkClass(ctx, domain.InkSecondary), templ.KV(backgroundClass(ctx, domain.BackgroundSunken), k.Current) }
 						>
@@ -121,4 +160,64 @@ templ treeBranch(kids []*treeNode, items []templ.Component, depth int) {
 			}
 		}
 	</ul>
+}
+
+// treeMoveScript is the one script that moves a Tree's rows (a named script exception, `writing-guide.md` "Script is the exception"): a row with `data-tree-move` is
+// picked up, a row with `data-tree-onto` takes the drop, and the drop is posted to the picked-up row's route as `onto` and `place`. Over an item the place is the
+// top third (before), the bottom third (after) or the middle (into); over a group it is always into. The looks come from the tree (`data-tree-into|before|after`,
+// drawn through the Theme's readers), never from here. The server decides whether the move is allowed; a refusal changes nothing in the page.
+templ treeMoveScript() {
+	<script>
+		(function () {
+			if (window.menataTreeMove) return;
+			window.menataTreeMove = true;
+			var dragged = null, shown = null;
+			function nav(el) { return el.closest("nav[data-tree-into]"); }
+			function place(el, e) {
+				if (el.dataset.treeOnto.indexOf("group:") === 0) return "into";
+				var r = el.getBoundingClientRect(), y = (e.clientY - r.top) / (r.height || 1);
+				return y < 0.33 ? "before" : (y > 0.67 ? "after" : "into");
+			}
+			function clear() {
+				if (!shown) return;
+				var n = nav(shown.el);
+				if (n) ["into", "before", "after"].forEach(function (k) { shown.el.classList.remove.apply(shown.el.classList, n.dataset["tree" + k[0].toUpperCase() + k.slice(1)].split(" ")); });
+				shown = null;
+			}
+			document.addEventListener("dragstart", function (e) {
+				var row = e.target.closest && e.target.closest("[data-tree-move]");
+				if (!row || !nav(row)) return;
+				dragged = row;
+				e.dataTransfer.effectAllowed = "move";
+				e.dataTransfer.setData("text/plain", row.dataset.treeMove);
+				setTimeout(function () { row.classList.add("opacity-40"); }, 0);
+			});
+			document.addEventListener("dragover", function (e) {
+				if (!dragged) return;
+				var over = e.target.closest && e.target.closest("[data-tree-onto]");
+				if (!over || over === dragged || dragged.contains(over) || nav(over) !== nav(dragged)) return;
+				e.preventDefault();
+				e.dataTransfer.dropEffect = "move";
+				var p = place(over, e);
+				if (shown && shown.el === over && shown.place === p) return;
+				clear();
+				over.classList.add.apply(over.classList, nav(over).dataset["tree" + p[0].toUpperCase() + p.slice(1)].split(" "));
+				shown = { el: over, place: p };
+			});
+			document.addEventListener("drop", function (e) {
+				if (!dragged) return;
+				var over = e.target.closest && e.target.closest("[data-tree-onto]");
+				if (!over || over === dragged || dragged.contains(over) || nav(over) !== nav(dragged)) return;
+				e.preventDefault();
+				var row = dragged, p = place(over, e), onto = over.dataset.treeOnto;
+				clear();
+				htmx.ajax("POST", row.dataset.treeMove, { source: row, swap: "none", values: { onto: onto, place: p } });
+			});
+			document.addEventListener("dragend", function () {
+				if (dragged) dragged.classList.remove("opacity-40");
+				dragged = null;
+				clear();
+			});
+		})();
+	</script>
 }

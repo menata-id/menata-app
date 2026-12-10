@@ -63,6 +63,8 @@ func builderKindWord(kind string) string {
 		return "menu"
 	case "Menu item":
 		return "menu item"
+	case "Group":
+		return "group"
 	case "Section":
 		return "section"
 	case "Workflow":
@@ -299,7 +301,15 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 			add(builderSectionMenu+"/Application menu", "navigation", "Menu", strconv.Itoa(len(app.Navigation))+" entries in the menu")
 			// The menu's order (mockup U03, "Susunan menu"): each entry in the place the menu draws it, an item under its parent, so the arrangement reads as one list. An entry is
 			// a way to the screen it opens, which is where its own settings are (rename, move, nest, who is offered it, its count), so its link selects that screen.
+			menuLink := "/builder/" + url.PathEscape(app.ID) + "?" + url.Values{"node": {app.ID + "/sections/" + builderSectionKeyMenu}}.Encode()
+			var headed []string
 			for _, e := range menuOrder(menuIsRead(selected, app.ID, app.Navigation)) {
+				if e.Group != "" && !slices.Contains(headed, e.Group) {
+					// A group is a heading of the arrangement (U03, "— kelompok —"): a row of its own that takes a drop, which puts the item in the group.
+					headed = append(headed, e.Group)
+					add(builderSectionMenu+"/"+builderPlaceName(e.Group), "menu/group/"+e.Group, "Group", "", [2]string{"fld_onto", "group:" + e.Group})
+					out[len(out)-1].Values["fld_link"] = menuLink
+				}
 				place := builderSectionMenu
 				if e.Group != "" {
 					place += "/" + builderPlaceName(e.Group)
@@ -311,6 +321,8 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 				add(place, "menu/"+e.ID, "Menu item", menuEntryWords(e))
 				last := out[len(out)-1]
 				last.Values["fld_link"] = "/builder/" + url.PathEscape(app.ID) + "?" + url.Values{"node": {app.ID + "/navigation/" + e.ID}}.Encode()
+				last.Values["fld_move"] = "/runtime-actions/move_menu_item?" + url.Values{"record": {app.ID + "/navigation/" + e.ID}}.Encode()
+				last.Values["fld_onto"] = "item:" + e.ID
 			}
 			for _, m := range owned {
 				if f := statusFieldOf(m); f != nil {

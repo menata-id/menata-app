@@ -107,3 +107,20 @@ func TestLowerTree_oddTitlesAndEmptyRowsDoNotBendTheOutline(t *testing.T) {
 }
 
 func withKind(m map[string]string) map[string]string { m["kind"] = "file"; return m }
+
+// A row that can be moved or dropped on says so in the outline: the path a drag is posted to (only one inside the app) and the word a drop means.
+func TestLowerTree_aRowThatMovesAndTakesDropsSaysSoInTheOutline(t *testing.T) {
+	a, b, c := treeFile("m/a"), treeFile("m/b"), treeFile("m/c")
+	a["move"], a["onto"] = "/runtime-actions/move?record=x", "item:a"
+	b["move"], b["onto"] = "https://elsewhere.example/x", "group:G"
+	r := Resolver{Records: func(domain.PageBinding) (RecordSet, error) {
+		return RecordSet{Records: []map[string]string{a, b, c}}, nil
+	}}
+	out, err := lowerTree(treeBound(map[string]string{"label": "Files", "query": "path"}), r, "p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "m\t0\ta\t/runtime-actions/move?record=x\titem:a\nm\t0\tb\t\tgroup:G\nm\t0\tc"; out[0].Props["outline"] != want {
+		t.Errorf("outline = %q, want %q", out[0].Props["outline"], want)
+	}
+}

@@ -1185,3 +1185,142 @@ func runRemovePageNode(w http.ResponseWriter, req *http.Request, env actionEnv, 
 	}
 	return stageBuilderOps(w, req, env, appID, []builder.Op{op}, back)
 }
+
+// menuDrop says where a menu item lands when it is dropped on another item of the menu (mockup U03, "Seret untuk mengurutkan dan menyarangkan"): its place among the menu's
+// items once it has left its old one (1-based, the number OpMoveMenuItem takes) and the item it hangs under ("" for none). Dropped `before` or `after` an item it sits beside it,
+// under the same parent; `into` it is the last of its children. The menu has one level of nesting (domain.NavigationItem.Parent), so an item that has children is never put
+// under another, and nothing is put under a child.
+func menuDrop(list []aiassist.GeneratedMenuItem, item, to, place string) (position int, parent string, err error) {
+	if item == to {
+		return 0, "", errors.New("an item is not dropped on itself")
+	}
+	rest := slices.DeleteFunc(slices.Clone(list), func(n aiassist.GeneratedMenuItem) bool { return n.ID == item })
+	t := slices.IndexFunc(rest, func(n aiassist.GeneratedMenuItem) bool { return n.ID == to })
+	if t < 0 || len(rest) == len(list) {
+		return 0, "", errors.New("this item or the one it is dropped on is not in the menu")
+	}
+	target := rest[t]
+	hasChildren := slices.ContainsFunc(rest, func(n aiassist.GeneratedMenuItem) bool { return n.Parent == item })
+	lastOfFamily := func() int { // the index of the target's last child, or of the target itself
+		at := t
+		for i := t + 1; i < len(rest) && rest[i].Parent == target.ID; i++ {
+			at = i
+		}
+		return at
+	}
+	switch place {
+	case "before":
+		position, parent = t+1, target.Parent
+	case "after":
+		if target.Parent == "" {
+			position = lastOfFamily() + 2
+		} else {
+			position = t + 2
+		}
+		parent = target.Parent
+	case "into":
+		if target.Parent != "" {
+			return 0, "", errors.New("a second level of the menu is not supported: " + target.Label + " already hangs under another item")
+		}
+		position, parent = lastOfFamily()+2, target.ID
+	default:
+		return 0, "", errors.New("drop it before, after or into another item")
+	}
+	if parent != "" && hasChildren {
+		return 0, "", errors.New("an item with items under it cannot be put under another: the menu has one level of nesting")
+	}
+	return position, parent, nil
+}
+
+// menuDropInGroup is the same for a drop on the heading of a group: the item is a top-level one of that group, after the group's last item (and what hangs under it).
+func menuDropInGroup(list []aiassist.GeneratedMenuItem, item, group string, groupOf func(id string) string) (position int, parent string, err error) {
+	rest := slices.DeleteFunc(slices.Clone(list), func(n aiassist.GeneratedMenuItem) bool { return n.ID == item })
+	if len(rest) == len(list) {
+		return 0, "", errors.New("this item is not in the menu")
+	}
+	last := -1
+	for i, n := range rest {
+		if groupOf(n.ID) == group {
+			last = i
+		}
+	}
+	if group == "" || last < 0 {
+		return 0, "", errors.New("no item of the menu sits under this heading")
+	}
+	return last + 2, "", nil
+}
+
+// runMoveMenuItem is a drop in the menu's arrangement (mockup U03): the dragged item, named by the record, lands before, after or into another item (`onto` = `item:<id>`, `place`), or at the
+// end of a group (`onto` = `group:<name>`, a drop on its heading). It stages the same operations the item's form does -- its place, what it hangs under, its group -- so nothing is written
+// until Publish.
+func runMoveMenuItem(w http.ResponseWriter, req *http.Request, env actionEnv, record string) (string, bool) {
+	appID, rest, _ := strings.Cut(record, "/")
+	item, ok := strings.CutPrefix(rest, "navigation/")
+	if !ok || item == "" || strings.Contains(item, "/") || appID == "" {
+		http.Error(w, "this part is not a screen of the menu", http.StatusBadRequest)
+		return "", false
+	}
+	app, err := stagedApplication(req.Context(), env.store, env.cfg, appID, currentActorID(req, env))
+	var rejected *installer.RejectedError
+	if errors.As(err, &rejected) {
+		http.Error(w, rejected.Error(), http.StatusNotFound)
+		return "", false
+	} else if err != nil {
+		serverError(w, err)
+		return "", false
+	}
+	at := slices.IndexFunc(app.Navigation, func(n aiassist.GeneratedMenuItem) bool { return n.ID == item })
+	if at < 0 {
+		http.Error(w, "this screen is not in the menu of this Application", http.StatusNotFound)
+		return "", false
+	}
+	groupOf := func(id string) string { return installedNavGroup(req.Context(), appID, id) }
+	var (
+		position int
+		parent   string
+		group    string
+	)
+	switch kind, name, _ := strings.Cut(req.PostForm.Get("onto"), ":"); kind {
+	case "group":
+		position, parent, err = menuDropInGroup(app.Navigation, item, name, groupOf)
+		group = name
+	case "item":
+		position, parent, err = menuDrop(app.Navigation, item, name, req.PostForm.Get("place"))
+		group = groupOf(name)
+	default:
+		err = errors.New("drop it on an item or a group of the menu")
+	}
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusUnprocessableEntity)
+		return "", false
+	}
+	label := app.Navigation[at].Label
+	var ops []builder.Op
+	if parent != app.Navigation[at].Parent {
+		ops = append(ops, builder.Op{Kind: builder.OpSetMenuParent, Item: item, Value: parent})
+	}
+	if position != at+1 {
+		ops = append(ops, builder.Op{Kind: builder.OpMoveMenuItem, Item: item, Position: position})
+	}
+	if group != groupOf(item) {
+		manifest, _, err := workspaceInstallation(req.Context(), env.store, env.cfg)
+		if err != nil {
+			serverError(w, err)
+			return "", false
+		}
+		op, err := builder.NewSetMenuGroup(manifest, installer.NavGroupEdit{Nav: item, Group: group}, groupWords(label, group))
+		if errors.As(err, &rejected) {
+			http.Error(w, rejected.Error(), http.StatusUnprocessableEntity)
+			return "", false
+		} else if err != nil {
+			serverError(w, err)
+			return "", false
+		}
+		ops = append(ops, op)
+	}
+	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {appID + "/sections/" + builderSectionKeyMenu}}.Encode()
+	if len(ops) == 0 {
+		return back, true
+	}
+	return stageBuilderOps(w, req, env, appID, ops, back)
+}
