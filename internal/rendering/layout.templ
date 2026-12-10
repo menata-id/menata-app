@@ -1676,7 +1676,9 @@ templ uiNodeBody(n ir.UINode) {
 		case ir.NodeStatic:
 			switch domain.StaticKind(n.Type) {
 				case domain.StaticLink:
-					if v := domain.ButtonVariant(n.Props["variant"]); v == domain.LinkQuiet && n.Props["href"] != "" {
+					if v := domain.ButtonVariant(n.Props["variant"]); v == domain.LinkQuiet && n.Props["icon"] != "" && n.Props["href"] != "" {
+						@quietIconLink(n.Props["text"], n.Props["href"], n.Props["icon"])
+					} else if v == domain.LinkQuiet && n.Props["href"] != "" {
 						@quietLink(n.Props["href"], n.Props["text"])
 					} else if v == domain.LinkPlain && n.Props["href"] != "" {
 						@plainLink(n.Props["href"], n.Props["text"])

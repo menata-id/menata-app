@@ -89,3 +89,25 @@ func TestTree_aRowThatHeadsAFolderIsTheFoldersHeadingNotASecondOne(t *testing.T)
 		t.Errorf("a folder with another name is not the row's:\n%s", got)
 	}
 }
+
+// A row that heads a folder is a flex summary (no marker of its own on a line above its words), and its words take the room beside whatever the row ends with.
+func TestTree_aHeadingRowSitsOnOneLineWithItsMark(t *testing.T) {
+	got := renderTree(t, "v\t0\tPage\nv/Page\t0\tone", "head", "one")
+	i := strings.Index(got, "head")
+	if i < 0 || !strings.Contains(got[strings.LastIndex(got[:i], "<summary"):i], "flex") {
+		t.Errorf("the heading row is not laid out as one line:\n%s", got)
+	}
+}
+
+// A quiet link with a mark is the mark alone, named by its words and not drawn as a button.
+func TestQuietLinkWithAMarkIsTheMarkAloneNamedByItsWords(t *testing.T) {
+	n := ir.UINode{Kind: ir.NodeStatic, Type: string(domain.StaticLink), Props: map[string]string{"href": "/x", "text": "Add to Views", "variant": "quiet", "icon": "plus"}}
+	var buf bytes.Buffer
+	if err := uiNode(n).Render(context.Background(), &buf); err != nil {
+		t.Fatal(err)
+	}
+	got := buf.String()
+	if !strings.Contains(got, `aria-label="Add to Views"`) || !strings.Contains(got, "<svg") || strings.Contains(got, ">Add to Views<") || strings.Contains(got, "bg-") {
+		t.Errorf("not a bare mark with an accessible name:\n%s", got)
+	}
+}

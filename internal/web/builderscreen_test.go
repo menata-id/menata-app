@@ -2090,3 +2090,27 @@ func TestBuilderViewsFormAddsAPageThatPublishWrites(t *testing.T) {
 		}
 	}
 }
+
+// N6 (mockup U03 "Susunan menu"): the Menu section lists the menu's entries in the order the menu draws them, an item under its parent, each a way to the screen that holds its settings.
+func TestBuilderMenuSectionListsTheEntriesInTheMenusOrder(t *testing.T) {
+	menu := []domain.NavigationItem{{ID: "a", Label: "Inbox"}, {ID: "c", Label: "Child", Parent: "b"}, {ID: "b", Label: "Reports", VisibleTo: []string{"admin"}, Badge: "pending"}}
+	var got []string
+	for _, e := range menuOrder(menu) {
+		got = append(got, e.ID)
+	}
+	if !reflect.DeepEqual(got, []string{"a", "b", "c"}) {
+		t.Errorf("order %v, want the child right after its parent: [a b c]", got)
+	}
+	if w := menuEntryWords(menu[2]); w != "only admin · shows a count" {
+		t.Errorf("words %q", w)
+	}
+	if w := menuEntryWords(menu[0]); w != "everyone" {
+		t.Errorf("words %q", w)
+	}
+	s := newInstallTestSetup(t, "bmenuorder")
+	app := "app_document_tracking"
+	body := s.getAs(t, "/builder/"+app).Body.String()
+	if !strings.Contains(body, ">menu item<") || !strings.Contains(body, url.QueryEscape(app+"/navigation/")) {
+		t.Errorf("the menu's entries are not in the tree, each leading to its screen")
+	}
+}

@@ -1977,7 +1977,7 @@ func TestLowerARecordParagraphTakesItsToneFromTheRecord(t *testing.T) {
 	}
 }
 
-// A link's `icon:` is a mark in place of a button's words (variant: primary or secondary) or before a plain link's words (no variant);
+// A link's `icon:` is a mark in place of a button's words (variant: primary or secondary), alone in a quiet link (variant: quiet) or before a plain link's words (no variant);
 // any other variant is neither, and a mark outside the closed set is refused.
 func TestLower_aLinkIconIsForAButtonOrAPlainLinkOnly(t *testing.T) {
 	res := navFixture("/somewhere")
@@ -1989,12 +1989,13 @@ func TestLower_aLinkIconIsForAButtonOrAPlainLinkOnly(t *testing.T) {
 		"a plain link with the gear":   {"icon": "settings", "text": "Workspace settings"},
 		"a primary button, chevron":    {"icon": "chevron-left", "variant": "primary", "text": "Previous"},
 		"a secondary button, settings": {"icon": "settings", "variant": "secondary", "text": "Settings"},
+		"a quiet mark alone, the plus": {"icon": "plus", "variant": "quiet", "text": "Add"},
 	} {
 		if err := lowerIcon(props); err != nil {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
-	for _, v := range []string{"quiet", "plain", "row", "chip"} {
+	for _, v := range []string{"plain", "row", "chip"} {
 		err := lowerIcon(map[string]string{"icon": "settings", "variant": v, "text": "x"})
 		if err == nil || !strings.Contains(err.Error(), "variant: "+v+" is neither") {
 			t.Errorf("icon with variant %s: err = %v", v, err)

@@ -3861,7 +3861,12 @@ func uiNodeBody(n ir.UINode) templ.Component {
 		case ir.NodeStatic:
 			switch domain.StaticKind(n.Type) {
 			case domain.StaticLink:
-				if v := domain.ButtonVariant(n.Props["variant"]); v == domain.LinkQuiet && n.Props["href"] != "" {
+				if v := domain.ButtonVariant(n.Props["variant"]); v == domain.LinkQuiet && n.Props["icon"] != "" && n.Props["href"] != "" {
+					templ_7745c5c3_Err = quietIconLink(n.Props["text"], n.Props["href"], n.Props["icon"]).Render(ctx, templ_7745c5c3_Buffer)
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+				} else if v == domain.LinkQuiet && n.Props["href"] != "" {
 					templ_7745c5c3_Err = quietLink(n.Props["href"], n.Props["text"]).Render(ctx, templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
@@ -3933,7 +3938,7 @@ func uiNodeBody(n ir.UINode) templ.Component {
 					var templ_7745c5c3_Var138 string
 					templ_7745c5c3_Var138, templ_7745c5c3_Err = templ.JoinStringErrs(n.Props["text"])
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/layout.templ`, Line: 1699, Col: 124}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/layout.templ`, Line: 1701, Col: 124}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var138))
 					if templ_7745c5c3_Err != nil {

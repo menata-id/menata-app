@@ -86,7 +86,7 @@ page:
                   when: { role: icon, is_not: plus }
                   from: { text: subtitle }
                 - static: link
-                  variant: secondary
+                  variant: quiet
                   icon: plus
                   when: { role: icon, is: plus }
                   from: { text: subtitle, href: link }

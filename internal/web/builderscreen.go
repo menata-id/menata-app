@@ -61,6 +61,8 @@ func builderKindWord(kind string) string {
 		return "check"
 	case "Menu":
 		return "menu"
+	case "Menu item":
+		return "menu item"
 	case "Section":
 		return "section"
 	case "Workflow":
@@ -76,6 +78,44 @@ const (
 	builderSectionKeyViews = "views"
 	builderSectionKeyMenu  = "menu"
 )
+
+// menuOrder is the menu's entries in the order it draws them: each top-level item, then the items under it.
+func menuOrder(menu []domain.NavigationItem) []domain.NavigationItem {
+	var out []domain.NavigationItem
+	for _, top := range menu {
+		if top.Parent != "" {
+			continue
+		}
+		out = append(out, top)
+		for _, child := range menu {
+			if child.Parent == top.ID {
+				out = append(out, child)
+			}
+		}
+	}
+	return out
+}
+
+func menuLabel(menu []domain.NavigationItem, id string) string {
+	for _, n := range menu {
+		if n.ID == id {
+			return n.Label
+		}
+	}
+	return id
+}
+
+// menuEntryWords says, in a line, who is offered an entry and what it counts.
+func menuEntryWords(e domain.NavigationItem) string {
+	words := "everyone"
+	if len(e.VisibleTo) > 0 {
+		words = "only " + strings.Join(e.VisibleTo, ", ")
+	}
+	if e.Badge != "" {
+		words += " · shows a count"
+	}
+	return words
+}
 
 // builderPlaceName is a name as one segment of a part's place: a slash would read as a folder.
 func builderPlaceName(name string) string {
@@ -239,6 +279,17 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 			}
 			section(builderSectionKeyMenu, builderSectionMenu, plural2(len(app.Navigation), "entry"))
 			add(builderSectionMenu+"/Application menu", "navigation", "Menu", strconv.Itoa(len(app.Navigation))+" entries in the menu")
+			// The menu's order (mockup U03, "Susunan menu"): each entry in the place the menu draws it, an item under its parent, so the arrangement reads as one list. An entry is
+			// a way to the screen it opens, which is where its own settings are (rename, move, nest, who is offered it, its count), so its link selects that screen.
+			for _, e := range menuOrder(app.Navigation) {
+				place := builderSectionMenu + "/" + builderPlaceName(e.Label)
+				if e.Parent != "" {
+					place = builderSectionMenu + "/" + builderPlaceName(menuLabel(app.Navigation, e.Parent)) + "/" + builderPlaceName(e.Label)
+				}
+				add(place, "menu/"+e.ID, "Menu item", menuEntryWords(e))
+				last := out[len(out)-1]
+				last.Values["fld_link"] = "/builder/" + url.PathEscape(app.ID) + "?" + url.Values{"node": {app.ID + "/navigation/" + e.ID}}.Encode()
+			}
 			for _, m := range owned {
 				if f := statusFieldOf(m); f != nil {
 					add(builderSectionWorkflow+"/"+builderPlaceName(m.Name), "machines/"+m.ID+"/workflow", "Workflow", plural2(len(f.Options), "status")+" and the moves between them",

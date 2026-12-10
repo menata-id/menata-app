@@ -81,9 +81,11 @@ templ treeBranch(kids []*treeNode, items []templ.Component) {
 							if k.Current {
 								aria-current="true"
 							}
-							class={ "cursor-pointer px-3 py-1.5", radiusClass(ctx, domain.RadiusControl), textClass(ctx, domain.RoleBody), templ.KV(backgroundClass(ctx, domain.BackgroundSunken), k.Current), templ.KV(weightClass(ctx, domain.WeightEmphasis), k.Current) }
+							class={ "flex cursor-pointer items-center px-3 py-1.5", radiusClass(ctx, domain.RadiusControl), textClass(ctx, domain.RoleBody), templ.KV(backgroundClass(ctx, domain.BackgroundSunken), k.Current), templ.KV(weightClass(ctx, domain.WeightEmphasis), k.Current) }
 						>
-							@items[k.Item]
+							<div class="min-w-0 grow">
+								@items[k.Item]
+							</div>
 						</summary>
 						<div class="pl-4">
 							@treeBranch(k.Kids, items)

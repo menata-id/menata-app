@@ -1033,8 +1033,8 @@ func lowerLink(n domain.PageNode, props map[string]string, r Resolver, path stri
 		if !domain.KnownLinkIcons[icon] {
 			return nil, fmt.Errorf("%s: icon: %q is not a mark a link takes (chevron-left, chevron-right, settings, plus)", path, icon)
 		}
-		if v := domain.ButtonVariant(n.Props["variant"]); v != "" && v != domain.ButtonPrimary && v != domain.ButtonSecondary {
-			return nil, fmt.Errorf("%s: icon: is a mark in place of a button's words (variant: primary or secondary) or before a plain link's (no variant), and variant: %s is neither", path, v)
+		if v := domain.ButtonVariant(n.Props["variant"]); v != "" && v != domain.ButtonPrimary && v != domain.ButtonSecondary && v != domain.LinkQuiet {
+			return nil, fmt.Errorf("%s: icon: is a mark in place of a button's words (variant: primary or secondary), alone in a quiet link (variant: quiet) or before a plain link's (no variant), and variant: %s is neither", path, v)
 		}
 		if n.Props["text"] == "" && n.From["text"] == "" {
 			return nil, fmt.Errorf("%s: icon: replaces the words on the page, not for a screen reader -- the link still writes text:, which is its accessible name", path)
