@@ -517,14 +517,11 @@ func runAskAssistantAbout(w http.ResponseWriter, req *http.Request, env actionEn
 	}
 	// The record must be a part the tree lists: an application of this Workspace and a path of the shapes it gives its parts, so nothing else is ever put in a
 	// sentence addressed to the assistant.
-	if !known || (path == "" && strings.Contains(record, "/")) || len(path) > 200 || strings.ContainsAny(path, "\"\n\r\\") || strings.Contains(path, "..") {
+	if !known || path == "" || len(path) > 200 || strings.ContainsAny(path, "\"\n\r\\") || strings.Contains(path, "..") {
 		http.Error(w, "this is not a part of an application of this Workspace", http.StatusBadRequest)
 		return "", false
 	}
 	idea := "In the application \"" + appName + "\" (" + appID + "), about " + path + ": " + wish
-	if path == "" {
-		idea = "In the application \"" + appName + "\" (" + appID + "): " + wish // asked of the whole application: any section, more than one
-	}
 	return domain.RuntimeScreenRoute("nav_new_application") + "?" + url.Values{"idea": {idea}}.Encode(), true
 }
 

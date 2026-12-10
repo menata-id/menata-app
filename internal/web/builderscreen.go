@@ -63,8 +63,6 @@ func builderKindWord(kind string) string {
 		return "menu"
 	case "Section":
 		return "section"
-	case "Application":
-		return "app"
 	case "Workflow":
 		return "workflow"
 	}
@@ -72,7 +70,7 @@ func builderKindWord(kind string) string {
 }
 
 // A section of the tree is a part of its own (U03/U05): a heading a person can select, with a "+" beside it that opens the form which adds to the section. Its id
-// is "<app>/sections/<key>"; the whole Application is the part "<app>" itself, which the tree does not list and the "Tell the AI" link at its foot selects.
+// is "<app>/sections/<key>".
 const (
 	builderSectionKeyData  = "data"
 	builderSectionKeyViews = "views"
@@ -244,12 +242,6 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 						[2]string{"fld_list_machine", m.ID})
 				}
 			}
-			// The last row: the Application as a whole, for whatever is easier told than clicked together, across sections. It is selected by the Application's own id and its
-			// pane is the Ask tab alone.
-			add("Tell the AI", "", "Application", app.Name)
-			last := out[len(out)-1]
-			last.ID, last.Values["fld_id"], last.Values["fld_about"] = app.ID, app.ID, ""
-			last.Values["fld_link"] = "/builder/" + url.PathEscape(app.ID) + "?" + url.Values{"node": {app.ID}}.Encode()
 		}
 		// The Test tab of a rule: what the rule would do for the record the request names, in words. It reads the record and the people the rule would tell, and writes nothing.
 		if tab == "Setup" && rec != "" {
@@ -354,8 +346,6 @@ func settingsOf(kind string) string {
 		return "SettingsNode" // the properties its kind may carry, with their choices (read from the capability; changing them is the next step)
 	case "Menu", "Section":
 		return "MenuAdd" // a section's "+" adds to it (the Data section overrides this: nothing adds a Machine by hand yet)
-	case "Application":
-		return "Ask" // the whole Application is only ever asked about
 	case "Field":
 		return "Edit"
 	case "Permission":
