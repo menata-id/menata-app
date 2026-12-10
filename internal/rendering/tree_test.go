@@ -112,14 +112,26 @@ func TestQuietLinkWithAMarkIsTheMarkAloneNamedByItsWords(t *testing.T) {
 	}
 }
 
-// A row is one line: its names end in an ellipsis rather than wrapping, so a long name (a rule is a sentence) keeps the tree's column as narrow as the rows beside it.
-func TestTree_aRowsNamesAreOneLineEachEndingInAnEllipsis(t *testing.T) {
+// A row's name is at most two lines and ends in an ellipsis, so a long name (a rule is a sentence) keeps the tree's rows short yet still shows what tells it from the next.
+func TestTree_aRowsNamesEndInAnEllipsisAfterTwoLines(t *testing.T) {
 	for name, got := range map[string]string{
 		"a row":         renderTree(t, "\t0\tx", "one"),
 		"a heading row": renderTree(t, "v\t0\tPage\nv/Page\t0\tone", "head", "one"),
 	} {
-		if !strings.Contains(got, "[&amp;_a]:truncate") || !strings.Contains(got, "[&amp;_a]:min-w-0") {
+		if !strings.Contains(got, "[&amp;_a]:line-clamp-2") || !strings.Contains(got, "[&amp;_a]:min-w-0") {
 			t.Errorf("%s does not truncate its names:\n%s", name, got)
 		}
+	}
+}
+
+// A folder at the top starts open; one inside another starts closed, (the browser's own mark says it opens) until the selected row is inside it -- so a long list under a
+// folder (a Machine's rules) is one click away and the row selected is never hidden.
+func TestTree_aNestedFolderStartsClosedUnlessTheSelectedRowIsInside(t *testing.T) {
+	closed := renderTree(t, "a\t0\na/b\t0", "one", "two")
+	if strings.Count(closed, "<details open>") != 1 || strings.Count(closed, "<details>") != 1 {
+		t.Errorf("want the top folder open and the nested one closed:\n%s", closed)
+	}
+	if got := renderTree(t, "a\t0\na/b\t1", "one", "two"); strings.Count(got, "<details open>") != 2 {
+		t.Errorf("a folder holding the selected row is closed:\n%s", got)
 	}
 }
