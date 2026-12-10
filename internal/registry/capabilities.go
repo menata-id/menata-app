@@ -158,6 +158,7 @@ var Capabilities = []Capability{
 	key("navItemDoc", "parent", "structure", "experience", true, ""),
 	key("navItemDoc", "badge", "presentation", "experience", true, ""),
 	key("navItemDoc", "visible_to", "authorization", "experience", true, ""),
+	key("navItemDoc", "group", "structure", "experience", false, "the submenu an item is drawn in (set_menu_group, one line of the Application's own file written on Publish); the assistant proposes the items and their order, and its slot for a group waits with the builder's AI proposal"),
 	key("navItemDoc", "page", "structure", "experience", false, "a screen's `page:` is arranged by a person in the builder (edit_page_node, one property of one component, held by the same lock, version check and load-verified write as every other edit); the assistant writes no `page:` yet -- its slot waits for the builder's AI proposal (route N3, postponed by the owner 2026-12-08), which proposes the same operations"),
 	key("navItemDoc", "width", "presentation", "experience", false, "`width: full` is how wide a screen is drawn, a choice of the builder's own shell (the builder screen asks for it); the assistant proposes what a screen holds, not the window it is drawn in"),
 	key("navItemDoc", "view_group", "presentation", "experience", false, "makes a screen one arrangement of an Application's view group; authored with the group"),

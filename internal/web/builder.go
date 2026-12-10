@@ -588,6 +588,23 @@ func runEditMenuItem(w http.ResponseWriter, req *http.Request, env actionEnv, re
 		if !slices.Equal(slices.Sorted(slices.Values(offered)), slices.Sorted(slices.Values(app.Navigation[at].VisibleTo))) {
 			ops = append(ops, builder.Op{Kind: builder.OpSetMenuVisibleTo, Item: item, Roles: offered})
 		}
+		if group := strings.TrimSpace(req.PostForm.Get("group")); group != installedNavGroup(req.Context(), appID, item) {
+			manifest, _, err := workspaceInstallation(req.Context(), env.store, env.cfg)
+			if err != nil {
+				serverError(w, err)
+				return "", false
+			}
+			op, err := builder.NewSetMenuGroup(manifest, installer.NavGroupEdit{Nav: item, Group: group}, groupWords(label, group))
+			var rejected *installer.RejectedError
+			if errors.As(err, &rejected) {
+				http.Error(w, rejected.Error(), http.StatusUnprocessableEntity)
+				return "", false
+			} else if err != nil {
+				serverError(w, err)
+				return "", false
+			}
+			ops = append(ops, op)
+		}
 		if badge := req.PostForm.Get("badge"); badge != app.Navigation[at].Badge {
 			ops = append(ops, builder.Op{Kind: builder.OpSetMenuBadge, Item: item, Value: badge})
 		}
@@ -596,6 +613,28 @@ func runEditMenuItem(w http.ResponseWriter, req *http.Request, env actionEnv, re
 		return back, true
 	}
 	return stageBuilderOps(w, req, env, appID, ops, back)
+}
+
+// installedNavGroup is the group a menu item holds in the installed Application: a group is a line of the file, so the form compares with the file and not with the draft's model.
+func installedNavGroup(ctx context.Context, appID, item string) string {
+	for _, app := range rendering.CurrentWorkspace(ctx).Applications {
+		if app.ID != appID {
+			continue
+		}
+		for _, n := range app.AllNavigation {
+			if n.ID == item {
+				return n.Group
+			}
+		}
+	}
+	return ""
+}
+
+func groupWords(label, group string) string {
+	if group == "" {
+		return "Take " + label + " out of its group"
+	}
+	return "Put " + label + " in the group " + group
 }
 
 // runAddMenuItem is the Edit tab of the menu itself: a new item with a name, opening the records of a Machine of the Application (add_menu_item). The Machine

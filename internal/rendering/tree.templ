@@ -70,7 +70,7 @@ templ treeBranch(kids []*treeNode, items []templ.Component) {
 					if k.Current {
 						aria-current="true"
 					}
-					class={ "px-3 py-1.5", radiusClass(ctx, domain.RadiusControl), textClass(ctx, domain.RoleBody), templ.KV(backgroundClass(ctx, domain.BackgroundSunken), k.Current), templ.KV(weightClass(ctx, domain.WeightEmphasis), k.Current) }
+					class={ "min-w-0 px-3 py-1.5 [&_a]:min-w-0 [&_a]:truncate", radiusClass(ctx, domain.RadiusControl), textClass(ctx, domain.RoleBody), templ.KV(backgroundClass(ctx, domain.BackgroundSunken), k.Current), templ.KV(weightClass(ctx, domain.WeightEmphasis), k.Current) }
 				>
 					@items[k.Item]
 				</li>
@@ -83,7 +83,7 @@ templ treeBranch(kids []*treeNode, items []templ.Component) {
 							}
 							class={ "flex cursor-pointer items-center px-3 py-1.5", radiusClass(ctx, domain.RadiusControl), textClass(ctx, domain.RoleMeta), weightClass(ctx, domain.WeightEmphasis), inkClass(ctx, domain.InkSecondary), templ.KV(backgroundClass(ctx, domain.BackgroundSunken), k.Current) }
 						>
-							<div class="min-w-0 grow">
+							<div class="min-w-0 grow [&_a]:min-w-0 [&_a]:truncate">
 								@items[k.Item]
 							</div>
 						</summary>

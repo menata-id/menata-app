@@ -113,9 +113,25 @@ func NewAddPage(workspaceManifestPath string, a installer.PageAdd, summary strin
 	return Op{Kind: OpAddPage, Item: a.Label, PageAdd: &PageAddOp{Add: a, Base: base, Summary: summary}}, nil
 }
 
+// MenuGroupOp is what a set_menu_group operation carries: the group of one menu item, the fingerprint of the file it was made against and the words the review shows.
+type MenuGroupOp struct {
+	Edit    installer.NavGroupEdit `json:"edit"`
+	Base    string                 `json:"base"`
+	Summary string                 `json:"summary"`
+}
+
+// NewSetMenuGroup is the operation that puts a menu item in a group, or out of every group when the group is empty, made against the file as it is now.
+func NewSetMenuGroup(workspaceManifestPath string, e installer.NavGroupEdit, summary string) (Op, error) {
+	base, err := installer.PageNodeEditVersion(workspaceManifestPath, installer.PageNodeEdit{Nav: e.Nav})
+	if err != nil {
+		return Op{}, err
+	}
+	return Op{Kind: OpSetMenuGroup, Item: e.Nav, MenuGroup: &MenuGroupOp{Edit: e, Base: base, Summary: summary}}, nil
+}
+
 func splitOps(ops []Op) (model, text []Op) {
 	for _, op := range ops {
-		if op.Kind == OpEditListText || op.Kind == OpEditPageNode || op.Kind == OpAddPage || isPageShape(op.Kind) {
+		if op.Kind == OpEditListText || op.Kind == OpEditPageNode || op.Kind == OpAddPage || op.Kind == OpSetMenuGroup || isPageShape(op.Kind) {
 			text = append(text, op)
 		} else {
 			model = append(model, op)
@@ -137,6 +153,10 @@ func carryOut(manifest string, op Op) (string, error) {
 			_, err = installer.RemovePageNode(manifest, *op.PageShape.Remove)
 		}
 		return op.PageShape.Summary, err
+	}
+	if op.Kind == OpSetMenuGroup {
+		_, err := installer.EditNavGroup(manifest, op.MenuGroup.Edit)
+		return op.MenuGroup.Summary, err
 	}
 	if op.Kind == OpAddPage {
 		_, err := installer.AddPage(manifest, op.PageAdd.Add)
@@ -176,6 +196,24 @@ func checkTextEdits(workspaceManifestPath string, model, text []Op) error {
 				return err
 			}
 			if now != p.Base {
+				return ErrStale
+			}
+			continue
+		}
+		if op.Kind == OpSetMenuGroup {
+			if op.MenuGroup == nil {
+				return installer.Rejected(errors.New("a group change carries no group"))
+			}
+			id := "group/" + op.MenuGroup.Edit.Nav
+			if seen[id] {
+				return installer.Rejected(fmt.Errorf("this draft already changes the group of %s: publish or discard that change first", op.MenuGroup.Edit.Nav))
+			}
+			seen[id] = true
+			now, err := installer.PageNodeEditVersion(workspaceManifestPath, installer.PageNodeEdit{Nav: op.MenuGroup.Edit.Nav})
+			if err != nil {
+				return err
+			}
+			if now != op.MenuGroup.Base {
 				return ErrStale
 			}
 			continue

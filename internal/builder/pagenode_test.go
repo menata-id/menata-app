@@ -293,3 +293,38 @@ func TestAddingAPageIsAnOperationOfTheDraft(t *testing.T) {
 		t.Errorf("a page staged before the file changed: %v, want ErrStale", err)
 	}
 }
+
+// N6: a menu item's group is an operation of the draft -- reviewed in words, written by Commit, held to one change of a group to an item per draft, and stale when the file changed.
+func TestAMenuItemsGroupIsAnOperationOfTheDraft(t *testing.T) {
+	manifest, file := installedWithPage(t)
+	op, err := NewSetMenuGroup(manifest, installer.NavGroupEdit{Nav: "nav_hello", Group: "Reports"}, "Put Hello in the group Reports")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if Capability(op.Kind) != "navItemDoc.group" {
+		t.Errorf("capability %q", Capability(op.Kind))
+	}
+	plan, err := Review(manifest, appID, []Op{op})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var said bool
+	for _, it := range plan.Plan.Items {
+		said = said || strings.Contains(it.What, "group Reports")
+	}
+	if !said {
+		t.Fatalf("the plan does not say what changes: %+v", plan.Plan.Items)
+	}
+	if _, err := Review(manifest, appID, []Op{op, op}); err == nil {
+		t.Error("two group changes of one item in one draft were accepted")
+	}
+	if err := Commit(manifest, appID, []Op{op}, plan.Version, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(file); !strings.Contains(string(got), "    group: Reports\n") {
+		t.Fatalf("the group was not written:\n%s", got)
+	}
+	if _, err := Review(manifest, appID, []Op{op}); !errors.Is(err, ErrStale) {
+		t.Errorf("a group staged before the file changed: %v, want ErrStale", err)
+	}
+}

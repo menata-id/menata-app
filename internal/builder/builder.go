@@ -60,6 +60,8 @@ const (
 	// OpAddPage is a new screen of the Application: a navigation item with a page that holds one placeholder, written after the last item of the Application's own file
 	// (installer.AddPage). Its places are new ones, so it moves the address of nothing that was already there.
 	OpAddPage = "add_page"
+	// OpSetMenuGroup puts a menu item in a group (the submenu the top bar draws it in) or takes it out of one, one line of the Application's own file (installer.EditNavGroup).
+	OpSetMenuGroup = "set_menu_group"
 )
 
 // Op is one edit. Machine, Field and Permission are ids (a name is never an identity); Value is a new name or
@@ -100,6 +102,8 @@ type Op struct {
 	PageShape *PageShapeOp `json:"page_shape,omitempty"`
 	// PageAdd is what add_page carries.
 	PageAdd *PageAddOp `json:"page_add,omitempty"`
+	// MenuGroup is what set_menu_group carries.
+	MenuGroup *MenuGroupOp `json:"menu_group,omitempty"`
 }
 
 // capabilityOf maps each operation to the registry.Capabilities entry of the key it writes.
@@ -138,6 +142,7 @@ var capabilityOf = map[string]string{
 	OpAddPageNode:        "navItemDoc.page",
 	OpRemovePageNode:     "navItemDoc.page",
 	OpAddPage:            "navItemDoc.page",
+	OpSetMenuGroup:       "navItemDoc.group",
 }
 
 // Capability is the catalogue id of the key an operation of this kind edits, or "" for an unknown kind.
@@ -167,7 +172,7 @@ func Apply(current aiassist.GeneratedApplication, ops []Op) (aiassist.GeneratedA
 
 func apply(app *aiassist.GeneratedApplication, op Op) error {
 	switch op.Kind {
-	case OpEditListText, OpEditPageNode, OpMovePageNode, OpAddPageNode, OpRemovePageNode, OpAddPage:
+	case OpEditListText, OpEditPageNode, OpMovePageNode, OpAddPageNode, OpRemovePageNode, OpAddPage, OpSetMenuGroup:
 		return nil // a text edit leaves the model as it is; Review and Commit carry it out against the files
 	case OpRenameMenuItem, OpMoveMenuItem, OpRemoveMenuItem, OpSetMenuParent, OpSetMenuVisibleTo, OpSetMenuBadge, OpSetListColumns, OpSetListSort, OpSetListFilter, OpSetListSearch, OpSetListLayout:
 		i := slices.IndexFunc(app.Navigation, func(n aiassist.GeneratedMenuItem) bool { return n.ID == op.Item })

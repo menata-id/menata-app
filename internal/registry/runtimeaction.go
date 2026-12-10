@@ -165,10 +165,11 @@ var RuntimeActions = map[string]RuntimeAction{
 		{Name: "label", Label: "Name in the menu", Required: true, Kind: ActionInputRecordLine, Field: "fld_name"},
 		{Name: "position", Label: "Place in the menu", Kind: ActionInputRecordPosition, Field: "fld_position", Count: "fld_count"},
 		{Name: "parent", Label: "Under", Kind: ActionInputMenuParents, Field: "fld_parent"},
+		{Name: "group", Label: "Group in the menu (the submenu it is drawn in; empty: none)", Kind: ActionInputRecordLine, Field: "fld_group"},
 		{Name: "visible_to", Label: "Offered to (none ticked: everyone who may open the application; once set it cannot be emptied again)", Kind: ActionInputPartRoles, Field: "fld_visible_to"},
 		{Name: "badge", Label: "Shows a count of", Kind: ActionInputAppDatasets, Field: "fld_badge"},
 		{Name: "remove", Label: "Take it out of the menu (the screen's records stay; only an item that opens a Machine can be taken out)", Kind: ActionInputFlag}},
-		Doc: "renames a menu item, moves it to another place or takes it out, as the rename_menu_item, move_menu_item and remove_menu_item operations a conversation uses; about a part of the builder tree that is a screen the menu lists"},
+		Doc: "renames a menu item, moves it to another place, puts it under a parent or in a group, or takes it out, as the rename_menu_item, move_menu_item, remove_menu_item and set_menu_parent operations a conversation uses and the set_menu_group operation only the builder has; about a part of the builder tree that is a screen the menu lists"},
 	"edit_page_node": {ID: "edit_page_node", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
 		{Name: "properties", Label: "Properties", Kind: ActionInputPartProperties, Machine: "fld_node", Field: "fld_values"}},
 		Doc: "sets the properties of one component of a screen's page: block -- a choice where the capability closes the vocabulary, words where it does not -- as the edit_page_node operations of the builder's draft; written on Publish in the Workspace's own file, where the component is, and nothing else in the file changes; about a part of the builder tree that is a component of a declared page"},

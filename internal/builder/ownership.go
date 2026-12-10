@@ -57,6 +57,7 @@ var Ownership = map[string]Owner{
 	"viewDoc.add_column":         {EditorView, "a board's add-list tile"},
 	"applicationDoc.view_groups": {EditorView, "screens that share a header and a scope"},
 	"navItemDoc.width":           {EditorView, "how wide a screen is drawn (full or the column); set in the file, and the builder has no control for it yet"},
+	"navItemDoc.group":           {EditorView, "the submenu a menu item is drawn in, in the menu item's own form (set_menu_group)"},
 	"navItemDoc.view_group":      {EditorView, "which group a screen belongs to"},
 	"navItemDoc.page":            {EditorView, "the properties of a screen's components, set in the Settings tab (edit_page_node) their order, and adding and removing them (move_page_node, add_page_node, remove_page_node; route N4 P3-P4), and a new screen (add_page; route N5, mockup U05)"},
 	"navItemDoc.summary":         {EditorView, "the words of a group's header"},

@@ -1346,6 +1346,9 @@ func TestBuilderRulesAreListedSwitchedAndTheirRunsShown(t *testing.T) {
 			t.Errorf("the tree lacks %q", want)
 		}
 	}
+	if strings.Contains(tree, ">rule<") {
+		t.Error("a rule's row carries its kind, which only wraps the sentence beside it")
+	}
 	if body := s.getAs(t, "/builder/"+app+"?node="+url.QueryEscape(rule)).Body.String(); !strings.Contains(body, "never ran") {
 		t.Errorf("a rule that has not run says so:\n%s", body)
 	}
@@ -2117,5 +2120,63 @@ func TestBuilderMenuSectionListsTheEntriesInTheMenusOrder(t *testing.T) {
 		if !strings.Contains(body, ">menu item<") || !strings.Contains(body, url.QueryEscape(app+"/navigation/")) {
 			t.Errorf("reading %s: the menu's entries are not in the tree, each leading to its screen", node)
 		}
+	}
+}
+
+// N6: a menu item's form puts it in a group (the submenu the top bar draws it in) and takes it out again; the menu's entries in the tree follow the groups.
+func TestBuilderMenuItemFormPutsItInAGroupAndTheMenuFollows(t *testing.T) {
+	s := newInstallTestSetup(t, "bgroup")
+	app := "app_document_tracking"
+	file := filepath.Join(filepath.Dir(s.manifestPath), s.slug, "applications", "tracking.yaml")
+	read := func() string { b, _ := os.ReadFile(file); return string(b) }
+	item := app + "/navigation/nav_document_tracking"
+	if body := s.getAs(t, "/builder/"+app+"?tab=settings&node="+url.QueryEscape(item)).Body.String(); !strings.Contains(body, `name="group"`) {
+		t.Fatal("the menu item's form has no group")
+	}
+	post := func(group string) int {
+		return s.postTo(t, "/runtime-actions/edit_menu_item?record="+url.QueryEscape(item), url.Values{"label": {"Documents"}, "position": {"1"}, "group": {group}}).Code
+	}
+	publish := func() {
+		t.Helper()
+		if code := s.postTo(t, "/runtime-actions/publish_draft?record="+app, url.Values{}).Code; code != http.StatusSeeOther {
+			t.Fatalf("publishing: %d", code)
+		}
+		s.reloadWorkspace(t)
+	}
+	before := read()
+	if code := post(""); code != http.StatusSeeOther || strings.Contains(s.getAs(t, "/builder/"+app).Body.String(), "not published") {
+		t.Fatalf("a form nobody changed staged something (%d)", code)
+	}
+	if code := post("Reports"); code != http.StatusSeeOther {
+		t.Fatalf("staging a group: %d", code)
+	}
+	if read() != before {
+		t.Fatal("staging wrote the file")
+	}
+	publish()
+	if !strings.Contains(read(), "group: Reports") {
+		t.Fatalf("the group is not in the file:\n%s", read())
+	}
+	menu := s.getAs(t, "/builder/"+app+"?node="+url.QueryEscape(app+"/sections/menu")).Body.String()
+	if !strings.Contains(menu, ">Reports<") {
+		t.Errorf("the menu's tree does not show the group")
+	}
+	if code := post(""); code != http.StatusSeeOther {
+		t.Fatalf("taking it out of the group: %d", code)
+	}
+	publish()
+	if strings.Contains(read(), "group:") {
+		t.Fatalf("the group is still in the file:\n%s", read())
+	}
+}
+
+func TestTheMenusOrderFollowsItsGroups(t *testing.T) {
+	menu := []domain.NavigationItem{{ID: "a", Label: "A", Group: "G"}, {ID: "b", Label: "B"}, {ID: "c", Label: "C", Group: "H"}, {ID: "d", Label: "D", Group: "G"}, {ID: "e", Label: "E", Parent: "d", Group: "G"}}
+	var got []string
+	for _, e := range menuOrder(menu) {
+		got = append(got, e.ID)
+	}
+	if want := []string{"b", "a", "d", "e", "c"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("order %v, want %v: no group first, then each group in the order it first appears, a child after its parent", got, want)
 	}
 }

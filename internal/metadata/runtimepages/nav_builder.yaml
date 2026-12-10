@@ -79,6 +79,7 @@ page:
           children:
             - layout: row
               gap: tight
+              wrap: nowrap
               children:
                 - static: link
                   variant: plain

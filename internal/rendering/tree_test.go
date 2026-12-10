@@ -111,3 +111,15 @@ func TestQuietLinkWithAMarkIsTheMarkAloneNamedByItsWords(t *testing.T) {
 		t.Errorf("not a bare mark with an accessible name:\n%s", got)
 	}
 }
+
+// A row is one line: its names end in an ellipsis rather than wrapping, so a long name (a rule is a sentence) keeps the tree's column as narrow as the rows beside it.
+func TestTree_aRowsNamesAreOneLineEachEndingInAnEllipsis(t *testing.T) {
+	for name, got := range map[string]string{
+		"a row":         renderTree(t, "\t0\tx", "one"),
+		"a heading row": renderTree(t, "v\t0\tPage\nv/Page\t0\tone", "head", "one"),
+	} {
+		if !strings.Contains(got, "[&amp;_a]:truncate") || !strings.Contains(got, "[&amp;_a]:min-w-0") {
+			t.Errorf("%s does not truncate its names:\n%s", name, got)
+		}
+	}
+}

@@ -56,7 +56,7 @@ func builderKindWord(kind string) string {
 	case "Component":
 		return "component"
 	case "Rule", "Fixed rule":
-		return "rule"
+		return "" // a rule is a sentence and sits under "Rules": its kind in the row only wraps it
 	case "Check":
 		return "check"
 	case "Menu":
@@ -79,17 +79,26 @@ const (
 	builderSectionKeyMenu  = "menu"
 )
 
-// menuOrder is the menu's entries in the order it draws them: each top-level item, then the items under it.
+// menuOrder is the menu's entries in the order it draws them: the items in no group first, then each group in the order its first item is declared, and in each the
+// top-level items with the items under them.
 func menuOrder(menu []domain.NavigationItem) []domain.NavigationItem {
-	var out []domain.NavigationItem
-	for _, top := range menu {
-		if top.Parent != "" {
-			continue
+	var groups []string
+	for _, n := range menu {
+		if n.Group != "" && !slices.Contains(groups, n.Group) {
+			groups = append(groups, n.Group)
 		}
-		out = append(out, top)
-		for _, child := range menu {
-			if child.Parent == top.ID {
-				out = append(out, child)
+	}
+	var out []domain.NavigationItem
+	for _, g := range append([]string{""}, groups...) {
+		for _, top := range menu {
+			if top.Parent != "" || top.Group != g {
+				continue
+			}
+			out = append(out, top)
+			for _, child := range menu {
+				if child.Parent == top.ID {
+					out = append(out, child)
+				}
 			}
 		}
 	}
@@ -253,7 +262,7 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 				}
 				add(builderSectionViews+"/"+builderPlaceName(item.Label), "navigation/"+item.ID, kind, item.Route, append(own,
 					[2]string{"fld_name", item.Label}, [2]string{"fld_position", strconv.Itoa(i + 1)}, [2]string{"fld_count", strconv.Itoa(len(app.AllNavigation))},
-					[2]string{"fld_parent", item.Parent}, [2]string{"fld_visible_to", strings.Join(item.VisibleTo, "\n")}, [2]string{"fld_badge", item.Badge})...)
+					[2]string{"fld_parent", item.Parent}, [2]string{"fld_group", item.Group}, [2]string{"fld_visible_to", strings.Join(item.VisibleTo, "\n")}, [2]string{"fld_badge", item.Badge})...)
 				for _, part := range pageParts(item, selected) {
 					// The Settings tab reads a part's properties from the card's `detail` role (the roles are a closed set); the Code tab reads the file from it.
 					own := [][2]string{{"fld_node", part.Node}, {"fld_values", part.Values}}
@@ -291,10 +300,14 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 			// The menu's order (mockup U03, "Susunan menu"): each entry in the place the menu draws it, an item under its parent, so the arrangement reads as one list. An entry is
 			// a way to the screen it opens, which is where its own settings are (rename, move, nest, who is offered it, its count), so its link selects that screen.
 			for _, e := range menuOrder(menuIsRead(selected, app.ID, app.Navigation)) {
-				place := builderSectionMenu + "/" + builderPlaceName(e.Label)
-				if e.Parent != "" {
-					place = builderSectionMenu + "/" + builderPlaceName(menuLabel(app.Navigation, e.Parent)) + "/" + builderPlaceName(e.Label)
+				place := builderSectionMenu
+				if e.Group != "" {
+					place += "/" + builderPlaceName(e.Group)
 				}
+				if e.Parent != "" {
+					place += "/" + builderPlaceName(menuLabel(app.Navigation, e.Parent))
+				}
+				place += "/" + builderPlaceName(e.Label)
 				add(place, "menu/"+e.ID, "Menu item", menuEntryWords(e))
 				last := out[len(out)-1]
 				last.Values["fld_link"] = "/builder/" + url.PathEscape(app.ID) + "?" + url.Values{"node": {app.ID + "/navigation/" + e.ID}}.Encode()
