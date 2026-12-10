@@ -1,6 +1,10 @@
 package registry
 
-import "sort"
+import (
+	"sort"
+
+	"menata.app/internal/domain"
+)
 
 // RuntimeAction is one operation the runtime performs on its own state (its groups, members, installation) that is not a
 // write of a Machine's record: create a group, remove one. A page of the runtime's own names it with
@@ -181,6 +185,14 @@ var RuntimeActions = map[string]RuntimeAction{
 		{Name: "label", Label: "Name in the menu", Required: true},
 		{Name: "machine", Label: "Opens the records of", Required: true, Kind: ActionInputAppMachine}},
 		Doc: "adds a menu item opening a Machine of the Application, as the add_menu_item operation a conversation uses; about the menu part of the builder tree"},
+	"add_page": {ID: "add_page", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
+		{Name: "label", Label: "Name (shown in the menu)", Required: true},
+		{Name: "title", Label: "Heading, when it is not the name"},
+		{Name: "description", Label: "One sentence under the heading"},
+		{Name: "icon", Label: "Icon", Kind: ActionInputChoice, Field: "fld_parent", Extra: pageIcons()},
+		{Name: "roles", Label: "Who is offered it (none ticked: everyone)", Kind: ActionInputPartRoles, Field: "fld_roles"},
+		{Name: "out_of_menu", Label: "Leave it out of the menu", Kind: ActionInputFlag}},
+		Doc: "adds a screen to the Application: a navigation item with the keys the loader reads for one (name, heading, description, icon, who is offered it, in the menu or not) and a page holding one placeholder paragraph, as an add_page operation of the builder's draft; written on Publish after the Application's last menu item; about the Views section of the builder tree"},
 	"edit_list": {ID: "edit_list", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
 		{Name: "columns", Label: "Columns, one field name per line, in order", Required: true, Kind: ActionInputRecordLines, Field: "fld_columns"},
 		{Name: "sort", Label: "Ordered by", Kind: ActionInputMachineFields, Field: "fld_sort", Machine: "fld_list_machine", Extra: []string{"created_at\tWhen it was added", "updated_at\tWhen it last changed"}},
@@ -245,4 +257,18 @@ func RuntimeActionIDs() []string {
 	}
 	sort.Strings(ids)
 	return ids
+}
+
+// pageIcons are the icons a new screen may wear, "value<TAB>label" with an empty first choice, read from the set the runtime draws (domain.DeclarableIcons).
+func pageIcons() []string {
+	names := make([]string, 0, len(domain.DeclarableIcons))
+	for n := range domain.DeclarableIcons {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	out := []string{domain.InputChoiceSep + "No icon"}
+	for _, n := range names {
+		out = append(out, n+domain.InputChoiceSep+n)
+	}
+	return out
 }

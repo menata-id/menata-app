@@ -2027,7 +2027,7 @@ func TestBuilderSectionsAreAddedToFromTheirHeading(t *testing.T) {
 	}
 	for _, c := range []struct{ key, want string }{
 		{"menu", "Add to the menu"},
-		{"views", "Add to the menu"},
+		{"views", "Add page"},
 		{"data", "not added by hand yet"},
 	} {
 		body := s.getAs(t, "/builder/"+app+"?node="+url.QueryEscape(app+"/sections/"+c.key)).Body.String()
@@ -2041,5 +2041,52 @@ func TestBuilderSectionsAreAddedToFromTheirHeading(t *testing.T) {
 	}
 	if code := s.postTo(t, "/runtime-actions/add_menu_item?record="+url.QueryEscape(app+"/sections/data"), url.Values{"label": {"Everything"}, "machine": {"mch_document"}}).Code; code < 400 {
 		t.Errorf("adding to the menu from the Data heading was accepted: %d", code)
+	}
+}
+
+// U05: the form of the Views section stages a new page with what a menu item may carry, and Publish writes it after the last item of the Application's file.
+func TestBuilderViewsFormAddsAPageThatPublishWrites(t *testing.T) {
+	s, app, dir := newOwnListSetup(t, "bnewpage", "            - { header: Title, field: fld_title, href: record }\n")
+	appFile := filepath.Join(dir, "applications", "tracking.yaml")
+	before, _ := os.ReadFile(appFile)
+	section := app + "/sections/views"
+	body := s.getAs(t, "/builder/"+app+"?node="+url.QueryEscape(section)).Body.String()
+	for _, want := range []string{"/runtime-actions/add_page?record=", `name="label"`, `name="title"`, `name="description"`, `name="icon"`, `name="out_of_menu"`, `value="inbox"`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("the Views section lacks %q", want)
+		}
+	}
+	post := func(rec string, form url.Values) int {
+		return s.postTo(t, "/runtime-actions/add_page?record="+url.QueryEscape(rec), form).Code
+	}
+	if code := post(section, url.Values{"label": {"  "}}); code < 400 {
+		t.Errorf("a page without a name: %d", code)
+	}
+	if code := post(section, url.Values{"label": {"X"}, "icon": {"not-an-icon"}}); code < 400 {
+		t.Errorf("an icon nobody draws: %d", code)
+	}
+	if code := post(app+"/sections/menu", url.Values{"label": {"X"}}); code < 400 {
+		t.Errorf("a page from the Menu heading: %d", code)
+	}
+	if code := post("app_nobody/sections/views", url.Values{"label": {"X"}}); code < 400 {
+		t.Errorf("a page of an Application the Workspace lacks: %d", code)
+	}
+	if now, _ := os.ReadFile(appFile); string(now) != string(before) {
+		t.Fatal("a refused page wrote the file")
+	}
+	if code := post(section, url.Values{"label": {"Rejected Documents"}, "title": {"Sent back"}, "icon": {"inbox"}, "out_of_menu": {"on"}}); code != http.StatusSeeOther {
+		t.Fatalf("staging: %d", code)
+	}
+	if now, _ := os.ReadFile(appFile); string(now) != string(before) {
+		t.Fatal("staging wrote the file")
+	}
+	if code := s.postTo(t, "/runtime-actions/publish_draft?record="+app, url.Values{}).Code; code != http.StatusSeeOther {
+		t.Fatalf("publishing: %d", code)
+	}
+	got, _ := os.ReadFile(appFile)
+	for _, want := range []string{"- id: nav_rejected_documents", "label: Rejected Documents", "title: Sent back", "icon: inbox", "in_menu: false"} {
+		if !strings.Contains(string(got), want) {
+			t.Errorf("the file lacks %q:\n%s", want, got)
+		}
 	}
 }

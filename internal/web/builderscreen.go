@@ -146,6 +146,9 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 				if key == builderSectionKeyData && tab == "Setup" {
 					out[len(out)-1].Values["fld_tab"] = "SectionData" // nothing adds a Machine by hand yet: the pane says so and points at the AI
 				}
+				if key == builderSectionKeyViews && tab == "Setup" {
+					out[len(out)-1].Values["fld_tab"] = "SectionViews" // a new page, with what a menu item may carry; a list of a Machine's records is the menu form beneath it
+				}
 			}
 			section(builderSectionKeyData, builderSectionData, plural2(len(owned), "part"))
 			for _, m := range owned {

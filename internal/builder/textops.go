@@ -97,9 +97,25 @@ func NewRemovePageNode(workspaceManifestPath string, r installer.PageNodeRemove,
 	return newPageShape(OpRemovePageNode, workspaceManifestPath, PageShapeOp{Remove: &r}, summary)
 }
 
+// PageAddOp is what an add_page operation carries: the screen, the fingerprint of the Application's file it was made against and the words the review shows.
+type PageAddOp struct {
+	Add     installer.PageAdd `json:"add"`
+	Base    string            `json:"base"`
+	Summary string            `json:"summary"`
+}
+
+// NewAddPage is the operation that adds a screen to an Application, made against its file as it is now.
+func NewAddPage(workspaceManifestPath string, a installer.PageAdd, summary string) (Op, error) {
+	base, err := installer.PageAddVersion(workspaceManifestPath, a.App)
+	if err != nil {
+		return Op{}, err
+	}
+	return Op{Kind: OpAddPage, Item: a.Label, PageAdd: &PageAddOp{Add: a, Base: base, Summary: summary}}, nil
+}
+
 func splitOps(ops []Op) (model, text []Op) {
 	for _, op := range ops {
-		if op.Kind == OpEditListText || op.Kind == OpEditPageNode || isPageShape(op.Kind) {
+		if op.Kind == OpEditListText || op.Kind == OpEditPageNode || op.Kind == OpAddPage || isPageShape(op.Kind) {
 			text = append(text, op)
 		} else {
 			model = append(model, op)
@@ -121,6 +137,10 @@ func carryOut(manifest string, op Op) (string, error) {
 			_, err = installer.RemovePageNode(manifest, *op.PageShape.Remove)
 		}
 		return op.PageShape.Summary, err
+	}
+	if op.Kind == OpAddPage {
+		_, err := installer.AddPage(manifest, op.PageAdd.Add)
+		return op.PageAdd.Summary, err
 	}
 	if op.Kind == OpEditPageNode {
 		_, err := installer.EditPageNode(manifest, op.PageNode.Edit)
@@ -156,6 +176,24 @@ func checkTextEdits(workspaceManifestPath string, model, text []Op) error {
 				return err
 			}
 			if now != p.Base {
+				return ErrStale
+			}
+			continue
+		}
+		if op.Kind == OpAddPage {
+			if op.PageAdd == nil {
+				return installer.Rejected(errors.New("a new page carries no page"))
+			}
+			id := "page/" + op.PageAdd.Add.App + "/" + strings.ToLower(strings.TrimSpace(op.PageAdd.Add.Label))
+			if seen[id] {
+				return installer.Rejected(fmt.Errorf("this draft already adds a page named %q: publish or discard it first", op.PageAdd.Add.Label))
+			}
+			seen[id] = true
+			now, err := installer.PageAddVersion(workspaceManifestPath, op.PageAdd.Add.App)
+			if err != nil {
+				return err
+			}
+			if now != op.PageAdd.Base {
 				return ErrStale
 			}
 			continue

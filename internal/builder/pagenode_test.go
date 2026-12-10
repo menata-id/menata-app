@@ -254,3 +254,42 @@ func TestARemovalIsWrittenByCommit(t *testing.T) {
 		t.Fatalf("the paragraph is still there:\n%s", got)
 	}
 }
+
+// U05: a new page is an operation of the draft -- reviewed in words, written by Commit, refused when a draft adds two of one name, and stale when the file changed after it was staged.
+func TestAddingAPageIsAnOperationOfTheDraft(t *testing.T) {
+	manifest, file := installedWithPage(t)
+	before, _ := os.ReadFile(file)
+	add, err := NewAddPage(manifest, installer.PageAdd{App: appID, Label: "Rejected Documents", Icon: "inbox"}, "Add the page Rejected Documents")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if Capability(add.Kind) != "navItemDoc.page" {
+		t.Errorf("capability %q", Capability(add.Kind))
+	}
+	plan, err := Review(manifest, appID, []Op{add})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(file); string(got) != string(before) {
+		t.Fatal("reviewing wrote the file")
+	}
+	var said bool
+	for _, it := range plan.Plan.Items {
+		said = said || strings.Contains(it.What, "Rejected Documents")
+	}
+	if !said {
+		t.Fatalf("the plan does not say what changes: %+v", plan.Plan.Items)
+	}
+	if _, err := Review(manifest, appID, []Op{add, add}); err == nil {
+		t.Error("two pages of one name in one draft were accepted")
+	}
+	if err := Commit(manifest, appID, []Op{add}, plan.Version, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(file); !strings.Contains(string(got), "- id: nav_rejected_documents") {
+		t.Fatalf("the page was not written:\n%s", got)
+	}
+	if _, err := Review(manifest, appID, []Op{add}); !errors.Is(err, ErrStale) {
+		t.Errorf("a page staged before the file changed: %v, want ErrStale", err)
+	}
+}

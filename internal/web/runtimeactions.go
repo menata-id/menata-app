@@ -79,6 +79,7 @@ var runtimeActionRunners = map[string]actionRunner{
 	"publish_draft":          runPublishDraft,
 	"discard_draft":          runDiscardDraft,
 	"ask_assistant_about":    runAskAssistantAbout,
+	"add_page":               runAddPage,
 	"set_permission_roles":   runSetPermissionRoles,
 }
 

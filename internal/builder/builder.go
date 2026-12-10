@@ -57,6 +57,9 @@ const (
 	OpMovePageNode   = "move_page_node"
 	OpAddPageNode    = "add_page_node"
 	OpRemovePageNode = "remove_page_node"
+	// OpAddPage is a new screen of the Application: a navigation item with a page that holds one placeholder, written after the last item of the Application's own file
+	// (installer.AddPage). Its places are new ones, so it moves the address of nothing that was already there.
+	OpAddPage = "add_page"
 )
 
 // Op is one edit. Machine, Field and Permission are ids (a name is never an identity); Value is a new name or
@@ -95,6 +98,8 @@ type Op struct {
 	PageNode *PageNodeOp `json:"page_node,omitempty"`
 	// PageShape is what move_page_node, add_page_node and remove_page_node carry.
 	PageShape *PageShapeOp `json:"page_shape,omitempty"`
+	// PageAdd is what add_page carries.
+	PageAdd *PageAddOp `json:"page_add,omitempty"`
 }
 
 // capabilityOf maps each operation to the registry.Capabilities entry of the key it writes.
@@ -132,6 +137,7 @@ var capabilityOf = map[string]string{
 	OpMovePageNode:       "navItemDoc.page",
 	OpAddPageNode:        "navItemDoc.page",
 	OpRemovePageNode:     "navItemDoc.page",
+	OpAddPage:            "navItemDoc.page",
 }
 
 // Capability is the catalogue id of the key an operation of this kind edits, or "" for an unknown kind.
@@ -161,7 +167,7 @@ func Apply(current aiassist.GeneratedApplication, ops []Op) (aiassist.GeneratedA
 
 func apply(app *aiassist.GeneratedApplication, op Op) error {
 	switch op.Kind {
-	case OpEditListText, OpEditPageNode, OpMovePageNode, OpAddPageNode, OpRemovePageNode:
+	case OpEditListText, OpEditPageNode, OpMovePageNode, OpAddPageNode, OpRemovePageNode, OpAddPage:
 		return nil // a text edit leaves the model as it is; Review and Commit carry it out against the files
 	case OpRenameMenuItem, OpMoveMenuItem, OpRemoveMenuItem, OpSetMenuParent, OpSetMenuVisibleTo, OpSetMenuBadge, OpSetListColumns, OpSetListSort, OpSetListFilter, OpSetListSearch, OpSetListLayout:
 		i := slices.IndexFunc(app.Navigation, func(n aiassist.GeneratedMenuItem) bool { return n.ID == op.Item })

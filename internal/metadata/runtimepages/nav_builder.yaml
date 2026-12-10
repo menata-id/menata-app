@@ -276,6 +276,17 @@ page:
                     - static: caption
                       when: { role: status, is: SectionData }
                       text: A new data type or form is not added by hand yet. The Ask AI tab of a part is the way to ask for one.
+                    - static: caption
+                      when: { role: status, is: SectionViews }
+                      text: A new page is empty at first, with one line saying so. What it shows is components added to it afterwards; their data and look are set on the components, not on the page.
+                    - component: Form
+                      when: { role: status, is: SectionViews }
+                      submit: Add page
+                      binding: { write: action, action: add_page }
+                    - component: Form
+                      when: { role: status, is: SectionViews }
+                      submit: Add a list of a Machine's records
+                      binding: { write: action, action: add_menu_item }
                     - component: Form
                       when: { role: status, is: MenuAdd }
                       submit: Add to the menu

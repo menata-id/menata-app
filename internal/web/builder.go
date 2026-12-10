@@ -1067,6 +1067,49 @@ func runAddPageNode(w http.ResponseWriter, req *http.Request, env actionEnv, rec
 	return stageBuilderOps(w, req, env, appID, []builder.Op{op}, back)
 }
 
+// runAddPage is the form of the Views section (mockup U05): a new screen, named in the menu, with the heading, description, icon and who is offered it that a navigation item
+// may carry, as an add_page operation of the admin's draft. The record is the section, "<app>/sections/views".
+func runAddPage(w http.ResponseWriter, req *http.Request, env actionEnv, record string) (string, bool) {
+	ctx := req.Context()
+	appID, rest, _ := strings.Cut(record, "/")
+	if rest != "sections/"+builderSectionKeyViews || appID == "" {
+		http.Error(w, "this part is not the Views section", http.StatusBadRequest)
+		return "", false
+	}
+	known := false
+	for _, app := range rendering.CurrentWorkspace(ctx).Applications {
+		known = known || app.ID == appID
+	}
+	if !known {
+		http.Error(w, "this is not an application of this Workspace", http.StatusNotFound)
+		return "", false
+	}
+	var roles []string
+	for _, r := range req.PostForm["roles"] {
+		if r = strings.TrimSpace(r); r != "" && !slices.Contains(roles, r) {
+			roles = append(roles, r)
+		}
+	}
+	a := installer.PageAdd{App: appID, Label: strings.TrimSpace(req.PostForm.Get("label")), Title: strings.TrimSpace(req.PostForm.Get("title")),
+		Description: strings.TrimSpace(req.PostForm.Get("description")), Icon: req.PostForm.Get("icon"), VisibleTo: roles, NotInMenu: req.PostForm.Get("out_of_menu") != ""}
+	manifest, _, err := workspaceInstallation(ctx, env.store, env.cfg)
+	if err != nil {
+		serverError(w, err)
+		return "", false
+	}
+	op, err := builder.NewAddPage(manifest, a, "Add the page "+a.Label)
+	var rejected *installer.RejectedError
+	if errors.As(err, &rejected) {
+		http.Error(w, rejected.Error(), http.StatusUnprocessableEntity)
+		return "", false
+	} else if err != nil {
+		serverError(w, err)
+		return "", false
+	}
+	back := "/builder/" + url.PathEscape(appID) + "?" + url.Values{"node": {record}, "tab": {"settings"}}.Encode()
+	return stageBuilderOps(w, req, env, appID, []builder.Op{op}, back)
+}
+
 // runRemovePageNode is the Remove control of a component of a declared page: it is taken out, with the lines it is written in, as a remove_page_node operation of the
 // admin's draft. Nothing is staged unless the box is ticked.
 func runRemovePageNode(w http.ResponseWriter, req *http.Request, env actionEnv, record string) (string, bool) {
