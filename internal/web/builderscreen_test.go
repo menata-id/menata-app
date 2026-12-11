@@ -1750,7 +1750,8 @@ func TestBuilderPreviewRouteShowsTheSelectedScreen(t *testing.T) {
 		"app_a/navigation/nav_two": "/pages/nav_two?builder=1&x=1",
 		"app_a/navigation/nav_two/page.children[1]": "/pages/nav_two?builder=1&pick=app_a%2Fnavigation%2Fnav_two%2Fpage.children%5B1%5D&x=1", // the preview is told which component to outline
 		"app_a/machines/mch_x/fields/fld_y":         "/home?builder=1",
-		"app_a/navigation":                          "/home?builder=1",
+		"app_a/navigation":                          "/home?builder=1&pick=app_a%2Fnavigation", // the menu being read is outlined in the preview
+		"app_a/sections/menu":                       "/home?builder=1&pick=app_a%2Fnavigation",
 		"app_a/navigation/nav_rec":                  "/home?builder=1", // a screen that needs a record has no address of its own to frame
 		"app_b/navigation/nav_two":                  "/home?builder=1", // another Application's part is not this one's screen
 		"app_a/navigation/nav_missing":              "/home?builder=1",
@@ -2112,13 +2113,16 @@ func TestBuilderMenuSectionListsTheEntriesInTheMenusOrder(t *testing.T) {
 	}
 	s := newInstallTestSetup(t, "bmenuorder")
 	app := "app_document_tracking"
-	if body := s.getAs(t, "/builder/"+app).Body.String(); strings.Contains(body, ">menu item<") {
-		t.Errorf("the menu's entries are listed while the menu is not the part read")
+	if body := s.getAs(t, "/builder/"+app).Body.String(); strings.Contains(body, url.QueryEscape(app+"/navigation/")+"&") && strings.Contains(body, "Order of the menu") && strings.Contains(body, `data-tree-onto="item:`) {
+		t.Errorf("the menu's arrangement is listed while the menu is not the part read")
 	}
 	for _, node := range []string{app + "/sections/menu", app + "/navigation"} {
 		body := s.getAs(t, "/builder/"+app+"?node="+url.QueryEscape(node)).Body.String()
-		if !strings.Contains(body, ">menu item<") || !strings.Contains(body, url.QueryEscape(app+"/navigation/")) {
-			t.Errorf("reading %s: the menu's entries are not in the tree, each leading to its screen", node)
+		if !strings.Contains(body, `data-tree-onto="item:`) || !strings.Contains(body, url.QueryEscape(app+"/navigation/")) {
+			t.Errorf("reading %s: the menu's arrangement is not beside the inspector, each item leading to its screen", node)
+		}
+		if strings.Contains(body, ">menu item<") {
+			t.Errorf("reading %s: the menu's items are still rows of the parts tree", node)
 		}
 	}
 }

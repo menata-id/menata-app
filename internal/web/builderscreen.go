@@ -63,8 +63,6 @@ func builderKindWord(kind string) string {
 		return "menu"
 	case "Menu item":
 		return "menu item"
-	case "Group":
-		return "group"
 	case "Section":
 		return "section"
 	case "Workflow":
@@ -299,31 +297,6 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 			}
 			section(builderSectionKeyMenu, builderSectionMenu, plural2(len(app.Navigation), "entry"))
 			add(builderSectionMenu+"/Application menu", "navigation", "Menu", strconv.Itoa(len(app.Navigation))+" entries in the menu")
-			// The menu's order (mockup U03, "Susunan menu"): each entry in the place the menu draws it, an item under its parent, so the arrangement reads as one list. An entry is
-			// a way to the screen it opens, which is where its own settings are (rename, move, nest, who is offered it, its count), so its link selects that screen.
-			menuLink := "/builder/" + url.PathEscape(app.ID) + "?" + url.Values{"node": {app.ID + "/sections/" + builderSectionKeyMenu}}.Encode()
-			var headed []string
-			for _, e := range menuOrder(menuIsRead(selected, app.ID, app.Navigation)) {
-				if e.Group != "" && !slices.Contains(headed, e.Group) {
-					// A group is a heading of the arrangement (U03, "— kelompok —"): a row of its own that takes a drop, which puts the item in the group.
-					headed = append(headed, e.Group)
-					add(builderSectionMenu+"/"+builderPlaceName(e.Group), "menu/group/"+e.Group, "Group", "", [2]string{"fld_onto", "group:" + e.Group})
-					out[len(out)-1].Values["fld_link"] = menuLink
-				}
-				place := builderSectionMenu
-				if e.Group != "" {
-					place += "/" + builderPlaceName(e.Group)
-				}
-				if e.Parent != "" {
-					place += "/" + builderPlaceName(menuLabel(app.Navigation, e.Parent))
-				}
-				place += "/" + builderPlaceName(e.Label)
-				add(place, "menu/"+e.ID, "Menu item", menuEntryWords(e))
-				last := out[len(out)-1]
-				last.Values["fld_link"] = "/builder/" + url.PathEscape(app.ID) + "?" + url.Values{"node": {app.ID + "/navigation/" + e.ID}}.Encode()
-				last.Values["fld_move"] = "/runtime-actions/move_menu_item?" + url.Values{"record": {app.ID + "/navigation/" + e.ID}}.Encode()
-				last.Values["fld_onto"] = "item:" + e.ID
-			}
 			for _, m := range owned {
 				if f := statusFieldOf(m); f != nil {
 					add(builderSectionWorkflow+"/"+builderPlaceName(m.Name), "machines/"+m.ID+"/workflow", "Workflow", plural2(len(f.Options), "status")+" and the moves between them",
@@ -542,6 +515,46 @@ func codeOf(wanted bool, ctx context.Context, store *data.Store, cfg config.Conf
 // most one file.
 func wantsCode(id, selected, tab string) bool {
 	return selected != "" && id == selected && tab == "Code"
+}
+
+// builderMenuProvider is the reader of the `builder_menu` source: while the menu is the part read, the menu's arrangement (mockup U03, "Susunan menu") as one list in the
+// order the menu draws it -- a heading for each group ("— kelompok —"), each item under its group and its parent. An item says who is offered it, where a drag of it is posted
+// (`move`) and that a drop on it means "next to this item" (`onto`); a heading takes a drop that puts the item in the group. An item is a way to the screen that holds its own
+// settings, which is where its link goes.
+func builderMenuProvider() composition.RuntimeProvider {
+	return func(ctx context.Context, l *composition.Loader, _ domain.Actor) ([]*data.Record, error) {
+		workspaceID, _ := data.WorkspaceScope(ctx)
+		selected := l.SourceParam("builder_menu", "node")
+		var out []*data.Record
+		for _, app := range rendering.CurrentWorkspace(ctx).Applications {
+			link := func(node string) string {
+				return "/builder/" + url.PathEscape(app.ID) + "?" + url.Values{"node": {node}}.Encode()
+			}
+			add := func(place, id, note, to, move, onto string) {
+				out = append(out, &data.Record{ID: app.ID + "/" + id, MachineID: "mch_builder_menu", WorkspaceID: workspaceID, Values: map[string]any{
+					"fld_id": app.ID + "/" + id, "fld_app": app.ID, "fld_title": place, "fld_note": note, "fld_link": link(to), "fld_move": move, "fld_onto": onto,
+				}})
+			}
+			var headed []string
+			for _, e := range menuOrder(menuIsRead(selected, app.ID, app.Navigation)) {
+				if e.Group != "" && !slices.Contains(headed, e.Group) {
+					headed = append(headed, e.Group)
+					add(builderPlaceName(e.Group), "menu/group/"+e.Group, "", app.ID+"/sections/"+builderSectionKeyMenu, "", "group:"+e.Group)
+				}
+				place := ""
+				if e.Group != "" {
+					place += builderPlaceName(e.Group) + "/"
+				}
+				if e.Parent != "" {
+					place += builderPlaceName(menuLabel(app.Navigation, e.Parent)) + "/"
+				}
+				place += builderPlaceName(e.Label)
+				add(place, "menu/"+e.ID, menuEntryWords(e), app.ID+"/navigation/"+e.ID,
+					"/runtime-actions/move_menu_item?"+url.Values{"record": {app.ID + "/navigation/" + e.ID}}.Encode(), "item:"+e.ID)
+			}
+		}
+		return out, nil
+	}
 }
 
 // builderRolesProvider is the reader of the `builder_roles` source: for every Application, the ways the builder's preview can be looked at -- as the

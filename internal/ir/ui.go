@@ -12,10 +12,11 @@ import (
 
 // MaxDepth is the configured composition depth limit 007 §15.3 requires a compiler to reject beyond.
 //
-// Eight, because the deepest tree this corpus builds is three (a stack holding three static nodes), and a
-// limit exists to stop runaway recursion rather than to be a budget anyone plans against. It is named rather
-// than inlined so the rejection can cite it.
-const MaxDepth = 8
+// Ten. It was eight, chosen when the deepest tree this corpus built was three; the Application Builder's screen (a stack, two splits, a column, the
+// inspector's collection and stack, a form and its input) then reached eight, and putting the menu's arrangement beside the inspector (mockup U03) needs
+// nine. A limit exists to stop runaway recursion rather than to be a budget anyone plans against, so it moved with the measurement and not by a rule of
+// thumb; ten leaves a level of room. It is named rather than inlined so the rejection can cite it.
+const MaxDepth = 10
 
 // NodeKind is what sort of node this is: one of the three planes §12 gives a Page to compose from.
 type NodeKind string

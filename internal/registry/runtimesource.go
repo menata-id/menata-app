@@ -53,6 +53,8 @@ var RuntimeSources = map[string]RuntimeSource{
 		Doc: "the last runs of the rule the part `node` names (an Event of a Machine), newest first: when, on which record, whether it ran, had nothing to act on (quiet) or failed, and a line saying what; this is what tells a rule that is quiet from one that is broken; read only; for the Workspace's admins"},
 	"builder_roles": {ID: "builder_roles", Provides: []string{"fld_id", "fld_app", "fld_title"}, Provider: "web", Params: []string{"node", "tab", "as", "try"},
 		Doc: "the ways the builder's preview of each Application can be looked at, one record each: as the admin who is building it, then as someone who holds only each role the Application declares; each says whether the request chose it and carries the builder's address with that choice; read only; for the Workspace's admins"},
+	"builder_menu": {ID: "builder_menu", Provides: []string{"fld_id", "fld_app", "fld_title"}, Provider: "web", Params: []string{"node"},
+		Doc: "the arrangement of the menu of the Application whose menu the request is reading (its section or the menu itself), one record each in the order the menu draws them: a heading for each group, then each item with who is offered it, where a drag of it is posted and what a drop on it means; empty while the menu is not the part read; read only; for the Workspace's admins"},
 	"application_suggestions": {ID: "application_suggestions", Provides: []string{"fld_id", "fld_title"},
 		Doc: "the Workspace's own example prompts for the assistant (`suggested_applications:` in its manifest), each with where it starts a conversation"},
 	"current_workspace": {ID: "current_workspace", Provides: []string{"fld_id", "fld_title"}, Provider: "web",

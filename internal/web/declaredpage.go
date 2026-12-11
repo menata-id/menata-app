@@ -268,6 +268,7 @@ func webRuntimeProviders(store *data.Store, cfg config.Config) map[string]compos
 		"current_workspace":      currentWorkspaceProvider(store),
 		"builder_nodes":          builderNodesProvider(store, cfg),
 		"builder_roles":          builderRolesProvider(),
+		"builder_menu":           builderMenuProvider(),
 		"builder_drafts":         builderDraftsProvider(store, cfg),
 		"builder_steps":          builderStepsProvider(store),
 		"builder_runs":           builderRunsProvider(store),

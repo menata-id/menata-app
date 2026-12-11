@@ -60,7 +60,7 @@ func TestValidateRejectsAllFiveMandatoryFaults(t *testing.T) {
 				}
 				return n
 			}(),
-			want: `composition depth exceeds the limit of 8`,
+			want: `composition depth exceeds the limit of 10`,
 		},
 	} {
 		t.Run(tc.fault, func(t *testing.T) {

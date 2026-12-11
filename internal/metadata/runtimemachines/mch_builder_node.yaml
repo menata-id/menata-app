@@ -52,8 +52,6 @@ fields:
   - { id: fld_tab, name: Inspector tab, type: status, options: [Details, SettingsNode, SettingsMachine, SettingsList, SettingsOwnList, SettingsRule, Edit, Add, Access, MenuItem, MenuAdd, ListEdit, ListText, Flow, Switch, RuleTest, RuleNew, Fixed, Ask, Code, SectionData, SectionViews] }
   - { id: fld_code, name: Metadata file, type: long_text }
   - { id: fld_icon, name: Mark beside it, type: text }
-  - { id: fld_move, name: Drag posts to, type: text }
-  - { id: fld_onto, name: A drop here means, type: text }
 card_fields:
   - { field: fld_title, role: title }
   - { field: fld_about, role: subtitle }
@@ -62,8 +60,6 @@ card_fields:
   - { field: fld_tab, role: status }
   - { field: fld_code, role: detail }
   - { field: fld_icon, role: icon }
-  - { field: fld_move, role: move }
-  - { field: fld_onto, role: onto }
 datasets:
   - id: ds_runtime_builder_nodes
     select: records

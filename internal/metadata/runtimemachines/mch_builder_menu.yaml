@@ -1,0 +1,24 @@
+# The arrangement of an Application's menu (registry.RuntimeSources: builder_menu), one record each in the order the menu draws them: a heading for each
+# group, then each item. Read by the builder screen only, while the menu is the part read; the rows can be dragged (the `move` and `onto` roles).
+id: mch_builder_menu
+name: Menu arrangement
+runtime: builder_menu
+fields:
+  - { id: fld_id, name: Id, type: text }
+  - { id: fld_app, name: Application, type: text }
+  - { id: fld_title, name: Place, type: text, required: true }
+  - { id: fld_note, name: Said of it, type: text }
+  - { id: fld_link, name: Open at, type: text }
+  - { id: fld_move, name: Drag posts to, type: text }
+  - { id: fld_onto, name: A drop here means, type: text }
+card_fields:
+  - { field: fld_title, role: title }
+  - { field: fld_note, role: subtitle }
+  - { field: fld_link, role: link }
+  - { field: fld_move, role: move }
+  - { field: fld_onto, role: onto }
+datasets:
+  - id: ds_runtime_builder_menu
+    select: records
+    where: { field: fld_app, op: equals, value: $parameters.app }
+    limit: 200

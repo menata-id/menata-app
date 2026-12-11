@@ -209,6 +209,9 @@ func builderPreviewRoute(app domain.Application, as, node string) string {
 	if strings.HasPrefix(node, app.ID+"/navigation/") && strings.Contains(node, "/page") {
 		q.Set("pick", node) // the component being read: the preview outlines it
 	}
+	if node == app.ID+"/navigation" || node == app.ID+"/sections/menu" {
+		q.Set("pick", app.ID+"/navigation") // the menu being read: the preview outlines it (mockup U03, "Menu aplikasi · dipilih")
+	}
 	u.RawQuery = q.Encode()
 	return u.String()
 }

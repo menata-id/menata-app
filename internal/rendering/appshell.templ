@@ -620,7 +620,7 @@ func anyActive(items []navMenuItem) bool {
 // which would have been a worse lie than the gap.
 templ applicationMenuRow(menu []navMenuItem, app domain.Application, width string) {
 	<div class={ "hidden border-t sm:block", borderClass(ctx, domain.BorderDivider) }>
-	<nav aria-label="Application" class={ "flex items-center", layoutGap(ctx, domain.GapMicro), pageColumn(width), "py-1.5" }>
+	<nav aria-label="Application" { nodeAttrs(ctx, "navigation")... } class={ "flex items-center", layoutGap(ctx, domain.GapMicro), pageColumn(width), "py-1.5" }>
 		<span class={ "mr-1 flex items-center", layoutGap(ctx, domain.GapTight) }>
 			if app.Icon != "" {
 				@iconTile(app.Icon, app.Color, domain.TileCompact, "")
@@ -757,7 +757,7 @@ templ navBadge(badge, navID, class string) {
 // Up to four columns: three declared items (bottomBarItems) and "More", whose sheet holds the rest of the Application's screens and its
 // settings -- see moreSheet. A bar with nothing for "More" to hold has three.
 templ applicationBottomBar(items []navMenuItem, more []navMenuItem, app domain.Application) {
-	<nav aria-label="Application" class={ "fixed inset-x-0 bottom-0 z-30 flex h-19 items-start border-t", borderClass(ctx, domain.BorderSurface), backgroundClass(ctx, domain.BackgroundRaised), "px-1 pb-3 sm:hidden" }>
+	<nav aria-label="Application" { nodeAttrs(ctx, "navigation")... } class={ "fixed inset-x-0 bottom-0 z-30 flex h-19 items-start border-t", borderClass(ctx, domain.BorderSurface), backgroundClass(ctx, domain.BackgroundRaised), "px-1 pb-3 sm:hidden" }>
 		for _, item := range items {
 			<a
 				href={ templ.SafeURL(item.Href) }

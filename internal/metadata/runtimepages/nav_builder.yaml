@@ -155,156 +155,174 @@ page:
                           text: Try the flow from here
                           from: { href: link }
 
-            - component: Collection
+            - layout: stack
               gap: comfortable
-              block: true
-              empty: Choose a part of the application to read it.
-              binding: { dataset: ds_runtime_builder_node, rows: records }
               children:
-                - layout: stack
-                  gap: default
+                - component: Collection
+                  gap: comfortable
+                  block: true
+                  empty: Choose a part of the application to read it.
+                  binding: { dataset: ds_runtime_builder_node, rows: records }
                   children:
-                    - component: SegmentedControl
-                      label: Inspector
-                      query: tab
-                      options: "settings=Settings\nask=Ask AI\ncode=Code"
-                    - static: overline
-                      from: { text: subtitle }
-                    - static: heading
-                      from: { text: "title:leaf" }
-                    - static: caption
-                      from: { text: summary }
                     - layout: stack
                       gap: default
-                      when: { role: status, is: SettingsNode }
                       children:
+                        - component: SegmentedControl
+                          label: Inspector
+                          query: tab
+                          options: "settings=Settings\nask=Ask AI\ncode=Code"
+                        - static: overline
+                          from: { text: subtitle }
+                        - static: heading
+                          from: { text: "title:leaf" }
+                        - static: caption
+                          from: { text: summary }
+                        - layout: stack
+                          gap: default
+                          when: { role: status, is: SettingsNode }
+                          children:
+                            - static: code
+                              from: { text: detail }
+                        - component: Form
+                          when: { role: status, is: SettingsNode }
+                          submit: Save properties
+                          binding: { write: action, action: edit_page_node }
+                        - component: Form
+                          when: { role: status, is: SettingsNode }
+                          submit: Move
+                          binding: { write: action, action: move_page_node }
+                        - component: Form
+                          when: { role: status, is: SettingsNode }
+                          submit: Add
+                          binding: { write: action, action: add_page_node }
+                        - component: Form
+                          when: { role: status, is: SettingsNode }
+                          submit: Remove
+                          binding: { write: action, action: remove_page_node }
+                        - layout: stack
+                          gap: default
+                          when: { role: status, is: Code }
+                          children:
+                            - static: code
+                              from: { text: detail }
+                        - component: Form
+                          when: { role: status, is: SettingsMachine }
+                          submit: Add field
+                          binding: { write: action, action: add_field }
+                        - component: Form
+                          when: { role: status, is: SettingsMachine }
+                          submit: Add the rule
+                          binding: { write: action, action: add_rule }
+                        - component: Form
+                          when: { role: status, is: SettingsList }
+                          submit: Save view
+                          binding: { write: action, action: edit_list }
+                        - component: Form
+                          when: { role: status, is: SettingsList }
+                          submit: Save menu item
+                          binding: { write: action, action: edit_menu_item }
+                        - component: Form
+                          when: { role: status, is: SettingsOwnList }
+                          submit: Save list
+                          binding: { write: action, action: edit_list_text }
+                        - component: Form
+                          when: { role: status, is: SettingsOwnList }
+                          submit: Save menu item
+                          binding: { write: action, action: edit_menu_item }
+                        - component: Form
+                          when: { role: status, is: SettingsRule }
+                          submit: Save rule
+                          binding: { write: action, action: edit_rule }
+                        - component: Form
+                          when: { role: status, is: SettingsRule }
+                          submit: Try the rule
+                          binding: { write: action, action: try_rule }
                         - static: code
+                          when: { role: status, is: SettingsRule }
                           from: { text: detail }
-                    - component: Form
-                      when: { role: status, is: SettingsNode }
-                      submit: Save properties
-                      binding: { write: action, action: edit_page_node }
-                    - component: Form
-                      when: { role: status, is: SettingsNode }
-                      submit: Move
-                      binding: { write: action, action: move_page_node }
-                    - component: Form
-                      when: { role: status, is: SettingsNode }
-                      submit: Add
-                      binding: { write: action, action: add_page_node }
-                    - component: Form
-                      when: { role: status, is: SettingsNode }
-                      submit: Remove
-                      binding: { write: action, action: remove_page_node }
-                    - layout: stack
-                      gap: default
-                      when: { role: status, is: Code }
+                        - component: Form
+                          when: { role: status, is: Edit }
+                          submit: Save field
+                          binding: { write: action, action: edit_field }
+                        - component: Form
+                          when: { role: status, is: Add }
+                          submit: Add field
+                          binding: { write: action, action: add_field }
+                        - component: Form
+                          when: { role: status, is: Ask }
+                          submit: Ask the assistant
+                          binding: { write: action, action: ask_assistant_about }
+                        - component: Form
+                          when: { role: status, is: MenuItem }
+                          submit: Save menu item
+                          binding: { write: action, action: edit_menu_item }
+                        - component: Form
+                          when: { role: status, is: ListEdit }
+                          submit: Save view
+                          binding: { write: action, action: edit_list }
+                        - component: Form
+                          when: { role: status, is: ListText }
+                          submit: Save list
+                          binding: { write: action, action: edit_list_text }
+                        - component: Form
+                          when: { role: status, is: RuleTest }
+                          submit: Try the rule
+                          binding: { write: action, action: try_rule }
+                        - static: code
+                          when: { role: status, is: RuleTest }
+                          from: { text: detail }
+                        - component: Form
+                          when: { role: status, is: RuleNew }
+                          submit: Add the rule
+                          binding: { write: action, action: add_rule }
+                        - component: Form
+                          when: { role: status, is: Switch }
+                          submit: Save rule
+                          binding: { write: action, action: edit_rule }
+                        - component: Form
+                          when: { role: status, is: Flow }
+                          submit: Save workflow
+                          binding: { write: action, action: edit_workflow }
+                        - static: caption
+                          when: { role: status, is: SectionData }
+                          text: A new data type or form is not added by hand yet. The Ask AI tab of a part is the way to ask for one.
+                        - static: caption
+                          when: { role: status, is: SectionViews }
+                          text: A new page is empty at first, with one line saying so. What it shows is components added to it afterwards; their data and look are set on the components, not on the page.
+                        - component: Form
+                          when: { role: status, is: SectionViews }
+                          submit: Add page
+                          binding: { write: action, action: add_page }
+                        - component: Form
+                          when: { role: status, is: SectionViews }
+                          submit: Add a list of a Machine's records
+                          binding: { write: action, action: add_menu_item }
+                        - static: caption
+                          when: { role: status, is: MenuAdd }
+                          text: Drag an item of the list below to put it before or after another, under another (one level), or onto a group's name to put it in that group. Nothing is written until you publish.
+                        - component: Form
+                          when: { role: status, is: MenuAdd }
+                          submit: Add to the menu
+                          binding: { write: action, action: add_menu_item }
+                        - component: Form
+                          when: { role: status, is: Access }
+                          submit: Save who may
+                          binding: { write: action, action: set_permission_roles }
+                        - static: caption
+                          when: { role: status, is: Fixed }
+                          text: Only a field, who may use a machine, a field added to a machine, the menu, a list, a workflow and a rule that runs on a write can be edited so far.
+                - component: Tree
+                  label: Order of the menu
+                  query: item
+                  empty: ""
+                  binding: { dataset: ds_runtime_builder_menu, rows: records }
+                  children:
+                    - layout: row
+                      gap: tight
+                      wrap: nowrap
                       children:
-                        - static: code
-                          from: { text: detail }
-                    - component: Form
-                      when: { role: status, is: SettingsMachine }
-                      submit: Add field
-                      binding: { write: action, action: add_field }
-                    - component: Form
-                      when: { role: status, is: SettingsMachine }
-                      submit: Add the rule
-                      binding: { write: action, action: add_rule }
-                    - component: Form
-                      when: { role: status, is: SettingsList }
-                      submit: Save view
-                      binding: { write: action, action: edit_list }
-                    - component: Form
-                      when: { role: status, is: SettingsList }
-                      submit: Save menu item
-                      binding: { write: action, action: edit_menu_item }
-                    - component: Form
-                      when: { role: status, is: SettingsOwnList }
-                      submit: Save list
-                      binding: { write: action, action: edit_list_text }
-                    - component: Form
-                      when: { role: status, is: SettingsOwnList }
-                      submit: Save menu item
-                      binding: { write: action, action: edit_menu_item }
-                    - component: Form
-                      when: { role: status, is: SettingsRule }
-                      submit: Save rule
-                      binding: { write: action, action: edit_rule }
-                    - component: Form
-                      when: { role: status, is: SettingsRule }
-                      submit: Try the rule
-                      binding: { write: action, action: try_rule }
-                    - static: code
-                      when: { role: status, is: SettingsRule }
-                      from: { text: detail }
-                    - component: Form
-                      when: { role: status, is: Edit }
-                      submit: Save field
-                      binding: { write: action, action: edit_field }
-                    - component: Form
-                      when: { role: status, is: Add }
-                      submit: Add field
-                      binding: { write: action, action: add_field }
-                    - component: Form
-                      when: { role: status, is: Ask }
-                      submit: Ask the assistant
-                      binding: { write: action, action: ask_assistant_about }
-                    - component: Form
-                      when: { role: status, is: MenuItem }
-                      submit: Save menu item
-                      binding: { write: action, action: edit_menu_item }
-                    - component: Form
-                      when: { role: status, is: ListEdit }
-                      submit: Save view
-                      binding: { write: action, action: edit_list }
-                    - component: Form
-                      when: { role: status, is: ListText }
-                      submit: Save list
-                      binding: { write: action, action: edit_list_text }
-                    - component: Form
-                      when: { role: status, is: RuleTest }
-                      submit: Try the rule
-                      binding: { write: action, action: try_rule }
-                    - static: code
-                      when: { role: status, is: RuleTest }
-                      from: { text: detail }
-                    - component: Form
-                      when: { role: status, is: RuleNew }
-                      submit: Add the rule
-                      binding: { write: action, action: add_rule }
-                    - component: Form
-                      when: { role: status, is: Switch }
-                      submit: Save rule
-                      binding: { write: action, action: edit_rule }
-                    - component: Form
-                      when: { role: status, is: Flow }
-                      submit: Save workflow
-                      binding: { write: action, action: edit_workflow }
-                    - static: caption
-                      when: { role: status, is: SectionData }
-                      text: A new data type or form is not added by hand yet. The Ask AI tab of a part is the way to ask for one.
-                    - static: caption
-                      when: { role: status, is: SectionViews }
-                      text: A new page is empty at first, with one line saying so. What it shows is components added to it afterwards; their data and look are set on the components, not on the page.
-                    - component: Form
-                      when: { role: status, is: SectionViews }
-                      submit: Add page
-                      binding: { write: action, action: add_page }
-                    - component: Form
-                      when: { role: status, is: SectionViews }
-                      submit: Add a list of a Machine's records
-                      binding: { write: action, action: add_menu_item }
-                    - static: caption
-                      when: { role: status, is: MenuAdd }
-                      text: Drag a menu item in the tree to put it before or after another, under another (one level), or onto a group's name to put it in that group. Nothing is written until you publish.
-                    - component: Form
-                      when: { role: status, is: MenuAdd }
-                      submit: Add to the menu
-                      binding: { write: action, action: add_menu_item }
-                    - component: Form
-                      when: { role: status, is: Access }
-                      submit: Save who may
-                      binding: { write: action, action: set_permission_roles }
-                    - static: caption
-                      when: { role: status, is: Fixed }
-                      text: Only a field, who may use a machine, a field added to a machine, the menu, a list, a workflow and a rule that runs on a write can be edited so far.
+                        - static: link
+                          variant: plain
+                          from: { text: "title:leaf", href: link }
+                        - static: caption
+                          from: { text: subtitle }
