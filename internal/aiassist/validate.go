@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
+	"sort"
 	"strings"
 
 	"menata.app/internal/domain"
@@ -62,6 +63,8 @@ type ExistingNavItem struct {
 	Parent    string
 	VisibleTo []string
 	Badge     string
+	// Priority is the item's `priority:`, which orders the menu ahead of the order it is declared in.
+	Priority int
 	// Page is the item's declared screen, nil for a bespoke one; it is read back as a list only when it is one the assistant wrote (listFromExisting).
 	Page *domain.PageNode
 }
@@ -97,9 +100,12 @@ func ExistingStateFrom(ws domain.Workspace) ExistingState {
 		}
 		nav := make([]ExistingNavItem, 0, len(app.AllNavigation))
 		for _, n := range app.AllNavigation {
-			nav = append(nav, ExistingNavItem{ID: n.ID, Label: n.Label, Route: n.Route, Parent: n.Parent, VisibleTo: slices.Clone(n.VisibleTo), Badge: n.Badge, Page: n.Page})
+			nav = append(nav, ExistingNavItem{ID: n.ID, Label: n.Label, Route: n.Route, Parent: n.Parent, VisibleTo: slices.Clone(n.VisibleTo), Badge: n.Badge, Page: n.Page, Priority: n.Priority})
 			state.NavIDs[n.ID] = true
 		}
+		// The menu is held in the order it is drawn: by priority, items of equal priority in the order they are declared. A position anywhere in an update
+		// is a place in that order, and a change of order, once written, renumbers the priorities from it (rebuildMenu).
+		sort.SliceStable(nav, func(i, j int) bool { return nav[i].Priority < nav[j].Priority })
 		state.Applications[app.ID] = ExistingApplicationState{
 			Name: app.Name, Description: app.Description, Icon: app.Icon, Color: app.Color,
 			Roles: app.Roles, Machines: claimed, MachineOrder: app.Machines, Navigation: nav,

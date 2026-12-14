@@ -130,3 +130,61 @@ func TestPluralTakesIesAfterAConsonantY(t *testing.T) {
 		t.Error("one entry")
 	}
 }
+
+// A menu is drawn by priority, so the list shows that order, and a drop is placed in it: a menu whose declared order is not the drawn order is still written out
+// the way it was seen with the item put where it was dropped.
+func TestTheArrangementIsTheOrderTheMenuIsDrawnIn(t *testing.T) {
+	s := newInstallTestSetup(t, "bdroporder")
+	app := "app_document_tracking"
+	file := filepath.Join(filepath.Dir(s.manifestPath), s.slug, "applications", "tracking.yaml")
+	first := "nav_document_tracking"
+	if code := s.postTo(t, "/runtime-actions/add_menu_item?record="+url.QueryEscape(app+"/navigation"), url.Values{"label": {"Everything"}, "machine": {"mch_document"}}).Code; code != http.StatusSeeOther {
+		t.Fatalf("adding an item: %d", code)
+	}
+	if code := s.postTo(t, "/runtime-actions/publish_draft?record="+app, url.Values{}).Code; code != http.StatusSeeOther {
+		t.Fatalf("publishing: %d", code)
+	}
+	b, _ := os.ReadFile(file)
+	text := string(b)
+	lines := strings.Split(text, "\n")
+	for i, line := range lines {
+		if strings.HasSuffix(line, "label: Everything") {
+			lines[i] = line + "\n" + strings.TrimSuffix(line, "label: Everything") + "priority: 1"
+		}
+	}
+	for i, line := range lines {
+		if strings.HasSuffix(line, "label: Documents") {
+			lines[i] = line + "\n" + strings.TrimSuffix(line, "label: Documents") + "priority: 2"
+			break
+		}
+	}
+	if err := os.WriteFile(file, []byte(strings.Join(lines, "\n")), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s.reloadWorkspace(t)
+	idEverything := first + "_document"
+	rows := func() []string {
+		page := s.getAs(t, "/builder/"+app+"?node="+url.QueryEscape(app+"/sections/menu")).Body.String()
+		i, j := strings.Index(page, `data-tree-onto="item:`+first+`"`), strings.Index(page, `data-tree-onto="item:`+idEverything+`"`)
+		if i < 0 || j < 0 {
+			t.Fatalf("the list lacks an item (%d, %d)", i, j)
+		}
+		if j < i {
+			return []string{idEverything, first}
+		}
+		return []string{first, idEverything}
+	}
+	if got := rows(); got[0] != idEverything {
+		t.Fatalf("the list is not in the order the menu is drawn: %v", got)
+	}
+	if r := s.postTo(t, "/runtime-actions/move_menu_item?record="+url.QueryEscape(app+"/navigation/"+idEverything), url.Values{"onto": {"item:" + first}, "place": {"after"}}); r.Code != http.StatusSeeOther {
+		t.Fatalf("staging a drop: %d %s", r.Code, r.Body.String())
+	}
+	if r := s.postTo(t, "/runtime-actions/publish_draft?record="+app, url.Values{}); r.Code != http.StatusSeeOther {
+		t.Fatalf("publishing: %d %s", r.Code, r.Body.String())
+	}
+	s.reloadWorkspace(t)
+	if got := rows(); got[0] != first {
+		t.Errorf("after the drop the menu is drawn %v, not the item first", got)
+	}
+}

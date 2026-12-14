@@ -1260,7 +1260,7 @@ func runMoveMenuItem(w http.ResponseWriter, req *http.Request, env actionEnv, re
 		http.Error(w, "this part is not a screen of the menu", http.StatusBadRequest)
 		return "", false
 	}
-	app, err := stagedApplication(req.Context(), env.store, env.cfg, appID, currentActorID(req, env))
+	menu, groups, err := seenMenu(req.Context(), env.store, env.cfg, appID, currentActorID(req, env))
 	var rejected *installer.RejectedError
 	if errors.As(err, &rejected) {
 		http.Error(w, rejected.Error(), http.StatusNotFound)
@@ -1269,12 +1269,12 @@ func runMoveMenuItem(w http.ResponseWriter, req *http.Request, env actionEnv, re
 		serverError(w, err)
 		return "", false
 	}
-	at := slices.IndexFunc(app.Navigation, func(n aiassist.GeneratedMenuItem) bool { return n.ID == item })
+	at := slices.IndexFunc(menu, func(n aiassist.GeneratedMenuItem) bool { return n.ID == item })
 	if at < 0 {
 		http.Error(w, "this screen is not in the menu of this Application", http.StatusNotFound)
 		return "", false
 	}
-	groupOf := func(id string) string { return installedNavGroup(req.Context(), appID, id) }
+	groupOf := func(id string) string { return groups[id] }
 	var (
 		position int
 		parent   string
@@ -1282,10 +1282,10 @@ func runMoveMenuItem(w http.ResponseWriter, req *http.Request, env actionEnv, re
 	)
 	switch kind, name, _ := strings.Cut(req.PostForm.Get("onto"), ":"); kind {
 	case "group":
-		position, parent, err = menuDropInGroup(app.Navigation, item, name, groupOf)
+		position, parent, err = menuDropInGroup(menu, item, name, groupOf)
 		group = name
 	case "item":
-		position, parent, err = menuDrop(app.Navigation, item, name, req.PostForm.Get("place"))
+		position, parent, err = menuDrop(menu, item, name, req.PostForm.Get("place"))
 		group = groupOf(name)
 	default:
 		err = errors.New("drop it on an item or a group of the menu")
@@ -1294,9 +1294,9 @@ func runMoveMenuItem(w http.ResponseWriter, req *http.Request, env actionEnv, re
 		http.Error(w, err.Error(), http.StatusUnprocessableEntity)
 		return "", false
 	}
-	label := app.Navigation[at].Label
+	label := menu[at].Label
 	var ops []builder.Op
-	if parent != app.Navigation[at].Parent {
+	if parent != menu[at].Parent {
 		ops = append(ops, builder.Op{Kind: builder.OpSetMenuParent, Item: item, Value: parent})
 	}
 	if position != at+1 {
@@ -1323,4 +1323,43 @@ func runMoveMenuItem(w http.ResponseWriter, req *http.Request, env actionEnv, re
 		return back, true
 	}
 	return stageBuilderOps(w, req, env, appID, ops, back)
+}
+
+// seenMenu is the menu as the viewer's draft leaves it, in the order the builder holds it (the drawn order, see builder.described), and the group of each item. Groups
+// are the installed ones with the draft's changes of group laid over them.
+func seenMenu(ctx context.Context, store *data.Store, cfg config.Config, appID, userID string) ([]aiassist.GeneratedMenuItem, map[string]string, error) {
+	ops, _, err := loadDraft(ctx, store, appID, userID)
+	if err != nil {
+		return nil, nil, err
+	}
+	manifestPath, _, err := workspaceInstallation(ctx, store, cfg)
+	if err != nil {
+		return nil, nil, err
+	}
+	app, err := builder.Staged(manifestPath, appID, ops)
+	if err != nil {
+		return nil, nil, err
+	}
+	groups, hidden := map[string]string{}, map[string]bool{}
+	for _, a := range rendering.CurrentWorkspace(ctx).Applications {
+		if a.ID != appID {
+			continue
+		}
+		for _, n := range a.AllNavigation {
+			groups[n.ID], hidden[n.ID] = n.Group, true
+		}
+		for _, n := range a.Navigation {
+			hidden[n.ID] = false
+		}
+	}
+	menu := slices.DeleteFunc(slices.Clone(app.Navigation), func(n aiassist.GeneratedMenuItem) bool { return hidden[n.ID] })
+	for _, op := range ops {
+		switch op.Kind {
+		case builder.OpSetMenuGroup:
+			if op.MenuGroup != nil {
+				groups[op.Item] = op.MenuGroup.Edit.Group
+			}
+		}
+	}
+	return menu, groups, nil
 }

@@ -521,8 +521,8 @@ func wantsCode(id, selected, tab string) bool {
 // order the menu draws it -- a heading for each group ("— kelompok —"), each item under its group and its parent. An item says who is offered it, where a drag of it is posted
 // (`move`) and that a drop on it means "next to this item" (`onto`); a heading takes a drop that puts the item in the group. An item is a way to the screen that holds its own
 // settings, which is where its link goes.
-func builderMenuProvider() composition.RuntimeProvider {
-	return func(ctx context.Context, l *composition.Loader, _ domain.Actor) ([]*data.Record, error) {
+func builderMenuProvider(store *data.Store, cfg config.Config) composition.RuntimeProvider {
+	return func(ctx context.Context, l *composition.Loader, viewer domain.Actor) ([]*data.Record, error) {
 		workspaceID, _ := data.WorkspaceScope(ctx)
 		selected := l.SourceParam("builder_menu", "node")
 		var out []*data.Record
@@ -536,7 +536,17 @@ func builderMenuProvider() composition.RuntimeProvider {
 				}})
 			}
 			var headed []string
-			for _, e := range menuOrder(menuIsRead(selected, app.ID, app.Navigation)) {
+			var menu []domain.NavigationItem
+			if len(menuIsRead(selected, app.ID, app.Navigation)) > 0 {
+				seen, groups, err := seenMenu(ctx, store, cfg, app.ID, viewer.ID)
+				if err != nil {
+					return nil, err
+				}
+				for _, n := range seen {
+					menu = append(menu, domain.NavigationItem{ID: n.ID, Label: n.Label, Parent: n.Parent, Group: groups[n.ID], VisibleTo: n.VisibleTo, Badge: n.Badge})
+				}
+			}
+			for _, e := range menuOrder(menu) {
 				if e.Group != "" && !slices.Contains(headed, e.Group) {
 					headed = append(headed, e.Group)
 					add(builderPlaceName(e.Group), "menu/group/"+e.Group, "", app.ID+"/sections/"+builderSectionKeyMenu, "", "group:"+e.Group)
