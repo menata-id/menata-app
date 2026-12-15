@@ -115,6 +115,9 @@ func TestTheMenuSectionsRowsAreMovableAndAGroupsHeadingTakesADrop(t *testing.T) 
 			t.Errorf("the menu's tree lacks %q", want)
 		}
 	}
+	if !strings.Contains(menu, "bottom bar on a phone") {
+		t.Errorf("the arrangement does not say which items are the bar at the bottom of a phone")
+	}
 	if other := s.getAs(t, "/builder/"+app).Body.String(); strings.Contains(other, "data-tree-move") || strings.Contains(other, "menataTreeMove") {
 		t.Errorf("a tree that is not showing the menu's arrangement carries the drag")
 	}

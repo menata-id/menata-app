@@ -633,6 +633,9 @@ templ applicationMenuRow(menu []navMenuItem, app domain.Application, width strin
 			<a
 				href={ templ.SafeURL(item.Href) }
 				{ nodeAttrs(ctx, "navigation/"+item.ID)... }
+				if len(item.Children) > 0 {
+					style={ "anchor-name: --menata-app-sub-" + item.ID }
+				}
 				class={ "flex items-center", layoutGap(ctx, domain.GapXtight), radiusClass(ctx, domain.RadiusControl), "px-2.5 py-1.5", textClass(ctx, domain.RoleBody), templ.KV(weightClass(ctx, domain.WeightEmphasis) + " " + accentActiveClass(ctx), item.Active || item.Within), templ.KV(inkClass(ctx, domain.InkSecondary) + " "+hoverWashClass(ctx)+" " + inkHoverClass(ctx, domain.InkStrong), !item.Active && !item.Within) }
 				if item.Active {
 					aria-current="page"
@@ -645,7 +648,7 @@ templ applicationMenuRow(menu []navMenuItem, app domain.Application, width strin
 				@menuTrigger("menata-app-sub-"+item.ID, item.Label+" submenu", "-ml-1 flex cursor-pointer items-center "+radiusClass(ctx, domain.RadiusControl)+" border-0 bg-transparent px-1 py-1.5 font-sans "+inkClass(ctx, domain.InkSecondary)+" "+hoverWashClass(ctx)+" "+inkHoverClass(ctx, domain.InkStrong)) {
 					@icon("chevron-down", "size-3.5")
 				}
-				@sheetPanel("menata-app-sub-"+item.ID, true, "tabs") {
+				@sheetPanel("menata-app-sub-"+item.ID, true, "under") {
 					for _, child := range item.Children {
 						<a
 							href={ templ.SafeURL(child.Href) }
@@ -872,6 +875,9 @@ templ sheetPanel(id string, aboveBar bool, desktop string) {
 	<div
 		id={ id }
 		popover
+		if desktop == "under" {
+			style={ "position-anchor: --" + id }
+		}
 		class={ "inset-x-0 top-0 m-0 h-auto max-h-none w-auto max-w-none overflow-visible border-0 bg-transparent p-0",
 			templ.KV("bottom-19", aboveBar), templ.KV("bottom-0", !aboveBar),
 			sheetContainerClasses(desktop) }
@@ -902,6 +908,10 @@ func sheetContainerClasses(desktop string) string {
 		return "sm:inset-auto sm:top-17 sm:right-7 sm:bottom-auto sm:left-auto sm:w-72"
 	case "tabs":
 		return "sm:inset-auto sm:top-26 sm:right-7 sm:bottom-auto sm:left-auto sm:w-56"
+	case "under":
+		// A parent item's own list hangs under the tab that opens it: the tab names itself as an anchor (`anchor-name`, written on the tab) and the panel
+		// takes its left edge and its bottom from it (`position-anchor`, written here from the panel's id).
+		return "sm:inset-auto sm:top-[anchor(bottom)] sm:left-[anchor(left)] sm:right-auto sm:bottom-auto sm:mt-1 sm:w-56"
 	default:
 		return ""
 	}

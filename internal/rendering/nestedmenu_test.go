@@ -1,6 +1,9 @@
 package rendering
 
 import (
+	"bytes"
+	"context"
+	"strings"
 	"testing"
 
 	"menata.app/internal/domain"
@@ -63,5 +66,24 @@ func TestTheSheetFlattensChildrenAsParentArrowChild(t *testing.T) {
 	}
 	if got := bottomBarItems(menu); len(got) != 3 || got[0].ID != "nav_orders" {
 		t.Errorf("the bar's tabs are %+v, want the first three top-level items", got)
+	}
+}
+
+// A parent's own list hangs under the tab that opens it: the tab names itself as an anchor and the list is anchored to that name; a tab with no children is
+// no anchor.
+func TestAParentsListIsAnchoredToItsTab(t *testing.T) {
+	menu := defaultAppMenu(nested(), "/pages/nav_orders", "")
+	var b bytes.Buffer
+	if err := applicationMenuRow(menu, domain.Application{ID: "app_x"}, "").Render(context.Background(), &b); err != nil {
+		t.Fatal(err)
+	}
+	got := b.String()
+	for _, want := range []string{`anchor-name: --menata-app-sub-nav_orders`, `position-anchor: --menata-app-sub-nav_orders`, `sm:top-[anchor(bottom)]`} {
+		if strings.Count(got, want) != 1 {
+			t.Errorf("want %q once:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "anchor-name: --menata-app-sub-nav_reports") {
+		t.Error("a tab with no children is an anchor")
 	}
 }

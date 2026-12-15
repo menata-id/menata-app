@@ -537,6 +537,7 @@ func builderMenuProvider(store *data.Store, cfg config.Config) composition.Runti
 			}
 			var headed []string
 			var menu []domain.NavigationItem
+			bar := map[string]bool{} // the first three items of the menu are the bar at the bottom of a phone; a nested item and the rest are in its More list
 			if len(menuIsRead(selected, app.ID, app.Navigation)) > 0 {
 				seen, groups, err := seenMenu(ctx, store, cfg, app.ID, viewer.ID)
 				if err != nil {
@@ -544,6 +545,11 @@ func builderMenuProvider(store *data.Store, cfg config.Config) composition.Runti
 				}
 				for _, n := range seen {
 					menu = append(menu, domain.NavigationItem{ID: n.ID, Label: n.Label, Parent: n.Parent, Group: groups[n.ID], VisibleTo: n.VisibleTo, Badge: n.Badge})
+				}
+				for _, n := range menu {
+					if n.Parent == "" && len(bar) < 3 {
+						bar[n.ID] = true
+					}
 				}
 			}
 			for _, e := range menuOrder(menu) {
@@ -559,7 +565,11 @@ func builderMenuProvider(store *data.Store, cfg config.Config) composition.Runti
 					place += builderPlaceName(menuLabel(app.Navigation, e.Parent)) + "/"
 				}
 				place += builderPlaceName(e.Label)
-				add(place, "menu/"+e.ID, menuEntryWords(e), app.ID+"/navigation/"+e.ID,
+				phone := "in More on a phone"
+				if bar[e.ID] {
+					phone = "bottom bar on a phone"
+				}
+				add(place, "menu/"+e.ID, menuEntryWords(e)+" · "+phone, app.ID+"/navigation/"+e.ID,
 					"/runtime-actions/move_menu_item?"+url.Values{"record": {app.ID + "/navigation/" + e.ID}}.Encode(), "item:"+e.ID)
 			}
 		}

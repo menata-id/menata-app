@@ -299,7 +299,7 @@ page:
                           binding: { write: action, action: add_menu_item }
                         - static: caption
                           when: { role: status, is: MenuAdd }
-                          text: Drag an item of the list below to put it before or after another, under another (one level), or onto a group's name to put it in that group. Nothing is written until you publish.
+                          text: Drag an item of the list below to the upper or lower half of another to put it before or after it, to the right of another to put it under it (one level), or onto a group's name to put it in that group. On a phone the first three items are the bar at the bottom, and a nested item and the rest are in More. Nothing is written until you publish.
                         - component: Form
                           when: { role: status, is: MenuAdd }
                           submit: Add to the menu

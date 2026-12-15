@@ -174,7 +174,8 @@ templ treeBranch(kids []*treeNode, items []templ.Component, depth int) {
 
 // treeMoveScript is the one script that moves a Tree's rows (a named script exception, `writing-guide.md` "Script is the exception"): a row with `data-tree-move` is
 // picked up, a row with `data-tree-onto` takes the drop, and the drop is posted to the picked-up row's route as `onto` and `place`. Over an item the place is the
-// top third (before), the bottom third (after) or the middle (into); over a group it is always into. The looks come from the tree (`data-tree-into|before|after`,
+// upper half (before) or the lower half (after), and into when the pointer is more than an indent (56px) to the right of the row's left edge, as an
+// outline indents a child; over a group it is always into. The looks come from the tree (`data-tree-into|before|after`,
 // drawn through the Theme's readers), never from here. The server decides whether the move is allowed; a refusal changes nothing in the page.
 templ treeMoveScript() {
 	<script>
@@ -185,8 +186,9 @@ templ treeMoveScript() {
 			function nav(el) { return el.closest("nav[data-tree-into]"); }
 			function place(el, e) {
 				if (el.dataset.treeOnto.indexOf("group:") === 0) return "into";
-				var r = el.getBoundingClientRect(), y = (e.clientY - r.top) / (r.height || 1);
-				return y < 0.33 ? "before" : (y > 0.67 ? "after" : "into");
+				var r = el.getBoundingClientRect();
+				if (e.clientX - r.left > 56) return "into";
+				return (e.clientY - r.top) / (r.height || 1) < 0.5 ? "before" : "after";
 			}
 			function clear() {
 				if (!shown) return;
