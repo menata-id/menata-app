@@ -28,7 +28,8 @@ import (
 //
 // Best-effort on a failed lookup, like resolveChrome's own reads: a page renders with empty chrome
 // rather than failing outright, and the request is still scoped to the right records either way.
-func currentWorkspace(store *data.Store, workspaces map[string]domain.Workspace) func(http.Handler) http.Handler {
+func currentWorkspace(store *data.Store, workspaces map[string]domain.Workspace, cfg config.Config) func(http.Handler) http.Handler {
+	late := &lateWorkspaces{}
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 			ctx := req.Context()
@@ -37,7 +38,11 @@ func currentWorkspace(store *data.Store, workspaces map[string]domain.Workspace)
 			// doc comment now records). The fallback keeps a handler mounted without that
 			// middleware working, same as every other consumer of the identity.
 			if row, ok := currentWorkspaceRow(ctx, store); ok {
-				ctx = rendering.WithCurrentWorkspace(ctx, workspaces[row.Slug], row.Name, row.Archived)
+				ws, loaded := workspaces[row.Slug]
+				if !loaded {
+					ws = late.get(cfg, row.Slug)
+				}
+				ctx = rendering.WithCurrentWorkspace(ctx, ws, row.Name, row.Archived)
 				req = req.WithContext(ctx)
 				data.NoteWorkspace(ctx, row.Slug)
 			}

@@ -188,3 +188,42 @@ func TestRegisterWorkspace_writesTheWorkspacesManifest(t *testing.T) {
 		t.Error("sign-up created a Workspace with no manifest")
 	}
 }
+
+// A Workspace created while the process runs is not in the map loaded at startup. Its Home must still open:
+// creating does not reload (that would reset /register's rate limit), so the request reads the manifest.
+func TestAWorkspaceCreatedAfterStartupOpensItsHome(t *testing.T) {
+	pool := authTestPool(t)
+	store := data.NewStore(pool)
+	ctx := context.Background()
+
+	ws, err := store.CreateWorkspace(ctx, "Made after startup", "made-after-startup")
+	if err != nil {
+		t.Fatal(err)
+	}
+	email := "made-after-startup@example.com"
+	cleanupAuthTest(t, pool, ws.ID, email)
+	cfg := config.Config{SessionSecret: "after-startup-secret", MetadataPath: t.TempDir(), TemplatePath: realLibrary(t)}
+	ensureNewWorkspaceManifest(cfg, ws.Slug)
+
+	user, err := store.CreateRecord(data.WithWorkspaceScope(ctx, ws.ID), domain.UserMachineID, map[string]any{"fld_email": email})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.AddMember(ctx, ws.ID, user.ID, email, "admin", ""); err != nil {
+		t.Fatal(err)
+	}
+	app, err := metadata.LoadApplication(filepath.Join(cfg.MetadataPath, ws.Slug+".yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := Routes(Deps{UserMachine: userMachineOf(t, app), Store: store, Cfg: cfg,
+		Workspaces: map[string]domain.Workspace{}, DefaultWorkspaceID: ws.ID})
+
+	req := httptest.NewRequest(http.MethodGet, "/home", nil)
+	req.AddCookie(&http.Cookie{Name: authorization.SessionCookieName, Value: sessionCookieValueForTest(t, cfg, user.ID, 0)})
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET /home of a Workspace created after startup = %d, want 200: %s", rec.Code, rec.Body.String())
+	}
+}

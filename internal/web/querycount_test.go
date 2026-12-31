@@ -669,7 +669,7 @@ func TestDiagnosticLineNamesTheWorkspace(t *testing.T) {
 	wired := diagnosticLineFor(t, "/w", func(w http.ResponseWriter, r *http.Request) {
 		id := &requestIdentity{workspace: &data.Workspace{Slug: "acme"}}
 		r = r.WithContext(context.WithValue(r.Context(), identityKey{}, id))
-		currentWorkspace(nil, map[string]domain.Workspace{})(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})).ServeHTTP(w, r)
+		currentWorkspace(nil, map[string]domain.Workspace{}, config.Config{})(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})).ServeHTTP(w, r)
 	}, http.MethodGet, "/w")
 	if !strings.HasSuffix(withoutRID(wired), " route=/w ws=acme") {
 		t.Errorf("currentWorkspace does not report the Workspace to the diagnostic line:\n  %s", wired)

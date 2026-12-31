@@ -67,6 +67,7 @@ navigation:
                   from: { steps: "steps:fld_status" }
                 - component: Button
                   variant: primary
+                  from: { describes: title }
                   binding: { write: transition, transition: trn_finish }
         - component: Table
           label: Daftar periksa
