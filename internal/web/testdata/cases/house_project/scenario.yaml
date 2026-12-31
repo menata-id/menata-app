@@ -93,7 +93,7 @@ steps:
     expect: ok
   - id: the-settings-page-lists-the-content
     as: ratna
-    view: { path: /settings/nav_house_settings, shows: ["membangun.id settings", "Artikel", "Daftar periksa", "Panduan aktivitas"] }
+    view: { path: /settings/nav_house_settings, shows: ["membangun.id settings", "Artikel", "Daftar periksa", "Panduan aktivitas"], hides: ["Isi tiap artikel"] }
     expect: ok
   - id: the-article-list-has-chips-and-a-new-button
     as: ratna
@@ -102,6 +102,22 @@ steps:
   - id: the-draft-chip-narrows-the-list
     as: ratna
     view: { path: "/pages/nav_admin_articles?state=Draf", shows: ["Draf rahasia"], hides: ["Mengenal sloof"] }
+    expect: ok
+  - id: the-checklist-screen-lists-the-steps-by-guide
+    as: ratna
+    view: { path: /pages/nav_admin_checklist, shows: ["+ Langkah", "Tanah galian bersih", "Sloof", "Ubah"] }
+    expect: ok
+  - id: the-guide-screen-counts-its-steps
+    as: ratna
+    view: { path: /pages/nav_admin_guides, shows: ["+ Panduan", "Sloof", "1 langkah"] }
+    expect: ok
+  - id: a-section-of-the-article
+    as: ratna
+    create: { machine: mch_article_section, values: { fld_article: $article, fld_order: "1", fld_title: Apa itu sloof, fld_body: Balok di atas pondasi } }
+    expect: ok
+  - id: the-article-page-holds-its-sections
+    as: ratna
+    view: { path: /pages/nav_admin_article/$article, shows: ["Mengenal sloof", "Buku teknik", "Apa itu sloof", "+ Tambah seksi"] }
     expect: ok
   - id: statistics-count-my-house
     as: ratna

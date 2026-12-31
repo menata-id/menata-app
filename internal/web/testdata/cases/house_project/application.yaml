@@ -244,6 +244,198 @@ navigation:
                           from: { label: "field:fld_group" }
                 - component: StatusBadge
                   from: { label: "field:fld_state", tone: "tone:fld_state" }
-  - { id: nav_admin_checklist, label: Daftar periksa, description: Langkah untuk tiap aktivitas, route: /machines/mch_guide_step, icon: check-square, settings_hub_member: true }
-  - { id: nav_admin_guides, label: Panduan aktivitas, description: Aktivitas yang bisa dimulai dari panduan, route: /machines/mch_guide, icon: check-square, settings_hub_member: true }
-  - { id: nav_admin_sections, label: Seksi artikel, description: Isi tiap artikel, route: /machines/mch_article_section, icon: check-square, settings_hub_member: true }
+  - id: nav_admin_checklist
+    label: Daftar periksa
+    title: Daftar periksa
+    description: Langkah yang disalin ke aktivitas baru.
+    route: /pages/nav_admin_checklist
+    icon: check-square
+    settings_hub_member: true
+    page:
+      layout: stack
+      gap: default
+      children:
+        - component: ActionBar
+          label: Langkah
+          children:
+            - component: Popover
+              label: + Langkah
+              title: Langkah baru
+              trigger: filled
+              align: end
+              density: regular
+              children:
+                - component: Form
+                  submit: Simpan
+                  fields: [fld_guide, fld_text, fld_when, fld_article]
+                  binding: { dataset: ds_guide_steps, write: create }
+        - component: Table
+          label: Langkah
+          empty: Belum ada langkah.
+          framed: true
+          complete: true
+          group_by: fld_guide
+          columns:
+            - { header: Langkah, field: fld_text }
+            - { header: Waktu, field: fld_when }
+            - { header: Artikel rujukan, field: fld_article }
+          binding: { dataset: ds_guide_steps, rows: records }
+          children:
+            - component: Popover
+              label: Ubah
+              title: Ubah langkah
+              trigger: link
+              align: end
+              density: regular
+              children:
+                - component: Form
+                  submit: Simpan
+                  fields: [fld_text, fld_when]
+                  binding: { write: update }
+  - id: nav_admin_guides
+    label: Panduan aktivitas
+    title: Panduan aktivitas
+    description: Aktivitas yang bisa dimulai dari panduan.
+    route: /pages/nav_admin_guides
+    icon: check-square
+    settings_hub_member: true
+    page:
+      layout: stack
+      gap: default
+      children:
+        - component: ActionBar
+          label: Panduan
+          children:
+            - component: Popover
+              label: + Panduan
+              title: Panduan baru
+              trigger: filled
+              align: end
+              density: regular
+              children:
+                - component: Form
+                  submit: Simpan
+                  fields: [fld_name]
+                  binding: { dataset: ds_guides, write: create }
+        - component: Collection
+          gap: tight
+          block: true
+          divided: true
+          empty: Belum ada panduan.
+          binding: { dataset: ds_guides, rows: records }
+          children:
+            - layout: row
+              gap: default
+              align: center
+              wrap: nowrap
+              tracks: fill badge
+              children:
+                - layout: stack
+                  gap: tight
+                  children:
+                    - static: paragraph
+                      from: { text: "field:fld_name" }
+                    - layout: row
+                      gap: tight
+                      children:
+                        - static: caption
+                          count: { of: rel_guide_steps, one: "{n} langkah", other: "{n} langkah" }
+                        - static: caption
+                          count: { of: rel_guide_articles, one: "{n} artikel", other: "{n} artikel" }
+                - component: Popover
+                  label: Ubah
+                  title: Ubah panduan
+                  trigger: link
+                  align: end
+                  density: regular
+                  children:
+                    - component: Form
+                      submit: Simpan
+                      fields: [fld_name]
+                      binding: { write: update }
+  - id: nav_admin_article
+    label: Artikel
+    route: /pages/nav_admin_article
+    record_of: mch_article
+    back_to: nav_admin_articles
+    page:
+      layout: stack
+      gap: default
+      children:
+        - component: Collection
+          gap: default
+          binding: { dataset: ds_article_one, rows: records }
+          children:
+            - layout: stack
+              gap: tight
+              children:
+                - static: heading
+                  from: { text: "field:fld_heading" }
+                - layout: row
+                  children:
+                    - component: StatusBadge
+                      from: { label: "field:fld_state", tone: "tone:fld_state" }
+                - static: overline
+                  text: Cakupan
+                - static: paragraph
+                  from: { text: "field:fld_scope" }
+                - static: overline
+                  text: Sumber
+                - static: paragraph
+                  from: { text: "field:fld_source" }
+                - static: overline
+                  text: Ditinjau oleh
+                - static: paragraph
+                  from: { text: "field:fld_reviewer" }
+                - component: Popover
+                  label: Ubah artikel
+                  title: Ubah artikel
+                  trigger: secondary
+                  align: end
+                  density: regular
+                  children:
+                    - component: Form
+                      submit: Simpan
+                      fields: [fld_heading, fld_group, fld_scope, fld_source, fld_reviewer, fld_state]
+                      binding: { write: update }
+        - static: subheading
+          text: Isi artikel
+        - component: Popover
+          label: + Tambah seksi
+          title: Seksi baru
+          trigger: secondary
+          align: end
+          density: regular
+          children:
+            - component: Form
+              submit: Simpan
+              fields: [fld_article, fld_order, fld_title, fld_body, fld_warning]
+              binding: { dataset: ds_article_sections, write: create }
+              values: { fld_article: $parameters.id }
+        - component: Collection
+          gap: default
+          block: true
+          divided: true
+          empty: Belum ada seksi.
+          binding: { dataset: ds_article_sections, rows: records }
+          children:
+            - layout: stack
+              gap: tight
+              children:
+                - static: subheading
+                  from: { text: "field:fld_title" }
+                - static: paragraph
+                  from: { text: "field:fld_body" }
+                - static: note
+                  from: { text: "field:fld_warning" }
+                - component: Popover
+                  label: Ubah
+                  title: Ubah seksi
+                  trigger: link
+                  align: end
+                  density: regular
+                  children:
+                    - component: Form
+                      submit: Simpan
+                      fields: [fld_order, fld_title, fld_body, fld_warning]
+                      binding: { write: update }

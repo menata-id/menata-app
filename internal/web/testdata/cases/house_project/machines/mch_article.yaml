@@ -21,6 +21,7 @@ datasets:
         - { field: fld_heading, op: contains, value: $parameters.q, optional: true }
     sort: [{ field: fld_heading }]
     limit: 200
+  - { id: ds_article_one, select: records, where: { field: id, op: equals, value: $parameters.id }, limit: 1 }
   - id: ds_articles_all
     select: records
     where:

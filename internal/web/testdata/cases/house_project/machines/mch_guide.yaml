@@ -5,3 +5,11 @@ fields:
   - { id: fld_name, name: Nama, type: text, required: true }
 card_fields:
   - { field: fld_name, role: title }
+datasets:
+  - id: ds_guides
+    select: records
+    sort: [{ field: fld_name }]
+    limit: 100
+    relations:
+      - { id: rel_guide_steps, machine: mch_guide_step, via: fld_guide }
+      - { id: rel_guide_articles, machine: mch_guide_article, via: fld_guide }

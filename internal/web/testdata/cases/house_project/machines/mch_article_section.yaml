@@ -2,7 +2,11 @@ id: mch_article_section
 name: Seksi artikel
 fields:
   - { id: fld_article, name: Artikel, type: relation, machine: mch_article, required: true }
+  - { id: fld_order, name: Urutan, type: number }
   - { id: fld_title, name: Judul, type: text, required: true }
   - { id: fld_body, name: Isi, type: long_text, required: true }
+  - { id: fld_warning, name: Perhatian, type: long_text }
 card_fields:
   - { field: fld_title, role: title }
+datasets:
+  - { id: ds_article_sections, select: records, where: { field: fld_article, op: equals, value: $parameters.id }, sort: [{ field: fld_order }], limit: 100 }
