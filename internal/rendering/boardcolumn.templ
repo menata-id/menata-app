@@ -23,13 +23,19 @@ templ boardColumn(m *domain.Machine, v domain.View, col experience.Column, place
 				@columnMenu(m, v, col, place, actor)
 			}
 		</header>
+		// Shown by the board's script while a card that may not come here is in hand: the lane is greyed and says why in words, not by
+		// colour alone.
+		<p data-refused-note class={ "hidden m-0 flex items-center px-1", layoutGap(ctx, domain.GapMicro), textClass(ctx, domain.RoleCaption), inkClass(ctx, domain.InkBody) }>
+			@icon("ban", "size-3.5 shrink-0")
+			Can't move here
+		</p>
 		if col.Hint != "" {
 			// A caption in the lane's ground: `secondary` ink is 4.35:1 on the sunken lane (the 2026-10-13 rule), so the hint reads `body`.
 			<p class={ "m-0", textClass(ctx, domain.RoleCaption), inkClass(ctx, domain.InkBody) }>{ col.Hint }</p>
 		}
 		<div data-cards class={ "flex flex-col", layoutGap(ctx, domain.GapTight) }>
 			for i, r := range col.Records {
-				@boardCard(m, byRecord[r.ID], actor, CardMove{Group: groupWord(m, v), Field: v.GroupBy, Targets: targets, Current: columnValue(m, v, col), Position: i + 1})
+				@boardCard(m, byRecord[r.ID], actor, limitMoves(CardMove{Group: groupWord(m, v), Field: v.GroupBy, Targets: targets, Current: columnValue(m, v, col), Position: i + 1}, m, r.Values, actor))
 			}
 		</div>
 		if !other {

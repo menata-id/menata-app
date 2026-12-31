@@ -50,13 +50,27 @@ steps:
     expect: ok
   - id: the-board-groups-by-status
     as: darto
-    view: { path: "/machines/mch_activity_work?house=$house", shows: ["Sloof beton", "Ganti proyek", "1 aktivitas"], order: ["Berjalan", "Belum mulai", "Selesai"] }
+    view: { path: "/machines/mch_activity_work?house=$house", shows: ["Sloof beton", "Ganti proyek", "1 aktivitas"], order: ["Belum mulai", "Berjalan", "Selesai"] }
     expect: ok
   - id: a-new-house-is-made-from-the-board
     as: ratna
     view: { path: /machines/mch_activity_work, shows: ["data-scope-chooser", "Proyek baru", "Rumah Cibinong"], hides: ["/pages/nav_houses", "Sloof beton"] }
     expect: ok
   # wished (progress on a card).
+  # A card is offered only the moves its status may take: a running activity cannot go back to not started.
+  - id: the-board-offers-only-the-moves-allowed
+    as: ratna
+    view: { path: "/machines/mch_activity_work?house=$house", shows: ['value="Belum mulai" disabled', 'data-moves='] }
+    expect: ok
+  # An activity not yet started cannot be ticked done: its circle is there, and off.
+  - id: a-second-activity-not-started
+    as: ratna
+    create: { machine: mch_activity_work, values: { fld_title: Pagar depan, fld_house: $house, fld_status: Belum mulai } }
+    expect: ok
+  - id: the-circle-is-off-where-the-card-cannot-be-finished
+    as: ratna
+    view: { path: "/machines/mch_activity_work?house=$house", shows: ["“Pagar depan” cannot be completed from here"], hides: ["Mark “Pagar depan” complete"] }
+    expect: ok
   - id: the-card-shows-progress
     as: darto
     view: { path: "/machines/mch_activity_work?house=$house", shows: ["1/2"] }

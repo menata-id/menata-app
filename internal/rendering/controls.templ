@@ -276,15 +276,16 @@ templ requestButton(label string, variant domain.ButtonVariant, name, value, act
 templ toggle(describes string, checked bool, action, name, value string) {
 	<form class="m-0 inline-flex shrink-0" hx-patch={ action } hx-swap="none">
 		<input type="hidden" name={ name } value={ value }/>
-		@completionCircle(completeLabel(checked, describes), checked)
+		@completionCircle(completeLabel(checked, describes), checked, false)
 	</form>
 }
 
 // completionCircle is the circle itself -- the one `<button>` both the Toggle Component and a board card's hover circle draw, so
 // the two cannot come to look or sound different: a ring while open, a filled mark with a check once finished, `aria-pressed` for
-// the state and `label` for what pressing it does. It submits the form it sits in; where that form goes is the caller's.
-templ completionCircle(label string, done bool) {
-	<button type="submit" aria-pressed={ fmt.Sprint(done) } aria-label={ label } class={ "grid size-5 place-items-center rounded-full border-2", touchTargetClass(), onFillClass(ctx), completionStateClasses(ctx, done) }>
+// the state and `label` for what pressing it does. It submits the form it sits in; where that form goes is the caller's. `off` is
+// a circle whose move the record's transitions refuse: drawn, so the card keeps its shape, and not pressable.
+templ completionCircle(label string, done, off bool) {
+	<button type="submit" disabled?={ off } aria-pressed={ fmt.Sprint(done) } aria-label={ label } class={ "grid size-5 place-items-center rounded-full border-2", touchTargetClass(), onFillClass(ctx), completionStateClasses(ctx, done), templ.KV("cursor-not-allowed opacity-40", off) }>
 		if done {
 			@icon("check", "size-3")
 		}

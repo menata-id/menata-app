@@ -32,10 +32,10 @@ func TestBoardDragScript_theLaneWithNoListAcceptsNothingAndSaysNothing(t *testin
 	if err := boardDragScript().Render(assignedNavFixture(), &b); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(b.String(), `if (!col.dataset.value) { clear(); status(""); return; }`) {
+	if !strings.Contains(b.String(), `if (!col.dataset.value || !allowed(dragged, col)) { clear(); status(""); return; }`) {
 		t.Errorf("the drag script lets a card hover the lane with no list as if it were a place")
 	}
-	if strings.Index(b.String(), `if (!col.dataset.value) { clear(); status(""); return; }`) > strings.Index(b.String(), `e.dataTransfer.dropEffect = "move"`) {
+	if strings.Index(b.String(), `if (!col.dataset.value || !allowed(dragged, col)) { clear(); status(""); return; }`) > strings.Index(b.String(), `e.dataTransfer.dropEffect = "move"`) {
 		t.Errorf("the refusal comes after the drop is accepted")
 	}
 }

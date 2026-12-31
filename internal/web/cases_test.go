@@ -237,7 +237,7 @@ var caseRatchet = map[string]ratchetEntry{
 	"count_badge":          {Rejected: 0, Passed: 6, Steps: 6},
 	"show_when":            {Rejected: 0, Passed: 4, Steps: 4},
 	"list_layout":          {Rejected: 0, Passed: 4, Steps: 4},
-	"house_project": {Rejected: 0, Passed: 25, Steps: 35, Red: []string{
+	"house_project": {Rejected: 0, Passed: 28, Steps: 38, Red: []string{
 		"activity-starts-with-the-guides-steps",
 		"an-outsider-cannot-write-into-the-house",
 		"an-outsider-does-not-list-the-houses",

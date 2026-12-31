@@ -959,6 +959,11 @@ transitions:
     action: decide           # one of decide/edit/delete, or omitted (see below)
 ```
 
+**A board grouped by such a Field offers only the moves declared.** Out of where a card is, for this viewer: the card's "Move to"
+list shows every other value disabled, and while the card is dragged (or lifted with the keyboard) each list it cannot go to is
+greyed, dashed and says "Can't move here". A completion circle whose move is not declared is off on a board
+card, and not drawn on a Table or a Calendar. The route refuses the same moves whatever the screen shows.
+
 **Opt-in, per Field.** A status Field that no transition mentions still moves freely — declaring
 the state model of one Field does not freeze the others. But once a Field *is* mentioned, every
 move of it must be declared, or the write is refused (`422`).

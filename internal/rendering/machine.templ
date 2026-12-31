@@ -1,6 +1,8 @@
 package rendering
 
 import (
+	"encoding/json"
+	"slices"
 	"time"
 	"context"
 	"encoding/json"
@@ -717,6 +719,24 @@ templ boardDragScript() {
 				// A list's count that was saying "1 \u2192 2" says what it holds again.
 				if (counted) { counted.node.textContent = counted.was; counted = null; }
 			}
+			// A card whose Machine declares its moves names them; one that does not may go to every list.
+			function allowed(card, col) {
+				if (col === card.closest("[data-board-column]")) return true;
+				if (!col.dataset.value) return false;
+				return !card.dataset.moves || JSON.parse(card.dataset.moves).indexOf(col.dataset.value) >= 0;
+			}
+			// While a card is in hand, every list it cannot go to is greyed, dashed and says so; the note itself stays in full ink.
+			function refuse(card) {
+				document.querySelectorAll("[data-board-column]").forEach(function (col) {
+					var no = !!card && !allowed(card, col);
+					col.classList.toggle("border-dashed", no || !col.dataset.value);
+					col.classList.toggle("cursor-not-allowed", no);
+					Array.prototype.forEach.call(col.children, function (part) {
+						if (part.hasAttribute("data-refused-note")) part.classList.toggle("hidden", !no);
+						else { part.classList.toggle("opacity-40", no); part.classList.toggle("grayscale", no); }
+					});
+				});
+			}
 			function countOf(col) { return col.querySelector("[data-board-count]"); }
 			// What a mouse drag adds to the ring and the slot (mockup PM01b): the list the card is over says its count going up.
 			function countGoing(col) {
@@ -768,8 +788,10 @@ templ boardDragScript() {
 				document.body.appendChild(ghost);
 				e.dataTransfer.setDragImage(ghost, 16, 16);
 				setTimeout(function () { ghost.remove(); }, 0);
-				// The place it came from collapses to a gap that says so.
+				// The place it came from collapses to a gap that says so. The lists are greyed here too: changing the page inside
+				// dragstart itself ends the drag in some browsers.
 				setTimeout(function () {
+					refuse(c);
 					c.classList.add("hidden");
 					gap = document.createElement("div");
 					gap.setAttribute("aria-hidden", "true");
@@ -784,7 +806,7 @@ templ boardDragScript() {
 				if (!col) return;
 				// The lane for records with no list is not a place a card can be put: no ring, no slot, no count going up, and the sentence of the
 				// list the card was last over is not left saying where it is going. Without preventDefault the browser shows the drop as refused.
-				if (!col.dataset.value) { clear(); status(""); return; }
+				if (!col.dataset.value || !allowed(dragged, col)) { clear(); status(""); return; }
 				e.preventDefault();
 				e.dataTransfer.dropEffect = "move";
 				var p = placeIn(col, e.clientY);
@@ -795,7 +817,7 @@ templ boardDragScript() {
 			document.addEventListener("drop", function (e) {
 				if (!dragged) return;
 				var col = e.target.closest("[data-board-column]");
-				if (!col || !col.dataset.value) return;
+				if (!col || !col.dataset.value || !allowed(dragged, col)) return;
 				e.preventDefault();
 				var card = dragged, values = { position: placeIn(col, e.clientY).idx + 1 };
 				values[col.dataset.field] = col.dataset.value;
@@ -807,6 +829,7 @@ templ boardDragScript() {
 				if (gap) { gap.remove(); gap = null; }
 				dragged = null;
 				clear();
+				refuse(null);
 				status("");
 			});
 			// The same move from the keyboard (mockup PM01b): Space on a focused card lifts it, the arrows choose the list and the place, Space
@@ -825,7 +848,7 @@ templ boardDragScript() {
 				return a ? a.textContent.trim() : "";
 			}
 			function columns() {
-				return Array.prototype.filter.call(document.querySelectorAll("[data-board-column]"), function (c) { return c.dataset.value; });
+				return Array.prototype.filter.call(document.querySelectorAll("[data-board-column]"), function (c) { return c.dataset.value && (!lifted || allowed(lifted.card, c)); });
 			}
 			function show() {
 				var col = lifted.col, cards = Array.prototype.filter.call(col.querySelectorAll("[data-card]"), function (c) { return c !== lifted.card; });
@@ -850,6 +873,7 @@ templ boardDragScript() {
 				var card = lifted && lifted.card;
 				lifted = null;
 				clear();
+				refuse(null);
 				status("");
 				if (refocus && card && card.isConnected) { var a = card.querySelector("a[href]"); if (a) a.focus(); }
 			}
@@ -876,6 +900,7 @@ templ boardDragScript() {
 					var cards = Array.prototype.filter.call(col.querySelectorAll("[data-card]"), function (c) { return c !== card; });
 					var before = Array.prototype.indexOf.call(col.querySelectorAll("[data-card]"), card);
 					lifted = { card: card, col: col, idx: Math.min(before, cards.length), from: col.getAttribute("aria-label") };
+					refuse(card);
 					show();
 					return;
 				}
@@ -978,6 +1003,39 @@ type CardMove struct {
 	Targets  []MoveTarget
 	Current  string
 	Position int
+	// Limited is set when the group Field's moves are declared (`transitions:`): Allowed then lists the values this viewer may
+	// move this card to, and every other target is offered disabled.
+	Limited bool
+	Allowed []string
+}
+
+// refuses reports whether the card cannot be moved to value. Where it already is, it may always stay.
+func (mv CardMove) refuses(value string) bool {
+	return mv.Limited && value != mv.Current && !slices.Contains(mv.Allowed, value)
+}
+
+// movesData is Allowed as the board's script reads it: a JSON list, empty when the card may go nowhere else.
+func movesData(mv CardMove) string {
+	b, err := json.Marshal(append([]string{}, mv.Allowed...))
+	if err != nil {
+		return "[]"
+	}
+	return string(b)
+}
+
+// limitMoves narrows a card's move to the edges its Machine declares out of where the card is, for this viewer -- the same answer
+// the route gives (behavior.CheckTransitions, authorization.AllowsTransition), so the board never offers a move that is refused.
+func limitMoves(mv CardMove, m *domain.Machine, values map[string]any, actor domain.Actor) CardMove {
+	if !m.GovernsTransitions(mv.Field) {
+		return mv
+	}
+	mv.Limited = true
+	for _, t := range m.TransitionsFrom(mv.Field, mv.Current) {
+		if t.Action == domain.ActionEdit && authorization.AllowsTransition(m, t, values, actor) {
+			mv.Allowed = append(mv.Allowed, t.To)
+		}
+	}
+	return mv
 }
 
 // MoveTarget is one list a card can move to: the value written into the group Field, and what to call it.
@@ -1083,11 +1141,15 @@ templ boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove
 	{{ title := cardRole(c, domain.CardFieldRoleTitle) }}
 	{{ done := c.Complete != nil && c.Complete.Done }}
 	{{ canEdit := authorization.AllowsAction(m, domain.ActionEdit, c.Record.Values, actor) }}
+	{{ stuck := c.Complete != nil && limitMoves(CardMove{Field: c.Complete.Field, Current: fieldText(c.Record.Values, c.Complete.Field)}, m, c.Record.Values, actor).refuses(c.Complete.Next) }}
 	<div
 		data-card
 		data-url={ cardPatchURL(m, c) }
 		if canEdit && mv.Field != "" {
 			draggable="true"
+		}
+		if mv.Limited {
+			data-moves={ movesData(mv) }
 		}
 		class={ "group/card relative flex flex-col", layoutGap(ctx, domain.GapTight), compactCardClasses(ctx), inkClass(ctx, domain.InkStrong) + " hover:shadow-sm" }
 	>
@@ -1107,7 +1169,11 @@ templ boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove
 					hx-swap="innerHTML"
 				>
 					<input type="hidden" name={ c.Complete.Field } value={ c.Complete.Next }/>
-					@completionCircle(completeLabel(done, title), done)
+					if stuck {
+						@completionCircle(stuckLabel(done, title), done, true)
+					} else {
+						@completionCircle(completeLabel(done, title), done, false)
+					}
 				</form>
 			}
 			if canEdit {
@@ -1128,7 +1194,7 @@ templ boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove
 								Move to { cardMoveGroup(mv) }
 								<select name={ mv.Field } class={ fieldClasses(ctx) + " w-full" }>
 									for _, t := range mv.Targets {
-										<option value={ t.Value } selected?={ t.Value == mv.Current }>{ t.Label }</option>
+										<option value={ t.Value } selected?={ t.Value == mv.Current } disabled?={ mv.refuses(t.Value) }>{ t.Label }</option>
 									}
 								</select>
 							</label>
@@ -1169,6 +1235,20 @@ templ boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove
 			</span>
 		}
 	</div>
+}
+
+// stuckLabel names a completion circle that cannot be pressed.
+func stuckLabel(done bool, title string) string {
+	if done {
+		return "“" + title + "” cannot be reopened from here"
+	}
+	return "“" + title + "” cannot be completed from here"
+}
+
+// fieldText is a record's value of a Field as text, "" when it holds none.
+func fieldText(values map[string]any, field string) string {
+	s, _ := values[field].(string)
+	return s
 }
 
 // cardMoveGroup is the word the Move panel names the Field with, "list" when a card was handed no name for it.

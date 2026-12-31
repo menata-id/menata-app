@@ -3,7 +3,7 @@ name: Aktivitas
 plural: aktivitas
 fields:
   - { id: fld_title, name: Nama, type: text, required: true }
-  - { id: fld_status, name: Status, type: status, required: true, default: Belum mulai, options: [Berjalan, Belum mulai, Selesai] }
+  - { id: fld_status, name: Status, type: status, required: true, default: Belum mulai, options: [Belum mulai, Berjalan, Selesai] }
   - { id: fld_house, name: Proyek, type: relation, machine: mch_house, required: true }
   - { id: fld_guide, name: Mulai dari panduan, type: relation, machine: mch_guide, set_once: true }
   - { id: fld_worker, name: Pelaksana, type: person }

@@ -43,7 +43,7 @@ func TestToggle_isOneButtonThatSaysWhatItDoes(t *testing.T) {
 // test and drift the first time one of them is edited.
 func TestCompletionCircle_isOneControlWhereverItIsDrawn(t *testing.T) {
 	var circle bytes.Buffer
-	if err := completionCircle(completeLabel(true, "Scout"), true).Render(assignedNavFixture(), &circle); err != nil {
+	if err := completionCircle(completeLabel(true, "Scout"), true, false).Render(assignedNavFixture(), &circle); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(renderToggle(t, "Scout", true), circle.String()) {
