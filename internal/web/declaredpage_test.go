@@ -1733,6 +1733,7 @@ func TestDeclaredPageListsOnlyTheTasksDueInTheWeekInView(t *testing.T) {
 	if task == nil {
 		t.Fatal("default installs no mch_task")
 	}
+	project := probeProject(t, ctx, store)
 	today := time.Now() // the handler reads the local clock, so this does too
 	monday := today.AddDate(0, 0, -((int(today.Weekday()) + 6) % 7))
 	day := func(offset int) string { return monday.AddDate(0, 0, offset).Format("2006-01-02") }
@@ -1748,7 +1749,7 @@ func TestDeclaredPageListsOnlyTheTasksDueInTheWeekInView(t *testing.T) {
 		{"Week-probe-after-next-monday", day(14), actorID},
 		{"Week-probe-undated", "", actorID},
 	} {
-		v := map[string]any{"fld_title": c.title, "fld_status": task.ReopenValue(), "fld_assignee": c.assignee}
+		v := map[string]any{"fld_title": c.title, "fld_status": task.ReopenValue(), "fld_assignee": c.assignee, "fld_project": project}
 		if c.due != "" {
 			v["fld_due_date"] = c.due
 		}
@@ -1768,7 +1769,7 @@ func TestDeclaredPageListsOnlyTheTasksDueInTheWeekInView(t *testing.T) {
 		{"?week=-1", []string{"Week-probe-prev-sunday"}},
 		{"?week=abc", []string{"Week-probe-monday", "Week-probe-wednesday-theirs", "Week-probe-sunday"}},
 	} {
-		body := getPage(t, h, cookie, "/pages/nav_calendar"+c.query)
+		body := getPage(t, h, cookie, "/pages/nav_calendar?project="+project+strings.Replace(c.query, "?", "&", 1))
 		listed := map[string]bool{}
 		for _, m := range regexp.MustCompile(`>(Week-probe-[a-z-]+)<`).FindAllStringSubmatch(body, -1) {
 			listed[m[1]] = true
@@ -1783,7 +1784,7 @@ func TestDeclaredPageListsOnlyTheTasksDueInTheWeekInView(t *testing.T) {
 		}
 	}
 	// The Dataset sorts by due date, so Monday precedes Wednesday precedes Sunday on the page.
-	body := getPage(t, h, cookie, "/pages/nav_calendar")
+	body := getPage(t, h, cookie, "/pages/nav_calendar?project="+project)
 	at := func(title string) int { return strings.Index(body, ">"+title+"<") }
 	if !(at("Week-probe-monday") >= 0 && at("Week-probe-monday") < at("Week-probe-wednesday-theirs") && at("Week-probe-wednesday-theirs") < at("Week-probe-sunday")) {
 		t.Error("the week's tasks are not listed in due-date order")
@@ -1805,18 +1806,19 @@ func TestDeclaredPageGroupsTheWeekIntoSevenDays(t *testing.T) {
 	if task == nil {
 		t.Fatal("default installs no mch_task")
 	}
+	project := probeProject(t, ctx, store)
 	today := time.Now()
 	monday := today.AddDate(0, 0, -((int(today.Weekday()) + 6) % 7))
 	for title, offset := range map[string]int{"Group-probe-mon": 0, "Group-probe-wed-a": 2, "Group-probe-wed-b": 2, "Group-probe-sun": 6} {
 		rec, err := store.CreateRecord(ctx, task.ID, map[string]any{
-			"fld_title": title, "fld_status": task.ReopenValue(), "fld_due_date": monday.AddDate(0, 0, offset).Format("2006-01-02"),
+			"fld_title": title, "fld_status": task.ReopenValue(), "fld_project": project, "fld_due_date": monday.AddDate(0, 0, offset).Format("2006-01-02"),
 		})
 		if err != nil {
 			t.Fatalf("CreateRecord %s: %v", title, err)
 		}
 		t.Cleanup(func() { _ = store.DeleteRecord(ctx, task.ID, rec.ID) })
 	}
-	body := getPage(t, h, cookie, "/pages/nav_calendar")
+	body := getPage(t, h, cookie, "/pages/nav_calendar?project="+project)
 	head := func(offset int) int {
 		// A day's heading is its weekday over its date (two nodes); the date is what places it.
 		at := strings.Index(body, ">"+monday.AddDate(0, 0, offset).Format("02 Jan")+"<")
@@ -1851,9 +1853,10 @@ func TestDeclaredPageGroupsTheWeekIntoSevenDays(t *testing.T) {
 // current date; a week that does not hold today has none. Located by the heading inside the section, since a
 // count alone would pass a page that marked the wrong day.
 func TestDeclaredPageSetsTodayApartInTheWeekInView(t *testing.T) {
-	h, cookie, _, _, _, _, _ := routerSetupFor(t, "declaredtoday", "default")
+	h, cookie, ctx, store, _, _, _ := routerSetupFor(t, "declaredtoday", "default")
+	calendar := "/pages/nav_calendar?project=" + probeProject(t, ctx, store)
 	todayHeading := ">" + time.Now().Format("02 Jan") + "<"
-	body := getPage(t, h, cookie, "/pages/nav_calendar")
+	body := getPage(t, h, cookie, calendar)
 	if n := strings.Count(body, `aria-current="date"`); n != 1 {
 		t.Fatalf("this week marks %d days as current, want exactly 1", n)
 	}
@@ -1861,15 +1864,19 @@ func TestDeclaredPageSetsTodayApartInTheWeekInView(t *testing.T) {
 	if head < mark || strings.Contains(body[mark:head], "<section") {
 		t.Errorf("the marked section is not the one holding today's heading (mark %d, heading %d)", mark, head)
 	}
-	if next := getPage(t, h, cookie, "/pages/nav_calendar?week=1"); strings.Contains(next, `aria-current="date"`) {
+	if next := getPage(t, h, cookie, calendar+"&week=1"); strings.Contains(next, `aria-current="date"`) {
 		t.Error("next week marks a day as current")
 	}
 }
 
 func TestDeclaredPageWeekToolbarFollowsTheWeekInView(t *testing.T) {
-	h, cookie, _, _, _, _, _ := routerSetupFor(t, "declaredtoolbar", "default")
-	this := getPage(t, h, cookie, "/pages/nav_calendar")
-	for _, want := range []string{`href="/pages/nav_calendar?week=1"`, `href="/pages/nav_calendar?week=-1"`} {
+	h, cookie, ctx, store, _, _, _ := routerSetupFor(t, "declaredtoolbar", "default")
+	project := probeProject(t, ctx, store)
+	calendar, plain := "/pages/nav_calendar?project="+project, `href="/pages/nav_calendar?project=`+project+`"`
+	// A step's link is the calendar with the week beside the project.
+	week := func(n string) string { return `href="/pages/nav_calendar?project=` + project + `&amp;week=` + n + `"` }
+	this := getPage(t, h, cookie, calendar)
+	for _, want := range []string{week("1"), week("-1")} {
 		if !strings.Contains(this, want) {
 			t.Errorf("this week lacks %s", want)
 		}
@@ -1888,16 +1895,16 @@ func TestDeclaredPageWeekToolbarFollowsTheWeekInView(t *testing.T) {
 	if !strings.Contains(this, monday.Format("02")+" – ") && !strings.Contains(this, monday.Format("02 Jan")+" – ") && !strings.Contains(this, monday.Format("02 Jan 2006")+" – ") {
 		t.Errorf("this week does not say it starts on %s", monday.Format("02 Jan"))
 	}
-	third := getPage(t, h, cookie, "/pages/nav_calendar?week=3")
+	third := getPage(t, h, cookie, calendar+"&week=3")
 	if got := strings.Count(third, backLink); got != navOnly+1 {
 		t.Errorf("week 3 has %d \"This week\" links, this week had %d: want exactly one more, the toolbar's way back", got, navOnly)
 	}
-	for _, want := range []string{`href="/pages/nav_calendar?week=4"`, `href="/pages/nav_calendar?week=2"`, `href="/pages/nav_calendar"`} {
+	for _, want := range []string{week("4"), week("2"), plain} {
 		if !strings.Contains(third, want) {
 			t.Errorf("week 3 lacks %s", want)
 		}
 	}
-	if back := getPage(t, h, cookie, "/pages/nav_calendar?week=1"); strings.Contains(back, "week=0") || !strings.Contains(back, `href="/pages/nav_calendar"`) {
+	if back := getPage(t, h, cookie, calendar+"&week=1"); strings.Contains(back, "week=0") || !strings.Contains(back, plain) {
 		t.Error("week 1's way back to this week is not the plain route")
 	}
 }
@@ -1917,9 +1924,10 @@ func TestDeclaredCalendarCardIsACircleATitleAndWhoHoldsIt(t *testing.T) {
 	if task == nil || task.Completion == nil {
 		t.Fatal("default installs no mch_task with a completion: block")
 	}
+	project := probeProject(t, ctx, store)
 	due := time.Now().Format("2006-01-02")
 	mk := func(title, status string) *data.Record {
-		rec, err := store.CreateRecord(ctx, task.ID, map[string]any{"fld_title": title, "fld_status": status, "fld_assignee": actorID, "fld_due_date": due})
+		rec, err := store.CreateRecord(ctx, task.ID, map[string]any{"fld_title": title, "fld_status": status, "fld_assignee": actorID, "fld_due_date": due, "fld_project": project})
 		if err != nil {
 			t.Fatalf("CreateRecord %s: %v", title, err)
 		}
@@ -1927,7 +1935,7 @@ func TestDeclaredCalendarCardIsACircleATitleAndWhoHoldsIt(t *testing.T) {
 		return rec
 	}
 	open, finished := mk("Cal-probe-open", task.ReopenValue()), mk("Cal-probe-finished", task.Completion.Done)
-	body := getPage(t, h, cookie, "/pages/nav_calendar")
+	body := getPage(t, h, cookie, "/pages/nav_calendar?project="+project)
 
 	route := func(rec *data.Record) string { return "/machines/" + task.ID + "/records/" + rec.ID }
 	circle := func(rec *data.Record, title string, pressed bool) bool {

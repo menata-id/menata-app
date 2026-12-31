@@ -52,6 +52,10 @@ steps:
     as: darto
     view: { path: "/machines/mch_activity_work?house=$house", shows: ["Sloof beton", "Ganti proyek", "1 aktivitas"], order: ["Berjalan", "Belum mulai", "Selesai"] }
     expect: ok
+  - id: a-new-house-is-made-from-the-board
+    as: ratna
+    view: { path: /machines/mch_activity_work, shows: ["data-scope-chooser", "Proyek baru", "Rumah Cibinong"], hides: ["/pages/nav_houses", "Sloof beton"] }
+    expect: ok
   # wished (progress on a card).
   - id: the-card-shows-progress
     as: darto
@@ -93,7 +97,7 @@ steps:
     expect: ok
   - id: the-settings-page-lists-the-content
     as: ratna
-    view: { path: /settings/nav_house_settings, shows: ["membangun.id settings", "Artikel", "Daftar periksa", "Panduan aktivitas"], hides: ["Isi tiap artikel"] }
+    view: { path: /settings/nav_house_settings, shows: ["membangun.id settings", "Artikel", "Daftar periksa", "Panduan aktivitas", "Gambaran singkat rumah Anda."], hides: ["Isi tiap artikel"] }
     expect: ok
   - id: the-article-list-has-chips-and-a-new-button
     as: ratna
@@ -126,7 +130,7 @@ steps:
   # Below, `orang` belongs to the Workspace but to no house. All wished (read and write by group).
   - id: an-outsider-does-not-see-the-board
     as: orang
-    view: { path: /machines/mch_activity_work, hides: ["Sloof beton"] }
+    view: { path: "/machines/mch_activity_work?house=$house", hides: ["Sloof beton"] }
     expect: ok
   - id: an-outsider-does-not-open-the-activity
     as: orang
@@ -138,7 +142,7 @@ steps:
     expect: ok
   - id: an-outsider-does-not-list-the-houses
     as: orang
-    view: { path: /pages/nav_houses, hides: ["Rumah Cibinong"] }
+    view: { path: /machines/mch_house, hides: ["Rumah Cibinong"] }
     expect: ok
   - id: an-outsider-does-not-read-the-api
     as: orang

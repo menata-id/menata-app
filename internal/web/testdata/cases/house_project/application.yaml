@@ -140,32 +140,13 @@ navigation:
             - { header: Judul, field: fld_heading }
             - { header: Kelompok, field: fld_group }
           binding: { dataset: ds_articles_published, rows: records }
-  - id: nav_houses
-    label: Proyek
-    title: Proyek
-    route: /pages/nav_houses
-    priority: 4
-    icon: dashboard
-    page:
-      layout: stack
-      gap: default
-      children:
-        - component: Table
-          label: Proyek
-          empty: Belum ada proyek.
-          framed: true
-          complete: true
-          columns:
-            - { header: Nama, field: fld_name }
-            - { header: Lokasi, field: fld_location }
-          binding: { dataset: ds_houses, rows: records }
   - id: nav_stats
     label: Statistik
     title: Statistik
     description: Gambaran singkat rumah Anda.
     route: /pages/nav_stats
-    priority: 5
     icon: bar-chart
+    settings_hub_member: true
     page:
       layout: stack
       gap: default

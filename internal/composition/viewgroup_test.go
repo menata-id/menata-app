@@ -52,8 +52,8 @@ func TestScopeRecords(t *testing.T) {
 	if got := ScopeRecords(testGroup, map[string]string{"project": "p1"}, all); len(got) != 2 || got[0].ID != "a" || got[1].ID != "d" {
 		t.Errorf("a chosen project: %v", got)
 	}
-	if got := ScopeRecords(testGroup, map[string]string{}, all); len(got) != 4 {
-		t.Errorf("no choice shows every task, those with no project too: %d", len(got))
+	if got := ScopeRecords(testGroup, map[string]string{}, all); len(got) != 0 {
+		t.Errorf("until a project is chosen the screen shows no task: %d", len(got))
 	}
 	if got := ScopeRecords(domain.ViewGroup{}, map[string]string{"project": "p1"}, all); len(got) != 4 {
 		t.Errorf("a group with no scope narrows nothing: %d", len(got))

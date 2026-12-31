@@ -1,7 +1,6 @@
 package web
 
 import (
-	"context"
 	"errors"
 	"net/http"
 	"strings"
@@ -71,9 +70,12 @@ func showDeclaredPage(store *data.Store, cfg config.Config, files *storage.Store
 			actor := currentActor(req, store, cfg)
 			targets := linkTargetsFor(rendering.CurrentWorkspace(ctx), app, actor, cfg)
 			loader := composition.NewLoader(store, machinesFor(ctx)).WithFiles(files).WithPDF(printer.Available()).WithReader(aiassist.Available(reader))
-			header, carry, params, err := viewGroupOf(ctx, loader, app, item, actor, params)
+			header, carry, params, redirected, err := viewGroupOf(w, req, cfg, loader, app, item, actor, params)
 			if err != nil {
 				serverError(w, err)
+				return
+			}
+			if redirected {
 				return
 			}
 			body, err := composition.DeclaredPageCarrying(ctx, loader, actor, params, time.Now(), targets, navID, *item.Page, carry)
@@ -94,15 +96,22 @@ func showDeclaredPage(store *data.Store, cfg config.Config, files *storage.Store
 }
 
 // viewGroupOf is what a screen of a view group adds to its page: the group's header, the carrying of its scope choice onto the links
-// between its screens, and the parameters the page is read with (a scope value naming no record is dropped). A screen of no group
-// has none of the three and keeps the parameters it came with.
-func viewGroupOf(ctx context.Context, loader *composition.Loader, app domain.Application, item domain.NavigationItem, viewer domain.Actor, params map[string]string) (*rendering.ViewHeader, func(navID, href string) string, map[string]string, error) {
+// between its screens, and the parameters the page is read with (a scope value naming no record is dropped). The choice is the
+// request's or the viewer's last one (scopeParams, keepScope); redirected means the answer is already written. A screen of no group
+// has none of these and keeps the parameters it came with.
+func viewGroupOf(w http.ResponseWriter, req *http.Request, cfg config.Config, loader *composition.Loader, app domain.Application, item domain.NavigationItem, viewer domain.Actor, params map[string]string) (header *rendering.ViewHeader, carry func(navID, href string) string, out map[string]string, redirected bool, err error) {
 	group, ok := app.ViewGroupByID(item.ViewGroup)
 	if !ok {
-		return nil, nil, params, nil
+		return nil, nil, params, false, nil
 	}
-	header, params, err := composition.ViewHeaderFor(ctx, loader, app, item, group, viewer, params, time.Now())
-	return header, composition.ViewCarry(app, group, params), params, err
+	for name, v := range scopeParams(req, group, viewer.ID) {
+		params[name] = v
+	}
+	header, out, err = composition.ViewHeaderFor(req.Context(), loader, app, item, group, viewer, params, time.Now())
+	if err != nil {
+		return nil, nil, params, false, err
+	}
+	return header, composition.ViewCarry(app, group, out), out, keepScope(w, req, cfg, group, header, viewer.ID), nil
 }
 
 // showWorkspacePage draws a page the Workspace itself declares (`navigation:` on its manifest, `page:` on an item), the

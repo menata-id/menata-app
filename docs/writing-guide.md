@@ -1352,10 +1352,10 @@ view_groups:
       dataset: ds_projects_with_tasks         # a records Dataset of the scope Machine: the menu's choices
       parameter: project                      # ?project=<record id>
       switch: Switch project
-      all: All projects
+      all: All projects                        # required, not drawn: there is no "all" choice
       chosen: "one of {n} projects in this workspace"
       chosen_one: "the only project in this workspace"   # optional: said for a count of one; absent, `chosen` serves one too
-      overall: "{n} projects in this workspace"
+      overall: "{n} projects in this workspace"   # required, not drawn either
       overall_one: "{n} project in this workspace"       # optional, likewise (2026-10-20: "1 projects" was the review's finding)
       more: "Showing the first {n} projects"   # optional: said under a menu cut at the Dataset's `limit:`
       new: New project                         # optional: the form that makes one more (2026-10-19), for a viewer who may create the scope Machine
@@ -1366,15 +1366,17 @@ navigation:
 
 **`scope.new:` (2026-10-19)** puts a "New project" form under the choices in the menu: every Field the scope Machine can be given, posted to
 its own create route, which answers a form sent from another screen with a refresh, so the new project is then one of the choices. It is drawn only for a
-viewer who may create the Machine, and a Workspace with **no project yet** shows it alone as the pill (otherwise nothing on these screens could make the
+viewer who may create the Machine, and a Workspace with **no project yet** shows it alone (otherwise nothing on these screens could make the
 first). The mockups draw only "Switch project"; making one was asked for by the owner (2026-10-20). The same shape for a settings page is a **Popover over a
 `Form`** (`component: Popover` with `density: regular`, its child `component: Form` with `fields:` and `binding: {dataset, write: create}`): Board settings
 has "New list" and "New label" beside their headings, as mockup PM06 draws "+ New list" and "+ New label".
 
 The header reads the runtime's own numbers -- the figures come from the aggregate Dataset (the whole set, so a list's `limit:` never
-understates them), the project count from the scope's Dataset -- and no screen writes a count or a name. A request with **no** scope
-parameter shows every record (tasks that name no project stay visible) and the title is the screen's own heading; with one, the title is
-that record's name and every screen shows only its records. **The scope is carried by declaration, not by luck**: every Dataset a
+understates them), the project count from the scope's Dataset -- and no screen writes a count or a name. **A screen of a scoped group is always about one record of the scope.** With none chosen it draws the heading and the
+choices (with `scope.new:`'s form) and no record at all; records that name no record of the scope are on none of the group's screens.
+The choice is remembered in this browser, per viewer and Workspace and shared by every group over the same scope Machine: a page asked
+for without the parameter is sent to the address that names the last choice, and an address that names another wins. With one chosen the
+title is that record's name. A group with no `scope:` shows every record. **The scope is carried by declaration, not by luck**: every Dataset a
 `page:` of the group reads over the group's Machine -- a records Dataset's `where:`, and **each counted Measure's `where:` of an aggregate one** -- and
 the two Measures the summary counts, must carry
 `{field: fld_project, op: equals, value: $parameters.project, optional: true}` **at the top level (`all:`), never inside `any:`** (there it would widen the
@@ -1383,9 +1385,8 @@ a project cannot change one screen and leave another unfiltered. The scope's own
 parameter**, so the loader also refuses one that is `viewer_scoped`, filters on `$current_user`, `$week` or a non-optional `$parameters.*` (it would be a 500
 on every screen of the group, found by the first request). A scope list cut at its Dataset's `limit:` is said to be cut (`scope.more`), is still counted
 whole, and a project past the cut is a real choice, not a stale one. The Board reads the same declaration. A parameter naming no record of the
-scope is dropped (the screens show everything), not turned into an empty filter. Links between the group's screens (the switch, and a
-`to:` link on a page, week links included) keep the choice; any other link does not. A Workspace with no project has no pill and no
-sentence about projects. **The AI assistant has no slot for `view_groups`** (it writes no `page:` either; `UnwritableByTheAssistant`'s
+scope counts as no choice. Links between the group's screens (the switch, and a
+`to:` link on a page, week links included) keep the choice; any other link does not. A Workspace with no project yet shows only the form that makes one. **The AI assistant has no slot for `view_groups`** (it writes no `page:` either; `UnwritableByTheAssistant`'s
 `page` entry says so).
 
 `optional: true` on an **aggregate Measure's** `where:` is new with this (a count follows the same request parameter a list does); it is

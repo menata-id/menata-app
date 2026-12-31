@@ -224,7 +224,7 @@ var caseRatchet = map[string]ratchetEntry{
 	"design_request":       {Rejected: 0, Passed: 13, Steps: 13, Red: nil},
 	"leave_request":        {Rejected: 0, Passed: 10, Steps: 10},
 	"helpdesk":             {Rejected: 0, Passed: 15, Steps: 15},
-	"project_tasks":        {Rejected: 0, Passed: 51, Steps: 51},
+	"project_tasks":        {Rejected: 0, Passed: 54, Steps: 54},
 	"maintenance":          {Rejected: 0, Passed: 6, Steps: 6},
 	"inventory":            {Rejected: 0, Passed: 6, Steps: 6},
 	"petty_cash":           {Rejected: 0, Passed: 15, Steps: 15},
@@ -237,7 +237,7 @@ var caseRatchet = map[string]ratchetEntry{
 	"count_badge":          {Rejected: 0, Passed: 6, Steps: 6},
 	"show_when":            {Rejected: 0, Passed: 4, Steps: 4},
 	"list_layout":          {Rejected: 0, Passed: 4, Steps: 4},
-	"house_project": {Rejected: 0, Passed: 24, Steps: 34, Red: []string{
+	"house_project": {Rejected: 0, Passed: 25, Steps: 35, Red: []string{
 		"activity-starts-with-the-guides-steps",
 		"an-outsider-cannot-write-into-the-house",
 		"an-outsider-does-not-list-the-houses",

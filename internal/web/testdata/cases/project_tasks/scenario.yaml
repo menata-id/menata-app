@@ -26,11 +26,15 @@ steps:
     expect: ok
   - id: signed
     as: nia
-    create: { machine: mch_task, values: { fld_title: Sign location contract, fld_list: $done-list, fld_status: done, fld_assignee: $nia, fld_due_date: "2026-10-02", fld_project: $second-season } }
+    create: { machine: mch_task, values: { fld_title: Sign location contract, fld_list: $done-list, fld_status: done, fld_assignee: $nia, fld_due_date: "2026-10-02", fld_project: $first-season } }
     expect: ok
   - id: loose
     as: nia
-    create: { machine: mch_task, values: { fld_title: Update crew contact sheet } }
+    create: { machine: mch_task, values: { fld_title: Update crew contact sheet, fld_project: $first-season } }
+    expect: ok
+  - id: van
+    as: nia
+    create: { machine: mch_task, values: { fld_title: Book the crew van, fld_list: $done-list, fld_status: done, fld_project: $second-season } }
     expect: ok
   - id: location
     as: nia
@@ -46,7 +50,7 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /pages/nav_task_table
+      path: /pages/nav_task_table?project=$first-season
       shows:
         - Scout rooftop location
         - Sign location contract
@@ -60,7 +64,7 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /pages/nav_task_table
+      path: /pages/nav_task_table?project=$first-season
       shows:
         - 'class="text-ink-strong hover:text-accent-hover">Scout rooftop location'
   # The Table lists in the order of the board: the lists as they are ordered there (the second list after the first, whatever their ids are), a
@@ -69,7 +73,7 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /pages/nav_task_table
+      path: /pages/nav_task_table?project=$first-season
       order:
         - Scout rooftop location
         - Sign location contract
@@ -79,7 +83,7 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /pages/nav_task_table
+      path: /pages/nav_task_table?project=$first-season
       shows:
         - text-tone-bad-ink">03 Oct</div>
   # A task with no list, no label, no date and nobody says so in its own cells, and draws no empty pill or circle of initials.
@@ -87,7 +91,7 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /pages/nav_task_table
+      path: /pages/nav_task_table?project=$first-season
       shows:
         - no list
   # The completion circle is a control of its own: named for what it does to this task, pressed for a finished one.
@@ -95,7 +99,7 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /pages/nav_task_table
+      path: /pages/nav_task_table?project=$first-season
       shows:
         - Mark “Scout rooftop location” complete
         - Mark “Sign location contract” not complete
@@ -106,7 +110,7 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /pages/nav_task_table
+      path: /pages/nav_task_table?project=$first-season
       hides:
         - ">Delete<"
         - ">Edit<"
@@ -114,24 +118,32 @@ steps:
 
   # The three arrangements of the tasks share one header: what the records are, how many, the switch between the arrangements and
   # which project they are of -- counted by the runtime, never typed on a screen.
-  - id: the-header-counts-every-task-when-no-project-is-chosen
+  - id: with-no-project-chosen-the-table-asks-for-one
     as: nia
-    expect: ok
     view:
       path: /pages/nav_task_table
-      shows:
-        - Table
-        - Board
-        - 3 tasks
-        - 1 complete
-        - 2 projects in this workspace
-        - Switch project
-        - All projects
+      shows: ['data-scope-chooser', 'Switch project', 'Season 1', 'Season 2']
+      hides: ['3 tasks', 'All projects', 'Update crew contact sheet']
+    expect: ok
+  - id: with-no-project-chosen-the-board-asks-for-one
+    as: nia
+    view:
+      path: /machines/mch_task
+      shows: ['data-scope-chooser']
+      hides: ['data-drop-field', 'Scout rooftop location']
+    expect: ok
+  - id: with-no-project-chosen-the-calendar-asks-for-one
+    as: nia
+    view:
+      path: /pages/nav_calendar
+      shows: ['data-scope-chooser']
+      hides: ['aria-label="Range"']
+    expect: ok
   - id: the-board-has-the-same-header
     as: nia
     expect: ok
     view:
-      path: /machines/mch_task
+      path: /machines/mch_task?project=$first-season
       shows:
         - Board
         - 3 tasks
@@ -147,14 +159,13 @@ steps:
       path: /pages/nav_task_table?project=$first-season
       shows:
         - Season 1
-        - 1 task
-        - 0 complete
+        - 3 tasks
+        - 1 complete
         - one of 2 projects in this workspace
         - Scout rooftop location
         - /machines/mch_task?project=$first-season
       hides:
-        - Sign location contract
-        - Update crew contact sheet
+        - Book the crew van
   - id: a-project-narrows-the-board
     as: nia
     expect: ok
@@ -164,7 +175,7 @@ steps:
         - Season 2
         - 1 task
         - 1 complete
-        - Sign location contract
+        - Book the crew van
         - /pages/nav_task_table?project=$second-season
       hides:
         - Scout rooftop location
@@ -176,7 +187,9 @@ steps:
     view:
       path: /pages/nav_task_table?project=rec_gone
       shows:
-        - 3 tasks
+        - data-scope-chooser
+        - Season 1
+      hides:
         - Update crew contact sheet
   - id: the-calendar-keeps-the-project-on-its-week-links
     as: nia
@@ -206,7 +219,7 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /pages/nav_task_table
+      path: /pages/nav_task_table?project=$first-season
       shows:
         - 4 projects in this workspace
         - Showing the first 3 projects
@@ -232,7 +245,7 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /machines/mch_task
+      path: /machines/mch_task?project=$first-season
       shows:
         - Add task
         - Task title
@@ -247,7 +260,7 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /machines/mch_task
+      path: /machines/mch_task?project=$first-season
       shows:
         - aria-label="List actions for To Do"
         - Rename
@@ -276,7 +289,7 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /machines/mch_task
+      path: /machines/mch_task?project=$first-season
       shows:
         - Add list
         - href="/machines/mch_list"
@@ -295,11 +308,11 @@ steps:
   # Two tasks on today: one open, one finished. Dates are the request's own clock (`$today`), which a case cannot write as a literal.
   - id: rehearsal
     as: nia
-    create: { machine: mch_task, values: { fld_title: Rehearsal, fld_due_date: "$today", fld_assignee: $nia } }
+    create: { machine: mch_task, values: { fld_title: Rehearsal, fld_due_date: "$today", fld_project: $first-season, fld_assignee: $nia } }
     expect: ok
   - id: wrap-up
     as: nia
-    create: { machine: mch_task, values: { fld_title: Wrap-up, fld_due_date: "$today", fld_status: done } }
+    create: { machine: mch_task, values: { fld_title: Wrap-up, fld_due_date: "$today", fld_project: $first-season, fld_status: done } }
     expect: ok
   # The week draws its own controls on the left (a Week | Month choice, a step back and forward, the range in words) and no longer says
   # "Mark done": a task is a circle and its title, and the whole card is a thing that can be moved to another day.
@@ -307,11 +320,11 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /pages/nav_calendar
+      path: /pages/nav_calendar?project=$first-season
       shows:
         - aria-label="Range"
         - aria-current="true">Week</span>
-        - href="?range=month"
+        - href="?project=$first-season&amp;range=month"
         - aria-label="Previous week"
         - aria-label="Next week"
         - Rehearsal
@@ -329,7 +342,7 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /pages/nav_calendar
+      path: /pages/nav_calendar?project=$first-season
       shows:
         - aria-pressed="true"
         - Wrap-up
@@ -340,7 +353,7 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /pages/nav_calendar
+      path: /pages/nav_calendar?project=$first-season
       shows:
         - bg-bg-raised px-2.5 py-2
         - flex flex-nowrap items-center gap-2
@@ -349,11 +362,11 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /pages/nav_calendar?range=month
+      path: /pages/nav_calendar?range=month&project=$first-season
       shows:
         - $monthname
         - aria-current="true">Month</span>
-        - href="?range=week"
+        - href="?project=$first-season&amp;range=week"
         - aria-label="Previous month"
         - aria-label="Next month"
         - Rehearsal
@@ -372,10 +385,10 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /pages/nav_calendar?range=month&month=2
+      path: /pages/nav_calendar?range=month&month=2&project=$first-season
       shows:
         - This month
-        - href="/pages/nav_calendar?range=month"
+        - href="/pages/nav_calendar?project=$first-season&amp;range=month"
       hides:
         - This week
   # A date Field holds a day. A value that is not one ("2026-10-05x" still falls between two dates written as text) would sit in
@@ -392,7 +405,7 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /pages/nav_calendar?range=month
+      path: /pages/nav_calendar?range=month&project=$first-season
       shows:
         - aria-label="Next month"
   # A request that asks for neither range is the week, and one that asks for nonsense is too.
@@ -400,7 +413,7 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /pages/nav_calendar?range=decade
+      path: /pages/nav_calendar?range=decade&project=$first-season
       shows:
         - aria-current="true">Week</span>
         - aria-label="Previous week"
@@ -409,7 +422,7 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /pages/nav_task_table
+      path: /pages/nav_task_table?project=$first-season
       shows:
         - href="/machines/mch_task/records/$wrap-up" class="text-ink-secondary hover:text-ink-strong"
         - href="/machines/mch_task/records/$rehearsal" class="text-ink-strong hover:text-accent-hover"
@@ -419,7 +432,7 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /pages/nav_task_table
+      path: /pages/nav_task_table?project=$first-season
       shows:
         - New project
         - hx-post="/machines/mch_project/records"
@@ -429,7 +442,7 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /pages/nav_task_table
+      path: /pages/nav_task_table?project=$first-season
       shows:
         - name="fld_name" required
         - name="fld_status" required
@@ -438,7 +451,7 @@ steps:
     as: vic
     expect: ok
     view:
-      path: /pages/nav_task_table
+      path: /pages/nav_task_table?project=$first-season
       shows:
         - Switch project
       hides:
@@ -452,6 +465,6 @@ steps:
     as: nia
     expect: ok
     view:
-      path: /pages/nav_task_table
+      path: /pages/nav_task_table?project=$first-season
       shows:
         - Season 3

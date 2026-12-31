@@ -659,6 +659,16 @@ type CardTag struct {
 // with what its own navigation calls it (the same rule pageHeader follows). The summary is computed from the
 // records and the View's own `group_by`: no count or Field name is typed here.
 templ boardScreen(m *domain.Machine, v domain.View, records []*data.Record, relations RelationOptions, groups GroupOptions, boardColumns []experience.Column, cards []RecordCard, actor domain.Actor, header *ViewHeader) {
+	if choosingScope(header) {
+		@viewHeader(*header)
+		@scopeChooser(*header.Choose)
+	} else {
+		@boardContent(m, v, records, relations, groups, boardColumns, cards, actor, header)
+	}
+}
+
+// boardContent is the board itself, once there is nothing left to choose.
+templ boardContent(m *domain.Machine, v domain.View, records []*data.Record, relations RelationOptions, groups GroupOptions, boardColumns []experience.Column, cards []RecordCard, actor domain.Actor, header *ViewHeader) {
 	if header != nil {
 		// One arrangement of a view group: the group's header, with this screen's own "New <machine>" as its action.
 		@viewHeader(*header) {

@@ -133,6 +133,9 @@ func showMachinePage(store *data.Store, cfg config.Config) http.HandlerFunc {
 			serverError(w, err)
 			return
 		}
+		if keepScope(w, req, cfg, p.group, p.header, actor.ID) {
+			return
+		}
 		p.boardColumns = columnAbilities(req.Context(), store, p.boardColumns, actor)
 		workspaceName, viewer, switchHref, err := pageChrome(req.Context(), req, store, cfg)
 		if err != nil {
@@ -185,6 +188,8 @@ type machineViewReads struct {
 	cards        []rendering.RecordCard
 	// header is the view group's header when this Machine's Board is one of its screens, nil otherwise (the generic board header).
 	header *rendering.ViewHeader
+	// group is the view group header belongs to, for keepScope.
+	group domain.ViewGroup
 }
 
 func readMachineView(req *http.Request, machines map[string]*domain.Machine, machine *domain.Machine, store *data.Store, actor domain.Actor, v domain.View) (machineViewReads, error) {
@@ -196,13 +201,15 @@ func readMachineView(req *http.Request, machines map[string]*domain.Machine, mac
 	// A Board that is one screen of a view group draws the group's header and shows the records of the scope the request chose
 	// (a fragment after a write asks the same, from the page it came from).
 	var header *rendering.ViewHeader
+	var viewGroup domain.ViewGroup
 	if app, ok := rendering.CurrentApplication(req.Context()); ok {
 		if item, group, ok := composition.ViewGroupItem(app, machine.ID, ""); ok {
 			var params map[string]string
-			if header, params, err = composition.ViewHeaderFor(req.Context(), ld, app, item, group, actor, scopeParams(req, group), time.Now()); err != nil {
+			if header, params, err = composition.ViewHeaderFor(req.Context(), ld, app, item, group, actor, scopeParams(req, group, actor.ID), time.Now()); err != nil {
 				return machineViewReads{}, err
 			}
 			records = composition.ScopeRecords(group, params, records)
+			viewGroup = group
 		}
 	}
 	relations, err := ld.RelationOptions(req.Context(), machine)
@@ -228,13 +235,14 @@ func readMachineView(req *http.Request, machines map[string]*domain.Machine, mac
 		boardColumns: boardColumns,
 		cards:        composition.RecordCards(machine, v, records, relations, tags, time.Now(), composition.NumberFormatOf(req.Context())),
 		header:       header,
+		group:        viewGroup,
 	}, nil
 }
 
-// scopeParams is the request's value for a view group's scope parameter, as a parameter map: from the address, or -- for a fragment
-// a write swaps in -- from the page the viewer was looking at (HX-Current-URL, as resolveView reads the View), so a created task
-// lands in the project that was showing.
-func scopeParams(req *http.Request, group domain.ViewGroup) map[string]string {
+// scopeParams is the request's value for a view group's scope parameter, as a parameter map: from the address; else from the page
+// the viewer was looking at (HX-Current-URL, as resolveView reads the View), so a created task lands in the project that was
+// showing; else the one this viewer chose last (keepScope).
+func scopeParams(req *http.Request, group domain.ViewGroup, viewerID string) map[string]string {
 	out := map[string]string{}
 	if group.Scope == nil {
 		return out
@@ -244,8 +252,37 @@ func scopeParams(req *http.Request, group domain.ViewGroup) map[string]string {
 		out[name] = v
 	} else if current, err := url.Parse(req.Header.Get("HX-Current-URL")); err == nil && current.Query().Get(name) != "" {
 		out[name] = current.Query().Get(name)
+	} else if c, err := req.Cookie(scopeCookie(req.Context(), group, viewerID)); err == nil && c.Value != "" {
+		out[name] = c.Value
 	}
 	return out
+}
+
+// scopeCookie names the cookie holding one viewer's last choice of a group's scope in this Workspace. It is named by the scope
+// Machine, so the screens of every group over the same records share it.
+func scopeCookie(ctx context.Context, group domain.ViewGroup, viewerID string) string {
+	workspaceID, _ := data.WorkspaceScope(ctx)
+	return "menata_scope_" + workspaceID + "_" + group.Scope.Machine + "_" + viewerID
+}
+
+// keepScope remembers the choice a screen was drawn with, and sends a full page asked for without it to the address that names it
+// (it answers true then, and the caller writes nothing). The address stays the truth of what is shown, so two tabs can hold two
+// choices. A choice is a preference of this browser, not a record: nothing is stored on the server.
+func keepScope(w http.ResponseWriter, req *http.Request, cfg config.Config, group domain.ViewGroup, header *rendering.ViewHeader, viewerID string) bool {
+	if group.Scope == nil || header == nil || header.Preset == nil {
+		return false
+	}
+	chosen := header.Preset.Value
+	http.SetCookie(w, &http.Cookie{Name: scopeCookie(req.Context(), group, viewerID), Value: chosen, Path: "/",
+		MaxAge: 365 * 24 * 60 * 60, HttpOnly: true, Secure: cfg.SecureCookies, SameSite: http.SameSiteLaxMode})
+	full := req.Header.Get("HX-Request") == "" || req.Header.Get("HX-Boosted") != ""
+	if req.Method != http.MethodGet || !full || req.URL.Query().Get(group.Scope.Parameter) != "" {
+		return false
+	}
+	q := req.URL.Query()
+	q.Set(group.Scope.Parameter, chosen)
+	http.Redirect(w, req, req.URL.Path+"?"+q.Encode(), http.StatusSeeOther)
+	return true
 }
 
 // viewParam is the query parameter a Machine page uses to select among its declared Views. A

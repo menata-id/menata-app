@@ -88,16 +88,21 @@ func ViewHeaderFor(ctx context.Context, l *Loader, app domain.Application, item 
 			}
 		}
 	}
+	// A screen of a scoped group is always about one record of the scope. Until one is chosen it offers the choices and reads nothing.
+	if scope != nil && chosen == nil {
+		menu, err := scopeMenuOf(ctx, l, item, scope, scopeMachine, scopeRecords, nil, cut, false, viewer)
+		if err != nil {
+			return nil, params, err
+		}
+		return &rendering.ViewHeader{Title: headingOf(item), Choose: menu}, out, nil
+	}
 	agg, err := l.AggregateDataset(ctx, group.Figures.Dataset, expression.Context{Parameters: out, Today: now.Format("2006-01-02")})
 	if err != nil {
 		return nil, params, err
 	}
 	total, complete := int(agg.Total[group.Figures.Total]), int(agg.Total[group.Figures.Complete])
 
-	h := &rendering.ViewHeader{Title: item.Heading}
-	if h.Title == "" {
-		h.Title = item.Label
-	}
+	h := &rendering.ViewHeader{Title: headingOf(item)}
 	var parts []string
 	if item.SummaryCounts {
 		words := group.Words.TotalOther
@@ -114,51 +119,63 @@ func ViewHeaderFor(ctx context.Context, l *Loader, app domain.Application, item 
 	} else if item.Description != "" {
 		parts = append(parts, item.Description)
 	}
-	// A Workspace with no project has nothing to switch between and no sentence to say about them.
-	if scope != nil && len(scopeRecords) > 0 {
-		if chosen != nil {
-			h.Preset = &rendering.ViewPreset{Field: scope.Field, Value: chosen.ID}
-			h.Title = DisplayString(chosen.Values[scopeMachine.LabelField()])
-		}
-		parts = append(parts, scope.Phrase(chosen != nil, scopeCount))
+	if scope != nil {
+		h.Preset = &rendering.ViewPreset{Field: scope.Field, Value: chosen.ID}
+		h.Title = DisplayString(chosen.Values[scopeMachine.LabelField()])
+		parts = append(parts, scope.Phrase(true, scopeCount))
 	}
 	h.Summary = strings.Join(parts, " · ")
 
 	for _, it := range app.ViewGroupItems(group.ID) {
 		h.Tabs = append(h.Tabs, rendering.SegmentTab{Label: it.Label, Href: carryScope(group, out, it.Route), Current: it.ID == item.ID})
 	}
-	// The form that makes one more of what the menu switches between: offered only to a viewer who may create it, and the only thing a
-	// Workspace with none yet has to show.
-	var create *rendering.ScopeCreate
-	if scope != nil && scope.New != "" && authorization.AllowsAction(scopeMachine, domain.ActionCreate, nil, viewer) {
-		relations, err := l.RelationOptions(ctx, scopeMachine)
+	if scope != nil {
+		menu, err := scopeMenuOf(ctx, l, item, scope, scopeMachine, scopeRecords, chosen, cut, pastCut, viewer)
 		if err != nil {
 			return nil, params, err
-		}
-		groups, err := l.GroupOptions(ctx, scopeMachine)
-		if err != nil {
-			return nil, params, err
-		}
-		create = &rendering.ScopeCreate{Label: scope.New, Machine: scopeMachine, Relations: relations, Groups: groups}
-	}
-	if scope != nil && len(scopeRecords) == 0 && create != nil {
-		h.Scope = &rendering.ViewScopeMenu{Label: scope.Switch, Create: create}
-	}
-	if scope != nil && len(scopeRecords) > 0 {
-		menu := &rendering.ViewScopeMenu{Label: scope.Switch, Create: create, Items: []rendering.ViewScopeItem{{Label: scope.All, Href: item.Route, Current: chosen == nil}}}
-		label := scopeMachine.LabelField()
-		for _, r := range scopeRecords {
-			menu.Items = append(menu.Items, rendering.ViewScopeItem{Label: DisplayString(r.Values[label]), Href: item.Route + "?" + url.Values{scope.Parameter: {r.ID}}.Encode(), Current: chosen != nil && chosen.ID == r.ID})
-		}
-		if cut && scope.More != "" {
-			menu.More = domain.FillCount(scope.More, len(scopeRecords))
-		}
-		if pastCut {
-			menu.Items = append(menu.Items, rendering.ViewScopeItem{Label: DisplayString(chosen.Values[label]), Href: item.Route + "?" + url.Values{scope.Parameter: {chosen.ID}}.Encode(), Current: true})
 		}
 		h.Scope = menu
 	}
 	return h, out, nil
+}
+
+// headingOf is the title of a group's screen when no scope record names it.
+func headingOf(item domain.NavigationItem) string {
+	if item.Heading != "" {
+		return item.Heading
+	}
+	return item.Label
+}
+
+// scopeMenuOf is the choices of a group's scope, and the form that makes one more -- offered only to a viewer who may create it,
+// and the only thing a Workspace with none yet has to show.
+func scopeMenuOf(ctx context.Context, l *Loader, item domain.NavigationItem, scope *domain.ViewScope, machine *domain.Machine, records []*data.Record, chosen *data.Record, cut, pastCut bool, viewer domain.Actor) (*rendering.ViewScopeMenu, error) {
+	menu := &rendering.ViewScopeMenu{Label: scope.Switch}
+	if scope.New != "" && authorization.AllowsAction(machine, domain.ActionCreate, nil, viewer) {
+		relations, err := l.RelationOptions(ctx, machine)
+		if err != nil {
+			return nil, err
+		}
+		groups, err := l.GroupOptions(ctx, machine)
+		if err != nil {
+			return nil, err
+		}
+		menu.Create = &rendering.ScopeCreate{Label: scope.New, Machine: machine, Relations: relations, Groups: groups}
+	}
+	label := machine.LabelField()
+	entry := func(r *data.Record) rendering.ViewScopeItem {
+		return rendering.ViewScopeItem{Label: DisplayString(r.Values[label]), Href: item.Route + "?" + url.Values{scope.Parameter: {r.ID}}.Encode(), Current: chosen != nil && chosen.ID == r.ID}
+	}
+	for _, r := range records {
+		menu.Items = append(menu.Items, entry(r))
+	}
+	if cut && scope.More != "" {
+		menu.More = domain.FillCount(scope.More, len(records))
+	}
+	if pastCut {
+		menu.Items = append(menu.Items, entry(chosen))
+	}
+	return menu, nil
 }
 
 // carryScope is href with the request's scope choice added, for a link between two screens of the group: the choice is the
@@ -193,15 +210,15 @@ func ViewCarry(app domain.Application, group domain.ViewGroup, params map[string
 }
 
 // ScopeRecords narrows a group Machine's records to the scope choice -- the Board's half of the declaration the pages carry in
-// their Datasets' where:. No choice, no scope, or a value that is not a record id leaves them all.
+// their Datasets' where:. A group with no scope leaves them all; a scoped one with nothing chosen leaves none.
 func ScopeRecords(group domain.ViewGroup, params map[string]string, records []*data.Record) []*data.Record {
-	if group.Scope == nil || params[group.Scope.Parameter] == "" {
+	if group.Scope == nil {
 		return records
 	}
 	want := params[group.Scope.Parameter]
 	out := make([]*data.Record, 0, len(records))
 	for _, r := range records {
-		if DisplayString(r.Values[group.Scope.Field]) == want {
+		if want != "" && DisplayString(r.Values[group.Scope.Field]) == want {
 			out = append(out, r)
 		}
 	}

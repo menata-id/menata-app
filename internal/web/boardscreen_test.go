@@ -2,6 +2,7 @@ package web
 
 import (
 	"bytes"
+	"context"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -9,6 +10,7 @@ import (
 	"testing"
 
 	"menata.app/internal/authorization"
+	"menata.app/internal/data"
 	"menata.app/internal/domain"
 )
 
@@ -21,7 +23,8 @@ func TestBoardComposerCreatesACardInItsColumn(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := store.CreateRecord(ctx, "mch_task", map[string]any{"fld_title": "Seeded", "fld_list": list.ID, "fld_assignee": actorID}); err != nil {
+	project := probeProject(t, ctx, store)
+	if _, err := store.CreateRecord(ctx, "mch_task", map[string]any{"fld_title": "Seeded", "fld_list": list.ID, "fld_assignee": actorID, "fld_project": project}); err != nil {
 		t.Fatal(err)
 	}
 	session := &http.Cookie{Name: authorization.SessionCookieName, Value: cookie}
@@ -31,12 +34,13 @@ func TestBoardComposerCreatesACardInItsColumn(t *testing.T) {
 	mw := multipart.NewWriter(&body)
 	_ = mw.WriteField("fld_title", "Composer card")
 	_ = mw.WriteField("fld_list", list.ID)
+	_ = mw.WriteField("fld_project", project)
 	_ = mw.Close()
 	req := httptest.NewRequest(http.MethodPost, "/machines/mch_task/records", &body)
 	req.Header.Set("Content-Type", mw.FormDataContentType())
 	req.Header.Set("X-CSRF-Token", tok.value)
 	req.Header.Set("HX-Request", "true")
-	req.Header.Set("HX-Current-URL", "http://x/machines/mch_task")
+	req.Header.Set("HX-Current-URL", "http://x/machines/mch_task?project="+project)
 	req.AddCookie(tok.cookie)
 	req.AddCookie(session)
 	rec := httptest.NewRecorder()
@@ -68,11 +72,12 @@ func TestBoardDrawsTagChipsFromCardTags(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tagged, err := store.CreateRecord(ctx, "mch_task", map[string]any{"fld_title": "Tagged card", "fld_list": list.ID, "fld_assignee": actorID})
+	project := probeProject(t, ctx, store)
+	tagged, err := store.CreateRecord(ctx, "mch_task", map[string]any{"fld_title": "Tagged card", "fld_list": list.ID, "fld_assignee": actorID, "fld_project": project})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := store.CreateRecord(ctx, "mch_task", map[string]any{"fld_title": "Plain card", "fld_list": list.ID, "fld_assignee": actorID}); err != nil {
+	if _, err := store.CreateRecord(ctx, "mch_task", map[string]any{"fld_title": "Plain card", "fld_list": list.ID, "fld_assignee": actorID, "fld_project": project}); err != nil {
 		t.Fatal(err)
 	}
 	label, err := store.CreateRecord(ctx, "mch_label", map[string]any{"fld_name": "Urgent-tag", "fld_color": "rose"})
@@ -83,7 +88,7 @@ func TestBoardDrawsTagChipsFromCardTags(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	get := httptest.NewRequest(http.MethodGet, "/machines/mch_task", nil)
+	get := httptest.NewRequest(http.MethodGet, "/machines/mch_task?project="+project, nil)
 	get.AddCookie(&http.Cookie{Name: authorization.SessionCookieName, Value: cookie})
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, get)
@@ -139,12 +144,13 @@ func TestBoardCardPatchChangesOnlyWhatItNames(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	card, err := store.CreateRecord(ctx, "mch_task", map[string]any{"fld_title": "Draft", "fld_list": list.ID, "fld_assignee": actorID, "fld_status": "todo", "fld_due_date": "2026-10-12"})
+	project := probeProject(t, ctx, store)
+	card, err := store.CreateRecord(ctx, "mch_task", map[string]any{"fld_title": "Draft", "fld_list": list.ID, "fld_assignee": actorID, "fld_status": "todo", "fld_due_date": "2026-10-12", "fld_project": project})
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	rec := patchCard(t, h, cookie, card.ID, map[string]string{"fld_status": "done"}, true)
+	rec := patchCardFrom(t, h, cookie, card.ID, map[string]string{"fld_status": "done"}, true, "http://x/machines/mch_task?project="+project)
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `aria-pressed="true"`) {
 		t.Fatalf("completing = %d, want the board with a finished card\n%s", rec.Code, rec.Body.String())
 	}
@@ -158,7 +164,7 @@ func TestBoardCardPatchChangesOnlyWhatItNames(t *testing.T) {
 		}
 	}
 
-	rec = patchCard(t, h, cookie, card.ID, map[string]string{"fld_title": "Renamed"}, true)
+	rec = patchCardFrom(t, h, cookie, card.ID, map[string]string{"fld_title": "Renamed"}, true, "http://x/machines/mch_task?project="+project)
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Renamed") {
 		t.Fatalf("renaming = %d\n%s", rec.Code, rec.Body.String())
 	}
@@ -166,7 +172,7 @@ func TestBoardCardPatchChangesOnlyWhatItNames(t *testing.T) {
 		t.Errorf("rename lost another Field: %+v", got.Values)
 	}
 
-	if rec := patchCard(t, h, cookie, card.ID, map[string]string{"nonsense": "x"}, true); rec.Code != http.StatusBadRequest {
+	if rec := patchCardFrom(t, h, cookie, card.ID, map[string]string{"nonsense": "x"}, true, "http://x/machines/mch_task?project="+project); rec.Code != http.StatusBadRequest {
 		t.Errorf("a PATCH naming no Field of the Machine = %d, want 400", rec.Code)
 	}
 	tok := csrfTokenFor(t, h, "/machines/mch_task/records")
@@ -179,7 +185,7 @@ func TestBoardCardPatchChangesOnlyWhatItNames(t *testing.T) {
 	if anonRec.Code == http.StatusOK {
 		t.Errorf("a PATCH with no session = %d, want a refusal", anonRec.Code)
 	}
-	if rec := patchCard(t, h, cookie, card.ID, map[string]string{"fld_status": "done"}, false); rec.Code != http.StatusForbidden {
+	if rec := patchCardFrom(t, h, cookie, card.ID, map[string]string{"fld_status": "done"}, false, "http://x/machines/mch_task?project="+project); rec.Code != http.StatusForbidden {
 		t.Errorf("a PATCH without a CSRF token = %d, want 403", rec.Code)
 	}
 }
@@ -398,4 +404,15 @@ func TestEditingOtherFieldsOfARecordWithALegacyDateStillWorks(t *testing.T) {
 	if rec := patchCard(t, h, cookie, card.ID, map[string]string{"fld_due_date": "2027-01-06"}, true); rec.Code != http.StatusOK {
 		t.Errorf("fixing the date = %d, want 200", rec.Code)
 	}
+}
+
+// probeProject is a project of its own for a test of the task screens: each shows one project's tasks and nothing until one is named.
+func probeProject(t *testing.T, ctx context.Context, store *data.Store) string {
+	t.Helper()
+	project, err := store.CreateRecord(ctx, "mch_project", map[string]any{"fld_name": "Probe project", "fld_status": "active"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = store.DeleteRecord(ctx, "mch_project", project.ID) })
+	return project.ID
 }

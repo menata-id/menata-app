@@ -15,6 +15,10 @@ import (
 templ DeclaredScreen(navID string, body ir.UINode, header *ViewHeader, workspaceName string, viewer Viewer, switchWorkspaceHref string) {
 	@appShellOfWidth(widthByID(ctx, navID), titleByID(ctx, navID), workspaceName, viewer, switchWorkspaceHref) {
 		{{ actions, rest := liftActionBars(body) }}
+		if choosingScope(header) {
+			@viewHeader(*header)
+			@scopeChooser(*header.Choose)
+		} else {
 		if header != nil {
 			// One arrangement of a view group: the group's header stands where the screen's own would, its lifted actions beside the switch.
 			@viewHeader(*header) {
@@ -41,6 +45,7 @@ templ DeclaredScreen(navID string, body ir.UINode, header *ViewHeader, workspace
 		@uiNode(rest)
 		if treeMovesCards(rest) {
 			@bucketMoveScript()
+		}
 		}
 	}
 }
