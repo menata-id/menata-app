@@ -43,6 +43,7 @@ navigation:
     label: Rumah
     route: /machines/mch_activity_work
     priority: 1
+    home_card: true
     icon: board
     view_group: vg_activities
     summary: counts
