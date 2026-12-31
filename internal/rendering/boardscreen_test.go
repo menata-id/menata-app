@@ -505,3 +505,28 @@ func TestBoardScreen_composerAsksForWhatTheMachineRequiresAndItCannotFill(t *tes
 		}
 	}
 }
+
+// The card's edit panel has one button, Move. The title saves itself (a Save beside Move was pressed by mistake for it), redrawing only the
+// card's title so the panel stays open, and both writes are queued on the panel so neither overwrites the other.
+func TestBoardScreen_cardTitleSavesItselfAndMoveIsTheOnlyButton(t *testing.T) {
+	got := renderBoard(t)
+	start := strings.Index(got, `aria-label="Edit Write the script"`)
+	if start < 0 {
+		t.Fatal("the card has no edit panel")
+	}
+	panel := got[start : start+strings.Index(got[start:], "</details>")]
+	for _, want := range []string{`hx-trigger="change"`, `hx-validate="true"`, `hx-swap="none"`, `hx-select-oob="#card-title-rec_1"`, ">Move</button>", `data-popover-close aria-label="Close"`} {
+		if !strings.Contains(panel, want) {
+			t.Errorf("the edit panel is missing %q:\n%s", want, panel)
+		}
+	}
+	if n := strings.Count(panel, `hx-sync="closest details:queue all"`); n != 2 {
+		t.Errorf("hx-sync appears %d times, want 2 -- the title and the move", n)
+	}
+	if n := strings.Count(panel, `type="submit"`); n != 1 {
+		t.Errorf("the panel has %d submit buttons, want only Move", n)
+	}
+	if !strings.Contains(got, `id="card-title-rec_1"`) {
+		t.Errorf("the card's title has no id to redraw it by")
+	}
+}

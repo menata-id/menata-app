@@ -843,7 +843,20 @@ templ boardDragScript() {
 				status("");
 				if (refocus && card && card.isConnected) { var a = card.querySelector("a[href]"); if (a) a.focus(); }
 			}
+			// The title in a card's edit panel saves on change, so Escape puts back what was last saved before it closes the panel.
+			document.addEventListener("focusin", function (e) {
+				if (e.target.matches && e.target.matches("[data-card] details input[type=text]")) e.target.dataset.was = e.target.value;
+			});
+			document.addEventListener("change", function (e) {
+				if (e.target.matches && e.target.matches("[data-card] details input[type=text]")) e.target.dataset.was = e.target.value;
+			}, true);
 			document.addEventListener("keydown", function (e) {
+				var panel = e.key === "Escape" && e.target.closest && e.target.closest("[data-card] details[open]");
+				if (panel) {
+					if (e.target.dataset.was !== undefined) e.target.value = e.target.dataset.was;
+					panel.open = false;
+					return;
+				}
 				var card = e.target.closest && e.target.closest("[data-card]");
 				if (!lifted) {
 					if (e.key !== " " || !card || card.getAttribute("draggable") === null || e.target.closest("details") || !e.target.matches("a[href]")) return;
@@ -917,7 +930,7 @@ templ boardLayout(m *domain.Machine, v domain.View, records []*data.Record, rela
 	{{ columns := experience.GroupRecords(m, v, records, boardColumns) }}
 	{{ targets := MoveTargets(m, v, columns) }}
 	{{ first, last := columnEnds(columns) }}
-	<div class={ "flex items-start", layoutGap(ctx, domain.GapTight), "overflow-x-auto pb-2" }>
+	<div class={ "flex items-start", layoutGap(ctx, domain.GapTight), "overflow-x-auto pb-2 has-[[data-card]_details[open]]:pb-80" }>
 		for i, col := range columns {
 			@boardColumn(m, v, col, columnPlace{First: i == first, Last: i == last}, actor, byRecord, targets, preset, relations, groups)
 		}
@@ -1092,15 +1105,15 @@ templ boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove
 					<summary aria-label={ "Edit " + title } class={ "grid size-5 cursor-pointer list-none place-items-center rounded", touchTargetClass(), inkClass(ctx, domain.InkSecondary), sunkenHoverClass(ctx) + " " + inkHoverClass(ctx, domain.InkBody) + " group-open/edit:hidden" }>
 						@icon("pencil", "size-3.5")
 					</summary>
-					<form class="flex flex-col gap-1.5" hx-patch={ cardPatchURL(m, c) } hx-target="#machine-body" hx-swap="innerHTML">
-						<input type="text" name={ cardTitleFieldID(m) } value={ title } required aria-label={ capitalWord(machineNoun(m)) + " title" } class={ fieldClasses(ctx) + " w-full" }/>
-						<span class="flex gap-1.5">
-							@button("Save", domain.ButtonPrimary, "", "")
-							<button type="button" class={ buttonClasses(ctx, domain.ButtonSecondary) } onclick="this.closest('details').open=false">Cancel</button>
-						</span>
-					</form>
+					// The title saves itself when it changes (Enter, or leaving the box) and only the card's title is redrawn, so the panel
+					// stays open and Move is its one button. hx-sync queues it with the move: both rewrite the record, one after the other.
+					@rowNoWrapLayout(domain.GapTight, domain.RowAlignCenter, domain.RowJustifyStart) {
+						<span class={ "flex-1", formLabelClasses(ctx) }>{ capitalWord(machineNoun(m)) } title</span>
+						@popoverClose("×", "Close")
+					}
+					<input type="text" name={ cardTitleFieldID(m) } value={ title } required aria-label={ capitalWord(machineNoun(m)) + " title" } class={ fieldClasses(ctx) + " w-full" } hx-patch={ cardPatchURL(m, c) } hx-trigger="change" hx-validate="true" hx-swap="none" hx-select-oob={ "#" + cardTitleID(c) } hx-sync="closest details:queue all"/>
 					if mv.Field != "" && len(mv.Targets) > 0 {
-						<form class={ "mt-2 flex flex-col gap-1.5 border-t", borderClass(ctx, domain.BorderSurface), "pt-2" } hx-patch={ cardPatchURL(m, c) } hx-target="#machine-body" hx-swap="innerHTML">
+						<form class={ "mt-2 flex flex-col gap-1.5 border-t", borderClass(ctx, domain.BorderSurface), "pt-2" } hx-patch={ cardPatchURL(m, c) } hx-target="#machine-body" hx-swap="innerHTML" hx-sync="closest details:queue all">
 							<label class={ formLabelClasses(ctx) }>
 								Move to { cardMoveGroup(mv) }
 								<select name={ mv.Field } class={ fieldClasses(ctx) + " w-full" }>
@@ -1120,6 +1133,7 @@ templ boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove
 			}
 			<a
 				href={ templ.URL("/machines/" + m.ID + "/records/" + c.Record.ID) }
+				id={ cardTitleID(c) }
 				draggable="false"
 				class={ "block", textClass(ctx, domain.RoleBody), "leading-snug after:absolute after:inset-0", templ.KV(inkClass(ctx, domain.InkSecondary), done), templ.KV("group-hover/card:pl-7 group-hover/card:pr-6 group-focus-within/card:pl-7 group-focus-within/card:pr-6 pointer-coarse:pl-7", canEdit && c.Complete != nil), templ.KV("pointer-coarse:pr-6", canEdit), templ.KV("pl-7 pr-6", done && canEdit) }
 			>{ title }</a>
@@ -1158,6 +1172,11 @@ func cardMoveGroup(mv CardMove) string {
 // cardPatchURL is the route a card's own writes go through.
 func cardPatchURL(m *domain.Machine, c RecordCard) string {
 	return "/machines/" + m.ID + "/records/" + c.Record.ID
+}
+
+// cardTitleID names the card's title link, the one part a title save redraws.
+func cardTitleID(c RecordCard) string {
+	return "card-title-" + c.Record.ID
 }
 
 // completeLabel is the circle's accessible name: what pressing it does, naming the record. A record with no name (a blank title) is

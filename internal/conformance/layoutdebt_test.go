@@ -344,7 +344,7 @@ func joinClassLiterals(src string) string {
 // lower count fails until the entry drops.
 var handWrittenHalfStepGaps = map[string]int{
 	"approvalinbox.templ":  1, // a card's stacked title and meta
-	"machine.templ":        4, // record card stack; card quick-edit form and its Save/Cancel row; move form
+	"machine.templ":        2, // record card stack; move form
 	"newapplication.templ": 1, // stacked label and control
 }
 
