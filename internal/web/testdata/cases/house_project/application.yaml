@@ -179,3 +179,71 @@ navigation:
             - component: Metric
               label: Aktivitas
               binding: { dataset: ds_activity_figures, measure: msr_all, rows: total }
+  - id: nav_house_settings
+    label: Settings
+    title: membangun.id settings
+    description: Hanya untuk admin konten.
+    route: /settings/nav_house_settings
+    icon: settings
+    settings_hub: true
+  - id: nav_admin_articles
+    label: Artikel
+    title: Artikel
+    description: Tulis, tinjau, dan terbitkan bacaan.
+    route: /pages/nav_admin_articles
+    icon: file-text
+    settings_hub_member: true
+    page:
+      layout: stack
+      gap: default
+      children:
+        - component: ActionBar
+          label: Artikel
+          children:
+            - component: Popover
+              label: + Artikel baru
+              title: Artikel baru
+              trigger: filled
+              align: end
+              density: regular
+              children:
+                - component: Form
+                  submit: Simpan
+                  fields: [fld_heading, fld_group, fld_scope, fld_source, fld_reviewer, fld_state]
+                  binding: { dataset: ds_articles_all, write: create }
+        - component: FilterChips
+          label: Status artikel
+          query: state
+          all: Semua
+          binding: { dataset: ds_articles_by_state, measure: msr_by_state, rows: dimension }
+        - component: Collection
+          gap: tight
+          block: true
+          divided: true
+          empty: Belum ada artikel.
+          binding: { dataset: ds_articles_all, rows: records }
+          children:
+            - layout: row
+              gap: default
+              align: center
+              wrap: nowrap
+              tracks: fill badge
+              mark: chevron
+              children:
+                - layout: stack
+                  gap: tight
+                  children:
+                    - static: link
+                      variant: row
+                      from: { text: "field:fld_heading", href: record }
+                    - layout: row
+                      gap: tight
+                      children:
+                        - component: StatusBadge
+                          tone: neutral
+                          from: { label: "field:fld_group" }
+                - component: StatusBadge
+                  from: { label: "field:fld_state", tone: "tone:fld_state" }
+  - { id: nav_admin_checklist, label: Daftar periksa, description: Langkah untuk tiap aktivitas, route: /machines/mch_guide_step, icon: check-square, settings_hub_member: true }
+  - { id: nav_admin_guides, label: Panduan aktivitas, description: Aktivitas yang bisa dimulai dari panduan, route: /machines/mch_guide, icon: check-square, settings_hub_member: true }
+  - { id: nav_admin_sections, label: Seksi artikel, description: Isi tiap artikel, route: /machines/mch_article_section, icon: check-square, settings_hub_member: true }

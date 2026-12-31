@@ -91,6 +91,18 @@ steps:
     as: orang
     view: { path: /pages/nav_learn, shows: ["Mengenal sloof", "Kelompok"], hides: ["Draf rahasia"] }
     expect: ok
+  - id: the-settings-page-lists-the-content
+    as: ratna
+    view: { path: /settings/nav_house_settings, shows: ["membangun.id settings", "Artikel", "Daftar periksa", "Panduan aktivitas"] }
+    expect: ok
+  - id: the-article-list-has-chips-and-a-new-button
+    as: ratna
+    view: { path: /pages/nav_admin_articles, shows: ["+ Artikel baru", "Semua", "Mengenal sloof", "Draf rahasia", "Cakupan"] }
+    expect: ok
+  - id: the-draft-chip-narrows-the-list
+    as: ratna
+    view: { path: "/pages/nav_admin_articles?state=Draf", shows: ["Draf rahasia"], hides: ["Mengenal sloof"] }
+    expect: ok
   - id: statistics-count-my-house
     as: ratna
     view: { path: /pages/nav_stats, shows: ["Aktivitas", "Proyek"] }
