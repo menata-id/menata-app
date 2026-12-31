@@ -203,11 +203,13 @@ func Routes(d Deps) http.Handler {
 		// from it too, and a stylesheet behind an auth gate would leave the sign-in page unstyled
 		// for exactly the people who cannot be authenticated yet.
 		sr.Handle("/css/*", staticAssets("css", "static/css"))
-		// Vendored htmx/hyperscript (pageHead's own doc comment) -- self-hosted rather than loaded
+		// Vendored htmx (pageHead's own doc comment) -- self-hosted rather than loaded
 		// from unpkg.com so a CDN outage or block can't silently take down every hx-* interaction.
 		// Also serves the Ubuntu woff2 faces app.css names (static/vendor/fonts/ubuntu), which is
 		// why they live under vendor/ rather than needing a public route of their own.
 		sr.Handle("/vendor/*", staticAssets("vendor", "static/vendor"))
+		// The runtime's own scripts (static/js), sent without their comments (scriptAssets).
+		sr.Handle("/js/*", scriptAssets("static/js"))
 	})
 	r.Get("/login", showLogin)
 	r.Get("/delete-account", showDeleteAccountInfo)

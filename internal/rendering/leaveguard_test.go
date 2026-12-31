@@ -21,7 +21,7 @@ func renderLeaveGuardShell(t *testing.T, workspaceRole, switchHref string) strin
 	if err := appShell("Home", "Example Studio", Viewer{Initials: "AN", WorkspaceRole: workspaceRole}, switchHref).Render(ctx, &buf); err != nil {
 		t.Fatalf("Render() error = %v", err)
 	}
-	return buf.String()
+	return withScripts(t, buf.String())
 }
 
 func renderLeaveGuardInsideAnApplication(t *testing.T) string {

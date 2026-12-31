@@ -132,10 +132,12 @@ templ SignaturePlacementPage(v PlacementView, workspaceName string, viewer Viewe
 // wrapper, so the refresh is unchanged. Declaring the pair properly needs a Page tree where a node
 // can carry an id and a behaviour binding separately, which is 007 §11.3 Binding plus Stage 3 of the
 // Experience Plane plan.
+// It re-fetches on `placement-saved`, which signature-placement.js raises after a write from inside it succeeds: an hx-trigger filter
+// (`event[condition]`) is evaluated as a string, which the Content-Security-Policy refuses, so it never fired.
 templ placementBody(v PlacementView) {
 	<div
 		id="sig-body"
-		hx-trigger="htmx:afterRequest[detail.successful]"
+		hx-trigger="placement-saved"
 		hx-get={ placementPageHref(ctx, v.DocumentID, v.Page) }
 		hx-select="#sig-body"
 		hx-swap="outerHTML"
@@ -403,52 +405,7 @@ templ widthControl(s PlacementStep, page int) {
 // follows from its CSS aspect-ratio, so a vertical drag is converted back to the width it implies,
 // using the ratio measured off the rendered box rather than a second copy of signatureCanvasWidth/Height.
 templ placementDragScript() {
-	<script>
-		(function () {
-			var dragging = null, mode = "", offX = 0, offY = 0, sigAspect = 1;
-			document.addEventListener("pointerdown", function (e) {
-				var marker = e.target.closest(".sig-marker");
-				if (!marker || !marker.closest("form")) return;
-				var box = marker.getBoundingClientRect();
-				mode = e.target.closest(".sig-resize") ? "resize" : "move";
-				offX = e.clientX - (box.left + box.width / 2);
-				offY = e.clientY - (box.top + box.height / 2);
-				sigAspect = box.width / box.height;
-				dragging = marker;
-				marker.setPointerCapture(e.pointerId);
-				e.preventDefault();
-			});
-			document.addEventListener("pointermove", function (e) {
-				if (!dragging) return;
-				var canvas = dragging.closest(".sig-canvas");
-				var form = dragging.closest("form");
-				if (!canvas || !form) return;
-				var rect = canvas.getBoundingClientRect();
-				if (mode === "resize") {
-					var box = dragging.getBoundingClientRect();
-					var halfW = Math.abs(e.clientX - (box.left + box.width / 2));
-					var halfH = Math.abs(e.clientY - (box.top + box.height / 2));
-					var px = 2 * Math.max(halfW, halfH * sigAspect);
-					var w = Math.round(Math.min(100, Math.max(5, (px / rect.width) * 100)));
-					dragging.style.width = w + "%";
-					form.querySelector(".sig-w-input").value = w;
-					return;
-				}
-				var x = Math.min(100, Math.max(0, ((e.clientX - offX - rect.left) / rect.width) * 100));
-				var y = Math.min(100, Math.max(0, ((e.clientY - offY - rect.top) / rect.height) * 100));
-				dragging.style.left = x + "%";
-				dragging.style.top = y + "%";
-				form.querySelector(".sig-x-input").value = x.toFixed(1);
-				form.querySelector(".sig-y-input").value = y.toFixed(1);
-			});
-			document.addEventListener("pointerup", function () {
-				if (!dragging) return;
-				var form = dragging.closest("form");
-				if (form) form.requestSubmit();
-				dragging = null;
-			});
-		})();
-	</script>
+	@scriptFile("signature-placement")
 }
 
 // signaturePlacementBlock is the same placement UI embedded in the Document's own generic detail

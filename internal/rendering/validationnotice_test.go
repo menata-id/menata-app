@@ -65,37 +65,13 @@ func TestMoneyControlCarriesTheWorkspacesMarks(t *testing.T) {
 	}
 }
 
-// Script is the exception, and the writing guide lists each one (its "Script is the exception" table): a template that carries an
-// inline <script> must be named there, and the money control's script lives in the shell and nowhere else. A new script with
-// no row in the guide fails here, so the list cannot fall behind.
-func TestEveryInlineScriptIsAListedException(t *testing.T) {
-	guide, err := os.ReadFile("../../docs/writing-guide.md")
-	if err != nil {
-		t.Fatal(err)
-	}
-	g := string(guide)
-	start := strings.Index(g, "### Script is the exception")
-	if start < 0 {
-		t.Fatal("writing-guide.md has no \"Script is the exception\" section")
-	}
-	section := g[start:]
-	if end := strings.Index(section[10:], "\n## "); end > 0 {
-		section = section[:end+10]
-	}
+// The money control's script lives in the shell and its markup in controls.templ, and nowhere else.
+func TestTheMoneyControlIsHandledByTheShellAlone(t *testing.T) {
 	files, _ := filepath.Glob("*.templ")
 	for _, f := range files {
 		src, err := os.ReadFile(f)
 		if err != nil {
 			t.Fatal(err)
-		}
-		inline := false
-		for _, line := range strings.Split(string(src), "\n") {
-			if trimmed := strings.TrimSpace(line); !strings.HasPrefix(trimmed, "//") && strings.HasPrefix(trimmed, "<script>") {
-				inline = true
-			}
-		}
-		if base := strings.TrimSuffix(f, ".templ"); inline && !strings.Contains(section, base) {
-			t.Errorf("%s carries an inline <script> the writing guide's \"Script is the exception\" table does not name", f)
 		}
 		if strings.Contains(string(src), "data-money") && f != "controls.templ" && f != "appshell.templ" {
 			t.Errorf("%s handles the money control: its script belongs in the shell, and its markup in controls.templ", f)

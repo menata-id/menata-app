@@ -66,7 +66,7 @@ func renderBoard(t *testing.T) string {
 	if err := MachineBody(m, v, records, nil, nil, columns, cards, domain.Actor{ID: "usr_ana"}, time.Now(), nil).Render(context.Background(), &buf); err != nil {
 		t.Fatalf("Render() error = %v", err)
 	}
-	return buf.String()
+	return withScripts(t, buf.String())
 }
 
 // A board is a screen of its own: a heading and summary computed from the records and the View's group_by,

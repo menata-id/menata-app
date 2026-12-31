@@ -71,8 +71,8 @@ func tableHeadCellClassesFor(ctx context.Context, a domain.TableAlign) string {
 // emits them.
 //
 // **It is a class reader and not a registered Component, and the reason is a finding.** An input's attributes
-// are `name`, `value`, `required`, `placeholder`, `aria-label`, `min`, `step` and, in the wizard, a hyperscript
-// handler -- that is 007 §11.3 Binding, which has no primitive yet, and a Component accepting them would be
+// are `name`, `value`, `required`, `placeholder`, `aria-label`, `min`, `step` and, in the wizard, an htmx
+// attribute -- that is 007 §11.3 Binding, which has no primitive yet, and a Component accepting them would be
 // §12.3's "arbitrary properties" by another name. The three tags (`input`, `select`, `textarea`) are not one
 // element either. `Field` (the label wrapper) stays the Component; its control is a child it never knew.
 //

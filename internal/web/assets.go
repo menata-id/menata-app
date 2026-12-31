@@ -1,6 +1,7 @@
 package web
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"net/http"
@@ -8,6 +9,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"time"
 
 	"menata.app/internal/rendering"
 )
@@ -25,9 +27,8 @@ import (
 // Keyed by the URL path a page emits, which is also the key rendering.assetURL looks up -- one
 // list, so a file added here and forgotten in the renderer is impossible rather than silent.
 var fingerprintedAssets = map[string]string{
-	"/css/app.css":               "static/css/app.css",
-	"/vendor/htmx.min.js":        "static/vendor/htmx.min.js",
-	"/vendor/hyperscript.min.js": "static/vendor/hyperscript.min.js",
+	"/css/app.css":        "static/css/app.css",
+	"/vendor/htmx.min.js": "static/vendor/htmx.min.js",
 }
 
 // fingerprintPattern matches the ".<8 hex>" a fingerprinted URL carries before its extension, so
@@ -49,6 +50,14 @@ func installAssetFingerprints() {
 	for urlPath, diskPath := range fingerprintedAssets {
 		if fp, ok := fingerprintOf(diskPath); ok {
 			prints[urlPath] = fp
+		}
+	}
+	// The runtime's own scripts are hashed as they are served, comments off, so a change to what stripping does moves the URL too.
+	scripts, _ := filepath.Glob("static/js/*.js")
+	for _, disk := range scripts {
+		if data, err := os.ReadFile(filepath.Clean(disk)); err == nil {
+			sum := sha256.Sum256(stripScript(data))
+			prints["/js/"+filepath.Base(disk)] = hex.EncodeToString(sum[:])[:8]
 		}
 	}
 	rendering.SetAssetFingerprints(prints)
@@ -95,4 +104,43 @@ func staticAssets(prefix, dir string) http.Handler {
 		}
 		fs.ServeHTTP(w, req)
 	}))
+}
+
+// stripScript is a script as it is sent: blank lines, indentation and whole-line comments off. Line by line and nothing cleverer, so it
+// must not meet a string or a template literal that spans lines (TestScriptsAreSmallAndListed refuses a backtick and a block comment).
+func stripScript(src []byte) []byte {
+	var out bytes.Buffer
+	for _, line := range bytes.Split(src, []byte("\n")) {
+		line = bytes.TrimSpace(line)
+		if len(line) == 0 || bytes.HasPrefix(line, []byte("//")) {
+			continue
+		}
+		out.Write(line)
+		out.WriteByte('\n')
+	}
+	return out.Bytes()
+}
+
+// scriptAssets serves dir's scripts at /js/, stripped, under the same two cache policies as staticAssets.
+func scriptAssets(dir string) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		name := strings.TrimPrefix(req.URL.Path, "/js/")
+		plain := fingerprintPattern.ReplaceAllString(name, "$1")
+		if plain != filepath.Base(plain) || !strings.HasSuffix(plain, ".js") {
+			http.NotFound(w, req)
+			return
+		}
+		data, err := os.ReadFile(filepath.Join(dir, plain))
+		if err != nil {
+			http.NotFound(w, req)
+			return
+		}
+		cache := "no-cache"
+		if plain != name {
+			cache = "public, max-age=31536000, immutable"
+		}
+		w.Header().Set("Cache-Control", cache)
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		http.ServeContent(w, req, plain, time.Time{}, bytes.NewReader(stripScript(data)))
+	})
 }

@@ -126,8 +126,8 @@ func TestApproverRow_groupPickerFollowsTheThemeLikeItsTwin(t *testing.T) {
 		Border: map[domain.BorderRole]domain.BorderShade{domain.BorderControl: domain.BorderSoft},
 	}
 	ctx := WithCurrentWorkspace(context.Background(), domain.Workspace{Theme: th}, "WS", false)
-	user, group := resolveColourRoles(t, ctx, approverUserClass(ctx, false)), resolveColourRoles(t, ctx, approverGroupClass(ctx, false))
-	if strings.TrimPrefix(user, "approver-user") != strings.TrimPrefix(group, "approver-group") {
+	user, group := resolveColourRoles(t, ctx, approverUserClass(ctx)), resolveColourRoles(t, ctx, approverGroupClass(ctx))
+	if user[strings.Index(user, "min-w-44"):] != group[strings.Index(group, "min-w-44"):] {
 		t.Errorf("the two approver pickers must share one recipe:\n user  %q\n group %q", user, group)
 	}
 	if strings.Contains(group, "border-slate-300") || strings.Contains(group, "rounded-md") {

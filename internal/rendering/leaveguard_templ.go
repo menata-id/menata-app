@@ -296,7 +296,11 @@ func leaveWorkspaceGuard(workspaceName, role, switchHref string) templ.Component
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "</dialog><script>\n\t\t(function () {\n\t\t\tvar dialog = document.getElementById(\"menata-leave-guard\");\n\t\t\tif (!dialog || typeof dialog.showModal !== \"function\") return;\n\t\t\tvar edited = new Set();\n\t\t\tfunction writeForm(el) {\n\t\t\t\tvar form = el.form || el.closest(\"form\");\n\t\t\t\tif (!form || form.closest(\"dialog\") || el.type === \"hidden\") return null;\n\t\t\t\tif ((form.getAttribute(\"method\") || \"\").toLowerCase() === \"post\") return form;\n\t\t\t\tfor (var i = 0; i < form.attributes.length; i++) {\n\t\t\t\t\tif (/^(hx|data-hx)-(post|put|patch|delete)$/.test(form.attributes[i].name)) return form;\n\t\t\t\t}\n\t\t\t\treturn null;\n\t\t\t}\n\t\t\tfunction touched(e) {\n\t\t\t\tif (!e.isTrusted) return;\n\t\t\t\tvar form = writeForm(e.target);\n\t\t\t\tif (form) edited.add(form);\n\t\t\t}\n\t\t\tdocument.addEventListener(\"input\", touched);\n\t\t\tdocument.addEventListener(\"change\", touched);\n\t\t\tdocument.addEventListener(\"submit\", function (e) { edited.delete(e.target); }, true);\n\t\t\tfunction unsaved() {\n\t\t\t\tvar found = false;\n\t\t\t\tedited.forEach(function (form) {\n\t\t\t\t\tif (form.isConnected) found = true; else edited.delete(form);\n\t\t\t\t});\n\t\t\t\treturn found;\n\t\t\t}\n\t\t\tdocument.addEventListener(\"click\", function (e) {\n\t\t\t\tif (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;\n\t\t\t\tvar link = e.target.closest(\"a[data-leave-guard]\");\n\t\t\t\tif (!link || !unsaved()) return;\n\t\t\t\te.preventDefault();\n\t\t\t\tdocument.querySelectorAll(\"[popover]\").forEach(function (p) {\n\t\t\t\t\ttry { if (p.matches(\":popover-open\")) p.hidePopover(); } catch (err) {}\n\t\t\t\t});\n\t\t\t\tdialog.showModal();\n\t\t\t});\n\t\t})();\n\t</script>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "</dialog>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = scriptFile("leave-guard").Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

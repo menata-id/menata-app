@@ -120,6 +120,7 @@ templ DocumentSubmitPage(documentType, mode domain.Field, approvers RelationOpti
 				@button("Continue →", domain.ButtonPrimary, "intent", "submit")
 			</div>
 		</form>
+		@scriptFile("approvers")
 	}
 }
 
@@ -303,18 +304,11 @@ type StepPrefill struct {
 // submits nothing at all, so a radio-pair toggle would drop an element and silently attach every
 // later row's approver to the wrong step. A <select> always submits exactly one value per row.
 //
-// Reordering (put ... before/after the previous/next <.approver-row/>) and removal (remove closest
-// <.approver-row/>) stay pure client-side DOM operations -- Hyperscript's own named case in
-// README.md's Tech stack, and appShell loads it. The step number is a CSS counter for the same
-// reason: rows are added, removed and reordered in the browser, so a number passed from Go would
-// go stale on the first ▲.
-//
-// prefill's approver-type visibility (which of .approver-user/.approver-group starts hidden) is
-// decided here, server-side, at render time -- the hyperscript toggle above only reacts to a
-// future change event, so a row rendered already-Group needs the right starting classes, not just
-// the right starting <select> value.
+// Reordering and removal are client-side DOM operations (static/js/approvers.js): nothing is stored until the whole form is sent. The step
+// number is a CSS counter for the same reason: a number passed from Go would go stale on the first ▲. Which picker a row shows is CSS
+// reading the row's own approver-type select, so a row rendered already-Group needs nothing decided here.
 templ ApproverRow(approvers RelationOptions, groups GroupOptions, fields StepFields, prefill StepPrefill) {
-	<div class={ "approver-row flex flex-wrap items-center", layoutGap(ctx, domain.GapTight), tileClasses(ctx), "p-2.5 [counter-increment:approver-step]" }>
+	<div class={ "approver-row group flex flex-wrap items-center", layoutGap(ctx, domain.GapTight), tileClasses(ctx), "p-2.5 [counter-increment:approver-step]" }>
 		// Board 08's "Step N approver" label. The number is the same CSS counter the circle reads, for the
 		// same reason it is not passed from Go: rows are added, removed and reordered in the browser.
 		<span class={ "w-full", textClass(ctx, domain.RoleCaption), inkClass(ctx, domain.InkSecondary) }>Step <span class="before:[content:counter(approver-step)]"></span> approver</span>
@@ -326,7 +320,6 @@ templ ApproverRow(approvers RelationOptions, groups GroupOptions, fields StepFie
 			name={ fields.ApproverType }
 			aria-label="Approver type"
 			class={ "px-2 " + fieldClasses(ctx) }
-			_="on change if my value is 'Group' then remove .hidden from the next <.approver-group/> then add .hidden to the next <.approver-user/> else add .hidden to the next <.approver-group/> then remove .hidden from the next <.approver-user/> end"
 		>
 			<option value={ domain.ActorKindUser } selected?={ prefill.ApproverType != domain.ActorKindGroup }>{ domain.ActorKindUser }</option>
 			<option value={ domain.ActorKindGroup } selected?={ prefill.ApproverType == domain.ActorKindGroup }>{ domain.ActorKindGroup }</option>
@@ -334,7 +327,7 @@ templ ApproverRow(approvers RelationOptions, groups GroupOptions, fields StepFie
 		<select
 			name={ fields.Assignee }
 			aria-label="Approver"
-			class={ approverUserClass(ctx, prefill.ApproverType == domain.ActorKindGroup) }
+			class={ approverUserClass(ctx) }
 		>
 			<option value="">Select a person…</option>
 			for _, opt := range approvers[domain.UserMachineID] {
@@ -344,7 +337,7 @@ templ ApproverRow(approvers RelationOptions, groups GroupOptions, fields StepFie
 		<select
 			name={ fields.ApproverGroup }
 			aria-label="Approver group"
-			class={ approverGroupClass(ctx, prefill.ApproverType != domain.ActorKindGroup) }
+			class={ approverGroupClass(ctx) }
 		>
 			<option value="">Select a group…</option>
 			for _, opt := range groups {
@@ -352,31 +345,21 @@ templ ApproverRow(approvers RelationOptions, groups GroupOptions, fields StepFie
 			}
 		</select>
 		<span class={ "ml-auto flex items-center", layoutGap(ctx, domain.GapMicro) }>
-			<button type="button" title="Move up" aria-label="Move step up" class={ "cursor-pointer px-1.5", inkClass(ctx, domain.InkSecondary), inkHoverClass(ctx, domain.InkBody) } _="on click if the previous &lt;.approver-row/&gt; exists put closest &lt;.approver-row/&gt; before the previous &lt;.approver-row/&gt; end">▲</button>
-			<button type="button" title="Move down" aria-label="Move step down" class={ "cursor-pointer px-1.5", inkClass(ctx, domain.InkSecondary), inkHoverClass(ctx, domain.InkBody) } _="on click if the next &lt;.approver-row/&gt; exists put closest &lt;.approver-row/&gt; after the next &lt;.approver-row/&gt; end">▼</button>
-			<button type="button" title="Remove" aria-label="Remove step" class={ "cursor-pointer px-1.5", inkClass(ctx, domain.InkSecondary), toneInkHoverClass(ctx, domain.ToneBad) } _="on click remove closest &lt;.approver-row/&gt;">✕</button>
+			<button type="button" title="Move up" aria-label="Move step up" class={ "cursor-pointer px-1.5", inkClass(ctx, domain.InkSecondary), inkHoverClass(ctx, domain.InkBody) } data-step="up">▲</button>
+			<button type="button" title="Move down" aria-label="Move step down" class={ "cursor-pointer px-1.5", inkClass(ctx, domain.InkSecondary), inkHoverClass(ctx, domain.InkBody) } data-step="down">▼</button>
+			<button type="button" title="Remove" aria-label="Remove step" class={ "cursor-pointer px-1.5", inkClass(ctx, domain.InkSecondary), toneInkHoverClass(ctx, domain.ToneBad) } data-step="remove">✕</button>
 		</span>
 	</div>
 }
 
-// approverUserClass/approverGroupClass are ApproverRow's own two arms' starting classes --
-// "hidden" placed right after the arm's own class name, matching the literal string shape this
-// markup always had, now decided from prefill.ApproverType instead of unconditionally hiding the
-// Group arm the way every row did before StepPrefill existed.
-func approverUserClass(ctx context.Context, hide bool) string {
-	class := "approver-user"
-	if hide {
-		class += " hidden"
-	}
-	return class + " min-w-44 grow " + fieldClasses(ctx)
+// approverUserClass/approverGroupClass are ApproverRow's two arms. Which one shows is read by CSS from the row's own approver-type select
+// (`:has`; only the type select has an option "Group"), so it needs no script and follows a prefilled row as it follows a choice.
+func approverUserClass(ctx context.Context) string {
+	return "approver-user group-has-[option[value=Group]:checked]:hidden min-w-44 grow " + fieldClasses(ctx)
 }
 
-func approverGroupClass(ctx context.Context, hide bool) string {
-	class := "approver-group"
-	if hide {
-		class += " hidden"
-	}
-	return class + " min-w-44 grow " + fieldClasses(ctx)
+func approverGroupClass(ctx context.Context) string {
+	return "approver-group hidden group-has-[option[value=Group]:checked]:block min-w-44 grow " + fieldClasses(ctx)
 }
 
 // ApprovalFlowTemplateRows is the doc_type <select>'s own htmx fragment (CAP-V28, ROADMAP.md,

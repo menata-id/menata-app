@@ -1659,7 +1659,7 @@ func TestCollection_reorderDrawsAGripOnlyOnRowsTheViewerMayMove(t *testing.T) {
 	if err := collectionBody(domain.GapTight, "", true, true, false, false, "", items, []string{"/machines/m/records/a", "-"}).Render(context.Background(), &buf); err != nil {
 		t.Fatal(err)
 	}
-	got := buf.String()
+	got := withScripts(t, buf.String())
 	if n := strings.Count(got, "<span data-reorder-grip"); n != 1 {
 		t.Errorf("want one grip, for the row with a route; got %d in %s", n, got)
 	}

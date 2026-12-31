@@ -110,7 +110,7 @@ func TestTheMenuSectionsRowsAreMovableAndAGroupsHeadingTakesADrop(t *testing.T) 
 	}
 	s.reloadWorkspace(t)
 	menu := s.getAs(t, "/builder/"+app+"?node="+url.QueryEscape(app+"/sections/menu")).Body.String()
-	for _, want := range []string{`data-tree-onto="group:Reports"`, `data-tree-onto="item:nav_document_tracking"`, `data-tree-move="/runtime-actions/move_menu_item?record=`, "menataTreeMove"} {
+	for _, want := range []string{`data-tree-onto="group:Reports"`, `data-tree-onto="item:nav_document_tracking"`, `data-tree-move="/runtime-actions/move_menu_item?record=`, "/js/tree-move."} {
 		if !strings.Contains(menu, want) {
 			t.Errorf("the menu's tree lacks %q", want)
 		}
@@ -118,7 +118,7 @@ func TestTheMenuSectionsRowsAreMovableAndAGroupsHeadingTakesADrop(t *testing.T) 
 	if !strings.Contains(menu, "bottom bar on a phone") {
 		t.Errorf("the arrangement does not say which items are the bar at the bottom of a phone")
 	}
-	if other := s.getAs(t, "/builder/"+app).Body.String(); strings.Contains(other, "data-tree-move") || strings.Contains(other, "menataTreeMove") {
+	if other := s.getAs(t, "/builder/"+app).Body.String(); strings.Contains(other, "data-tree-move") || strings.Contains(other, "/js/tree-move.") {
 		t.Errorf("a tree that is not showing the menu's arrangement carries the drag")
 	}
 }

@@ -93,7 +93,11 @@ func frame(label, src, query string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\"></iframe><script>\n\t\t(function () {\n\t\t\tif (window.menataFrameListener) return;\n\t\t\twindow.menataFrameListener = true;\n\t\t\twindow.addEventListener(\"message\", function (e) {\n\t\t\t\tvar frame = document.querySelector(\"iframe[data-frame-query]\");\n\t\t\t\tif (e.origin !== location.origin || !frame || e.source !== frame.contentWindow || !e.data || typeof e.data.menataNode !== \"string\") return;\n\t\t\t\tvar next = new URL(location.href);\n\t\t\t\tnext.searchParams.set(frame.getAttribute(\"data-frame-query\"), e.data.menataNode);\n\t\t\t\tlocation.href = next.toString();\n\t\t\t});\n\t\t})();\n\t</script>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\"></iframe>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = scriptFile("frame").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

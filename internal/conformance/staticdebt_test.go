@@ -378,7 +378,7 @@ var handWrittenRawButtons = map[string]struct {
 	"authshell.templ":          {2, "pre-auth (no Theme reaches it): the password reveal toggle (aria-controls, aria-pressed, onclick) and the primary submit at h-11 sm:h-9"},
 	"chooseworkspace.templ":    {1, "a workspace card that submits: the whole tile is the button; pre-auth, no Workspace on ctx"},
 	"detail.templ":             {1, "the Share row of the record menu: an `onclick` that copies the link and rewrites its own hint"},
-	"documentsubmit.templ":     {4, "'+ Add approver' (`hx-get`, the link look) and the step's ▲ ▼ ✕ icon buttons, each a hyperscript `_=` that moves or removes its row"},
+	"documentsubmit.templ":     {4, "'+ Add approver' (`hx-get`, the link look) and the step's ▲ ▼ ✕ icon buttons, each a `data-step` hook approvers.js reads to move or remove its row"},
 	"controls.templ":           {1, "the completion circle, the one `<button>` the Toggle Component, a board card and a checklist row all draw: an `aria-pressed` control drawn as a glyph, whose request is its form's (007 §12.3 `actions`, unbuilt)"},
 	"newapplication.templ":     {2, "two 'Discard' text actions, grey at rest and red on hover -- the same resting ink and hover as workspacemembers' Revoke (groups' is red at rest)"},
 	"popover.templ":            {1, "the close mark and a Form's Cancel in a dialog: one button carrying `data-popover-close`, the hook the shell's script finds (a script hook, 007 §12.3 `actions`, unbuilt)"},
@@ -498,6 +498,28 @@ func renderingTemplSources(t *testing.T) map[string]string {
 			t.Fatalf("read %s: %v", e.Name(), err)
 		}
 		out[e.Name()] = stripTemplComments(string(b))
+	}
+	// The runtime's own scripts (static/js) draw classes and colours too.
+	for path, src := range scriptSources(t) {
+		out[filepath.Base(path)] = stripTemplComments(src)
+	}
+	return out
+}
+
+// scriptSources is every script the runtime serves, by path: the other half of what internal/rendering draws.
+func scriptSources(t *testing.T) map[string]string {
+	t.Helper()
+	paths, err := filepath.Glob(filepath.Join(repoRoot(), "static", "js", "*.js"))
+	if err != nil || len(paths) == 0 {
+		t.Fatalf("no script found under static/js (err %v)", err)
+	}
+	out := map[string]string{}
+	for _, p := range paths {
+		b, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out[p] = string(b)
 	}
 	return out
 }

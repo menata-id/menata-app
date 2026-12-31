@@ -76,11 +76,11 @@ func TestBuilderPreviewNamesItsPartsOnlyForAnAdminWhoAsks(t *testing.T) {
 	if strings.Count(page, want) != 2 {
 		t.Errorf("want the menu entry and the page itself to name navigation/nav_document_tracking once each, got %d:\n%s", strings.Count(page, want), page)
 	}
-	if !strings.Contains(page, "menataNode") || !strings.Contains(page, "htmx:beforeRequest") {
+	if !strings.Contains(page, "/js/builder-preview.") {
 		t.Error("the preview does not report a click to its frame")
 	}
 	plain := s.getAs(t, "/machines/mch_document").Body.String()
-	if strings.Contains(plain, "data-node-path") || strings.Contains(plain, "menataNode") {
+	if strings.Contains(plain, "data-node-path") || strings.Contains(plain, "/js/builder-preview.") {
 		t.Error("an ordinary request carries builder markup")
 	}
 

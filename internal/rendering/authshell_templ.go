@@ -687,14 +687,9 @@ func authPasswordField(id, name, label, autocomplete string, autofocus bool) tem
 // side. (A comment can't live inside a templ attribute list, which is why this note is here rather
 // than at the two class strings.)
 //
-// The behavior is an inline onclick rather than hyperscript (`_="on click ..."`, the idiom
-// documentsubmit.templ's approver-row buttons use) for one reason: authShell deliberately loads no
-// JavaScript at all -- every pre-auth screen posts a plain <form> -- and pulling the hyperscript
-// bundle onto three otherwise script-free pages to move one attribute's value is the larger
-// change, not the smaller one. secureHeaders' CSP already allows inline script (secureheaders.go's
-// own doc comment, script-src 'unsafe-inline' for machine.templ's blocks), so no header moves
-// either. The input is found by aria-controls rather than by walking siblings, so the surrounding
-// markup can change without the handler silently doing nothing.
+// The behavior is an inline onclick: authShell loads no script file, and one attribute's value is not worth one. It is counted in
+// inlineHandlers (web.TestScriptsAreSmallAndListed). secureHeaders' CSP allows it (script-src 'unsafe-inline'). The input is found by
+// aria-controls rather than by walking siblings, so the surrounding markup can change without the handler silently doing nothing.
 //
 // aria-pressed is what a screen reader announces (the button is a two-state control, not a
 // navigation), and the label flips with it; the icons are aria-hidden because they say the same
@@ -703,14 +698,8 @@ func authPasswordField(id, name, label, autocomplete string, autofocus bool) tem
 // *open* (a stylesheet that doesn't load shows the password in the clear) and stops password
 // managers recognizing the field at all.
 //
-// Forward-checkable pointer for this exception (CLAUDE.md step 2b), both greppable:
-//
-//   - The moment authShell loads any <script> of its own, the reason above expires and this
-//     should move to hyperscript for consistency with documentsubmit.templ.
-//   - The moment script-src 'unsafe-inline' is tightened. secureheaders.go ties that header to
-//     machine.templ's inline blocks, and pageStyles shrinks with every the retired the document-approval scenario-flow1 mockups
-//     port phase (capabilities.md, "Styling: two systems, on purpose") -- when those blocks are
-//     gone, this onclick is the one thing left holding 'unsafe-inline' open.
+// Forward-checkable pointer for this exception (CLAUDE.md step 2b): the moment authShell loads any script file, or script-src
+// 'unsafe-inline' is tightened, this moves into static/js.
 func authPasswordToggle(inputID string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -744,7 +733,7 @@ func authPasswordToggle(inputID string) templ.Component {
 		var templ_7745c5c3_Var42 string
 		templ_7745c5c3_Var42, templ_7745c5c3_Err = templ.ResolveAttributeValue(inputID)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/authshell.templ`, Line: 173, Col: 25}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/authshell.templ`, Line: 162, Col: 25}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var42)
 		if templ_7745c5c3_Err != nil {
@@ -820,7 +809,7 @@ func authSubmit(label string) templ.Component {
 		var templ_7745c5c3_Var47 string
 		templ_7745c5c3_Var47, templ_7745c5c3_Err = templ.JoinStringErrs(label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/authshell.templ`, Line: 198, Col: 9}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/authshell.templ`, Line: 187, Col: 9}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var47))
 		if templ_7745c5c3_Err != nil {

@@ -22,6 +22,7 @@
    by reading source text, so a name assembled at runtime ("text-" + size) silently never makes
    it into this output. */
 @source "../../internal/rendering/*.templ";
+@source "../js/*.js";
 
 @theme {
 	/* Ubuntu, self-hosted under /vendor/fonts (never loaded from Google Fonts: secureheaders.go's

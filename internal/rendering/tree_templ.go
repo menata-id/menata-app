@@ -553,7 +553,7 @@ func treeMoveScript() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "<script>\n\t\t(function () {\n\t\t\tif (window.menataTreeMove) return;\n\t\t\twindow.menataTreeMove = true;\n\t\t\tvar dragged = null, shown = null;\n\t\t\tfunction nav(el) { return el.closest(\"nav[data-tree-into]\"); }\n\t\t\tfunction place(el, e) {\n\t\t\t\tif (el.dataset.treeOnto.indexOf(\"group:\") === 0) return \"into\";\n\t\t\t\tvar r = el.getBoundingClientRect();\n\t\t\t\tif (e.clientX - r.left > 56) return \"into\";\n\t\t\t\treturn (e.clientY - r.top) / (r.height || 1) < 0.5 ? \"before\" : \"after\";\n\t\t\t}\n\t\t\tfunction clear() {\n\t\t\t\tif (!shown) return;\n\t\t\t\tvar n = nav(shown.el);\n\t\t\t\tif (n) [\"into\", \"before\", \"after\"].forEach(function (k) { shown.el.classList.remove.apply(shown.el.classList, n.dataset[\"tree\" + k[0].toUpperCase() + k.slice(1)].split(\" \")); });\n\t\t\t\tshown = null;\n\t\t\t}\n\t\t\tdocument.addEventListener(\"dragstart\", function (e) {\n\t\t\t\tvar row = e.target.closest && e.target.closest(\"[data-tree-move]\");\n\t\t\t\tif (!row || !nav(row)) return;\n\t\t\t\tdragged = row;\n\t\t\t\te.dataTransfer.effectAllowed = \"move\";\n\t\t\t\te.dataTransfer.setData(\"text/plain\", row.dataset.treeMove);\n\t\t\t\tsetTimeout(function () { row.classList.add(\"opacity-40\"); }, 0);\n\t\t\t});\n\t\t\tdocument.addEventListener(\"dragover\", function (e) {\n\t\t\t\tif (!dragged) return;\n\t\t\t\tvar over = e.target.closest && e.target.closest(\"[data-tree-onto]\");\n\t\t\t\tif (!over || over === dragged || dragged.contains(over) || nav(over) !== nav(dragged)) return;\n\t\t\t\te.preventDefault();\n\t\t\t\te.dataTransfer.dropEffect = \"move\";\n\t\t\t\tvar p = place(over, e);\n\t\t\t\tif (shown && shown.el === over && shown.place === p) return;\n\t\t\t\tclear();\n\t\t\t\tover.classList.add.apply(over.classList, nav(over).dataset[\"tree\" + p[0].toUpperCase() + p.slice(1)].split(\" \"));\n\t\t\t\tshown = { el: over, place: p };\n\t\t\t});\n\t\t\tdocument.addEventListener(\"drop\", function (e) {\n\t\t\t\tif (!dragged) return;\n\t\t\t\tvar over = e.target.closest && e.target.closest(\"[data-tree-onto]\");\n\t\t\t\tif (!over || over === dragged || dragged.contains(over) || nav(over) !== nav(dragged)) return;\n\t\t\t\te.preventDefault();\n\t\t\t\tvar row = dragged, p = place(over, e), onto = over.dataset.treeOnto;\n\t\t\t\tclear();\n\t\t\t\thtmx.ajax(\"POST\", row.dataset.treeMove, { source: row, swap: \"none\", values: { onto: onto, place: p } });\n\t\t\t});\n\t\t\tdocument.addEventListener(\"dragend\", function () {\n\t\t\t\tif (dragged) dragged.classList.remove(\"opacity-40\");\n\t\t\t\tdragged = null;\n\t\t\t\tclear();\n\t\t\t});\n\t\t})();\n\t</script>")
+		templ_7745c5c3_Err = scriptFile("tree-move").Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -588,7 +588,7 @@ func treeGrip() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "<span aria-hidden=\"true\" class=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "<span aria-hidden=\"true\" class=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -601,7 +601,7 @@ func treeGrip() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -609,7 +609,7 @@ func treeGrip() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</span>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "</span>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

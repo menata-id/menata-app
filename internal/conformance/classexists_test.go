@@ -121,11 +121,9 @@ func classTokensBySource(t *testing.T) map[string][]string {
 	}
 	classAttr := regexp.MustCompile(`\bclass="([^"]*)"`)
 	otherAttr := regexp.MustCompile(`\b[\w:@.-]+="[^"]*"`)
-	// A script attribute adds classes too: Hyperscript's `_="add .x"` and an `onclick="…toggle('x')"`. The 3.5 review
-	// changed authshell's toggle('hidden') to a class nothing compiles and every gate stayed green, because the
-	// attribute was removed with `id` and `href`.
-	scriptAttr := regexp.MustCompile(`\b(?:_|on[a-z]+)="([^"]*)"`)
-	hyperscriptClass := regexp.MustCompile(`\b(?:add|remove|toggle)\s+\.([^\s<>/'"]+)`)
+	// An `onclick="…toggle('x')"` adds classes too. The 3.5 review changed authshell's toggle('hidden') to a class nothing compiles and
+	// every gate stayed green, because the attribute was removed with `id` and `href`.
+	scriptAttr := regexp.MustCompile(`\bon[a-z]+="([^"]*)"`)
 	quoted := regexp.MustCompile("\"((?:\\\\.|[^\"\\\\\\n])*)\"|`([^`]*)`|'((?:\\\\.|[^'\\\\\\n])*)'")
 	out := map[string][]string{}
 	for _, e := range entries {
@@ -143,9 +141,6 @@ func classTokensBySource(t *testing.T) map[string][]string {
 		}
 		var toks []string
 		for _, m := range scriptAttr.FindAllStringSubmatch(src, -1) {
-			for _, h := range hyperscriptClass.FindAllStringSubmatch(m[1], -1) {
-				toks = append(toks, h[1])
-			}
 			for _, q := range quoted.FindAllStringSubmatch(m[1], -1) {
 				toks = append(toks, strings.Fields(q[1]+q[2]+q[3])...)
 			}
@@ -158,6 +153,14 @@ func classTokensBySource(t *testing.T) map[string][]string {
 		}
 		for _, tok := range toks {
 			out[tok] = append(out[tok], n)
+		}
+	}
+	// A script's strings are classes it puts on the page.
+	for path, src := range scriptSources(t) {
+		for _, m := range quoted.FindAllStringSubmatch(stripTemplComments(src), -1) {
+			for _, tok := range strings.Fields(m[1] + m[2] + m[3]) {
+				out[tok] = append(out[tok], filepath.Base(path))
+			}
 		}
 	}
 	return out

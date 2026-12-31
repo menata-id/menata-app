@@ -33,7 +33,7 @@ func renderPlacement(t *testing.T, v PlacementView) string {
 	if err := SignaturePlacementPage(v, "Example Studio", Viewer{Initials: "AP"}, "").Render(ctx, &buf); err != nil {
 		t.Fatalf("Render() error = %v", err)
 	}
-	return buf.String()
+	return withScripts(t, buf.String())
 }
 
 // The forms must write through the placement route, not the generic record route -- and must send

@@ -77,7 +77,7 @@ func TestShellScript_oneRowEditorOpenAtATime(t *testing.T) {
 		t.Skipf("the shell does not render bare: %v", err)
 	}
 	for _, want := range []string{`addEventListener("htmx:afterSwap"`, `tr[data-row-editor]`, `[data-row-cancel]`} {
-		if !strings.Contains(b.String(), want) {
+		if !strings.Contains(withScripts(t, b.String()), want) {
 			t.Errorf("the shell script lacks %q", want)
 		}
 	}

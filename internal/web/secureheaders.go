@@ -16,7 +16,7 @@ import "net/http"
 // here for frame-ancestors (clickjacking, alongside X-Frame-Options for older browsers) and
 // object-src (blocks plugin-based content embedding) regardless.
 //
-// script-src no longer needs https://unpkg.com (2026-09-19): htmx/hyperscript are vendored under
+// script-src no longer needs https://unpkg.com (2026-09-19): htmx is vendored under
 // static/vendor and served same-origin (pageHead's own doc comment) rather than loaded from that
 // CDN, closing the failure mode where a CDN outage or client-side block silently took down every
 // hx-* interaction on every page at once.

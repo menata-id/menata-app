@@ -17,7 +17,7 @@ func TestShellScript_aDialogTakesFocusAndEscapeClosesTheInnermost(t *testing.T) 
 	if err := appShell("T", "W", Viewer{}, "").Render(assignedNavFixture(), &b); err != nil {
 		t.Skipf("the shell does not render bare: %v", err)
 	}
-	out := b.String()
+	out := withScripts(t, b.String())
 	for _, want := range []string{`addEventListener("toggle"`, `[role=dialog] input:not([type=hidden])`, `if (!d.querySelector("details[data-popover][open]")) { d.open = false; }`} {
 		if !strings.Contains(out, want) {
 			t.Errorf("the shell script lacks %q", want)
@@ -25,29 +25,44 @@ func TestShellScript_aDialogTakesFocusAndEscapeClosesTheInnermost(t *testing.T) 
 	}
 }
 
+// withScripts is a rendered page with the text of every script of ours it loads appended, for a test that reads what the page does.
+func withScripts(t *testing.T, html string) string {
+	t.Helper()
+	for _, m := range scriptSrc.FindAllStringSubmatch(html, -1) {
+		html += "\n" + scriptText(t, m[1])
+	}
+	return html
+}
+
+var scriptSrc = regexp.MustCompile(`src="/js/([a-z-]+)\.js"`)
+
+// scriptText is one of static/js's files as written.
+func scriptText(t *testing.T, name string) string {
+	t.Helper()
+	b, err := os.ReadFile("../../static/js/" + name + ".js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
 // A card dragged over the lane for records with no list is over no place: the script clears the ring, the bar, the count and the sentence
 // and does not accept the drop (the review of slice 5). Text-pinned, like the shell script above; the browser check is in the slice's record.
 func TestBoardDragScript_theLaneWithNoListAcceptsNothingAndSaysNothing(t *testing.T) {
-	var b bytes.Buffer
-	if err := boardDragScript().Render(assignedNavFixture(), &b); err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(b.String(), `if (!col.dataset.value || !allowed(dragged, col)) { clear(); status(""); return false; }`) {
+	b := scriptText(t, "board")
+	if !strings.Contains(b, `if (!col.dataset.value || !allowed(dragged, col)) { clear(); status(""); return false; }`) {
 		t.Errorf("the drag script lets a card hover the lane with no list as if it were a place")
 	}
-	if strings.Index(b.String(), `if (!col.dataset.value || !allowed(dragged, col)) { clear(); status(""); return false; }`) > strings.Index(b.String(), `markSlot(col, p.cards, p.idx)`) {
+	if strings.Index(b, `if (!col.dataset.value || !allowed(dragged, col)) { clear(); status(""); return false; }`) > strings.Index(b, `markSlot(col, p.cards, p.idx)`) {
 		t.Errorf("the refusal comes after the drop is accepted")
 	}
 }
 
 // A finger moves a card by holding it, since a phone browser scrolls where a mouse would drag. Text-pinned like the script tests around it.
 func TestBoardDragScript_aFingerHoldsACardToMoveIt(t *testing.T) {
-	var b bytes.Buffer
-	if err := boardDragScript().Render(assignedNavFixture(), &b); err != nil {
-		t.Fatal(err)
-	}
+	b := scriptText(t, "board")
 	for _, want := range []string{`addEventListener("touchstart"`, `addEventListener("touchmove"`, `{ passive: false }`, `if (held.moved) dropOn(`, `if (held) return;`} {
-		if !strings.Contains(b.String(), want) {
+		if !strings.Contains(b, want) {
 			t.Errorf("the drag script lacks %q", want)
 		}
 	}
@@ -61,7 +76,7 @@ func TestShellScript_openingAPopoverClosesTheOthersButNotItsParent(t *testing.T)
 	if err := appShell("T", "W", Viewer{}, "").Render(assignedNavFixture(), &b); err != nil {
 		t.Skipf("the shell does not render bare: %v", err)
 	}
-	out := b.String()
+	out := withScripts(t, b.String())
 	for _, want := range []string{`if (o !== d && !o.contains(d) && !d.contains(o)) { o.open = false; }`, `document.querySelectorAll("details[data-popover][open]").forEach(function (o)`} {
 		if !strings.Contains(out, want) {
 			t.Errorf("the shell script no longer closes the other open popovers: it lacks %q", want)

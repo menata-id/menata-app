@@ -41,9 +41,9 @@ var classHooks = map[string]struct {
 	reached bool
 	why     string
 }{
-	"approver-row":   {true, "documentsubmit's Hyperscript moves and removes a step by `closest <.approver-row/>`"},
-	"approver-user":  {true, "documentsubmit's Hyperscript shows the person picker by `next <.approver-user/>`"},
-	"approver-group": {true, "documentsubmit's Hyperscript shows the Group picker by `next <.approver-group/>`"},
+	"approver-row":   {true, "approvers.js moves and removes a step by `closest(\".approver-row\")`"},
+	"approver-user":  {true, "names the person picker of a step, which CSS hides when the step is a Group's"},
+	"approver-group": {true, "names the Group picker of a step, which CSS shows when the step is a Group's"},
 	"sig-canvas":     {true, "signatureplacement's drag script finds the page by `closest(\".sig-canvas\")`"},
 	"sig-marker":     {false, "signatureplacement's drag script finds a marker by `closest(\".sig-marker\")`"},
 	"sig-resize":     {false, "signatureplacement's drag script tells a resize from a move by `closest(\".sig-resize\")`"},

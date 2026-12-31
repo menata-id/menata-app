@@ -24,7 +24,7 @@ func renderTree(t *testing.T, outline string, leaves ...string) string {
 	if err := uiNode(n).Render(context.Background(), &buf); err != nil {
 		t.Fatal(err)
 	}
-	return buf.String()
+	return withScripts(t, buf.String())
 }
 
 // Rows of one folder that arrive together share one heading, a folder inside a folder nests, a row at the top sits beside the folders, and the
