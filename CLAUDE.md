@@ -341,7 +341,7 @@ If you re-explain the same rule twice in commits, consider whether it should be 
 
 - `make generate` — regenerate `*_templ.go` and `static/css/app.css` (needed after any `.templ` edit).
 - `make build` — generate + `go build ./cmd/server`.
-- `make test` — `go test -race ./...` (CI runs this; `FULL_RACE=1 git push` makes pre-push run it). `make test-fast` / `make test-race-core` are what pre-push runs.
+- `make test` — `go test -race ./...` (CI runs this; `FULL_RACE=1 git push` makes pre-push run it). `make test-fast` is what pre-push runs; it does not run `-race` (CI does), so run `make test-race-core` by hand after changing code that starts goroutines or holds locks.
 - `make hook-times` — per-step durations of the commit/push hooks (`.git/hook-times.log`); `make clean-cache` frees Go's build cache (the hooks warn when the disk or cache is large, and never run it).
 - A gate must not read `metadata/workspaces/` beyond `default`: that is a developer's own data (`MENATA_SWEEP_LOCAL_WORKSPACES=1` opts a sweep in).
 - `make tokens` — regenerate the DTCG export in `internal/rendering/testdata/designsystem/dtcg/default/`.

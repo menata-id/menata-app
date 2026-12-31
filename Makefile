@@ -52,9 +52,9 @@ hook-times:
 	@test -f .git/hook-times.log || { echo "no .git/hook-times.log yet: it is written by the next commit or push"; exit 0; }
 	@awk '/^HOOK-TIME/ { h=""; st=""; s=0; rc=0; for (i=2;i<=NF;i++) { split($$i,kv,"="); if (kv[1]=="hook") h=kv[2]; else if (kv[1]=="step") st=kv[2]; else if (kv[1]=="s") s=kv[2]+0; else if (kv[1]=="rc") rc=kv[2]+0 } k=h" "st; n[k]++; sum[k]+=s; if (s>mx[k]) mx[k]=s; if (rc!=0) bad[k]++ } END { printf "%-12s %-16s %5s %7s %6s %6s\n","hook","step","runs","mean_s","max_s","failed"; for (k in n) { split(k,a," "); printf "%-12s %-16s %5d %7.1f %6d %6d\n",a[1],a[2],n[k],sum[k]/n[k],mx[k],bad[k] } }' .git/hook-times.log | sort
 
-# What pre-push runs: every package once without the race detector (its 3.4x cost is measured, 2026-11-25), then
-# -race only on packages that start goroutines or hold locks. internal/web is left to CI's full -race run: it is
-# the one package that costs minutes under -race. `make test` is the full thing (FULL_RACE=1 git push).
+# What pre-push runs: every package once without the race detector (its 3.4x cost is measured, 2026-11-25). -race is
+# CI's job. `make test` is the full thing (FULL_RACE=1 git push); test-race-core is by hand, for a change to code that
+# starts goroutines or holds locks, when CI's answer after the push would be too late.
 test-fast:
 	go test -timeout 30m ./...
 
