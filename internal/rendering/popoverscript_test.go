@@ -32,11 +32,24 @@ func TestBoardDragScript_theLaneWithNoListAcceptsNothingAndSaysNothing(t *testin
 	if err := boardDragScript().Render(assignedNavFixture(), &b); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(b.String(), `if (!col.dataset.value || !allowed(dragged, col)) { clear(); status(""); return; }`) {
+	if !strings.Contains(b.String(), `if (!col.dataset.value || !allowed(dragged, col)) { clear(); status(""); return false; }`) {
 		t.Errorf("the drag script lets a card hover the lane with no list as if it were a place")
 	}
-	if strings.Index(b.String(), `if (!col.dataset.value || !allowed(dragged, col)) { clear(); status(""); return; }`) > strings.Index(b.String(), `e.dataTransfer.dropEffect = "move"`) {
+	if strings.Index(b.String(), `if (!col.dataset.value || !allowed(dragged, col)) { clear(); status(""); return false; }`) > strings.Index(b.String(), `markSlot(col, p.cards, p.idx)`) {
 		t.Errorf("the refusal comes after the drop is accepted")
+	}
+}
+
+// A finger moves a card by holding it, since a phone browser scrolls where a mouse would drag. Text-pinned like the script tests around it.
+func TestBoardDragScript_aFingerHoldsACardToMoveIt(t *testing.T) {
+	var b bytes.Buffer
+	if err := boardDragScript().Render(assignedNavFixture(), &b); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`addEventListener("touchstart"`, `addEventListener("touchmove"`, `{ passive: false }`, `if (held.moved) dropOn(`, `if (held) return;`} {
+		if !strings.Contains(b.String(), want) {
+			t.Errorf("the drag script lacks %q", want)
+		}
 	}
 }
 

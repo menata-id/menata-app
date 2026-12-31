@@ -2251,7 +2251,7 @@ func boardDragScript() templ.Component {
 			templ_7745c5c3_Var102 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 103, "<script>\n\t\t(function () {\n\t\t\tif (window.menataBoardDrag) return;\n\t\t\twindow.menataBoardDrag = true;\n\t\t\tvar dragged = null, slot = null, gap = null, counted = null;\n\t\t\tfunction clear() {\n\t\t\t\tdocument.querySelectorAll(\"[data-board-column].ring-2\").forEach(function (c) {\n\t\t\t\t\tc.classList.remove(\"ring-2\", \"ring-emerald-600\");\n\t\t\t\t});\n\t\t\t\tif (slot) { slot.remove(); slot = null; }\n\t\t\t\t// A list's count that was saying \"1 \\u2192 2\" says what it holds again.\n\t\t\t\tif (counted) { counted.node.textContent = counted.was; counted = null; }\n\t\t\t}\n\t\t\t// A card whose Machine declares its moves names them; one that does not may go to every list.\n\t\t\tfunction allowed(card, col) {\n\t\t\t\tif (col === card.closest(\"[data-board-column]\")) return true;\n\t\t\t\tif (!col.dataset.value) return false;\n\t\t\t\treturn !card.dataset.moves || JSON.parse(card.dataset.moves).indexOf(col.dataset.value) >= 0;\n\t\t\t}\n\t\t\t// While a card is in hand, every list it cannot go to is greyed, dashed and says so; the note itself stays in full ink.\n\t\t\tfunction refuse(card) {\n\t\t\t\tdocument.querySelectorAll(\"[data-board-column]\").forEach(function (col) {\n\t\t\t\t\tvar no = !!card && !allowed(card, col);\n\t\t\t\t\tcol.classList.toggle(\"border-dashed\", no || !col.dataset.value);\n\t\t\t\t\tcol.classList.toggle(\"cursor-not-allowed\", no);\n\t\t\t\t\tArray.prototype.forEach.call(col.children, function (part) {\n\t\t\t\t\t\tif (part.hasAttribute(\"data-refused-note\")) part.classList.toggle(\"hidden\", !no);\n\t\t\t\t\t\telse { part.classList.toggle(\"opacity-40\", no); part.classList.toggle(\"grayscale\", no); }\n\t\t\t\t\t});\n\t\t\t\t});\n\t\t\t}\n\t\t\tfunction countOf(col) { return col.querySelector(\"[data-board-count]\"); }\n\t\t\t// What a mouse drag adds to the ring and the slot (mockup PM01b): the list the card is over says its count going up.\n\t\t\tfunction countGoing(col) {\n\t\t\t\tvar node = countOf(col);\n\t\t\t\tif (!node || (counted && counted.node === node)) return;\n\t\t\t\tif (counted) counted.node.textContent = counted.was;\n\t\t\t\tvar from = dragged && dragged.closest(\"[data-board-column]\");\n\t\t\t\tif (from === col) { counted = null; return; }\n\t\t\t\tvar n = parseInt(node.textContent, 10);\n\t\t\t\tif (isNaN(n)) return;\n\t\t\t\tcounted = { node: node, was: node.textContent };\n\t\t\t\tnode.textContent = n + \" \\u2192 \" + (n + 1);\n\t\t\t}\n\t\t\t// The ring on the list a card is going to and the bar where it will land: one drawing for the mouse and the keyboard.\n\t\t\tfunction markSlot(col, cards, idx) {\n\t\t\t\tclear();\n\t\t\t\tcol.classList.add(\"ring-2\", \"ring-emerald-600\");\n\t\t\t\tslot = document.createElement(\"div\");\n\t\t\t\tslot.className = \"h-1 rounded-full bg-emerald-600\";\n\t\t\t\tcol.querySelector(\"[data-cards]\").insertBefore(slot, cards[idx] || null);\n\t\t\t}\n\t\t\tfunction placeIn(col, y) {\n\t\t\t\tvar cards = Array.prototype.filter.call(col.querySelectorAll(\"[data-card]\"), function (c) { return c !== dragged; });\n\t\t\t\tvar idx = cards.length;\n\t\t\t\tfor (var i = 0; i < cards.length; i++) {\n\t\t\t\t\tvar r = cards[i].getBoundingClientRect();\n\t\t\t\t\tif (y < r.top + r.height / 2) { idx = i; break; }\n\t\t\t\t}\n\t\t\t\treturn { cards: cards, idx: idx };\n\t\t\t}\n\t\t\t// A text field inside a draggable card cannot have its text selected with the mouse (the card\n\t\t\t// takes the gesture), so the card stops being draggable while the pointer is in its edit panel.\n\t\t\tdocument.addEventListener(\"pointerdown\", function (e) {\n\t\t\t\tvar c = e.target.closest && e.target.closest(\"[data-card]\");\n\t\t\t\tif (c && c.getAttribute(\"draggable\") !== null) c.draggable = !e.target.closest(\"details\");\n\t\t\t});\n\t\t\tdocument.addEventListener(\"dragstart\", function (e) {\n\t\t\t\tvar c = e.target.closest && e.target.closest(\"[data-card]\");\n\t\t\t\tif (!c) return;\n\t\t\t\tdragged = c;\n\t\t\t\te.dataTransfer.effectAllowed = \"move\";\n\t\t\t\te.dataTransfer.setData(\"text/plain\", c.dataset.url);\n\t\t\t\t// The card in the hand tilts and casts a shadow: the browser draws a picture of the element, so the picture is of a copy that does.\n\t\t\t\tvar ghost = c.cloneNode(true);\n\t\t\t\tghost.classList.add(\"rotate-2\", \"shadow-lg\");\n\t\t\t\tghost.style.width = c.getBoundingClientRect().width + \"px\";\n\t\t\t\tghost.style.position = \"absolute\";\n\t\t\t\tghost.style.top = \"-1000px\";\n\t\t\t\tdocument.body.appendChild(ghost);\n\t\t\t\te.dataTransfer.setDragImage(ghost, 16, 16);\n\t\t\t\tsetTimeout(function () { ghost.remove(); }, 0);\n\t\t\t\t// The place it came from collapses to a gap that says so. The lists are greyed here too: changing the page inside\n\t\t\t\t// dragstart itself ends the drag in some browsers.\n\t\t\t\tsetTimeout(function () {\n\t\t\t\t\trefuse(c);\n\t\t\t\t\tc.classList.add(\"hidden\");\n\t\t\t\t\tgap = document.createElement(\"div\");\n\t\t\t\t\tgap.setAttribute(\"aria-hidden\", \"true\");\n\t\t\t\t\tgap.className = \"rounded-md border border-dashed px-2 py-6 text-center text-xs\";\n\t\t\t\t\tgap.textContent = \"moving\\u2026\";\n\t\t\t\t\tc.parentNode.insertBefore(gap, c);\n\t\t\t\t}, 0);\n\t\t\t});\n\t\t\tdocument.addEventListener(\"dragover\", function (e) {\n\t\t\t\tif (!dragged) return;\n\t\t\t\tvar col = e.target.closest(\"[data-board-column]\");\n\t\t\t\tif (!col) return;\n\t\t\t\t// The lane for records with no list is not a place a card can be put: no ring, no slot, no count going up, and the sentence of the\n\t\t\t\t// list the card was last over is not left saying where it is going. Without preventDefault the browser shows the drop as refused.\n\t\t\t\tif (!col.dataset.value || !allowed(dragged, col)) { clear(); status(\"\"); return; }\n\t\t\t\te.preventDefault();\n\t\t\t\te.dataTransfer.dropEffect = \"move\";\n\t\t\t\tvar p = placeIn(col, e.clientY);\n\t\t\t\tmarkSlot(col, p.cards, p.idx);\n\t\t\t\tcountGoing(col);\n\t\t\t\tif (col.dataset.value) status(\"Moving \\u201c\" + titleOf(dragged) + \"\\u201d from \" + dragged.closest(\"[data-board-column]\").getAttribute(\"aria-label\") + \" to \" + col.getAttribute(\"aria-label\") + \", \" + (p.idx === 0 ? \"as the first card\" : \"place \" + (p.idx + 1) + \" of \" + (p.cards.length + 1)) + \". Release to drop, Esc cancels.\");\n\t\t\t});\n\t\t\tdocument.addEventListener(\"drop\", function (e) {\n\t\t\t\tif (!dragged) return;\n\t\t\t\tvar col = e.target.closest(\"[data-board-column]\");\n\t\t\t\tif (!col || !col.dataset.value || !allowed(dragged, col)) return;\n\t\t\t\te.preventDefault();\n\t\t\t\tvar card = dragged, values = { position: placeIn(col, e.clientY).idx + 1 };\n\t\t\t\tvalues[col.dataset.field] = col.dataset.value;\n\t\t\t\tclear();\n\t\t\t\thtmx.ajax(\"PATCH\", card.dataset.url, { source: card, target: \"#machine-body\", swap: \"innerHTML\", values: values });\n\t\t\t});\n\t\t\tdocument.addEventListener(\"dragend\", function () {\n\t\t\t\tif (dragged) dragged.classList.remove(\"hidden\");\n\t\t\t\tif (gap) { gap.remove(); gap = null; }\n\t\t\t\tdragged = null;\n\t\t\t\tclear();\n\t\t\t\trefuse(null);\n\t\t\t\tstatus(\"\");\n\t\t\t});\n\t\t\t// The same move from the keyboard (mockup PM01b): Space on a focused card lifts it, the arrows choose the list and the place, Space\n\t\t\t// drops it and Esc puts it back. It ends in the very PATCH a drop sends, and tells the viewer where it is going in the board's status line.\n\t\t\tvar lifted = null;\n\t\t\tfunction status(text) {\n\t\t\t\tvar s = document.querySelector(\"[data-board-status]\");\n\t\t\t\tif (!s) return;\n\t\t\t\ts.querySelector(\"p\").textContent = text || \" \";\n\t\t\t\ts.classList.toggle(\"hidden\", text === \"\");\n\t\t\t\tvar live = document.querySelector(\"[data-board-live]\");\n\t\t\t\tif (live) live.textContent = text || \"\";\n\t\t\t}\n\t\t\tfunction titleOf(card) {\n\t\t\t\tvar a = card.querySelector(\"a[href]\");\n\t\t\t\treturn a ? a.textContent.trim() : \"\";\n\t\t\t}\n\t\t\tfunction columns() {\n\t\t\t\treturn Array.prototype.filter.call(document.querySelectorAll(\"[data-board-column]\"), function (c) { return c.dataset.value && (!lifted || allowed(lifted.card, c)); });\n\t\t\t}\n\t\t\tfunction show() {\n\t\t\t\tvar col = lifted.col, cards = Array.prototype.filter.call(col.querySelectorAll(\"[data-card]\"), function (c) { return c !== lifted.card; });\n\t\t\t\tmarkSlot(col, cards, lifted.idx);\n\t\t\t\tstatus(\"Moving \\u201c\" + titleOf(lifted.card) + \"\\u201d from \" + lifted.from + \" to \" + col.getAttribute(\"aria-label\") + \", place \" + (lifted.idx + 1) + \" of \" + (cards.length + 1) + \". Arrow keys move it, Space drops it, Esc cancels.\");\n\t\t\t}\n\t\t\tfunction drop() {\n\t\t\t\t// A card still in the leftover lane has no list to be dropped on: dropping it there is putting it back.\n\t\t\t\tif (!lifted.col.dataset.value) { cancel(true); return; }\n\t\t\t\tvar card = lifted.card, values = { position: lifted.idx + 1 };\n\t\t\t\tvalues[lifted.col.dataset.field] = lifted.col.dataset.value;\n\t\t\t\tcancel(false);\n\t\t\t\t// The swap replaces the board, and the card that had focus with it: put focus back on the moved card once the new one is there.\n\t\t\t\tdocument.body.addEventListener(\"htmx:afterSettle\", function refocus() {\n\t\t\t\t\tdocument.body.removeEventListener(\"htmx:afterSettle\", refocus);\n\t\t\t\t\tvar again = document.querySelector('[data-card][data-url=\"' + card.dataset.url + '\"] a[href]');\n\t\t\t\t\tif (again) again.focus();\n\t\t\t\t});\n\t\t\t\thtmx.ajax(\"PATCH\", card.dataset.url, { source: card, target: \"#machine-body\", swap: \"innerHTML\", values: values });\n\t\t\t}\n\t\t\tfunction cancel(refocus) {\n\t\t\t\tvar card = lifted && lifted.card;\n\t\t\t\tlifted = null;\n\t\t\t\tclear();\n\t\t\t\trefuse(null);\n\t\t\t\tstatus(\"\");\n\t\t\t\tif (refocus && card && card.isConnected) { var a = card.querySelector(\"a[href]\"); if (a) a.focus(); }\n\t\t\t}\n\t\t\t// The title in a card's edit panel saves on change, so Escape puts back what was last saved before it closes the panel.\n\t\t\tdocument.addEventListener(\"focusin\", function (e) {\n\t\t\t\tif (e.target.matches && e.target.matches(\"[data-card] details input[type=text]\")) e.target.dataset.was = e.target.value;\n\t\t\t});\n\t\t\tdocument.addEventListener(\"change\", function (e) {\n\t\t\t\tif (e.target.matches && e.target.matches(\"[data-card] details input[type=text]\")) e.target.dataset.was = e.target.value;\n\t\t\t}, true);\n\t\t\tdocument.addEventListener(\"keydown\", function (e) {\n\t\t\t\tvar panel = e.key === \"Escape\" && e.target.closest && e.target.closest(\"[data-card] details[open]\");\n\t\t\t\tif (panel) {\n\t\t\t\t\tif (e.target.dataset.was !== undefined) e.target.value = e.target.dataset.was;\n\t\t\t\t\tpanel.open = false;\n\t\t\t\t\treturn;\n\t\t\t\t}\n\t\t\t\tvar card = e.target.closest && e.target.closest(\"[data-card]\");\n\t\t\t\tif (!lifted) {\n\t\t\t\t\tif (e.key !== \" \" || !card || card.getAttribute(\"draggable\") === null || e.target.closest(\"details\") || !e.target.matches(\"a[href]\")) return;\n\t\t\t\t\tvar col = card.closest(\"[data-board-column]\");\n\t\t\t\t\tif (!col) return;\n\t\t\t\t\te.preventDefault();\n\t\t\t\t\tvar cards = Array.prototype.filter.call(col.querySelectorAll(\"[data-card]\"), function (c) { return c !== card; });\n\t\t\t\t\tvar before = Array.prototype.indexOf.call(col.querySelectorAll(\"[data-card]\"), card);\n\t\t\t\t\tlifted = { card: card, col: col, idx: Math.min(before, cards.length), from: col.getAttribute(\"aria-label\") };\n\t\t\t\t\trefuse(card);\n\t\t\t\t\tshow();\n\t\t\t\t\treturn;\n\t\t\t\t}\n\t\t\t\tif (e.key === \"Escape\") { e.preventDefault(); cancel(true); return; }\n\t\t\t\tif (e.key === \" \" || e.key === \"Enter\") { e.preventDefault(); drop(); return; }\n\t\t\t\tvar cols = columns(), at = cols.indexOf(lifted.col);\n\t\t\t\tvar inCol = Array.prototype.filter.call(lifted.col.querySelectorAll(\"[data-card]\"), function (c) { return c !== lifted.card; }).length;\n\t\t\t\tif (e.key === \"ArrowUp\") lifted.idx = Math.max(0, lifted.idx - 1);\n\t\t\t\telse if (e.key === \"ArrowDown\") lifted.idx = Math.min(inCol, lifted.idx + 1);\n\t\t\t\telse if (e.key === \"ArrowLeft\" && at === -1 && cols.length) { lifted.col = cols[cols.length - 1]; lifted.idx = Math.min(lifted.idx, lifted.col.querySelectorAll(\"[data-card]\").length); }\n\t\t\t\telse if (e.key === \"ArrowRight\" && at === -1) { return; }\n\t\t\t\telse if (e.key === \"ArrowLeft\" && at > 0) { lifted.col = cols[at - 1]; lifted.idx = Math.min(lifted.idx, lifted.col.querySelectorAll(\"[data-card]\").length); }\n\t\t\t\telse if (e.key === \"ArrowRight\" && at < cols.length - 1) { lifted.col = cols[at + 1]; lifted.idx = Math.min(lifted.idx, lifted.col.querySelectorAll(\"[data-card]\").length); }\n\t\t\t\telse return;\n\t\t\t\te.preventDefault();\n\t\t\t\tshow();\n\t\t\t});\n\t\t\tdocument.addEventListener(\"focusout\", function (e) {\n\t\t\t\tif (lifted && e.target === lifted.card.querySelector(\"a[href]\") && !(e.relatedTarget && lifted.card.contains(e.relatedTarget))) cancel(false);\n\t\t\t});\n\t\t})();\n\t</script>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 103, "<script>\n\t\t(function () {\n\t\t\tif (window.menataBoardDrag) return;\n\t\t\twindow.menataBoardDrag = true;\n\t\t\tvar dragged = null, slot = null, gap = null, counted = null;\n\t\t\tfunction clear() {\n\t\t\t\tdocument.querySelectorAll(\"[data-board-column].ring-2\").forEach(function (c) {\n\t\t\t\t\tc.classList.remove(\"ring-2\", \"ring-emerald-600\");\n\t\t\t\t});\n\t\t\t\tif (slot) { slot.remove(); slot = null; }\n\t\t\t\t// A list's count that was saying \"1 \\u2192 2\" says what it holds again.\n\t\t\t\tif (counted) { counted.node.textContent = counted.was; counted = null; }\n\t\t\t}\n\t\t\t// A card whose Machine declares its moves names them; one that does not may go to every list.\n\t\t\tfunction allowed(card, col) {\n\t\t\t\tif (col === card.closest(\"[data-board-column]\")) return true;\n\t\t\t\tif (!col.dataset.value) return false;\n\t\t\t\treturn !card.dataset.moves || JSON.parse(card.dataset.moves).indexOf(col.dataset.value) >= 0;\n\t\t\t}\n\t\t\t// While a card is in hand, every list it cannot go to is greyed, dashed and says so; the note itself stays in full ink.\n\t\t\tfunction refuse(card) {\n\t\t\t\tdocument.querySelectorAll(\"[data-board-column]\").forEach(function (col) {\n\t\t\t\t\tvar no = !!card && !allowed(card, col);\n\t\t\t\t\tcol.classList.toggle(\"border-dashed\", no || !col.dataset.value);\n\t\t\t\t\tcol.classList.toggle(\"cursor-not-allowed\", no);\n\t\t\t\t\tArray.prototype.forEach.call(col.children, function (part) {\n\t\t\t\t\t\tif (part.hasAttribute(\"data-refused-note\")) part.classList.toggle(\"hidden\", !no);\n\t\t\t\t\t\telse { part.classList.toggle(\"opacity-40\", no); part.classList.toggle(\"grayscale\", no); }\n\t\t\t\t\t});\n\t\t\t\t});\n\t\t\t}\n\t\t\tfunction countOf(col) { return col.querySelector(\"[data-board-count]\"); }\n\t\t\t// What a mouse drag adds to the ring and the slot (mockup PM01b): the list the card is over says its count going up.\n\t\t\tfunction countGoing(col) {\n\t\t\t\tvar node = countOf(col);\n\t\t\t\tif (!node || (counted && counted.node === node)) return;\n\t\t\t\tif (counted) counted.node.textContent = counted.was;\n\t\t\t\tvar from = dragged && dragged.closest(\"[data-board-column]\");\n\t\t\t\tif (from === col) { counted = null; return; }\n\t\t\t\tvar n = parseInt(node.textContent, 10);\n\t\t\t\tif (isNaN(n)) return;\n\t\t\t\tcounted = { node: node, was: node.textContent };\n\t\t\t\tnode.textContent = n + \" \\u2192 \" + (n + 1);\n\t\t\t}\n\t\t\t// The ring on the list a card is going to and the bar where it will land: one drawing for the mouse and the keyboard.\n\t\t\tfunction markSlot(col, cards, idx) {\n\t\t\t\tclear();\n\t\t\t\tcol.classList.add(\"ring-2\", \"ring-emerald-600\");\n\t\t\t\tslot = document.createElement(\"div\");\n\t\t\t\tslot.className = \"h-1 rounded-full bg-emerald-600\";\n\t\t\t\tcol.querySelector(\"[data-cards]\").insertBefore(slot, cards[idx] || null);\n\t\t\t}\n\t\t\tfunction placeIn(col, y) {\n\t\t\t\tvar cards = Array.prototype.filter.call(col.querySelectorAll(\"[data-card]\"), function (c) { return c !== dragged; });\n\t\t\t\tvar idx = cards.length;\n\t\t\t\tfor (var i = 0; i < cards.length; i++) {\n\t\t\t\t\tvar r = cards[i].getBoundingClientRect();\n\t\t\t\t\tif (y < r.top + r.height / 2) { idx = i; break; }\n\t\t\t\t}\n\t\t\t\treturn { cards: cards, idx: idx };\n\t\t\t}\n\t\t\t// The picture of a card in the hand: a copy that tilts and casts a shadow.\n\t\t\tfunction ghostOf(card) {\n\t\t\t\tvar ghost = card.cloneNode(true);\n\t\t\t\tghost.classList.add(\"rotate-2\", \"shadow-lg\");\n\t\t\t\tghost.style.width = card.getBoundingClientRect().width + \"px\";\n\t\t\t\treturn ghost;\n\t\t\t}\n\t\t\t// The place the card came from collapses to a gap that says so, and the lists it may not go to are greyed.\n\t\t\tfunction leaveGap(card) {\n\t\t\t\trefuse(card);\n\t\t\t\tcard.classList.add(\"hidden\");\n\t\t\t\tgap = document.createElement(\"div\");\n\t\t\t\tgap.setAttribute(\"aria-hidden\", \"true\");\n\t\t\t\tgap.className = \"rounded-md border border-dashed px-2 py-6 text-center text-xs\";\n\t\t\t\tgap.textContent = \"moving\\u2026\";\n\t\t\t\tcard.parentNode.insertBefore(gap, card);\n\t\t\t}\n\t\t\t// The card in hand is over a list. The lane for records with no list is not a place a card can be put, nor is a list this card may\n\t\t\t// not go to: no ring, no slot, no count going up, and the sentence of the list it was last over is not left saying where it is going.\n\t\t\tfunction over(col, y) {\n\t\t\t\tif (!col.dataset.value || !allowed(dragged, col)) { clear(); status(\"\"); return false; }\n\t\t\t\tvar p = placeIn(col, y);\n\t\t\t\tmarkSlot(col, p.cards, p.idx);\n\t\t\t\tcountGoing(col);\n\t\t\t\tstatus(\"Moving \\u201c\" + titleOf(dragged) + \"\\u201d from \" + dragged.closest(\"[data-board-column]\").getAttribute(\"aria-label\") + \" to \" + col.getAttribute(\"aria-label\") + \", \" + (p.idx === 0 ? \"as the first card\" : \"place \" + (p.idx + 1) + \" of \" + (p.cards.length + 1)) + \". Release to drop, Esc cancels.\");\n\t\t\t\treturn true;\n\t\t\t}\n\t\t\tfunction dropOn(col, y) {\n\t\t\t\tif (!col || !col.dataset.value || !allowed(dragged, col)) return false;\n\t\t\t\tvar card = dragged, values = { position: placeIn(col, y).idx + 1 };\n\t\t\t\tvalues[col.dataset.field] = col.dataset.value;\n\t\t\t\tclear();\n\t\t\t\thtmx.ajax(\"PATCH\", card.dataset.url, { source: card, target: \"#machine-body\", swap: \"innerHTML\", values: values });\n\t\t\t\treturn true;\n\t\t\t}\n\t\t\tfunction putBack() {\n\t\t\t\tif (dragged) dragged.classList.remove(\"hidden\");\n\t\t\t\tif (gap) { gap.remove(); gap = null; }\n\t\t\t\tdragged = null;\n\t\t\t\tclear();\n\t\t\t\trefuse(null);\n\t\t\t\tstatus(\"\");\n\t\t\t}\n\t\t\t// A text field inside a draggable card cannot have its text selected with the mouse (the card\n\t\t\t// takes the gesture), so the card stops being draggable while the pointer is in its edit panel.\n\t\t\t// A finger never uses the browser's own drag: it scrolls, and lifts a card with the hold below.\n\t\t\tdocument.addEventListener(\"pointerdown\", function (e) {\n\t\t\t\tvar c = e.target.closest && e.target.closest(\"[data-card]\");\n\t\t\t\tif (c && c.getAttribute(\"draggable\") !== null) c.draggable = e.pointerType !== \"touch\" && !e.target.closest(\"details\");\n\t\t\t});\n\t\t\tdocument.addEventListener(\"dragstart\", function (e) {\n\t\t\t\tvar c = e.target.closest && e.target.closest(\"[data-card]\");\n\t\t\t\tif (!c) return;\n\t\t\t\t// Some phone browsers start a drag of the card's link on a long press; the hold below is the one that moves cards there.\n\t\t\t\tif (held) { e.preventDefault(); return; }\n\t\t\t\tdragged = c;\n\t\t\t\te.dataTransfer.effectAllowed = \"move\";\n\t\t\t\te.dataTransfer.setData(\"text/plain\", c.dataset.url);\n\t\t\t\t// The browser draws a picture of the element, so the picture is of the tilted copy.\n\t\t\t\tvar ghost = ghostOf(c);\n\t\t\t\tghost.style.position = \"absolute\";\n\t\t\t\tghost.style.top = \"-1000px\";\n\t\t\t\tdocument.body.appendChild(ghost);\n\t\t\t\te.dataTransfer.setDragImage(ghost, 16, 16);\n\t\t\t\tsetTimeout(function () { ghost.remove(); }, 0);\n\t\t\t\t// Deferred: changing the page inside dragstart itself ends the drag in some browsers.\n\t\t\t\tsetTimeout(function () { leaveGap(c); }, 0);\n\t\t\t});\n\t\t\tdocument.addEventListener(\"dragover\", function (e) {\n\t\t\t\tif (!dragged) return;\n\t\t\t\tvar col = e.target.closest(\"[data-board-column]\");\n\t\t\t\t// Without preventDefault the browser shows the drop as refused.\n\t\t\t\tif (!col || !over(col, e.clientY)) return;\n\t\t\t\te.preventDefault();\n\t\t\t\te.dataTransfer.dropEffect = \"move\";\n\t\t\t});\n\t\t\tdocument.addEventListener(\"drop\", function (e) {\n\t\t\t\tif (dragged && dropOn(e.target.closest(\"[data-board-column]\"), e.clientY)) e.preventDefault();\n\t\t\t});\n\t\t\tdocument.addEventListener(\"dragend\", putBack);\n\t\t\t// The same move with a finger: hold a card still for a moment to lift it, drag, let go. A finger that moves before that is scrolling.\n\t\t\t// Near the left or right edge the board scrolls under the card, and near the top or bottom the page does.\n\t\t\tvar held = null;\n\t\t\tfunction release() {\n\t\t\t\tif (!held) return;\n\t\t\t\tclearTimeout(held.timer);\n\t\t\t\tcancelAnimationFrame(held.frame);\n\t\t\t\tif (held.ghost) { held.ghost.remove(); putBack(); }\n\t\t\t\theld.card.style.userSelect = held.card.style.webkitUserSelect = held.card.style.webkitTouchCallout = \"\";\n\t\t\t\theld = null;\n\t\t\t}\n\t\t\tfunction columnAt(x, y) {\n\t\t\t\tvar at = document.elementFromPoint(x, y);\n\t\t\t\treturn at && at.closest(\"[data-board-column]\");\n\t\t\t}\n\t\t\tfunction follow() {\n\t\t\t\theld.ghost.style.left = (held.x - held.dx) + \"px\";\n\t\t\t\theld.ghost.style.top = (held.y - held.dy) + \"px\";\n\t\t\t\tvar col = columnAt(held.x, held.y);\n\t\t\t\tif (col) over(col, held.y);\n\t\t\t\telse { clear(); status(\"\"); }\n\t\t\t}\n\t\t\tfunction edgeScroll() {\n\t\t\t\tvar edge = 48, step = 12, scroller = held.scroller;\n\t\t\t\tvar right = held.x > window.innerWidth - edge ? step : held.x < edge ? -step : 0;\n\t\t\t\tvar down = held.y > window.innerHeight - edge ? step : held.y < edge ? -step : 0;\n\t\t\t\tvar x = scroller ? scroller.scrollLeft : 0, y = window.scrollY;\n\t\t\t\tif (scroller && right) scroller.scrollLeft += right;\n\t\t\t\tif (down) window.scrollBy(0, down);\n\t\t\t\tif ((scroller && scroller.scrollLeft !== x) || window.scrollY !== y) follow();\n\t\t\t\theld.frame = requestAnimationFrame(edgeScroll);\n\t\t\t}\n\t\t\tfunction lift() {\n\t\t\t\tvar card = held.card, box = card.getBoundingClientRect();\n\t\t\t\tif (!card.isConnected) { release(); return; }\n\t\t\t\tdragged = card;\n\t\t\t\theld.dx = held.x - box.left;\n\t\t\t\theld.dy = held.y - box.top;\n\t\t\t\theld.scroller = card.closest(\"[data-board-column]\").parentElement;\n\t\t\t\theld.ghost = ghostOf(card);\n\t\t\t\theld.ghost.style.position = \"fixed\";\n\t\t\t\theld.ghost.style.pointerEvents = \"none\";\n\t\t\t\theld.ghost.style.zIndex = \"50\";\n\t\t\t\tdocument.body.appendChild(held.ghost);\n\t\t\t\tleaveGap(card);\n\t\t\t\tfollow();\n\t\t\t\tedgeScroll();\n\t\t\t}\n\t\t\tdocument.addEventListener(\"touchstart\", function (e) {\n\t\t\t\trelease();\n\t\t\t\tvar card = e.target.closest && e.target.closest(\"[data-card]\");\n\t\t\t\tif (!card || card.getAttribute(\"draggable\") === null || e.touches.length !== 1 || e.target.closest(\"details, button, input, select, label\")) return;\n\t\t\t\tvar t = e.touches[0];\n\t\t\t\tcard.style.userSelect = card.style.webkitUserSelect = card.style.webkitTouchCallout = \"none\";\n\t\t\t\theld = { card: card, x: t.clientX, y: t.clientY, startX: t.clientX, startY: t.clientY, timer: setTimeout(lift, 350) };\n\t\t\t}, { passive: true });\n\t\t\tdocument.addEventListener(\"touchmove\", function (e) {\n\t\t\t\tif (!held) return;\n\t\t\t\tvar t = e.touches[0];\n\t\t\t\theld.x = t.clientX;\n\t\t\t\theld.y = t.clientY;\n\t\t\t\tvar far = Math.abs(t.clientX - held.startX) > 8 || Math.abs(t.clientY - held.startY) > 8;\n\t\t\t\tif (!held.ghost) {\n\t\t\t\t\tif (far) release();\n\t\t\t\t\treturn;\n\t\t\t\t}\n\t\t\t\theld.moved = held.moved || far;\n\t\t\t\te.preventDefault();\n\t\t\t\tfollow();\n\t\t\t}, { passive: false });\n\t\t\tdocument.addEventListener(\"touchend\", function (e) {\n\t\t\t\tif (held && held.ghost) {\n\t\t\t\t\t// No click follows: a card that was lifted is not also opened.\n\t\t\t\t\te.preventDefault();\n\t\t\t\t\t// A card lifted and let go where it was is not a move.\n\t\t\t\t\tif (held.moved) dropOn(columnAt(held.x, held.y), held.y);\n\t\t\t\t}\n\t\t\t\trelease();\n\t\t\t}, { passive: false });\n\t\t\tdocument.addEventListener(\"touchcancel\", release);\n\t\t\tdocument.addEventListener(\"contextmenu\", function (e) {\n\t\t\t\tif (held) e.preventDefault();\n\t\t\t});\n\t\t\t// The same move from the keyboard (mockup PM01b): Space on a focused card lifts it, the arrows choose the list and the place, Space\n\t\t\t// drops it and Esc puts it back. It ends in the very PATCH a drop sends, and tells the viewer where it is going in the board's status line.\n\t\t\tvar lifted = null;\n\t\t\tfunction status(text) {\n\t\t\t\t// Never with a finger: a line appearing or growing above the board moves the lists from under it.\n\t\t\t\tif (held) return;\n\t\t\t\tvar s = document.querySelector(\"[data-board-status]\");\n\t\t\t\tif (!s) return;\n\t\t\t\ts.querySelector(\"p\").textContent = text || \" \";\n\t\t\t\ts.classList.toggle(\"hidden\", text === \"\");\n\t\t\t\tvar live = document.querySelector(\"[data-board-live]\");\n\t\t\t\tif (live) live.textContent = text || \"\";\n\t\t\t}\n\t\t\tfunction titleOf(card) {\n\t\t\t\tvar a = card.querySelector(\"a[href]\");\n\t\t\t\treturn a ? a.textContent.trim() : \"\";\n\t\t\t}\n\t\t\tfunction columns() {\n\t\t\t\treturn Array.prototype.filter.call(document.querySelectorAll(\"[data-board-column]\"), function (c) { return c.dataset.value && (!lifted || allowed(lifted.card, c)); });\n\t\t\t}\n\t\t\tfunction show() {\n\t\t\t\tvar col = lifted.col, cards = Array.prototype.filter.call(col.querySelectorAll(\"[data-card]\"), function (c) { return c !== lifted.card; });\n\t\t\t\tmarkSlot(col, cards, lifted.idx);\n\t\t\t\tstatus(\"Moving \\u201c\" + titleOf(lifted.card) + \"\\u201d from \" + lifted.from + \" to \" + col.getAttribute(\"aria-label\") + \", place \" + (lifted.idx + 1) + \" of \" + (cards.length + 1) + \". Arrow keys move it, Space drops it, Esc cancels.\");\n\t\t\t}\n\t\t\tfunction drop() {\n\t\t\t\t// A card still in the leftover lane has no list to be dropped on: dropping it there is putting it back.\n\t\t\t\tif (!lifted.col.dataset.value) { cancel(true); return; }\n\t\t\t\tvar card = lifted.card, values = { position: lifted.idx + 1 };\n\t\t\t\tvalues[lifted.col.dataset.field] = lifted.col.dataset.value;\n\t\t\t\tcancel(false);\n\t\t\t\t// The swap replaces the board, and the card that had focus with it: put focus back on the moved card once the new one is there.\n\t\t\t\tdocument.body.addEventListener(\"htmx:afterSettle\", function refocus() {\n\t\t\t\t\tdocument.body.removeEventListener(\"htmx:afterSettle\", refocus);\n\t\t\t\t\tvar again = document.querySelector('[data-card][data-url=\"' + card.dataset.url + '\"] a[href]');\n\t\t\t\t\tif (again) again.focus();\n\t\t\t\t});\n\t\t\t\thtmx.ajax(\"PATCH\", card.dataset.url, { source: card, target: \"#machine-body\", swap: \"innerHTML\", values: values });\n\t\t\t}\n\t\t\tfunction cancel(refocus) {\n\t\t\t\tvar card = lifted && lifted.card;\n\t\t\t\tlifted = null;\n\t\t\t\tclear();\n\t\t\t\trefuse(null);\n\t\t\t\tstatus(\"\");\n\t\t\t\tif (refocus && card && card.isConnected) { var a = card.querySelector(\"a[href]\"); if (a) a.focus(); }\n\t\t\t}\n\t\t\t// The title in a card's edit panel saves on change, so Escape puts back what was last saved before it closes the panel.\n\t\t\tdocument.addEventListener(\"focusin\", function (e) {\n\t\t\t\tif (e.target.matches && e.target.matches(\"[data-card] details input[type=text]\")) e.target.dataset.was = e.target.value;\n\t\t\t});\n\t\t\tdocument.addEventListener(\"change\", function (e) {\n\t\t\t\tif (e.target.matches && e.target.matches(\"[data-card] details input[type=text]\")) e.target.dataset.was = e.target.value;\n\t\t\t}, true);\n\t\t\tdocument.addEventListener(\"keydown\", function (e) {\n\t\t\t\tvar panel = e.key === \"Escape\" && e.target.closest && e.target.closest(\"[data-card] details[open]\");\n\t\t\t\tif (panel) {\n\t\t\t\t\tif (e.target.dataset.was !== undefined) e.target.value = e.target.dataset.was;\n\t\t\t\t\tpanel.open = false;\n\t\t\t\t\treturn;\n\t\t\t\t}\n\t\t\t\tvar card = e.target.closest && e.target.closest(\"[data-card]\");\n\t\t\t\tif (!lifted) {\n\t\t\t\t\tif (e.key !== \" \" || !card || card.getAttribute(\"draggable\") === null || e.target.closest(\"details\") || !e.target.matches(\"a[href]\")) return;\n\t\t\t\t\tvar col = card.closest(\"[data-board-column]\");\n\t\t\t\t\tif (!col) return;\n\t\t\t\t\te.preventDefault();\n\t\t\t\t\tvar cards = Array.prototype.filter.call(col.querySelectorAll(\"[data-card]\"), function (c) { return c !== card; });\n\t\t\t\t\tvar before = Array.prototype.indexOf.call(col.querySelectorAll(\"[data-card]\"), card);\n\t\t\t\t\tlifted = { card: card, col: col, idx: Math.min(before, cards.length), from: col.getAttribute(\"aria-label\") };\n\t\t\t\t\trefuse(card);\n\t\t\t\t\tshow();\n\t\t\t\t\treturn;\n\t\t\t\t}\n\t\t\t\tif (e.key === \"Escape\") { e.preventDefault(); cancel(true); return; }\n\t\t\t\tif (e.key === \" \" || e.key === \"Enter\") { e.preventDefault(); drop(); return; }\n\t\t\t\tvar cols = columns(), at = cols.indexOf(lifted.col);\n\t\t\t\tvar inCol = Array.prototype.filter.call(lifted.col.querySelectorAll(\"[data-card]\"), function (c) { return c !== lifted.card; }).length;\n\t\t\t\tif (e.key === \"ArrowUp\") lifted.idx = Math.max(0, lifted.idx - 1);\n\t\t\t\telse if (e.key === \"ArrowDown\") lifted.idx = Math.min(inCol, lifted.idx + 1);\n\t\t\t\telse if (e.key === \"ArrowLeft\" && at === -1 && cols.length) { lifted.col = cols[cols.length - 1]; lifted.idx = Math.min(lifted.idx, lifted.col.querySelectorAll(\"[data-card]\").length); }\n\t\t\t\telse if (e.key === \"ArrowRight\" && at === -1) { return; }\n\t\t\t\telse if (e.key === \"ArrowLeft\" && at > 0) { lifted.col = cols[at - 1]; lifted.idx = Math.min(lifted.idx, lifted.col.querySelectorAll(\"[data-card]\").length); }\n\t\t\t\telse if (e.key === \"ArrowRight\" && at < cols.length - 1) { lifted.col = cols[at + 1]; lifted.idx = Math.min(lifted.idx, lifted.col.querySelectorAll(\"[data-card]\").length); }\n\t\t\t\telse return;\n\t\t\t\te.preventDefault();\n\t\t\t\tshow();\n\t\t\t});\n\t\t\tdocument.addEventListener(\"focusout\", function (e) {\n\t\t\t\tif (lifted && e.target === lifted.card.querySelector(\"a[href]\") && !(e.relatedTarget && lifted.card.contains(e.relatedTarget))) cancel(false);\n\t\t\t});\n\t\t})();\n\t</script>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -2574,7 +2574,7 @@ func tagChip(label string, color domain.TagColor) templ.Component {
 		var templ_7745c5c3_Var111 string
 		templ_7745c5c3_Var111, templ_7745c5c3_Err = templ.JoinStringErrs(label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1126, Col: 9}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1226, Col: 9}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var111))
 		if templ_7745c5c3_Err != nil {
@@ -2635,7 +2635,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 		var templ_7745c5c3_Var114 string
 		templ_7745c5c3_Var114, templ_7745c5c3_Err = templ.ResolveAttributeValue(cardPatchURL(m, c))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1147, Col: 31}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1247, Col: 31}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var114)
 		if templ_7745c5c3_Err != nil {
@@ -2659,7 +2659,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 			var templ_7745c5c3_Var115 string
 			templ_7745c5c3_Var115, templ_7745c5c3_Err = templ.ResolveAttributeValue(movesData(mv))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1152, Col: 29}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1252, Col: 29}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var115)
 			if templ_7745c5c3_Err != nil {
@@ -2743,7 +2743,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 			var templ_7745c5c3_Var120 string
 			templ_7745c5c3_Var120, templ_7745c5c3_Err = templ.ResolveAttributeValue(cardPatchURL(m, c))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1167, Col: 34}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1267, Col: 34}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var120)
 			if templ_7745c5c3_Err != nil {
@@ -2756,7 +2756,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 			var templ_7745c5c3_Var121 string
 			templ_7745c5c3_Var121, templ_7745c5c3_Err = templ.ResolveAttributeValue(c.Complete.Field)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1171, Col: 49}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1271, Col: 49}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var121)
 			if templ_7745c5c3_Err != nil {
@@ -2769,7 +2769,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 			var templ_7745c5c3_Var122 string
 			templ_7745c5c3_Var122, templ_7745c5c3_Err = templ.ResolveAttributeValue(c.Complete.Next)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1171, Col: 75}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1271, Col: 75}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var122)
 			if templ_7745c5c3_Err != nil {
@@ -2830,7 +2830,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 			var templ_7745c5c3_Var126 string
 			templ_7745c5c3_Var126, templ_7745c5c3_Err = templ.ResolveAttributeValue("Edit " + title)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1181, Col: 42}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1281, Col: 42}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var126)
 			if templ_7745c5c3_Err != nil {
@@ -2898,7 +2898,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 				var templ_7745c5c3_Var131 string
 				templ_7745c5c3_Var131, templ_7745c5c3_Err = templ.JoinStringErrs(capitalWord(machineNoun(m)))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1187, Col: 83}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1287, Col: 83}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var131))
 				if templ_7745c5c3_Err != nil {
@@ -2930,7 +2930,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 			var templ_7745c5c3_Var133 string
 			templ_7745c5c3_Var133, templ_7745c5c3_Err = templ.ResolveAttributeValue(cardTitleFieldID(m))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1190, Col: 50}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1290, Col: 50}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var133)
 			if templ_7745c5c3_Err != nil {
@@ -2943,7 +2943,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 			var templ_7745c5c3_Var134 string
 			templ_7745c5c3_Var134, templ_7745c5c3_Err = templ.ResolveAttributeValue(title)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1190, Col: 66}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1290, Col: 66}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var134)
 			if templ_7745c5c3_Err != nil {
@@ -2956,7 +2956,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 			var templ_7745c5c3_Var135 string
 			templ_7745c5c3_Var135, templ_7745c5c3_Err = templ.ResolveAttributeValue(capitalWord(machineNoun(m)) + " title")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1190, Col: 129}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1290, Col: 129}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var135)
 			if templ_7745c5c3_Err != nil {
@@ -2982,7 +2982,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 			var templ_7745c5c3_Var137 string
 			templ_7745c5c3_Var137, templ_7745c5c3_Err = templ.ResolveAttributeValue(cardPatchURL(m, c))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1190, Col: 201}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1290, Col: 201}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var137)
 			if templ_7745c5c3_Err != nil {
@@ -2995,7 +2995,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 			var templ_7745c5c3_Var138 string
 			templ_7745c5c3_Var138, templ_7745c5c3_Err = templ.ResolveAttributeValue("#" + cardTitleID(c))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1190, Col: 294}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1290, Col: 294}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var138)
 			if templ_7745c5c3_Err != nil {
@@ -3031,7 +3031,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 				var templ_7745c5c3_Var141 string
 				templ_7745c5c3_Var141, templ_7745c5c3_Err = templ.ResolveAttributeValue(cardPatchURL(m, c))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1192, Col: 137}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1292, Col: 137}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var141)
 				if templ_7745c5c3_Err != nil {
@@ -3066,7 +3066,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 				var templ_7745c5c3_Var144 string
 				templ_7745c5c3_Var144, templ_7745c5c3_Err = templ.JoinStringErrs(cardMoveGroup(mv))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1194, Col: 35}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1294, Col: 35}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var144))
 				if templ_7745c5c3_Err != nil {
@@ -3088,7 +3088,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 				var templ_7745c5c3_Var146 string
 				templ_7745c5c3_Var146, templ_7745c5c3_Err = templ.ResolveAttributeValue(mv.Field)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1195, Col: 31}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1295, Col: 31}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var146)
 				if templ_7745c5c3_Err != nil {
@@ -3119,7 +3119,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 					var templ_7745c5c3_Var148 string
 					templ_7745c5c3_Var148, templ_7745c5c3_Err = templ.ResolveAttributeValue(t.Value)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1197, Col: 33}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1297, Col: 33}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var148)
 					if templ_7745c5c3_Err != nil {
@@ -3148,7 +3148,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 					var templ_7745c5c3_Var149 string
 					templ_7745c5c3_Var149, templ_7745c5c3_Err = templ.JoinStringErrs(t.Label)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1197, Col: 115}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1297, Col: 115}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var149))
 					if templ_7745c5c3_Err != nil {
@@ -3197,7 +3197,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 				var templ_7745c5c3_Var153 string
 				templ_7745c5c3_Var153, templ_7745c5c3_Err = templ.ResolveAttributeValue(fmt.Sprint(mv.Position))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1203, Col: 84}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1303, Col: 84}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var153)
 				if templ_7745c5c3_Err != nil {
@@ -3246,7 +3246,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 		var templ_7745c5c3_Var156 templ.SafeURL
 		templ_7745c5c3_Var156, templ_7745c5c3_Err = templ.JoinURLErrs(templ.URL("/machines/" + m.ID + "/records/" + c.Record.ID))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1211, Col: 69}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1311, Col: 69}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var156))
 		if templ_7745c5c3_Err != nil {
@@ -3259,7 +3259,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 		var templ_7745c5c3_Var157 string
 		templ_7745c5c3_Var157, templ_7745c5c3_Err = templ.ResolveAttributeValue(cardTitleID(c))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1212, Col: 23}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1312, Col: 23}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var157)
 		if templ_7745c5c3_Err != nil {
@@ -3285,7 +3285,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 		var templ_7745c5c3_Var159 string
 		templ_7745c5c3_Var159, templ_7745c5c3_Err = templ.JoinStringErrs(title)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1215, Col: 11}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1315, Col: 11}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var159))
 		if templ_7745c5c3_Err != nil {
@@ -3356,7 +3356,7 @@ func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove)
 				var templ_7745c5c3_Var164 string
 				templ_7745c5c3_Var164, templ_7745c5c3_Err = templ.JoinStringErrs(c.Date.Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1227, Col: 20}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1327, Col: 20}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var164))
 				if templ_7745c5c3_Err != nil {
@@ -3542,7 +3542,7 @@ func cardComposer(m *domain.Machine, v domain.View, col experience.Column, prese
 		var templ_7745c5c3_Var168 string
 		templ_7745c5c3_Var168, templ_7745c5c3_Err = templ.JoinStringErrs(machineNoun(m))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1334, Col: 23}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1434, Col: 23}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var168))
 		if templ_7745c5c3_Err != nil {
@@ -3577,7 +3577,7 @@ func cardComposer(m *domain.Machine, v domain.View, col experience.Column, prese
 		var templ_7745c5c3_Var171 string
 		templ_7745c5c3_Var171, templ_7745c5c3_Err = templ.ResolveAttributeValue(fmt.Sprintf("/machines/%s/records", m.ID))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1338, Col: 54}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1438, Col: 54}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var171)
 		if templ_7745c5c3_Err != nil {
@@ -3590,7 +3590,7 @@ func cardComposer(m *domain.Machine, v domain.View, col experience.Column, prese
 		var templ_7745c5c3_Var172 string
 		templ_7745c5c3_Var172, templ_7745c5c3_Err = templ.ResolveAttributeValue(v.GroupBy)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1343, Col: 40}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1443, Col: 40}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var172)
 		if templ_7745c5c3_Err != nil {
@@ -3603,7 +3603,7 @@ func cardComposer(m *domain.Machine, v domain.View, col experience.Column, prese
 		var templ_7745c5c3_Var173 string
 		templ_7745c5c3_Var173, templ_7745c5c3_Err = templ.ResolveAttributeValue(col.ID)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1343, Col: 57}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1443, Col: 57}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var173)
 		if templ_7745c5c3_Err != nil {
@@ -3621,7 +3621,7 @@ func cardComposer(m *domain.Machine, v domain.View, col experience.Column, prese
 			var templ_7745c5c3_Var174 string
 			templ_7745c5c3_Var174, templ_7745c5c3_Err = templ.ResolveAttributeValue(preset.Field)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1345, Col: 44}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1445, Col: 44}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var174)
 			if templ_7745c5c3_Err != nil {
@@ -3634,7 +3634,7 @@ func cardComposer(m *domain.Machine, v domain.View, col experience.Column, prese
 			var templ_7745c5c3_Var175 string
 			templ_7745c5c3_Var175, templ_7745c5c3_Err = templ.ResolveAttributeValue(preset.Value)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1345, Col: 67}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1445, Col: 67}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var175)
 			if templ_7745c5c3_Err != nil {
@@ -3657,7 +3657,7 @@ func cardComposer(m *domain.Machine, v domain.View, col experience.Column, prese
 		var templ_7745c5c3_Var177 string
 		templ_7745c5c3_Var177, templ_7745c5c3_Err = templ.ResolveAttributeValue(cardTitleFieldID(m))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1347, Col: 48}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1447, Col: 48}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var177)
 		if templ_7745c5c3_Err != nil {
@@ -3670,7 +3670,7 @@ func cardComposer(m *domain.Machine, v domain.View, col experience.Column, prese
 		var templ_7745c5c3_Var178 string
 		templ_7745c5c3_Var178, templ_7745c5c3_Err = templ.ResolveAttributeValue(capitalWord(machineNoun(m)) + " title")
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1347, Col: 112}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1447, Col: 112}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var178)
 		if templ_7745c5c3_Err != nil {
@@ -3683,7 +3683,7 @@ func cardComposer(m *domain.Machine, v domain.View, col experience.Column, prese
 		var templ_7745c5c3_Var179 string
 		templ_7745c5c3_Var179, templ_7745c5c3_Err = templ.ResolveAttributeValue(capitalWord(machineNoun(m)) + " title")
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1347, Col: 166}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1447, Col: 166}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var179)
 		if templ_7745c5c3_Err != nil {
@@ -3732,7 +3732,7 @@ func cardComposer(m *domain.Machine, v domain.View, col experience.Column, prese
 			var templ_7745c5c3_Var183 string
 			templ_7745c5c3_Var183, templ_7745c5c3_Err = templ.JoinStringErrs(f.Name)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1350, Col: 13}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1450, Col: 13}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var183))
 			if templ_7745c5c3_Err != nil {
@@ -3855,7 +3855,7 @@ func createForm(m *domain.Machine, relations RelationOptions, groups GroupOption
 		var templ_7745c5c3_Var189 string
 		templ_7745c5c3_Var189, templ_7745c5c3_Err = templ.ResolveAttributeValue(fmt.Sprintf("/machines/%s/records", m.ID))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1371, Col: 53}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1471, Col: 53}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var189)
 		if templ_7745c5c3_Err != nil {
@@ -3907,7 +3907,7 @@ func createForm(m *domain.Machine, relations RelationOptions, groups GroupOption
 				var templ_7745c5c3_Var192 string
 				templ_7745c5c3_Var192, templ_7745c5c3_Err = templ.JoinStringErrs(f.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1383, Col: 13}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1483, Col: 13}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var192))
 				if templ_7745c5c3_Err != nil {
@@ -4021,7 +4021,7 @@ func createFormRow(m *domain.Machine, relations RelationOptions, groups GroupOpt
 		var templ_7745c5c3_Var198 string
 		templ_7745c5c3_Var198, templ_7745c5c3_Err = templ.ResolveAttributeValue(formID)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1407, Col: 15}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1507, Col: 15}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var198)
 		if templ_7745c5c3_Err != nil {
@@ -4034,7 +4034,7 @@ func createFormRow(m *domain.Machine, relations RelationOptions, groups GroupOpt
 		var templ_7745c5c3_Var199 string
 		templ_7745c5c3_Var199, templ_7745c5c3_Err = templ.ResolveAttributeValue(fmt.Sprintf("/machines/%s/records", m.ID))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1408, Col: 55}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1508, Col: 55}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var199)
 		if templ_7745c5c3_Err != nil {
@@ -4096,7 +4096,7 @@ func RecordRow(m *domain.Machine, r *data.Record, relations RelationOptions, gro
 		var templ_7745c5c3_Var201 string
 		templ_7745c5c3_Var201, templ_7745c5c3_Err = templ.ResolveAttributeValue("record-" + r.ID)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1432, Col: 26}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1532, Col: 26}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var201)
 		if templ_7745c5c3_Err != nil {
@@ -4155,7 +4155,7 @@ func RecordRow(m *domain.Machine, r *data.Record, relations RelationOptions, gro
 				var templ_7745c5c3_Var206 templ.SafeURL
 				templ_7745c5c3_Var206, templ_7745c5c3_Err = templ.JoinURLErrs(templ.URL(fmt.Sprintf("/machines/%s/records/%s", m.ID, r.ID)))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1436, Col: 182}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1536, Col: 182}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var206))
 				if templ_7745c5c3_Err != nil {
@@ -4168,7 +4168,7 @@ func RecordRow(m *domain.Machine, r *data.Record, relations RelationOptions, gro
 				var templ_7745c5c3_Var207 string
 				templ_7745c5c3_Var207, templ_7745c5c3_Err = templ.JoinStringErrs(valueText(ctx, f, r.Values[f.ID]))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1436, Col: 220}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1536, Col: 220}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var207))
 				if templ_7745c5c3_Err != nil {
@@ -4192,7 +4192,7 @@ func RecordRow(m *domain.Machine, r *data.Record, relations RelationOptions, gro
 				var templ_7745c5c3_Var208 string
 				templ_7745c5c3_Var208, templ_7745c5c3_Err = templ.JoinStringErrs(RelationLabel(relations, f.RelatedMachine, toString(r.Values[f.ID])))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1442, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1542, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var208))
 				if templ_7745c5c3_Err != nil {
@@ -4202,7 +4202,7 @@ func RecordRow(m *domain.Machine, r *data.Record, relations RelationOptions, gro
 				var templ_7745c5c3_Var209 string
 				templ_7745c5c3_Var209, templ_7745c5c3_Err = templ.JoinStringErrs(GroupLabel(groups, toString(r.Values[f.ID])))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1444, Col: 51}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1544, Col: 51}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var209))
 				if templ_7745c5c3_Err != nil {
@@ -4217,7 +4217,7 @@ func RecordRow(m *domain.Machine, r *data.Record, relations RelationOptions, gro
 				var templ_7745c5c3_Var210 string
 				templ_7745c5c3_Var210, templ_7745c5c3_Err = templ.JoinStringErrs(valueText(ctx, f, r.Values[f.ID]))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1448, Col: 40}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1548, Col: 40}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var210))
 				if templ_7745c5c3_Err != nil {
@@ -4277,7 +4277,7 @@ func RecordRow(m *domain.Machine, r *data.Record, relations RelationOptions, gro
 			var templ_7745c5c3_Var215 string
 			templ_7745c5c3_Var215, templ_7745c5c3_Err = templ.ResolveAttributeValue(fmt.Sprintf("/machines/%s/records/%s/edit", m.ID, r.ID))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1457, Col: 69}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1557, Col: 69}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var215)
 			if templ_7745c5c3_Err != nil {
@@ -4290,7 +4290,7 @@ func RecordRow(m *domain.Machine, r *data.Record, relations RelationOptions, gro
 			var templ_7745c5c3_Var216 string
 			templ_7745c5c3_Var216, templ_7745c5c3_Err = templ.ResolveAttributeValue("#record-" + r.ID)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1458, Col: 34}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1558, Col: 34}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var216)
 			if templ_7745c5c3_Err != nil {
@@ -4328,7 +4328,7 @@ func RecordRow(m *domain.Machine, r *data.Record, relations RelationOptions, gro
 			var templ_7745c5c3_Var219 string
 			templ_7745c5c3_Var219, templ_7745c5c3_Err = templ.ResolveAttributeValue(fmt.Sprintf("/machines/%s/records/%s", m.ID, r.ID))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1467, Col: 67}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1567, Col: 67}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var219)
 			if templ_7745c5c3_Err != nil {
@@ -4341,7 +4341,7 @@ func RecordRow(m *domain.Machine, r *data.Record, relations RelationOptions, gro
 			var templ_7745c5c3_Var220 string
 			templ_7745c5c3_Var220, templ_7745c5c3_Err = templ.ResolveAttributeValue("#record-" + r.ID)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1468, Col: 34}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1568, Col: 34}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var220)
 			if templ_7745c5c3_Err != nil {
@@ -4395,7 +4395,7 @@ func RecordEditRow(m *domain.Machine, r *data.Record, relations RelationOptions,
 		var templ_7745c5c3_Var222 string
 		templ_7745c5c3_Var222, templ_7745c5c3_Err = templ.ResolveAttributeValue("record-" + r.ID)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1485, Col: 26}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1585, Col: 26}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var222)
 		if templ_7745c5c3_Err != nil {
@@ -4462,7 +4462,7 @@ func RecordEditRow(m *domain.Machine, r *data.Record, relations RelationOptions,
 		var templ_7745c5c3_Var227 string
 		templ_7745c5c3_Var227, templ_7745c5c3_Err = templ.ResolveAttributeValue(formID)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1495, Col: 15}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1595, Col: 15}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var227)
 		if templ_7745c5c3_Err != nil {
@@ -4475,7 +4475,7 @@ func RecordEditRow(m *domain.Machine, r *data.Record, relations RelationOptions,
 		var templ_7745c5c3_Var228 string
 		templ_7745c5c3_Var228, templ_7745c5c3_Err = templ.ResolveAttributeValue(fmt.Sprintf("/machines/%s/records/%s", m.ID, r.ID))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1497, Col: 63}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1597, Col: 63}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var228)
 		if templ_7745c5c3_Err != nil {
@@ -4488,7 +4488,7 @@ func RecordEditRow(m *domain.Machine, r *data.Record, relations RelationOptions,
 		var templ_7745c5c3_Var229 string
 		templ_7745c5c3_Var229, templ_7745c5c3_Err = templ.ResolveAttributeValue("#record-" + r.ID)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1498, Col: 33}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1598, Col: 33}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var229)
 		if templ_7745c5c3_Err != nil {
@@ -4545,7 +4545,7 @@ func RecordEditRow(m *domain.Machine, r *data.Record, relations RelationOptions,
 		var templ_7745c5c3_Var234 string
 		templ_7745c5c3_Var234, templ_7745c5c3_Err = templ.ResolveAttributeValue(fmt.Sprintf("/machines/%s/records/%s", m.ID, r.ID))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1507, Col: 64}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1607, Col: 64}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var234)
 		if templ_7745c5c3_Err != nil {
@@ -4558,7 +4558,7 @@ func RecordEditRow(m *domain.Machine, r *data.Record, relations RelationOptions,
 		var templ_7745c5c3_Var235 string
 		templ_7745c5c3_Var235, templ_7745c5c3_Err = templ.ResolveAttributeValue("#record-" + r.ID)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1508, Col: 34}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1608, Col: 34}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var235)
 		if templ_7745c5c3_Err != nil {
@@ -4705,7 +4705,7 @@ func projectedFieldValue(p ProjectedField) templ.Component {
 		var templ_7745c5c3_Var239 string
 		templ_7745c5c3_Var239, templ_7745c5c3_Err = templ.JoinStringErrs(p.Label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1604, Col: 61}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1704, Col: 61}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var239))
 		if templ_7745c5c3_Err != nil {
@@ -4746,7 +4746,7 @@ func projectedFieldValue(p ProjectedField) templ.Component {
 			var templ_7745c5c3_Var242 string
 			templ_7745c5c3_Var242, templ_7745c5c3_Err = templ.JoinStringErrs(p.Display)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1608, Col: 64}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/machine.templ`, Line: 1708, Col: 64}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var242))
 			if templ_7745c5c3_Err != nil {

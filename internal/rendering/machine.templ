@@ -767,75 +767,175 @@ templ boardDragScript() {
 				}
 				return { cards: cards, idx: idx };
 			}
-			// A text field inside a draggable card cannot have its text selected with the mouse (the card
-			// takes the gesture), so the card stops being draggable while the pointer is in its edit panel.
-			document.addEventListener("pointerdown", function (e) {
-				var c = e.target.closest && e.target.closest("[data-card]");
-				if (c && c.getAttribute("draggable") !== null) c.draggable = !e.target.closest("details");
-			});
-			document.addEventListener("dragstart", function (e) {
-				var c = e.target.closest && e.target.closest("[data-card]");
-				if (!c) return;
-				dragged = c;
-				e.dataTransfer.effectAllowed = "move";
-				e.dataTransfer.setData("text/plain", c.dataset.url);
-				// The card in the hand tilts and casts a shadow: the browser draws a picture of the element, so the picture is of a copy that does.
-				var ghost = c.cloneNode(true);
+			// The picture of a card in the hand: a copy that tilts and casts a shadow.
+			function ghostOf(card) {
+				var ghost = card.cloneNode(true);
 				ghost.classList.add("rotate-2", "shadow-lg");
-				ghost.style.width = c.getBoundingClientRect().width + "px";
-				ghost.style.position = "absolute";
-				ghost.style.top = "-1000px";
-				document.body.appendChild(ghost);
-				e.dataTransfer.setDragImage(ghost, 16, 16);
-				setTimeout(function () { ghost.remove(); }, 0);
-				// The place it came from collapses to a gap that says so. The lists are greyed here too: changing the page inside
-				// dragstart itself ends the drag in some browsers.
-				setTimeout(function () {
-					refuse(c);
-					c.classList.add("hidden");
-					gap = document.createElement("div");
-					gap.setAttribute("aria-hidden", "true");
-					gap.className = "rounded-md border border-dashed px-2 py-6 text-center text-xs";
-					gap.textContent = "moving\u2026";
-					c.parentNode.insertBefore(gap, c);
-				}, 0);
-			});
-			document.addEventListener("dragover", function (e) {
-				if (!dragged) return;
-				var col = e.target.closest("[data-board-column]");
-				if (!col) return;
-				// The lane for records with no list is not a place a card can be put: no ring, no slot, no count going up, and the sentence of the
-				// list the card was last over is not left saying where it is going. Without preventDefault the browser shows the drop as refused.
-				if (!col.dataset.value || !allowed(dragged, col)) { clear(); status(""); return; }
-				e.preventDefault();
-				e.dataTransfer.dropEffect = "move";
-				var p = placeIn(col, e.clientY);
+				ghost.style.width = card.getBoundingClientRect().width + "px";
+				return ghost;
+			}
+			// The place the card came from collapses to a gap that says so, and the lists it may not go to are greyed.
+			function leaveGap(card) {
+				refuse(card);
+				card.classList.add("hidden");
+				gap = document.createElement("div");
+				gap.setAttribute("aria-hidden", "true");
+				gap.className = "rounded-md border border-dashed px-2 py-6 text-center text-xs";
+				gap.textContent = "moving\u2026";
+				card.parentNode.insertBefore(gap, card);
+			}
+			// The card in hand is over a list. The lane for records with no list is not a place a card can be put, nor is a list this card may
+			// not go to: no ring, no slot, no count going up, and the sentence of the list it was last over is not left saying where it is going.
+			function over(col, y) {
+				if (!col.dataset.value || !allowed(dragged, col)) { clear(); status(""); return false; }
+				var p = placeIn(col, y);
 				markSlot(col, p.cards, p.idx);
 				countGoing(col);
-				if (col.dataset.value) status("Moving \u201c" + titleOf(dragged) + "\u201d from " + dragged.closest("[data-board-column]").getAttribute("aria-label") + " to " + col.getAttribute("aria-label") + ", " + (p.idx === 0 ? "as the first card" : "place " + (p.idx + 1) + " of " + (p.cards.length + 1)) + ". Release to drop, Esc cancels.");
-			});
-			document.addEventListener("drop", function (e) {
-				if (!dragged) return;
-				var col = e.target.closest("[data-board-column]");
-				if (!col || !col.dataset.value || !allowed(dragged, col)) return;
-				e.preventDefault();
-				var card = dragged, values = { position: placeIn(col, e.clientY).idx + 1 };
+				status("Moving \u201c" + titleOf(dragged) + "\u201d from " + dragged.closest("[data-board-column]").getAttribute("aria-label") + " to " + col.getAttribute("aria-label") + ", " + (p.idx === 0 ? "as the first card" : "place " + (p.idx + 1) + " of " + (p.cards.length + 1)) + ". Release to drop, Esc cancels.");
+				return true;
+			}
+			function dropOn(col, y) {
+				if (!col || !col.dataset.value || !allowed(dragged, col)) return false;
+				var card = dragged, values = { position: placeIn(col, y).idx + 1 };
 				values[col.dataset.field] = col.dataset.value;
 				clear();
 				htmx.ajax("PATCH", card.dataset.url, { source: card, target: "#machine-body", swap: "innerHTML", values: values });
-			});
-			document.addEventListener("dragend", function () {
+				return true;
+			}
+			function putBack() {
 				if (dragged) dragged.classList.remove("hidden");
 				if (gap) { gap.remove(); gap = null; }
 				dragged = null;
 				clear();
 				refuse(null);
 				status("");
+			}
+			// A text field inside a draggable card cannot have its text selected with the mouse (the card
+			// takes the gesture), so the card stops being draggable while the pointer is in its edit panel.
+			// A finger never uses the browser's own drag: it scrolls, and lifts a card with the hold below.
+			document.addEventListener("pointerdown", function (e) {
+				var c = e.target.closest && e.target.closest("[data-card]");
+				if (c && c.getAttribute("draggable") !== null) c.draggable = e.pointerType !== "touch" && !e.target.closest("details");
+			});
+			document.addEventListener("dragstart", function (e) {
+				var c = e.target.closest && e.target.closest("[data-card]");
+				if (!c) return;
+				// Some phone browsers start a drag of the card's link on a long press; the hold below is the one that moves cards there.
+				if (held) { e.preventDefault(); return; }
+				dragged = c;
+				e.dataTransfer.effectAllowed = "move";
+				e.dataTransfer.setData("text/plain", c.dataset.url);
+				// The browser draws a picture of the element, so the picture is of the tilted copy.
+				var ghost = ghostOf(c);
+				ghost.style.position = "absolute";
+				ghost.style.top = "-1000px";
+				document.body.appendChild(ghost);
+				e.dataTransfer.setDragImage(ghost, 16, 16);
+				setTimeout(function () { ghost.remove(); }, 0);
+				// Deferred: changing the page inside dragstart itself ends the drag in some browsers.
+				setTimeout(function () { leaveGap(c); }, 0);
+			});
+			document.addEventListener("dragover", function (e) {
+				if (!dragged) return;
+				var col = e.target.closest("[data-board-column]");
+				// Without preventDefault the browser shows the drop as refused.
+				if (!col || !over(col, e.clientY)) return;
+				e.preventDefault();
+				e.dataTransfer.dropEffect = "move";
+			});
+			document.addEventListener("drop", function (e) {
+				if (dragged && dropOn(e.target.closest("[data-board-column]"), e.clientY)) e.preventDefault();
+			});
+			document.addEventListener("dragend", putBack);
+			// The same move with a finger: hold a card still for a moment to lift it, drag, let go. A finger that moves before that is scrolling.
+			// Near the left or right edge the board scrolls under the card, and near the top or bottom the page does.
+			var held = null;
+			function release() {
+				if (!held) return;
+				clearTimeout(held.timer);
+				cancelAnimationFrame(held.frame);
+				if (held.ghost) { held.ghost.remove(); putBack(); }
+				held.card.style.userSelect = held.card.style.webkitUserSelect = held.card.style.webkitTouchCallout = "";
+				held = null;
+			}
+			function columnAt(x, y) {
+				var at = document.elementFromPoint(x, y);
+				return at && at.closest("[data-board-column]");
+			}
+			function follow() {
+				held.ghost.style.left = (held.x - held.dx) + "px";
+				held.ghost.style.top = (held.y - held.dy) + "px";
+				var col = columnAt(held.x, held.y);
+				if (col) over(col, held.y);
+				else { clear(); status(""); }
+			}
+			function edgeScroll() {
+				var edge = 48, step = 12, scroller = held.scroller;
+				var right = held.x > window.innerWidth - edge ? step : held.x < edge ? -step : 0;
+				var down = held.y > window.innerHeight - edge ? step : held.y < edge ? -step : 0;
+				var x = scroller ? scroller.scrollLeft : 0, y = window.scrollY;
+				if (scroller && right) scroller.scrollLeft += right;
+				if (down) window.scrollBy(0, down);
+				if ((scroller && scroller.scrollLeft !== x) || window.scrollY !== y) follow();
+				held.frame = requestAnimationFrame(edgeScroll);
+			}
+			function lift() {
+				var card = held.card, box = card.getBoundingClientRect();
+				if (!card.isConnected) { release(); return; }
+				dragged = card;
+				held.dx = held.x - box.left;
+				held.dy = held.y - box.top;
+				held.scroller = card.closest("[data-board-column]").parentElement;
+				held.ghost = ghostOf(card);
+				held.ghost.style.position = "fixed";
+				held.ghost.style.pointerEvents = "none";
+				held.ghost.style.zIndex = "50";
+				document.body.appendChild(held.ghost);
+				leaveGap(card);
+				follow();
+				edgeScroll();
+			}
+			document.addEventListener("touchstart", function (e) {
+				release();
+				var card = e.target.closest && e.target.closest("[data-card]");
+				if (!card || card.getAttribute("draggable") === null || e.touches.length !== 1 || e.target.closest("details, button, input, select, label")) return;
+				var t = e.touches[0];
+				card.style.userSelect = card.style.webkitUserSelect = card.style.webkitTouchCallout = "none";
+				held = { card: card, x: t.clientX, y: t.clientY, startX: t.clientX, startY: t.clientY, timer: setTimeout(lift, 350) };
+			}, { passive: true });
+			document.addEventListener("touchmove", function (e) {
+				if (!held) return;
+				var t = e.touches[0];
+				held.x = t.clientX;
+				held.y = t.clientY;
+				var far = Math.abs(t.clientX - held.startX) > 8 || Math.abs(t.clientY - held.startY) > 8;
+				if (!held.ghost) {
+					if (far) release();
+					return;
+				}
+				held.moved = held.moved || far;
+				e.preventDefault();
+				follow();
+			}, { passive: false });
+			document.addEventListener("touchend", function (e) {
+				if (held && held.ghost) {
+					// No click follows: a card that was lifted is not also opened.
+					e.preventDefault();
+					// A card lifted and let go where it was is not a move.
+					if (held.moved) dropOn(columnAt(held.x, held.y), held.y);
+				}
+				release();
+			}, { passive: false });
+			document.addEventListener("touchcancel", release);
+			document.addEventListener("contextmenu", function (e) {
+				if (held) e.preventDefault();
 			});
 			// The same move from the keyboard (mockup PM01b): Space on a focused card lifts it, the arrows choose the list and the place, Space
 			// drops it and Esc puts it back. It ends in the very PATCH a drop sends, and tells the viewer where it is going in the board's status line.
 			var lifted = null;
 			function status(text) {
+				// Never with a finger: a line appearing or growing above the board moves the lists from under it.
+				if (held) return;
 				var s = document.querySelector("[data-board-status]");
 				if (!s) return;
 				s.querySelector("p").textContent = text || " ";
