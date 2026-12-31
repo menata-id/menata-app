@@ -1884,7 +1884,8 @@ func TestDeclaredPageWeekToolbarFollowsTheWeekInView(t *testing.T) {
 	for monday.Weekday() != time.Monday {
 		monday = monday.AddDate(0, 0, -1)
 	}
-	if want := monday.Format("02"); !strings.Contains(this, want+" – ") && !strings.Contains(this, want+" "+monday.Format("Jan")+" – ") {
+	// The start is written with as much as the end does not share: the day alone, with its month, or with its year (a week over New Year).
+	if !strings.Contains(this, monday.Format("02")+" – ") && !strings.Contains(this, monday.Format("02 Jan")+" – ") && !strings.Contains(this, monday.Format("02 Jan 2006")+" – ") {
 		t.Errorf("this week does not say it starts on %s", monday.Format("02 Jan"))
 	}
 	third := getPage(t, h, cookie, "/pages/nav_calendar?week=3")
