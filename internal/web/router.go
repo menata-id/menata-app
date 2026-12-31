@@ -175,9 +175,7 @@ func Routes(d Deps) http.Handler {
 	r.Get("/.well-known/assetlinks.json", serveAssetLinks(d.Cfg))
 	// STATIC FILES, AND THE ONE PLACE THIS APP COMPRESSES.
 	//
-	// Measured 2026-09-22: hyperscript.min.js 369kB -> 67kB, htmx.min.js 51kB -> 16kB,
-	// app.css 30kB -> 6.5kB. About 359kB off a cold load, which was the largest single
-	// perceived-speed item in the performance study and cost nothing architectural.
+	// Measured 2026-09-22: htmx.min.js 51kB -> 16kB, app.css 30kB -> 6.5kB.
 	//
 	// **HTML is deliberately not compressed**, and the omission is the decision rather than an
 	// oversight (owner, 2026-09-22). Every page carries the CSRF token in its own markup

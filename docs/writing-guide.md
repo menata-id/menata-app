@@ -3263,6 +3263,17 @@ under its content hash. Each is named in the table below, with why script is the
 counted in `TestScriptsAreSmallAndListed`. **A new script is added to the table in the same change, or it is not allowed.** A few
 one-line attributes on elements predate the files (print, PDF, copy a link, show a password, apply a filter); that count only shrinks.
 
+**Writing one.** Each of these is a way a script has failed or would fail silently:
+
+1. **Nothing is evaluated from a string.** The Content-Security-Policy refuses `eval`, so `hx-on`, an `hx-trigger` filter (`event[condition]`)
+   and `js:` values never run. Listen in the script and raise a named event (`htmx.trigger(el, "placement-saved")`).
+2. **It runs again** when htmx swaps in a part that loads it. Guard what binds to the document (`if (window.menataX) return;`), and
+   delegate from the document rather than binding to elements a swap will replace.
+3. **No template literal and no block comment.** Comments are stripped line by line (`web.stripScript`), which reads neither.
+4. **Try it by gesture.** The tests read a script's text and run nothing: use a browser, with a mouse, a keyboard and a touch screen.
+5. **Count it.** Add the file to the table below and its sent size to `scriptBytes` (`internal/web/scripts_test.go`); the test says the
+   number. A class the script writes is compiled like any other (`input.css` scans `static/js`).
+
 | Where | What it does | Why script is the only way | What bounds it |
 |---|---|---|---|
 | The shell (`shell.js`): the refused-write notice | Shows the server's refusal (a 422, a 403) in one place for every htmx request | htmx swaps nothing in for a 4xx/5xx | Reads only the response text; changes no value |

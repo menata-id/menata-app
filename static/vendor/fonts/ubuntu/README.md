@@ -1,7 +1,7 @@
 # Ubuntu (vendored)
 
 The typeface the retired mockups' boards are designed in, self-hosted rather than loaded
-from Google Fonts — the same reason htmx, hyperscript and Tailwind are vendored here:
+from Google Fonts — the same reason htmx and Tailwind are vendored here:
 `secureheaders.go`'s CSP is `default-src 'self'`, and `font-src` falls back to it, so a
 cross-origin font would simply be refused.
 
