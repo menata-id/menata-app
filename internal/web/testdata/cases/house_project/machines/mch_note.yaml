@@ -1,0 +1,21 @@
+id: mch_note
+name: Catatan
+plural: catatan
+fields:
+  - { id: fld_house, name: Proyek, type: relation, machine: mch_house, required: true }
+  - { id: fld_activity, name: Aktivitas, type: relation, machine: mch_activity_work }
+  - { id: fld_kind, name: Jenis, type: status, required: true, default: Catatan, options: [Catatan, Pertanyaan] }
+  - { id: fld_body, name: Isi, type: long_text, required: true }
+  - { id: fld_file, name: Foto atau berkas, type: file }
+  - { id: fld_answer, name: Jawaban, type: status, default: Terbuka, options: [Terbuka, Terjawab], show_when: { field: fld_kind, equals: Pertanyaan } }
+card_fields:
+  - { field: fld_body, role: title }
+datasets:
+  - { id: ds_notes, select: records, limit: 200 }
+  - id: ds_open_questions
+    select: records
+    where:
+      all:
+        - { field: fld_kind, op: equals, value: Pertanyaan }
+        - { field: fld_answer, op: equals, value: Terbuka }
+    limit: 100

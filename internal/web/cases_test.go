@@ -237,6 +237,18 @@ var caseRatchet = map[string]ratchetEntry{
 	"count_badge":          {Rejected: 0, Passed: 6, Steps: 6},
 	"show_when":            {Rejected: 0, Passed: 4, Steps: 4},
 	"list_layout":          {Rejected: 0, Passed: 4, Steps: 4},
+	"house_project": {Rejected: 0, Passed: 17, Steps: 27, Red: []string{
+		"activity-starts-with-the-guides-steps",
+		"an-outsider-cannot-write-into-the-house",
+		"an-outsider-does-not-list-the-houses",
+		"an-outsider-does-not-open-the-activity",
+		"an-outsider-does-not-read-the-api",
+		"an-outsider-does-not-read-the-notes",
+		"an-outsider-does-not-see-the-board",
+		"the-card-shows-progress",
+		"the-declared-page-draws-the-checklist",
+		"the-photo-is-a-picture",
+	}},
 }
 
 var unreadKey = regexp.MustCompile(`line (\d+): "([^"]+)" is not a key`)

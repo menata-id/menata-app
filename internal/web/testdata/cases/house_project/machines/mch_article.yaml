@@ -1,0 +1,25 @@
+id: mch_article
+name: Artikel
+plural: artikel
+fields:
+  - { id: fld_heading, name: Judul, type: text, required: true }
+  - { id: fld_group, name: Kelompok, type: status, required: true, options: [Struktur utama, Hubungan antarbagian, Perawatan] }
+  - { id: fld_source, name: Sumber, type: text, required: true, show_when: { field: fld_state, equals: Terbit } }
+  - { id: fld_reviewer, name: Ditinjau oleh, type: text, required: true, show_when: { field: fld_state, equals: Terbit } }
+  - { id: fld_state, name: Status, type: status, required: true, default: Draf, options: [Draf, Terbit] }
+card_fields:
+  - { field: fld_heading, role: title }
+datasets:
+  - id: ds_articles_published
+    select: records
+    where:
+      all:
+        - { field: fld_state, op: equals, value: Terbit }
+        - { field: fld_group, op: equals, value: $parameters.group, optional: true }
+        - { field: fld_heading, op: contains, value: $parameters.q, optional: true }
+    sort: [{ field: fld_heading }]
+    limit: 200
+  - id: ds_articles_by_group
+    dimension: fld_group
+    measures:
+      - { id: msr_articles, aggregate: count, where: { field: fld_state, op: equals, value: Terbit } }

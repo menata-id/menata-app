@@ -1,0 +1,7 @@
+id: mch_guide_step
+name: Butir panduan
+fields:
+  - { id: fld_guide, name: Panduan, type: relation, machine: mch_guide, required: true }
+  - { id: fld_text, name: Langkah, type: text, required: true }
+card_fields:
+  - { field: fld_text, role: title }

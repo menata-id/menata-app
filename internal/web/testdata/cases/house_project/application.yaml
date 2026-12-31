@@ -1,0 +1,179 @@
+id: app_house
+name: Bangun Rumah
+machines:
+  - mch_house
+  - mch_activity_work
+  - mch_step
+  - mch_note
+  - mch_guide
+  - mch_guide_step
+  - mch_article
+  - mch_guide_article
+  - mch_article_section
+roles:
+  - member
+  - editor
+description: Aktivitas pekerjaan, daftar periksa, catatan dan bahan belajar untuk rumah yang sedang dibangun.
+icon: board
+color: emerald
+summary_machine: mch_activity_work
+view_groups:
+  - id: vg_activities
+    machine: mch_activity_work
+    figures: { dataset: ds_activity_figures, total: msr_all, complete: msr_done }
+    summary:
+      total: { one: "{n} aktivitas", other: "{n} aktivitas" }
+      complete: "{n} selesai"
+      grouped: "dikelompokkan menurut {field}"
+    scope:
+      machine: mch_house
+      field: fld_house
+      dataset: ds_houses
+      parameter: house
+      switch: Ganti proyek
+      all: Semua proyek
+      chosen: "satu dari {n} proyek"
+      chosen_one: "satu-satunya proyek"
+      overall: "{n} proyek"
+      overall_one: "{n} proyek"
+      more: "Menampilkan {n} proyek pertama"
+      new: Proyek baru
+navigation:
+  - id: nav_house_board
+    label: Rumah
+    route: /machines/mch_activity_work
+    priority: 1
+    icon: board
+    view_group: vg_activities
+    summary: counts
+  - id: nav_activity
+    label: Aktivitas
+    route: /pages/nav_activity
+    record_of: mch_activity_work
+    back_to: nav_house_board
+    page:
+      layout: stack
+      children:
+        - component: Collection
+          gap: default
+          binding: { dataset: ds_activity_one, rows: records }
+          children:
+            - layout: stack
+              children:
+                - static: heading
+                  from: { text: "field:fld_title" }
+                - component: Stepper
+                  label: Status
+                  from: { steps: "steps:fld_status" }
+                - component: Button
+                  variant: primary
+                  binding: { write: transition, transition: trn_finish }
+        - component: Table
+          label: Daftar periksa
+          empty: Belum ada butir.
+          columns:
+            - { header: Langkah, field: fld_text }
+            - { header: Status, field: fld_status }
+          binding: { dataset: ds_activity_steps, rows: records }
+  - id: nav_notes
+    label: Catatan
+    title: Catatan
+    description: Foto, tulisan, dan pertanyaan tim di satu tempat.
+    route: /pages/nav_notes
+    priority: 2
+    icon: inbox
+    badge: ds_open_questions
+    page:
+      layout: stack
+      gap: default
+      children:
+        - component: ActionBar
+          label: Catatan
+          children:
+            - component: Popover
+              label: Catat
+              title: Catat
+              trigger: filled
+              align: end
+              density: regular
+              children:
+                - component: Form
+                  submit: Simpan
+                  fields: [fld_house, fld_activity, fld_kind, fld_body]
+                  binding: { dataset: ds_notes, write: create }
+        - component: Table
+          label: Catatan
+          empty: Belum ada catatan.
+          framed: true
+          complete: true
+          columns:
+            - { header: Isi, field: fld_body }
+            - { header: Jenis, field: fld_kind }
+            - { header: Jawaban, field: fld_answer }
+          binding: { dataset: ds_notes, rows: records }
+  - id: nav_learn
+    label: Belajar
+    title: Belajar
+    route: /pages/nav_learn
+    priority: 3
+    icon: file-text
+    page:
+      layout: stack
+      gap: default
+      children:
+        - component: FilterChips
+          label: Kelompok
+          query: group
+          all: Semua
+          binding: { dataset: ds_articles_by_group, measure: msr_articles, rows: dimension }
+        - component: SearchBox
+          label: Cari artikel
+          query: q
+        - component: Table
+          label: Artikel
+          empty: Belum ada artikel.
+          framed: true
+          complete: true
+          columns:
+            - { header: Judul, field: fld_heading }
+            - { header: Kelompok, field: fld_group }
+          binding: { dataset: ds_articles_published, rows: records }
+  - id: nav_houses
+    label: Proyek
+    title: Proyek
+    route: /pages/nav_houses
+    priority: 4
+    icon: dashboard
+    page:
+      layout: stack
+      gap: default
+      children:
+        - component: Table
+          label: Proyek
+          empty: Belum ada proyek.
+          framed: true
+          complete: true
+          columns:
+            - { header: Nama, field: fld_name }
+            - { header: Lokasi, field: fld_location }
+          binding: { dataset: ds_houses, rows: records }
+  - id: nav_stats
+    label: Statistik
+    title: Statistik
+    description: Gambaran singkat rumah Anda.
+    route: /pages/nav_stats
+    priority: 5
+    icon: bar-chart
+    page:
+      layout: stack
+      gap: default
+      children:
+        - layout: grid
+          columns: 2
+          children:
+            - component: Metric
+              label: Proyek
+              binding: { dataset: ds_house_figures, measure: msr_houses, rows: total }
+            - component: Metric
+              label: Aktivitas
+              binding: { dataset: ds_activity_figures, measure: msr_all, rows: total }

@@ -1,0 +1,12 @@
+id: mch_step
+name: Butir daftar periksa
+fields:
+  - { id: fld_activity, name: Aktivitas, type: relation, machine: mch_activity_work, required: true }
+  - { id: fld_text, name: Langkah, type: text, required: true }
+  - { id: fld_status, name: Status, type: status, required: true, default: Belum, options: [Belum, Sudah] }
+completion: { field: fld_status, done: Sudah }
+card_fields:
+  - { field: fld_text, role: title }
+  - { field: fld_status, role: status }
+datasets:
+  - { id: ds_activity_steps, select: records, where: { field: fld_activity, op: equals, value: $parameters.id }, limit: 100 }

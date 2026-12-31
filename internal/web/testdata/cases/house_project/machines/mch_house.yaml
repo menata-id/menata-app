@@ -1,0 +1,14 @@
+id: mch_house
+name: Proyek
+plural: proyek
+fields:
+  - { id: fld_name, name: Nama proyek, type: text, required: true }
+  - { id: fld_location, name: Lokasi, type: text }
+  - { id: fld_info, name: Keterangan, type: long_text }
+  - { id: fld_owner, name: Pemilik, type: person }
+  - { id: fld_team, name: Tim, type: group }
+card_fields:
+  - { field: fld_name, role: title }
+datasets:
+  - { id: ds_houses, select: records, sort: [{ field: fld_name }], limit: 100 }
+  - { id: ds_house_figures, measures: [{ id: msr_houses, aggregate: count }] }

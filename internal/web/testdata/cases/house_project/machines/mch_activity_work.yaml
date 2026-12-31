@@ -1,0 +1,36 @@
+id: mch_activity_work
+name: Aktivitas
+plural: aktivitas
+fields:
+  - { id: fld_title, name: Nama, type: text, required: true }
+  - { id: fld_status, name: Status, type: status, required: true, default: Belum mulai, options: [Berjalan, Belum mulai, Selesai] }
+  - { id: fld_house, name: Proyek, type: relation, machine: mch_house, required: true }
+  - { id: fld_guide, name: Mulai dari panduan, type: relation, machine: mch_guide, set_once: true }
+  - { id: fld_worker, name: Pelaksana, type: person }
+  - { id: fld_start, name: Mulai, type: date }
+  - { id: fld_due, name: Tenggat, type: date }
+  - { id: fld_info, name: Deskripsi, type: long_text }
+completion: { field: fld_status, done: Selesai }
+card_fields:
+  - { field: fld_title, role: title }
+  - { field: fld_status, role: status }
+  - { field: fld_due, role: date }
+  - { field: fld_worker, role: person }
+  - { field: fld_house, role: container }
+transitions:
+  - { id: trn_start, name: Mulai aktivitas, field: fld_status, from: Belum mulai, to: Berjalan, action: edit }
+  - { id: trn_finish, name: Selesaikan aktivitas, field: fld_status, from: Berjalan, to: Selesai, action: edit }
+views:
+  - { id: vw_board, name: Papan, type: board, group_by: fld_status }
+  - { id: vw_table, name: Tabel, type: table }
+datasets:
+  - { id: ds_activity_one, select: records, where: { field: id, op: equals, value: $parameters.id }, limit: 1 }
+  - id: ds_activity_figures
+    measures:
+      - { id: msr_all, aggregate: count, where: { field: fld_house, op: equals, value: $parameters.house, optional: true } }
+      - id: msr_done
+        aggregate: count
+        where:
+          all:
+            - { field: fld_status, op: equals, value: $done }
+            - { field: fld_house, op: equals, value: $parameters.house, optional: true }

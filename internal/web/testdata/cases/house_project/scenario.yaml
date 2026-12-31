@@ -1,0 +1,122 @@
+case: 30
+title: A house being built, seen only by the people working on it
+# Steps marked "wished" say what the runtime should do and cannot yet; they are red until the capability is built.
+actors:
+  - { name: ratna, role: member }
+  - { name: darto, role: member }
+  - { name: orang, role: member }
+steps:
+  - id: house
+    as: ratna
+    create: { machine: mch_house, values: { fld_name: Rumah Cibinong, fld_location: Cibinong, fld_owner: $ratna } }
+    expect: ok
+  - id: guide
+    as: ratna
+    create: { machine: mch_guide, values: { fld_name: Sloof } }
+    expect: ok
+  - id: guide-step
+    as: ratna
+    create: { machine: mch_guide_step, values: { fld_guide: $guide, fld_text: Tanah galian bersih } }
+    expect: ok
+  - id: activity
+    as: ratna
+    create: { machine: mch_activity_work, values: { fld_title: Sloof beton, fld_house: $house, fld_guide: $guide, fld_worker: $darto, fld_status: Berjalan } }
+    expect: ok
+  # wished (copy from a guide): the new activity starts with the guide's steps.
+  - id: activity-starts-with-the-guides-steps
+    as: ratna
+    view: { path: /machines/mch_activity_work/records/$activity, shows: ["Tanah galian bersih"] }
+    expect: ok
+  - id: step-one
+    as: darto
+    create: { machine: mch_step, values: { fld_activity: $activity, fld_text: Besi bersih, fld_status: Sudah } }
+    expect: ok
+  - id: step-two
+    as: darto
+    create: { machine: mch_step, values: { fld_activity: $activity, fld_text: Cetakan rapat } }
+    expect: ok
+  - id: the-activity-shows-its-checklist
+    as: darto
+    view: { path: /machines/mch_activity_work/records/$activity, shows: ["Cetakan rapat", "1 of 2"] }
+    expect: ok
+  - id: a-declared-page-has-the-stepper-and-the-button
+    as: darto
+    view: { path: /pages/nav_activity/$activity, shows: ["Selesaikan aktivitas", "Cetakan rapat"] }
+    expect: ok
+  # wished (one screen with both): the declared page draws the checklist as a checklist, with its count.
+  - id: the-declared-page-draws-the-checklist
+    as: darto
+    view: { path: /pages/nav_activity/$activity, shows: ["1 of 2"] }
+    expect: ok
+  - id: the-board-groups-by-status
+    as: darto
+    view: { path: "/machines/mch_activity_work?house=$house", shows: ["Sloof beton", "Ganti proyek", "1 aktivitas"], order: ["Berjalan", "Belum mulai", "Selesai"] }
+    expect: ok
+  # wished (progress on a card).
+  - id: the-card-shows-progress
+    as: darto
+    view: { path: "/machines/mch_activity_work?house=$house", shows: ["1/2"] }
+    expect: ok
+  - id: a-question-with-a-photo
+    as: darto
+    create: { machine: mch_note, values: { fld_house: $house, fld_activity: $activity, fld_kind: Pertanyaan, fld_body: Sambungan besi sudah benar, fld_answer: Terbuka }, files: { fld_file: sloof.jpg } }
+    expect: ok
+  - id: the-notes-page-lists-it
+    as: ratna
+    view: { path: /pages/nav_notes, shows: ["Sambungan besi sudah benar", "Catat"] }
+    expect: ok
+  # wished (a photo is drawn as a picture).
+  - id: the-photo-is-a-picture
+    as: ratna
+    view: { path: /machines/mch_note/records/$a-question-with-a-photo, shows: ["<img"] }
+    expect: ok
+  - id: the-question-is-answered
+    as: ratna
+    update: { ref: a-question-with-a-photo, values: { fld_answer: Terjawab } }
+    expect: ok
+    record: { fld_answer: Terjawab }
+  - id: a-published-article-needs-its-source
+    as: ratna
+    create: { machine: mch_article, values: { fld_heading: Tanpa sumber, fld_group: Perawatan, fld_state: Terbit } }
+    expect: refused
+  - id: article
+    as: ratna
+    create: { machine: mch_article, values: { fld_heading: Mengenal sloof, fld_group: Struktur utama, fld_state: Terbit, fld_source: Buku teknik, fld_reviewer: Insinyur } }
+    expect: ok
+  - id: draft-article
+    as: ratna
+    create: { machine: mch_article, values: { fld_heading: Draf rahasia, fld_group: Perawatan } }
+    expect: ok
+  - id: learning-lists-only-published
+    as: orang
+    view: { path: /pages/nav_learn, shows: ["Mengenal sloof", "Kelompok"], hides: ["Draf rahasia"] }
+    expect: ok
+  - id: statistics-count-my-house
+    as: ratna
+    view: { path: /pages/nav_stats, shows: ["Aktivitas", "Proyek"] }
+    expect: ok
+  # Below, `orang` belongs to the Workspace but to no house. All wished (read and write by group).
+  - id: an-outsider-does-not-see-the-board
+    as: orang
+    view: { path: /machines/mch_activity_work, hides: ["Sloof beton"] }
+    expect: ok
+  - id: an-outsider-does-not-open-the-activity
+    as: orang
+    view: { path: /machines/mch_activity_work/records/$activity }
+    expect: refused
+  - id: an-outsider-does-not-read-the-notes
+    as: orang
+    view: { path: /pages/nav_notes, hides: ["Sambungan besi sudah benar"] }
+    expect: ok
+  - id: an-outsider-does-not-list-the-houses
+    as: orang
+    view: { path: /pages/nav_houses, hides: ["Rumah Cibinong"] }
+    expect: ok
+  - id: an-outsider-does-not-read-the-api
+    as: orang
+    view: { path: /api/machines/mch_note/records, hides: ["Sambungan besi sudah benar"] }
+    expect: ok
+  - id: an-outsider-cannot-write-into-the-house
+    as: orang
+    create: { machine: mch_note, values: { fld_house: $house, fld_body: Saya bukan anggota } }
+    expect: refused
