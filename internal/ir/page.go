@@ -690,6 +690,17 @@ func lowerNode(n domain.PageNode, r Resolver, path string, record map[string]str
 	if err != nil {
 		return nil, err
 	}
+	if NodeKind(n.Kind) == NodeStatic && n.Type == string(domain.StaticPicture) {
+		if _, typed := n.Props["src"]; typed || !strings.HasPrefix(n.From["src"], "filehref:") {
+			return nil, fmt.Errorf("%s: a picture's src is from: {src: filehref:<file field>} inside a record template, never a typed address", path)
+		}
+		if n.From["text"] == "" {
+			return nil, fmt.Errorf("%s: a picture names itself with from: {text: file:<file field>}, the words read in its place", path)
+		}
+		if props["src"] == "" {
+			return nil, nil
+		}
+	}
 	props, err = lowerLink(n, props, r, path, record)
 	if errors.Is(err, errLinkNotDrawn) {
 		return nil, nil

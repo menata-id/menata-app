@@ -542,6 +542,10 @@ const (
 	// meta role in the body ink, wrapping rather than scrolling sideways so a long line is still read. It is the one static kind
 	// that keeps its whitespace, which is its whole reason to exist beside `paragraph`.
 	StaticCode StaticKind = "code"
+	// StaticPicture shows a file a record holds, only inside a record template and only from that file Field's address
+	// (`from: {src: filehref:<field>, text: file:<field>}`): a PNG or JPEG as the picture, anything else as a link to it. A
+	// record with no file draws nothing.
+	StaticPicture StaticKind = "picture"
 )
 
 // KnownStaticKinds is the closed set.
@@ -560,4 +564,5 @@ var KnownStaticKinds = map[StaticKind]bool{
 	StaticCaption:      true,
 	StaticDivider:      true,
 	StaticCode:         true,
+	StaticPicture:      true,
 }

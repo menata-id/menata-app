@@ -155,17 +155,24 @@ navigation:
           children:
             - component: Form
               submit: Save
-              fields: [fld_house, fld_activity, fld_kind, fld_body]
+              fields: [fld_house, fld_activity, fld_kind, fld_body, fld_file]
               binding: { dataset: ds_activity_notes, write: create }
               values: { fld_activity: $parameters.id, fld_house: $parameters.record.fld_house }
-        - component: Table
-          label: Notes and files
+        - component: Collection
           empty: No notes yet.
-          framed: true
-          columns:
-            - { header: Note, field: fld_body }
-            - { header: Kind, field: fld_kind }
+          gap: default
+          divided: true
           binding: { dataset: ds_activity_notes, rows: records }
+          children:
+            - layout: stack
+              gap: tight
+              children:
+                - static: overline
+                  from: { text: "field:fld_kind" }
+                - static: paragraph
+                  from: { text: "field:fld_body" }
+                - static: picture
+                  from: { src: "filehref:fld_file", text: "file:fld_file" }
   - id: nav_notes
     label: Note
     title: Note

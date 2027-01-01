@@ -1077,7 +1077,7 @@ func writeBindingIssues(b domain.PageBinding, ds domain.Dataset, source *domain.
 		return []string{fmt.Sprintf("%s: page: write: dataset %q names machine %q, which this workspace does not install", where, ds.ID, ds.Source)}
 	}
 	var issues []string
-	inputs, unsupported := source.CreateFormInputs()
+	inputs, unsupported := source.CreateFormInputs(b.FormFields...)
 	if len(inputs) == 0 {
 		issues = append(issues, fmt.Sprintf("%s: page: write: machine %q has no Field a form can ask for", where, source.ID))
 	}

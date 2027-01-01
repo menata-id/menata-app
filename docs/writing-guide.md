@@ -1454,7 +1454,7 @@ A node is a mapping with **exactly one** of three discriminators, whose value is
 | Key | Value | Meaning |
 |---|---|---|
 | `layout:` | `columns`, `grid`, `panel`, `row`, `section`, `sheet`, `split`, `stack` | Arranges `children:`; a property's value must be one of its closed set (an unknown `columns: 9` or `gap: huge` is a load error, not a silent default). Properties: `columns` `align`, `gap`, `tracks`; `grid` `columns`, `gap`, `mobile`; `panel` `density`, `frame`; `row` `align`, `gap`, `justify`, `mark`, `tracks`, `wrap`; `section` `anchor`, `current`, `dropField`, `dropValue`, `gap`, `outside`; `sheet` none; `split` `aside`, `gap`, `side`; `stack` `anchor`, `gap`, `move` |
-| `static:` | `eyebrow`, `heading`, `paragraph`, `subheading`, `overline`, `panel-heading`, `caption`, `message`, `note`, `code`, `divider` | Text that is the same for everyone (`code` keeps its line breaks and spacing: a verdict or a file's content). Property: `text`. Each kind is a text role the Theme can restyle (`theme.text.*`), so a section title is `subheading`, not a `heading` made smaller. The tenth, `link`, takes `to: <navigation item id>` instead of text-and-route: see the next paragraph. `divider` is a thin rule that sets one region off from the next: it has **no text and no properties** (words on it are a load error), only a `when:` if the region it separates is not drawn for everyone |
+| `static:` | `eyebrow`, `heading`, `paragraph`, `subheading`, `overline`, `panel-heading`, `caption`, `message`, `note`, `code`, `divider`, `picture` | Text that is the same for everyone (`code` keeps its line breaks and spacing: a verdict or a file's content). Property: `text`. Each kind is a text role the Theme can restyle (`theme.text.*`), so a section title is `subheading`, not a `heading` made smaller. The tenth, `link`, takes `to: <navigation item id>` instead of text-and-route: see the next paragraph. `divider` is a thin rule that sets one region off from the next: it has **no text and no properties** (words on it are a load error), only a `when:` if the region it separates is not drawn for everyone |
 | `component:` | a registered Component (`Metric`, `StatusBadge`, `Avatar`, `Button`, `Tag`, `Callout`, `EmptyState`, ...) | Drawn from its contract; properties are that Component's declared inputs |
 
 `columns` puts different content side by side from the small breakpoint up and stacks it on a phone (`align`: `start`, `center` or `end`, the cross axis); `section` is a bordered surface that stacks its children with a `gap`. A `StatusBadge` may carry `size: compact` for a dense row. The Layout row above is checked against `ir.PermittedProps` by `conformance.TestGuideLayoutTableIsTheAllowedPropsList`, so it cannot fall behind the list that decides what loads. Worked example: `nav_dashboard`' two open-card groups, a `columns` of two `section`s.
@@ -2300,7 +2300,11 @@ an unknown Field and one listed twice. Example Studio's two "Edit contract" form
 A Field is fixed (`values:`) or started (`starts:`), not both. A file Field is read through **`file:fld_doc`** (its name with its
 size, "ctr-c-026.pdf · 1.4 MB") and **`filehref:fld_doc`** (the address that serves it), the only roles of a file Field:
 `{static: link, from: {text: "file:fld_doc", href: "filehref:fld_doc"}}` draws the Document of design, and nothing when
-the record holds no file. `carries` and `multipart` are lowered and never written. A record page answers 404 for an id that is not a record of its Machine in this Workspace, and the
+the record holds no file.
+**`{static: picture, from: {src: "filehref:fld_photo", text: "file:fld_photo"}}`** shows the file itself: a PNG or JPEG as
+the picture, which opens at full size, and any other file as a link named after it; a record with no file draws nothing, and
+the address is never typed. A **create Form** asks for a file when `fields:` names it (`fields: [fld_body, fld_photo]`).
+`carries` and `multipart` are lowered and never written. A record page answers 404 for an id that is not a record of its Machine in this Workspace, and the
 Application's roles gate it as they gate the list. A status Field may declare **`categories:`** (the same five as
 `status_categories:`) when it is not the Machine's lifecycle Field, so a second status (a contract's payment) has tones too.
 
@@ -3018,7 +3022,9 @@ update or delete of it (not found). A **Workspace admin sees everything**. `from
 activity → its house); the Machine pointed at must declare `access:` too, and a record whose `from:` Field is empty is seen only by
 an admin.
 
-Not yet covered, so do not rely on `access:` for these: an uploaded file opened by its address, the activity log and
+An uploaded file follows the record that holds it: its address answers 404 to whoever may not read that record.
+
+Not yet covered, so do not rely on `access:` for these: the activity log and
 notifications, and creating a record that points nowhere. Writing follows reading: there is no separate rule for who may write.
 
 ### 12.6b `transitions[]` — a status Field's declared state model

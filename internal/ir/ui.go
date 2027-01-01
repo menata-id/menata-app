@@ -234,6 +234,7 @@ var allowedProps = map[string][]string{
 	"static/message":             {"text"},
 	"static/note":                {"text"},
 	"static/code":                {"text"},
+	"static/picture":             {"src", "text"},
 	"static/link":                {"href", "text", "variant", "icon"},
 	"component/StatusBadge":      {"label", "tone", "size"},
 	"component/Avatar":           {"initials", "label", "size", "presence"},

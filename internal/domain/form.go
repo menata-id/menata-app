@@ -149,9 +149,9 @@ func RecordMoveRoute(recordRoute, direction string) string {
 // new record starts at that default and leaves it only along the declared edges, so a select of every option would
 // offer a borrower a loan that is already disbursed. Without a default the select stays, since nothing else would
 // give the record a status.
-func (m *Machine) CreateFormInputs() (inputs []FormInput, unsupported []Field) {
+func (m *Machine) CreateFormInputs(named ...string) (inputs []FormInput, unsupported []Field) {
 	for _, f := range m.Fields {
-		if f.Compute != nil || f.Stamp != "" || f.Numbering != nil || f.Type == FieldTypeFile {
+		if f.Compute != nil || f.Stamp != "" || f.Numbering != nil || (f.Type == FieldTypeFile && !slices.Contains(named, f.ID)) {
 			continue
 		}
 		if f.Type == FieldTypeStatus && f.Default != nil && m.GovernsTransitions(f.ID) {
@@ -166,6 +166,9 @@ func (m *Machine) CreateFormInputs() (inputs []FormInput, unsupported []Field) {
 			continue
 		}
 		in := formInputOf(f)
+		if f.Type == FieldTypeFile {
+			in.Kind, in.Required = InputFile, f.Required
+		}
 		switch d := f.Default.(type) {
 		case nil:
 		case string:

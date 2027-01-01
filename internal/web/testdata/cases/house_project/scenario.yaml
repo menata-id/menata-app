@@ -101,7 +101,7 @@ steps:
   # wished (a photo is drawn as a picture).
   - id: the-photo-is-a-picture
     as: ana
-    view: { path: /machines/mch_note/records/$a-question-with-a-photo, shows: ["<img"] }
+    view: { path: /pages/nav_activity/$activity, shows: ["<img", 'type="file"'] }
     expect: ok
   - id: the-question-is-answered
     as: ana
@@ -177,6 +177,14 @@ steps:
     as: outsider
     view: { path: /api/machines/mch_note/records, hides: ["Is the rebar joint right"] }
     expect: ok
+  - id: a-member-opens-the-photo
+    as: ben
+    view: { path: $file.a-question-with-a-photo.fld_file, shows: ["case corpus attachment"] }
+    expect: ok
+  - id: an-outsider-does-not-open-the-photo
+    as: outsider
+    view: { path: $file.a-question-with-a-photo.fld_file }
+    expect: refused
   - id: an-outsider-cannot-write-into-the-house
     as: outsider
     create: { machine: mch_note, values: { fld_house: $house, fld_body: I am not a member } }

@@ -244,11 +244,10 @@ var caseRatchet = map[string]ratchetEntry{
 	"count_badge":          {Rejected: 0, Passed: 6, Steps: 6},
 	"show_when":            {Rejected: 0, Passed: 4, Steps: 4},
 	"list_layout":          {Rejected: 0, Passed: 4, Steps: 4},
-	"house_project": {Rejected: 0, Passed: 37, Steps: 41, Red: []string{
+	"house_project": {Rejected: 0, Passed: 40, Steps: 43, Red: []string{
 		"activity-starts-with-the-guides-steps",
 		"the-card-shows-progress",
 		"the-declared-page-draws-the-checklist",
-		"the-photo-is-a-picture",
 	}},
 }
 
@@ -690,7 +689,18 @@ func runScenario(t *testing.T, app *metadata.App, sc caseScenario) (int, []strin
 
 	machineOf := map[string]string{} // step id -> machine
 	recordOf := map[string]string{}  // step id -> record id
-	subst := func(v string) string { return substituteRefs(v, ids, recordOf) }
+	// `$file.<step id>.<field>` is the address of the file that step's record holds in that Field.
+	subst := func(v string) string {
+		v = caseFileRef.ReplaceAllStringFunc(v, func(ref string) string {
+			m := caseFileRef.FindStringSubmatch(ref)
+			record, err := store.GetRecord(data.AsSystem(wsCtx), machineOf[m[1]], recordOf[m[1]])
+			if err != nil {
+				return ref
+			}
+			return "/uploads/" + fmt.Sprint(record.Values[m[2]])
+		})
+		return substituteRefs(v, ids, recordOf)
+	}
 	// currentURL is the page a request says it was sent from (HX-Current-URL); lastRedirect is the HX-Redirect it was answered with.
 	var currentURL, lastRedirect string
 	send := func(method, path, actor string, values, fileFields map[string]string) int {
@@ -1010,6 +1020,8 @@ func runScenario(t *testing.T, app *metadata.App, sc caseScenario) (int, []strin
 	}
 	return passed, lines
 }
+
+var caseFileRef = regexp.MustCompile(`\$file\.([a-z0-9-]+)\.(fld_[a-z0-9_]+)`)
 
 // substituteRefs fills `$<actor>` with that actor's user record id and `$<step id>` with the record that step created,
 // so a later step can point a relation at it. The longest step id goes first, so `$open-period` is not read as `$open`.

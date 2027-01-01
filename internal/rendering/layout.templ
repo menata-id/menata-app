@@ -1,6 +1,7 @@
 package rendering
 
 import (
+	"path"
 	"context"
 	"maps"
 	"slices"
@@ -1457,6 +1458,26 @@ func dividerClasses(ctx context.Context) string {
 	return "h-px " + borderFillClass(ctx, domain.BorderDivider)
 }
 
+// picture draws an uploaded file: a PNG or JPEG as itself, opening at full size, and any other file as a link named after it.
+templ picture(src, name string) {
+	if isPictureFile(src) {
+		<a class="block" href={ templ.URL(src) }>
+			<img class={ "block max-w-full rounded border", borderClass(ctx, domain.BorderSurface) } src={ src } alt={ name } loading="lazy"/>
+		</a>
+	} else {
+		@staticLink(src, name)
+	}
+}
+
+// isPictureFile says the file at src is one the upload route shows in the browser as a picture.
+func isPictureFile(src string) bool {
+	switch strings.ToLower(path.Ext(src)) {
+	case ".png", ".jpg", ".jpeg":
+		return true
+	}
+	return false
+}
+
 // staticText renders one §12.6 static content node. Text arrives already resolved -- this function does
 // not read metadata, derive a heading, or fall back; `titleByID`/`descriptionByID` and
 // `domain.ResolveNavigationHeadings` own that, and a renderer that resolved its own content is the
@@ -1694,6 +1715,8 @@ templ uiNodeBody(n ir.UINode) {
 					} else {
 						@staticLink(n.Props["href"], n.Props["text"])
 					}
+				case domain.StaticPicture:
+					@picture(n.Props["src"], n.Props["text"])
 				default:
 					if n.Props["tone"] != "" && domain.StaticKind(n.Type) == domain.StaticParagraph {
 						// Words in a tone's ink with no badge around them: a date that is overdue, one that is finished.
