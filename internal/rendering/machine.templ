@@ -963,7 +963,8 @@ templ boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove
 					// stays open and Move is its one button. hx-sync queues it with the move: both rewrite the record, one after the other.
 					@rowNoWrapLayout(domain.GapTight, domain.RowAlignCenter, domain.RowJustifyStart) {
 						<span class={ "flex-1", formLabelClasses(ctx) }>{ capitalWord(machineNoun(m)) } title</span>
-						@popoverClose("×", "Close")
+						// This panel edits in place (a <details>, not a dialog), so its close mark is the board script's.
+						<button type="button" data-card-close aria-label="Close" class={ popoverTriggerClasses(ctx, domain.PopoverTriggerSecondary) }>×</button>
 					}
 					<input type="text" name={ cardTitleFieldID(m) } value={ title } required aria-label={ capitalWord(machineNoun(m)) + " title" } class={ fieldClasses(ctx) + " w-full" } hx-patch={ cardPatchURL(m, c) } hx-trigger="change" hx-validate="true" hx-swap="none" hx-select-oob={ "#" + cardTitleID(c) } hx-sync="closest details:queue all"/>
 					if mv.Field != "" && len(mv.Targets) > 0 {

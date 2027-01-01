@@ -31,7 +31,7 @@ func TestNoHandWrittenPopover(t *testing.T) {
 			end := scanTagEnd(src, i+loc[1]-1)
 			tag := src[start:end]
 			i = end
-			panel := strings.Contains(tag, "surfaceClasses(") && strings.Contains(tag, "shadow-lg") && regexp.MustCompile(`(?:^|[\s"])(?:absolute|fixed)(?:[\s"]|$)`).MatchString(tag)
+			panel := strings.Contains(tag, "surfaceClasses(") && strings.Contains(tag, "shadow-lg") && regexp.MustCompile(`(?:^|[\s"])(?:absolute|fixed|popover)(?:[\s"]|$)`).MatchString(tag)
 			if !panel {
 				continue
 			}
@@ -42,7 +42,7 @@ func TestNoHandWrittenPopover(t *testing.T) {
 			t.Errorf("%s: a hand-written floating panel (%.90q) -- a panel under a trigger reads @popover(label, title, trigger, align, density) { ... }", name, strings.Join(strings.Fields(tag), " "))
 		}
 	}
-	if own != 2 {
-		t.Fatalf("popover.templ holds %d floating panel tags, want exactly 2 (the menu's panel and the dialog's) -- the scan is measuring something other than the component", own)
+	if own != 1 {
+		t.Fatalf("popover.templ holds %d floating panel tags, want exactly 1 (the menu's panel; the dialog is a <dialog>, held by TestEveryDialogReadsTheShell) -- the scan is measuring something other than the component", own)
 	}
 }

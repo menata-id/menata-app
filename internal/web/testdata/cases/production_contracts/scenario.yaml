@@ -266,7 +266,7 @@ steps:
     as: sample
     view:
       path: /pages/nav_contract/$contract
-      shows: ['role="dialog" aria-label="Edit contract"', 'name="fld_party_name"', 'name="fld_value"', "Cancel</button>"]
+      shows: ['aria-label="Edit contract"', 'name="fld_party_name"', 'name="fld_value"', "Cancel</button>"]
       hides: ['name="fld_payment_status"', 'name="fld_contract_kind"']
     expect: ok
   - id: cancelling-a-contract-asks-first-and-is-not-called-cancel

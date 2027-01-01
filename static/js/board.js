@@ -268,6 +268,11 @@
 		status("");
 		if (refocus && card && card.isConnected) { var a = card.querySelector("a[href]"); if (a) a.focus(); }
 	}
+	// The close mark of a card's edit panel: a <details> has no button of its own that closes it.
+	document.addEventListener("click", function (e) {
+		var close = e.target.closest && e.target.closest("[data-card-close]");
+		if (close) close.closest("details").open = false;
+	});
 	// The title in a card's edit panel saves on change, so Escape puts back what was last saved before it closes the panel.
 	document.addEventListener("focusin", function (e) {
 		if (e.target.matches && e.target.matches("[data-card] details input[type=text]")) e.target.dataset.was = e.target.value;

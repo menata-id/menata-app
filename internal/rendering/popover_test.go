@@ -23,25 +23,34 @@ func renderPopover(t *testing.T, ctx context.Context, label, title string, tr do
 	return buf.String()
 }
 
-// The record page's "..." menu and the board header's "New <machine>" form drew this markup by hand. The expected
-// strings are what the first rendered at 376acf0 (captured before the migration) with the one deliberate change: the
-// panel opens 6px under its trigger, where it was 4px and 8px. The body now sits in a wrapper that carries the room.
-func TestPopover_reproducesThePreMigrationMarkup(t *testing.T) {
-	const wantMenu = `<details class="group relative" data-popover data-popover-menu><summary aria-label="Card actions" class="inline-flex h-9 cursor-pointer items-center justify-center rounded-md border border-border-surface bg-bg-raised px-4 font-sans text-sm text-ink-body hover:bg-hover-wash cursor-pointer list-none">⋯</summary>   <div class="absolute top-full h-0 w-0 left-0"><div class="fixed z-30 mt-1.5 w-72  max-sm:inset-x-4 max-sm:top-auto max-sm:bottom-24 max-sm:z-40 max-sm:mt-0 max-sm:w-auto max-sm:max-h-96 max-sm:translate-none max-sm:overflow-y-auto rounded-lg border border-border-surface bg-bg-raised shadow-lg"><div class="flex flex-col gap-1 p-2">ROWS</div></div></div></details>`
-	if got := renderPopover(t, context.Background(), "⋯", "Card actions", domain.PopoverTriggerSecondary, domain.PopoverAlignStart, domain.PopoverDensityCompact, "ROWS"); got != wantMenu {
-		t.Errorf("menu:\n got %s\nwant %s", got, wantMenu)
+// A menu is a native popover under its trigger and a form is a modal dialog opened by `command`: the browser closes each,
+// so neither carries a script hook of ours.
+func TestPopover_isThePlatformsMenuAndDialog(t *testing.T) {
+	menu := renderPopover(t, context.Background(), "⋯", "Card actions", domain.PopoverTriggerSecondary, domain.PopoverAlignStart, domain.PopoverDensityCompact, "ROWS")
+	for _, want := range []string{`popovertarget="pop-`, ` popover data-menu-panel`, `sm:left-[anchor(left)]`, `aria-label="Card actions"`, `>ROWS</div>`} {
+		if !strings.Contains(menu, want) {
+			t.Errorf("the menu does not carry %q: %s", want, menu)
+		}
 	}
-	// A body that is a form is a dialog: a title and a close mark on top, a scrolling body, the page dimmed behind it at every width.
 	got := renderPopover(t, context.Background(), "New task", "", domain.PopoverTriggerFilled, domain.PopoverAlignEnd, domain.PopoverDensityRegular, "FORM")
-	for _, want := range []string{`<details class="group relative" data-popover data-popover-dialog>`, `role="dialog" aria-label="New task"`, `data-popover-close aria-label="Close"`,
-		`class="min-h-0 overflow-y-auto p-4">FORM</div>`, `fixed inset-0 z-30 hidden group-open:block bg-scrim`, `sm:inset-0 sm:m-auto sm:h-fit`, `inset-x-4 bottom-24`} {
+	for _, want := range []string{`command="show-modal" commandfor="pop-`, `<dialog id="pop-`, `aria-label="New task"`, `command="close"`,
+		`class="min-h-0 overflow-y-auto p-4">FORM</div>`, `backdrop:bg-scrim`, `sm:inset-0 sm:m-auto sm:h-fit`, `open:flex`} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the dialog does not carry %q: %s", want, got)
 		}
 	}
-	// ...and no tap outside closes it: nothing in the markup is a light dismiss.
-	if strings.Contains(got, "popover=") || strings.Contains(got, "onclick") {
+	// ...and no tap outside closes it: neither a light dismiss nor a handler of its own.
+	if strings.Contains(got, ` popover`) || strings.Contains(got, "closedby") || strings.Contains(got, "onclick") {
 		t.Errorf("a dialog must close only on purpose: %s", got)
+	}
+}
+
+// Two popovers on one page each name their own panel.
+func TestPopover_eachHasItsOwnPanel(t *testing.T) {
+	a := renderPopover(t, context.Background(), "A", "", domain.PopoverTriggerSecondary, domain.PopoverAlignStart, domain.PopoverDensityCompact, "")
+	b := renderPopover(t, context.Background(), "A", "", domain.PopoverTriggerSecondary, domain.PopoverAlignStart, domain.PopoverDensityCompact, "")
+	if a == b {
+		t.Errorf("two popovers draw the same ids: %s", a)
 	}
 }
 
@@ -54,7 +63,7 @@ func TestPopover_followsTheTheme(t *testing.T) {
 	th.Gap[domain.GapMicro] = domain.GapAmountThree
 	ctx := WithCurrentWorkspace(context.Background(), domain.Workspace{Slug: "m", Theme: th}, "m", false)
 	got := resolveColourRoles(t, ctx, renderPopover(t, ctx, `a <b>`, "", domain.PopoverTriggerSecondary, domain.PopoverAlignStart, domain.PopoverDensityCompact, ""))
-	for _, want := range []string{"rounded-full", "border-slate-300", "bg-[#fffdf5]", "gap-3", ">a &lt;b&gt;</summary>"} {
+	for _, want := range []string{"rounded-full", "border-slate-300", "bg-[#fffdf5]", "gap-3", ">a &lt;b&gt;</button>"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("a declared theme did not move the popover (%q missing): %s", want, got)
 		}
@@ -71,9 +80,13 @@ func TestPopover_isDrawnWhenAPageDeclaresItWithItsBody(t *testing.T) {
 		t.Fatalf("Render() error = %v", err)
 	}
 	got := buf.String()
-	if !strings.Contains(got, "<details") || !strings.Contains(got, ">More</summary>") || !strings.Contains(got, "right-0") ||
-		strings.Index(got, "Inside.") < strings.Index(got, "</summary>") || strings.Index(got, "Inside.") > strings.Index(got, "</details>") {
-		t.Errorf("the declared popover is not drawn with its body in the panel: %s", got)
+	for _, want := range []string{` popover data-menu-panel`, ">More</button>", "sm:right-[anchor(right)]"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("the declared popover lacks %q: %s", want, got)
+		}
+	}
+	if strings.Index(got, "Inside.") < strings.Index(got, "data-menu-panel") {
+		t.Errorf("the declared popover's body is not in its panel: %s", got)
 	}
 }
 
@@ -96,12 +109,12 @@ func TestFormLabelClasses_followTheTheme(t *testing.T) {
 }
 
 // A menu's panel is `fixed`, so the scrolling box of a table cannot cut it, and below `sm` it gets offsets of its own: a gutter in from
-// each side above the bottom bar, wherever its trigger sits. Anchored to the trigger it ran off the left edge of a phone and was cut
+// each side at the foot of the screen, wherever its trigger sits. Anchored to the trigger it ran off the left edge of a phone and was cut
 // by the table it opened from (the Categories screen).
 func TestPopover_isFixedToTheViewportOnAPhone(t *testing.T) {
 	for _, al := range []domain.PopoverAlign{domain.PopoverAlignStart, domain.PopoverAlignEnd} {
 		got := renderPopover(t, context.Background(), "...", "Actions", domain.PopoverTriggerSecondary, al, domain.PopoverDensityCompact, "ROWS")
-		for _, want := range []string{`class="fixed `, "max-sm:inset-x-4", "max-sm:bottom-24", "max-sm:translate-none", "max-sm:overflow-y-auto", "max-sm:max-h-96"} {
+		for _, want := range []string{`class="fixed `, "max-sm:inset-x-4", "max-sm:bottom-4", "max-sm:max-h-96", "backdrop:bg-scrim"} {
 			if !strings.Contains(got, want) {
 				t.Errorf("align %s: the panel does not carry %q: %s", al, want, got)
 			}
@@ -123,8 +136,8 @@ func TestForm_drawsCancelAndPinsItsRowOnlyInsideADialog(t *testing.T) {
 		}
 		return buf.String()
 	}
-	inside := render(withPopover(context.Background()))
-	for _, want := range []string{`data-popover-close aria-label="Cancel"`, ">Cancel</button>", "sticky -bottom-4", ">Save</button>"} {
+	inside := render(withPopover(context.Background(), "pop-x"))
+	for _, want := range []string{`command="close" commandfor="pop-x" aria-label="Cancel"`, ">Cancel</button>", "sticky -bottom-4", ">Save</button>"} {
 		if !strings.Contains(inside, want) {
 			t.Errorf("a Form in a dialog does not carry %q: %s", want, inside)
 		}
@@ -147,7 +160,7 @@ func TestPopover_dialogBodyKnowsItIsInsideADialog(t *testing.T) {
 	if err := uiNode(n).Render(context.Background(), &buf); err != nil {
 		t.Fatal(err)
 	}
-	if got := buf.String(); strings.Count(got, "data-popover-close") != 2 {
+	if got := buf.String(); strings.Count(got, `command="close"`) != 2 {
 		t.Errorf("want the close mark and the form's Cancel (2 hooks), got %d: %s", strings.Count(got, "data-popover-close"), got)
 	}
 }
@@ -156,7 +169,7 @@ func TestPopover_dialogBodyKnowsItIsInsideADialog(t *testing.T) {
 // not a button's height: it is the quieter of the two outlined looks.
 func TestPopover_pillTriggerIsWordsAndAChevronInASmallOutline(t *testing.T) {
 	got := renderPopover(t, context.Background(), "Switch project", "Switch project", domain.PopoverTriggerPill, domain.PopoverAlignStart, domain.PopoverDensityCompact, "BODY")
-	summary := got[strings.Index(got, "<summary"):strings.Index(got, "</summary>")]
+	summary := got[strings.Index(got, "<button"):strings.Index(got, "</button>")]
 	for _, want := range []string{"Switch project", "<svg", "rounded-full", "border", "inline-flex"} {
 		if !strings.Contains(summary, want) {
 			t.Errorf("the pill trigger lacks %q:\n%s", want, summary)
@@ -171,7 +184,7 @@ func TestPopover_pillTriggerIsWordsAndAChevronInASmallOutline(t *testing.T) {
 // row's "Rename".
 func TestPopover_linkTriggerIsWordsInTheAccentWithNoOutline(t *testing.T) {
 	got := renderPopover(t, context.Background(), "+ New list", "New list", domain.PopoverTriggerLink, domain.PopoverAlignEnd, domain.PopoverDensityRegular, "BODY")
-	summary := got[strings.Index(got, "<summary"):strings.Index(got, "</summary>")]
+	summary := got[strings.Index(got, "<button"):strings.Index(got, "</button>")]
 	if !strings.Contains(summary, "+ New list") || !strings.Contains(summary, "text-accent") {
 		t.Errorf("the link trigger lacks its words or the accent:\n%s", summary)
 	}

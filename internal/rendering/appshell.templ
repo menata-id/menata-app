@@ -745,7 +745,6 @@ templ sheetPanel(id string, aboveBar bool, desktop string) {
 			class={ "absolute inset-0 w-full cursor-default border-0", scrimClass(false), "p-0 sm:hidden" }
 		></button>
 		<div class={ "absolute inset-x-0 bottom-0 max-h-full overflow-y-auto rounded-t-2xl", backgroundClass(ctx, domain.BackgroundRaised), "p-2 pb-6 shadow-[0_-8px_24px_rgba(15,23,42,0.16)]", sheetPanelClasses(ctx, desktop) }>
-			<div class={ "mx-auto mb-2 h-1 w-10 rounded-full", borderFillClass(ctx, domain.BorderSurface), "sm:hidden" }></div>
 			{ children... }
 		</div>
 	</div>

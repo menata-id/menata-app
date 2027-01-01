@@ -4,7 +4,7 @@
 	var edited = new Set();
 	function writeForm(el) {
 		var form = el.form || el.closest("form");
-		if (!form || form.closest("dialog") || el.type === "hidden") return null;
+		if (!form || form.closest("#menata-leave-guard") || el.type === "hidden") return null;
 		if ((form.getAttribute("method") || "").toLowerCase() === "post") return form;
 		for (var i = 0; i < form.attributes.length; i++) {
 			if (/^(hx|data-hx)-(post|put|patch|delete)$/.test(form.attributes[i].name)) return form;

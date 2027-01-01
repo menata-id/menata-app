@@ -18,6 +18,30 @@ under its content hash. Each is named in the table below, with why script is the
 counted in `TestScriptsAreSmallAndListed`. **A new script is added to the table in the same change, or it is not allowed.** A few
 one-line attributes on elements predate the files (print, PDF, copy a link, show a password, apply a filter); that count only shrinks.
 
+## The browser first
+
+Before writing a behaviour, look for the element or attribute that already does it. A hand-written copy behaves a little
+differently on every screen, and each needs its own fix.
+
+| Needed | Use | Do not write |
+|---|---|---|
+| A menu: closes on a tap outside, Escape and Back; one open at a time; one inside another | `popover` + `popovertarget` | a `<details>` with listeners for outside clicks and Escape |
+| A form or a question over the page: the rest inert and dimmed, focus kept and returned | `<dialog>` + `command="show-modal"` / `command="close"` | a shade `<div>`, a focus trap, a close handler |
+| A fold that opens in place | `<details>` | a toggle handler |
+| Where a floating panel goes | CSS anchor positioning | measuring in script |
+| Refusing an empty or malformed value | `required`, `type`, `pattern` | a submit handler |
+
+`TestTheBrowsersOwnDismissalIsNotWrittenAgain` holds this: a script that closes something by hand, or a template that draws its
+own full-screen shade, fails unless it is recorded there with the reason the browser has no facility for it.
+
+## How a script is laid out
+
+- One closed function per file, guarded when htmx can load it twice; **no global** (`TestEveryScriptKeepsItsNamesToItself`).
+- One part per feature: named functions first, and the events listened for collected in one place.
+- Listeners are delegated from `document`, since htmx replaces what is on the page.
+- An element is found by a `data-` attribute or an id, never by a style class in new code.
+- A gesture two screens share is one function they both use, not a copy in each.
+
 ## Constraints
 
 - **Nothing is evaluated from a string.** The Content-Security-Policy refuses `eval`, so `hx-on`, an `hx-trigger` filter
@@ -31,9 +55,7 @@ one-line attributes on elements predate the files (print, PDF, copy a link, show
 |---|---|---|---|
 | The shell (`shell.js`): the refused-write notice | Shows the server's refusal (a 422, a 403) in one place for every htmx request | htmx swaps nothing in for a 4xx/5xx | Reads only the response text; changes no value |
 | The shell (`shell.js`): the held-back form notice | Says "N required fields are still empty" and scrolls to the first one when the browser holds a form back | A held-back form sends no request, so no response can say why | Reads `:invalid`; changes no value |
-| **The shell: closing a dialog** (2026-10-19) | **A dialog (a Popover that holds a form) closes on its Cancel, its close mark (`data-popover-close`) and on Escape** | A `<details>` cannot be closed by a button inside it, nor by a key, without script | Closes only `details[data-popover]`; never on a tap outside (a half-filled form would lose its typing); changes no value |
-| **The shell: one popover at a time** (2026-10-25) | **Opening a Popover closes every other open one, except the menu it came from and what opened from it** | Popovers nest (a dialog inside a menu), so a shared `<details name=>` would close the parent; only script can tell parent from sibling | Closes only `details[data-popover]`; changes no value |
-| **The shell: closing a menu** | **A menu (a compact Popover) closes on a tap anywhere outside it** | A `<details>` has no light dismiss | Closes only `details[data-popover-menu]`, never a dialog; the tap still reaches what was tapped |
+| The shell: a dialog's first field | Puts the cursor in the first field of a dialog that has just opened, so a phone shows the keyboard at once; and gives a browser without `command` the same open and close | The browser focuses the first control, which is the close mark | Acts only on `button[commandfor]`; changes no value |
 | **The shell: one row editor at a time** (2026-10-25) | **When a table row's inline editor is drawn, every other open row editor is put back as the row it was (its own Cancel is pressed)** | Each editor is a separate htmx swap that knows nothing of the others; a person on a phone ended with two rows in edit mode | Reads `tr[data-row-editor]` and clicks its `[data-row-cancel]`; changes no value (an unsaved edit in the other row is dropped, as with a popover) |
 | **The shell: the money control and conditional fields** (2026-10-18; conditional fields 2026-10-28) | **Groups the thousands of a money control as it is typed, stops at two decimals, pads to two decimals when the control is left, and sends the plain decimal** | A `number` control cannot show marks at all, and a `text` control cannot group digits as they are typed without script. The server only ever sees the plain decimal, so it cannot do this for the person typing | **Forms only, and only a `data-money` control** (a money Field of a Form). It reads the Workspace's marks from the control's `data-thousands`/`data-decimal` (the server wrote them from `number_format:`); it names no mark itself. It changes nothing but that control's text, and replaces the value in the request with the plain decimal. Without script the control is a text control holding the plain decimal, and the server accepts it as it always did. Display is never done by script: every table, total, metric and page is written by the server **Conditional fields (`show_when:`, Fase 8d): on load and as the watched control changes, a wrapper carrying `data-show-when-name`/`data-show-when` is shown, and its controls enabled so they are sent and judged, only while the named control of the same form holds the value; the server draws the first state (hidden unless the form starts with the value) and judges the record itself, so the script only follows the person's changes** |
 | `leave-guard.js`, `signature-placement.js`, `review-document.js`, `board.js` (board drag, **keyboard move**, quick edit) | Their own screens' interaction (a "leave this page?" guard, placing a signature on a PDF, dragging a card with a mouse or a finger held on it -- or lifting it with Space, moving it with the arrows, dropping it with Space and cancelling with Esc, reporting in the board's status line) | Pointer and focus behaviour; a gesture has no declarative form | Each in its own file, none reads a Workspace's data; the move ends in the same PATCH a drop sends |

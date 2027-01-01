@@ -1982,13 +1982,14 @@ label is a load error, and so is any property that is not one of the four. The c
 `label` is the trigger's words and is required; a trigger that is a glyph ("…") needs a `title`, its accessible name. Three closed
 inputs choose what the hand-drawn ones differed in: `trigger` (`secondary`, an outlined button, or `filled`, the strong ink as a fill),
 `align` (`start` opens toward the right from the trigger's left edge, `end` toward the left from its right edge) and `density`
-(`compact` for a menu of rows, `regular` for a form). The `body` slot holds the children. It is a native `<details>`: it opens and
-closes with no script and no request, and a page writes no `open`, `class` or `hx-*`. **`experimental`**: the record page's menu and the
+(`compact` for a menu of rows, `regular` for a form). The `body` slot holds the children. It is the browser's own `popover` (compact) or
+modal `<dialog>` (regular): it opens and closes with no request, and a page writes no `open`, `class` or `hx-*`. **`experimental`**: the record page's menu and the
 board header's "New" form draw it in Go, and no installed page declares one. It is not the app shell's menus, a card that expands in place,
 or a modal dialog.
 
-A `density: compact` Popover is a menu and closes on a tap outside it. A `density: regular` one is a dialog: the page behind it
-is dimmed and does not scroll, and only Cancel, the close mark and Escape close it.
+A `density: compact` Popover is a menu: a tap outside, Escape or the phone's Back closes it. A `density: regular` one is a
+dialog: the rest of the page is dimmed and cannot be used, and only Cancel, the close mark, Escape or Back close it. On a phone
+both are a sheet at the bottom of the screen.
 
 ```yaml
 - component: Popover

@@ -351,8 +351,19 @@
 }
 
 /* The page behind an open dialog does not scroll. */
-html:has(details[data-popover-dialog][open]) {
+html:has(dialog:modal) {
 	overflow: hidden;
+}
+
+/* A browser without anchor positioning cannot hang a menu from its trigger: from `sm` up it is centred instead. */
+@supports not (anchor-name: --a) {
+	@media (min-width: 40rem) {
+		[data-menu-panel] {
+			inset: 0;
+			margin: auto;
+			height: fit-content;
+		}
+	}
 }
 
 .menata-more-tab:has(+ [popover]:popover-open) {

@@ -103,7 +103,7 @@ func TestLeaveGuard_roleBadgeIsOmittedForAnIdentityWithNoMembership(t *testing.T
 
 func TestLeaveGuard_scriptCountsOnlyAPersonsEditsToAWriteForm(t *testing.T) {
 	out := renderLeaveGuardShell(t, "member", "/switch-workspace")
-	for _, want := range []string{"e.isTrusted", `"hidden"`, `closest("dialog")`, `"submit"`, "isConnected", `a[data-leave-guard]`} {
+	for _, want := range []string{"e.isTrusted", `"hidden"`, `closest("#menata-leave-guard")`, `"submit"`, "isConnected", `a[data-leave-guard]`} {
 		if !strings.Contains(out, want) {
 			t.Errorf("guard script lost %q", want)
 		}

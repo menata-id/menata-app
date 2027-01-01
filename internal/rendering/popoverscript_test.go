@@ -9,16 +9,16 @@ import (
 	"testing"
 )
 
-// The shell's popover script is one of the named script exceptions; its two behaviours that a review found missing are pinned here as
-// text (the script cannot be run in a Go test; the browser check is in the slice's record): a dialog that opens takes focus into its
-// first control, and Escape closes only the innermost open popover.
-func TestShellScript_aDialogTakesFocusAndEscapeClosesTheInnermost(t *testing.T) {
+// The shell's part in a dialog is small, and pinned here as text (the script cannot be run in a Go test; the browser check is
+// in the slice's record): focus into the first field, the two gestures for a browser without `command`, and a notice drawn
+// inside an open dialog, where it can still be seen.
+func TestShellScript_helpsADialogAndNoMore(t *testing.T) {
 	var b bytes.Buffer
 	if err := appShell("T", "W", Viewer{}, "").Render(assignedNavFixture(), &b); err != nil {
 		t.Skipf("the shell does not render bare: %v", err)
 	}
 	out := withScripts(t, b.String())
-	for _, want := range []string{`addEventListener("toggle"`, `[role=dialog] input:not([type=hidden])`, `if (!d.querySelector("details[data-popover][open]")) { d.open = false; }`} {
+	for _, want := range []string{`button[commandfor]`, `dialog.showModal()`, `"commandForElement" in button`, `focusFirstField(dialog)`, `document.querySelector("dialog:modal")`} {
 		if !strings.Contains(out, want) {
 			t.Errorf("the shell script lacks %q", want)
 		}
@@ -68,31 +68,14 @@ func TestBoardDragScript_aFingerHoldsACardToMoveIt(t *testing.T) {
 	}
 }
 
-// Opening one popover closes the others: the shell's `toggle` listener closes every other open `details[data-popover]` that is
-// neither the menu the new one came from nor something opened from it (a dialog inside a menu leaves the menu open). Text-pinned like the
-// scripts above; the browser check is in the slice's record. `name=` on <details> is not used for this, since it would close the parent.
-func TestShellScript_openingAPopoverClosesTheOthersButNotItsParent(t *testing.T) {
-	var b bytes.Buffer
-	if err := appShell("T", "W", Viewer{}, "").Render(assignedNavFixture(), &b); err != nil {
-		t.Skipf("the shell does not render bare: %v", err)
-	}
-	out := withScripts(t, b.String())
-	for _, want := range []string{`if (o !== d && !o.contains(d) && !d.contains(o)) { o.open = false; }`, `document.querySelectorAll("details[data-popover][open]").forEach(function (o)`} {
-		if !strings.Contains(out, want) {
-			t.Errorf("the shell script no longer closes the other open popovers: it lacks %q", want)
-		}
-	}
-}
-
 // unnamedDisclosures is every hand-written <details> that belongs to no exclusive group, with why that is right: each is a disclosure that
 // reveals more of one thing in place, and two of them open side by side is correct. Anything else that opens over or beside the page is a
-// Popover (the shell closes the others) or shares a `name=` with its siblings (one editor open at a time). A count that falls fails too.
+// Popover (the browser closes the others) or shares a `name=` with its siblings (one editor open at a time). A count that falls fails too.
 var unnamedDisclosures = map[string]int{
 	"chooseworkspace.templ": 1, // the archived Workspaces list, collapsed by default
 	"controls.templ":        1, // foldedRest: the tail of a long list
 	"detail.templ":          1, // longText: "Read more"
 	"disclosure.templ":      1, // the Disclosure Component: a panel the page declared
-	"popover.templ":         1, // the Popover itself; the shell script is its group
 	"tree.templ":            2, // the Tree Component: a folder the page declared, and a row that heads one, each folded or open on its own
 	"table.templ":           1, // a Table grouped by a Field (`group_by:`): each group folds on its own, open to begin with
 }
@@ -110,7 +93,7 @@ func TestEveryDetailsClosesItsSiblingsOrIsADisclosure(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, m := range open.FindAllString(string(src), -1) {
-			if strings.Contains(m, `name="`) || (strings.Contains(m, "data-popover") && f != "popover.templ") {
+			if strings.Contains(m, `name="`) {
 				continue
 			}
 			got[f]++

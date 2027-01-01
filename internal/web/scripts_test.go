@@ -15,16 +15,16 @@ import (
 // exact and moves only on purpose: a script that grows, a new script, and one that shrinks each change a line here.
 var scriptBytes = map[string]int{
 	"approvers.js":           610,
-	"board.js":               12269,
+	"board.js":               12444,
 	"builder-preview.js":     1148,
 	"calendar-move.js":       3885,
 	"frame.js":               504,
-	"leave-guard.js":         1406,
+	"leave-guard.js":         1419,
 	"new-application.js":     483,
 	"pwa.js":                 130,
 	"reorder.js":             2216,
 	"review-document.js":     1905,
-	"shell.js":               5791,
+	"shell.js":               5539,
 	"signature-placement.js": 2021,
 	"tree-move.js":           2134,
 }

@@ -10,6 +10,8 @@ import (
 
 var dialogTagStart = regexp.MustCompile(`(?i)<dialog[\s>]`)
 
+// `dialogLook` is the same reader without the centred width, for a Popover's dialog, which is a sheet on a phone.
+//
 // TestEveryDialogReadsTheShell is a zero-floor gate beside `dialogClasses` (rencana 2.3d; build, migrate,
 // then gate). A modal `<dialog>` in `internal/rendering` draws its surface, padding, ink, elevation and scrim through that
 // one reader, so a Workspace's `theme:` moves every dialog together; width stays per site (440px and 448px differ, and
@@ -48,7 +50,7 @@ func TestEveryDialogReadsTheShell(t *testing.T) {
 			tag := src[start:end]
 			i = end
 			total++
-			if m := classAttr.FindStringSubmatch(tag); m == nil || !hasBareClassPart(m[1], "dialogClasses(ctx)") {
+			if m := classAttr.FindStringSubmatch(tag); m == nil || !hasBareClassPart(m[1], "dialogClasses(ctx)") && !hasBareClassPart(m[1], "dialogLook(ctx)") {
 				t.Errorf("%s: a <dialog> whose class does not call dialogClasses(ctx) -- its surface, padding, ink, elevation and scrim "+
 					"would stop following theme:; add the reader and keep only the width at the site", e.Name())
 			}

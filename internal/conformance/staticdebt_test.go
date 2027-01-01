@@ -380,7 +380,8 @@ var handWrittenRawButtons = map[string]struct {
 	"documentsubmit.templ":     {4, "'+ Add approver' (`hx-get`, the link look) and the step's ▲ ▼ ✕ icon buttons, each a `data-step` hook approvers.js reads to move or remove its row"},
 	"controls.templ":           {1, "the completion circle, the one `<button>` the Toggle Component, a board card and a checklist row all draw: an `aria-pressed` control drawn as a glyph, whose request is its form's (007 §12.3 `actions`, unbuilt)"},
 	"newapplication.templ":     {2, "two 'Discard' text actions, grey at rest and red on hover -- the same resting ink and hover as workspacemembers' Revoke (groups' is red at rest)"},
-	"popover.templ":            {1, "the close mark and a Form's Cancel in a dialog: one button carrying `data-popover-close`, the hook the shell's script finds (a script hook, 007 §12.3 `actions`, unbuilt)"},
+	"machine.templ":            {1, "the close mark of a card's in-place editor, a <details> that only the board script can close (`data-card-close`, 007 §12.3 `actions`, unbuilt)"},
+	"popover.templ":            {3, "the two triggers (`command`/`commandfor` for a dialog, `popovertarget` for a menu) and the one close button (`command=\"close\"`): attributes that name a panel, which the Button contract does not take (007 §12.3 `actions`, unbuilt)"},
 	"reviewdocument.templ":     {1, "'Clear': the link look with a `sig-modal-clear` hook class a script finds"},
 	"signatureplacement.templ": {2, "the draggable signature marker (`sig-marker`, its own shape) and 'Re-centre': the link look"},
 }

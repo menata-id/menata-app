@@ -316,7 +316,7 @@ func TestBoardScreen_columnMenuAddTileAndTheLeftoverLane(t *testing.T) {
 		`hx-post="/machines/mch_list/records/lst_a/move?direction=down"`, `hx-post="/machines/mch_list/records/lst_b/move?direction=up"`,
 		`hx-patch="/machines/mch_list/records/lst_a"`,
 		`hx-headers="{&#34;` + domain.RefreshAnswerHeader + `&#34;:&#34;true&#34;}"`, `pattern=".*\S.*"`,
-		`hx-post="/machines/mch_list/records"`, `role="dialog" aria-label="Add list"`, "Lists are shared.",
+		`hx-post="/machines/mch_list/records"`, `aria-label="Add list"`, "Lists are shared.",
 		"border-dashed", "Tasks with no list land here.",
 	} {
 		if !strings.Contains(got, want) {
@@ -515,7 +515,7 @@ func TestBoardScreen_cardTitleSavesItselfAndMoveIsTheOnlyButton(t *testing.T) {
 		t.Fatal("the card has no edit panel")
 	}
 	panel := got[start : start+strings.Index(got[start:], "</details>")]
-	for _, want := range []string{`hx-trigger="change"`, `hx-validate="true"`, `hx-swap="none"`, `hx-select-oob="#card-title-rec_1"`, ">Move</button>", `data-popover-close aria-label="Close"`} {
+	for _, want := range []string{`hx-trigger="change"`, `hx-validate="true"`, `hx-swap="none"`, `hx-select-oob="#card-title-rec_1"`, ">Move</button>", `data-card-close aria-label="Close"`} {
 		if !strings.Contains(panel, want) {
 			t.Errorf("the edit panel is missing %q:\n%s", want, panel)
 		}
