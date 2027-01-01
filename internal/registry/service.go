@@ -49,6 +49,7 @@ var Services = map[string]Service{
 	domain.ServiceSendNotification:        {Name: domain.ServiceSendNotification, Validate: validateNotify},
 	domain.ServiceCompositeSignedDocument: {Name: domain.ServiceCompositeSignedDocument, Validate: validateComposite},
 	domain.ServiceSetField:                {Name: domain.ServiceSetField, Validate: validateSetField},
+	domain.ServiceCopyRecords:             {Name: domain.ServiceCopyRecords, Validate: validateCopy},
 }
 
 // ValidateService is the one entry point a loader needs: it resolves the name and runs its contract, or
@@ -65,6 +66,23 @@ func ValidateService(m *domain.Machine, e domain.Event, fieldsByID map[string]do
 		return nil
 	}
 	return svc.Validate(m, e, fieldsByID)
+}
+
+// validateCopy is what copy_records asks of one Machine file: it fires on creation, names all of its parts, and matches on a
+// relation of this Machine. What the parts name on other Machines is internal/metadata's validateCopyTargets.
+func validateCopy(_ *domain.Machine, e domain.Event, fieldsByID map[string]domain.Field) []string {
+	c := e.Then.Copy
+	if c == nil || c.From == "" || c.Where == "" || c.Equals == "" || c.Into == "" || c.Via == "" || len(c.Fields) == 0 {
+		return []string{fmt.Sprintf("event %q: copy_records needs copy: {from, where, equals, into, via, fields}", e.ID)}
+	}
+	var issues []string
+	if !e.OnCreate {
+		issues = append(issues, fmt.Sprintf("event %q: copy_records is only for on_create: a later change would copy the rows again", e.ID))
+	}
+	if f, ok := fieldsByID[c.Equals]; !ok || f.Type != domain.FieldTypeRelation {
+		issues = append(issues, fmt.Sprintf("event %q: copy.equals %q is not a relation field of this machine", e.ID, c.Equals))
+	}
+	return issues
 }
 
 // validateLogActivity: summary is log_activity's message, and means nothing to a rollup, which writes a

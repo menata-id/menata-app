@@ -13,6 +13,7 @@ machines:
   - sample-design-requests/attachment.yaml
   - sample-design-requests/comment.yaml
   - sample-design-requests/checklist_item.yaml
+  - sample-design-requests/project_checklist.yaml
   - sample-design-requests/design_request.yaml
 
 applications:

@@ -1085,8 +1085,9 @@ one specific transition while an Event merely observes one. And `summary_overrid
 `summary_override_when` support **at most one** override, not arbitrary per-value branching —
 if your wording needs more than "a default, and one exception," that's not expressible here yet.
 
-`service: log_activity` is the one Service this runtime realizes today
-(`internal/registry.Services`) — the same closed-set discipline `action:` uses for Permission.
+The Services are a closed set (`internal/registry.Services`: `log_activity`, `send_notification`,
+`rollup_parent_status`, `composite_signed_document`, `set_field`, `copy_records`) — the same discipline `action:` uses for
+Permission.
 There is no way to declare a new Service purely in YAML, the same limit §8 already describes for
 Action.
 
@@ -1170,6 +1171,30 @@ value is left alone; a move the Machine's `transitions:` refuse is skipped (the 
 it needs an edge declared with no `action:`). After the write, the record's field-change Events run, so a
 notification declared on that Field fires as for a person's edit. Keep `{fld_*}` placeholders in the
 marker's summary to Fields `set_field` does not write, or the marker changes and the Event fires again.
+
+**A new record that starts with rows from a template (`copy_records`).** "An activity started from a guide begins with the
+guide's steps":
+
+```yaml
+events:
+  - id: evt_activity_from_guide
+    on_create: true
+    then:
+      service: copy_records
+      copy:
+        from: mch_guide_step      # the template rows
+        where: fld_guide          # those whose fld_guide ...
+        equals: fld_guide         # ... is the new record's fld_guide
+        into: mch_step            # become rows of this Machine
+        via: fld_activity         # pointing at the new record
+        fields: { fld_text: fld_text, fld_when: fld_when }   # into's Field: from's Field
+```
+
+Only `on_create`. The rows are written together or not at all, just after the record itself, and are the record's own from
+then on: editing the template later leaves them. A new record with an empty `equals` Field gets none. Checked when it loads:
+both matching relations point at the same Machine, `via` points back, each copied pair is of one type (and the same options),
+and every required Field of `into` is filled. The runtime writes the rows itself: the rules a form is judged by are not
+applied to them. It has no assistant slot yet.
 
 ## 11. Field defaults
 

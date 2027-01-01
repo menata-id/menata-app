@@ -846,6 +846,17 @@ type Service struct {
 	Composite *Composite
 	// Set is ServiceSetField's own configuration, nil for every other Service.
 	Set *SetField
+	// Copy is ServiceCopyRecords's own configuration, nil for every other Service.
+	Copy *CopyRecords
+}
+
+// CopyRecords makes a new record start with rows taken from a template ("an activity started from a guide begins with the
+// guide's steps"): every record of From whose Where Field holds the same value as the new record's Equals Field becomes a
+// record of Into, pointing at the new record through Via, with each of Fields (Into's Field: From's Field) carried over. The
+// rows are written together or not at all, and belong to the new record afterwards: a later change to the template leaves them.
+type CopyRecords struct {
+	From, Where, Equals, Into, Via string
+	Fields                         map[string]string
 }
 
 // SetField writes one value into one status Field of the record the Event fired on ("escalate: priority becomes
@@ -916,6 +927,8 @@ const (
 	// ServiceRollupParentStatus writes a parent record's status from its children's own values
 	// (behavior.RollupValue decides, internal/web performs the read and write).
 	ServiceRollupParentStatus = "rollup_parent_status"
+	// ServiceCopyRecords writes a new record's starting rows from a template (CopyRecords). Only an on_create Event declares it.
+	ServiceCopyRecords = "copy_records"
 	// ServiceSendNotification writes an mch_notification record and, if the recipient's own
 	// preference allows it, sends an email (internal/web's sendNotification, Flow 2 gap study
 	// Tahap 6).

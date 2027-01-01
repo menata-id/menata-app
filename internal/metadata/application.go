@@ -722,6 +722,7 @@ func LoadApplication(path string) (*App, error) {
 		{"parent actors", func() error { return validateParentActors(machines) }},
 		{"dataset ids", func() error { return validateDatasetIDsAreUnique(machines) }},
 		{"rollup targets", func() error { return validateRollupTargets(machines) }},
+		{"copy targets", func() error { return validateCopyTargets(machines) }},
 		{"compute targets", func() error { return validateComputeTargets(machines) }},
 		{"composite targets", func() error { return validateCompositeTargets(machines) }},
 		{"sequencing modes", func() error { return validateSequencingModes(machines) }},
@@ -1586,6 +1587,57 @@ func validateParentActors(machines []*domain.Machine) error {
 	}
 	if len(issues) > 0 {
 		return &ValidationError{Issues: issues}
+	}
+	return nil
+}
+
+// validateCopyTargets holds a copy_records rule to the Machines it names: the template rows (from) are picked by a relation to
+// the same Machine the new record's own matches, the copies (into) point back through a relation to this Machine, each carried
+// Field exists on both sides with one type, and nothing the copies require is left unfilled.
+func validateCopyTargets(machines []*domain.Machine) error {
+	byID := map[string]*domain.Machine{}
+	for _, m := range machines {
+		byID[m.ID] = m
+	}
+	var issues []string
+	for _, m := range machines {
+		for _, e := range m.Events {
+			c := e.Then.Copy
+			if e.Then.Name != domain.ServiceCopyRecords || c == nil {
+				continue
+			}
+			where := fmt.Sprintf("machine %q: event %q: copy", m.ID, e.ID)
+			from, into := byID[c.From], byID[c.Into]
+			if from == nil || into == nil {
+				issues = append(issues, fmt.Sprintf("%s: from %q and into %q must both be machines of this workspace", where, c.From, c.Into))
+				continue
+			}
+			equals, _ := m.FieldByID(c.Equals)
+			if f, ok := from.FieldByID(c.Where); !ok || f.RelatedMachine != equals.RelatedMachine {
+				issues = append(issues, fmt.Sprintf("%s: where %q must be a relation of %q to %q, as equals is", where, c.Where, from.ID, equals.RelatedMachine))
+			}
+			if f, ok := into.FieldByID(c.Via); !ok || f.Type != domain.FieldTypeRelation || f.RelatedMachine != m.ID {
+				issues = append(issues, fmt.Sprintf("%s: via %q must be a relation of %q to this machine", where, c.Via, into.ID))
+			}
+			for _, to := range slices.Sorted(maps.Keys(c.Fields)) {
+				target, okTo := into.FieldByID(to)
+				source, okFrom := from.FieldByID(c.Fields[to])
+				switch {
+				case !okTo || !okFrom:
+					issues = append(issues, fmt.Sprintf("%s: fields: %s: %s -- one of them is not a field", where, to, c.Fields[to]))
+				case target.Type != source.Type || target.RelatedMachine != source.RelatedMachine || !slices.Equal(target.Options, source.Options):
+					issues = append(issues, fmt.Sprintf("%s: fields: %s is %s and %s is %s: a value is copied between fields of one kind", where, to, target.Type, c.Fields[to], source.Type))
+				}
+			}
+			for _, f := range into.Fields {
+				if _, carried := c.Fields[f.ID]; f.Required && f.Default == nil && f.ID != c.Via && !carried {
+					issues = append(issues, fmt.Sprintf("%s: %q requires %q, which the copy does not fill", where, into.ID, f.ID))
+				}
+			}
+		}
+	}
+	if len(issues) > 0 {
+		return fmt.Errorf("invalid metadata:\n  - %s", strings.Join(issues, "\n  - "))
 	}
 	return nil
 }

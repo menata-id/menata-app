@@ -31,6 +31,7 @@ machines:
   - mch_attachment
   - mch_comment
   - mch_checklist_item
+  - mch_project_checklist
 
 view_groups:
   # The Board, Table and Calendar are three arrangements of the same tasks and share one header (domain.ViewGroup; designs,

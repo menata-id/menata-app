@@ -582,6 +582,16 @@ type eventDoc struct {
 
 		// set_field's own key (domain.SetField); target_field above is shared.
 		Value string `yaml:"value"`
+
+		// copy_records's own block (domain.CopyRecords).
+		Copy *struct {
+			From   string            `yaml:"from"`
+			Where  string            `yaml:"where"`
+			Equals string            `yaml:"equals"`
+			Into   string            `yaml:"into"`
+			Via    string            `yaml:"via"`
+			Fields map[string]string `yaml:"fields"`
+		} `yaml:"copy"`
 	} `yaml:"then"`
 }
 
@@ -769,6 +779,9 @@ func Parse(data []byte) (*domain.Machine, error) {
 		}
 		if ed.Then.Service == domain.ServiceSetField {
 			then.Set = &domain.SetField{TargetField: ed.Then.TargetField, Value: ed.Then.Value}
+		}
+		if c := ed.Then.Copy; c != nil && ed.Then.Service == domain.ServiceCopyRecords {
+			then.Copy = &domain.CopyRecords{From: c.From, Where: c.Where, Equals: c.Equals, Into: c.Into, Via: c.Via, Fields: c.Fields}
 		}
 		if ed.Then.Service == domain.ServiceCompositeSignedDocument {
 			then.Composite = &domain.Composite{

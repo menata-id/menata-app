@@ -40,7 +40,7 @@ steps:
     expect: ok
   - id: the-activity-shows-its-checklist
     as: ben
-    view: { path: /machines/mch_activity_work/records/$activity, shows: ["Formwork is tight", "1 of 2"] }
+    view: { path: /machines/mch_activity_work/records/$activity, shows: ["Formwork is tight", "1 of 3"] }
     expect: ok
   - id: a-declared-page-has-the-stepper-and-the-button
     as: ben
@@ -49,7 +49,7 @@ steps:
   # wished (one screen with both): the declared page draws the checklist as a checklist, with its count.
   - id: the-declared-page-draws-the-checklist
     as: ben
-    view: { path: /pages/nav_activity/$activity, shows: ["1/2"] }
+    view: { path: /pages/nav_activity/$activity, shows: ["1/3"] }
     expect: ok
   - id: the-board-groups-by-status
     as: ben
@@ -88,7 +88,7 @@ steps:
     expect: ok
   - id: the-card-shows-progress
     as: ben
-    view: { path: "/machines/mch_activity_work?house=$house", shows: ["1/2"] }
+    view: { path: "/machines/mch_activity_work?house=$house", shows: ["1/3"] }
     expect: ok
   - id: a-question-with-a-photo
     as: ben

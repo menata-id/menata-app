@@ -33,6 +33,11 @@ views:
   - { id: vw_board, name: Board, type: board, group_by: fld_status }
   - { id: vw_table, name: Table, type: table }
 events:
+  - id: evt_activity_from_guide
+    on_create: true
+    then:
+      service: copy_records
+      copy: { from: mch_guide_step, where: fld_guide, equals: fld_guide, into: mch_step, via: fld_activity, fields: { fld_text: fld_text, fld_when: fld_when, fld_article: fld_article } }
   - id: evt_activity_created
     on_create: true
     then:

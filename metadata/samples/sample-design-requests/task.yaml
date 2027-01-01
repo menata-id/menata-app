@@ -64,6 +64,11 @@ events:
   # A Task logs its own creation, generalized from internal/web's own hardcoded
   # logRecordCreated switch into the same declared Event mechanism evt_task_status_changed above
   # already proved -- the on_create shape's own worked example.
+  - id: evt_task_standard_checklist
+    on_create: true
+    then:
+      service: copy_records
+      copy: { from: mch_project_checklist, where: fld_project, equals: fld_project, into: mch_checklist_item, via: fld_task, fields: { fld_text: fld_text } }
   - id: evt_task_created
     on_create: true
     then:

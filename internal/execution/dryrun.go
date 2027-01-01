@@ -68,6 +68,8 @@ func DryRun(ctx context.Context, store *data.Store, machines map[string]*domain.
 		if event.Then.Set != nil {
 			lines = append(lines, fmt.Sprintf("It would set %s to %s on this record.", name(event.Then.Set.TargetField), event.Then.Set.Value))
 		}
+	case domain.ServiceCopyRecords:
+		lines = append(lines, "It would copy the template's rows onto this record. Nothing was written.")
 	case domain.ServiceRollupParentStatus:
 		lines = append(lines, "It would look at the other records under the same parent and move the parent's status if they all agree.")
 	default:

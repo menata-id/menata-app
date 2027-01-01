@@ -29,7 +29,7 @@ For how to write each feature, follow the link under its heading. For technical 
 | Status flow | Which status may move to which, and who may move it |
 | Validation | Required fields, conditions between records, and limits on a total |
 | Protected records | Lock fields or block deletion once a record reaches a certain state |
-| Automation | On create, on change or when overdue: notify people, write the log, update the parent's status |
+| Automation | On create, on change or when overdue: notify people, write the log, update the parent's status, start a new record with a checklist from a template |
 | Approvals | Multi-step document approval, in sequence or in parallel, with signatures placed on the PDF |
 | Schedules | Create a set of records, such as instalments, when a status changes |
 

@@ -1,0 +1,10 @@
+# The checklist every new task of a project starts with: one record is one standard item of one Project. The rows are copied
+# onto a new Task (evt_task_standard_checklist, service copy_records) and belong to it from then on.
+id: mch_project_checklist
+name: Standard checklist item
+fields:
+  - { id: fld_project, name: Project, type: relation, machine: mch_project, required: true }
+  - { id: fld_text, name: Item, type: text, required: true }
+
+card_fields:
+  - { field: fld_text, role: title }

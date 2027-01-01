@@ -270,6 +270,9 @@ func init() {
 		domain.ServiceSetField: func(ctx context.Context, in serviceInput) {
 			setField(ctx, in.svc, in.machines, in.machine, in.record, in.actorID, *in.event.Then.Set)
 		},
+		domain.ServiceCopyRecords: func(ctx context.Context, in serviceInput) {
+			copyRecords(ctx, in, *in.event.Then.Copy)
+		},
 		domain.ServiceCompositeSignedDocument: func(ctx context.Context, in serviceInput) {
 			compositeSignedDocument(ctx, in.svc, in.machines, in.machine, in.record, *in.event.Then.Composite, in.event.WhenEquals)
 		},

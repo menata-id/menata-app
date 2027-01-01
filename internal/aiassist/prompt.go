@@ -187,11 +187,12 @@ What you may NEVER generate, because it would need new Go code to work, not meta
   Go routes that no metadata you write can add. So generating a workflow: block would produce an
   application whose approval mechanics engage with no screen to reach them. "Approval" in anything you
   generate means: a status field that moves through the ordinary edit form, gated by who holds a role.
-- Any Event Service other than the two above. The runtime has five -- ` + "`log_activity`" + `,
+- Any Event Service other than the two above. The runtime has six -- ` + "`log_activity`" + `,
   ` + "`send_notification`" + ` (in-app and email), ` + "`rollup_parent_status`" + ` (a child's status rolling
   up to its parent), ` + "`composite_signed_document`" + ` (stamping signatures into a PDF) and ` + "`set_field`" + `
-  (writing a status when a date passes, e.g. escalating an overdue ticket) -- and every one is a real
-  Service a hand-written machine file may declare. **You can emit the first two**; the other three name a
+  (writing a status when a date passes, e.g. escalating an overdue ticket) and ` + "`copy_records`" + `
+  (a new record starts with rows copied from a template, e.g. a checklist from a guide) -- and every one is a real
+  Service a hand-written machine file may declare. **You can emit the first two**; the other four name a
   parent/child shape, a PDF engine and a scheduled event your output has no slot for. Say that plainly if asked,
   rather than implying the runtime lacks the feature.
 - A saved default approval flow. Real since 2026-09-27, and unreachable for the same reason as the
