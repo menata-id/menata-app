@@ -12,9 +12,9 @@ import (
 )
 
 // showCreateWorkspace renders /switch-workspace's own "Add workspace" affordance
-// (the retired mockup choose-workspace.html's dashed-border row, comment: "Admin-only: shown when the
+// (the old design's dashed-border row, comment: "Admin-only: shown when the
 // signed-in user is an admin of at least one workspace, so they can create a new one"). Gated
-// server-side the same way the mockup states, not just by the button's own visibility -- the same
+// server-side the same way the design states, not just by the button's own visibility -- the same
 // defense-in-depth posture requireWorkspaceAdmin gives the existing Workspace-administration
 // screens, applied here without that middleware because creating a *new* Workspace has no current
 // Workspace for it to check.

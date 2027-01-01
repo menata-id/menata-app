@@ -76,8 +76,7 @@ func AssignedToMe(ctx context.Context, l *Loader, viewerID string, viewerGroups 
 		return Assigned{}, err
 	}
 	// viewerGroups comes from the caller's already-resolved membership: reading them here again
-	// was the repeated `groups for member` on 176 of 857 /approval-inbox visits (log review
-	// 2026-10-05), because identity resolution had already read them once per request.
+	// was the repeated `groups for member` on 176 of 857 /approval-inbox visits (log review), because identity resolution had already read them once per request.
 	myGroupNames := make(map[string]string, len(viewerGroups))
 	for _, g := range viewerGroups {
 		myGroupNames[g.ID] = g.Name
@@ -86,7 +85,7 @@ func AssignedToMe(ctx context.Context, l *Loader, viewerID string, viewerGroups 
 }
 
 // SearchAssignedRows is composition.SearchCards' own counterpart for this screen's row shape
-// (Flow 2 mockup: "Search title or DOC number…", the same placeholder My Documents' box carries).
+// (design: "Search title or DOC number…", the same placeholder My Documents' box carries).
 // An empty q returns rows unchanged.
 func SearchAssignedRows(rows []rendering.AssignedRow, q string) []rendering.AssignedRow {
 	if q == "" {
@@ -187,7 +186,7 @@ func buildAssigned(sel Selection, names, myGroupNames map[string]string, viewerI
 				SLA:           sla,
 				Action:        link,
 				// The Review screen, not this Document's generic record page -- the same
-				// destination My Documents links since 2026-09-24, and for the same reason
+				// destination My Documents links, and for the same reason
 				// (rendering.detailBackLink): composition.ReviewStepForDocument resolves which
 				// step it opens on, so a viewer with their own step here lands on exactly that one.
 				Href: fmt.Sprintf("/machines/%s/records/%s/review", docMachine.ID, doc.ID),

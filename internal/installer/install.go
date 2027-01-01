@@ -20,7 +20,7 @@ import (
 // metadata/workspaces/<slug>.yaml, and everything lands beside it under <slug>/, that Workspace's own
 // namespace and nobody else's. **The library is only ever read.** That is the property the whole
 // isolation model exists for, and the one a test asserts by comparing the library's bytes before and
-// after (2026-09-27: a write into the shared library destroyed 266 lines of the real Document Approval
+// after (a write into the shared library destroyed 266 lines of the real Document Approval
 // Machine).
 //
 // Ordering is the contract:

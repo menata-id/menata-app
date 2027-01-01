@@ -777,7 +777,7 @@ func withoutKey(m map[string]string, key string) map[string]string {
 
 // lowerLayoutEmpty consumes a layout's `empty:` -- the words a page says when everything it holds was hidden by its
 // data (every Collection `hide_empty`, every record condition false). When something is drawn the prop is dropped;
-// when nothing is, the layout holds one `EmptyState` card with those words (owner decision E-1, 2026-10-14: a layout's
+// when nothing is, the layout holds one `EmptyState` card with those words (decision E-1: a layout's
 // `empty:` is a whole region of the page and so draws the card, where a Collection's stays plain words), so a quiet day
 // is a short page and not a layout with no children, which Validate refuses. It is valid only on a layout that declares children (an
 // empty one is a fault whatever it says); on any other kind `empty` means something else or nothing, and is left

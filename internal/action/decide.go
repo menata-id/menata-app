@@ -27,7 +27,7 @@ const (
 	// question is IsDocument/IsStep below, which read the Application's own declared binding.
 	//
 	// Two corrections are worth keeping in view here, because each one removed an identity claim
-	// these constants were carrying. Until Workspace isolation (2026-09-27) a Machine id was unique
+	// these constants were carrying. Until Workspace isolation a Machine id was unique
 	// across the process, so `m.ID == DocumentMachineID` really did mean "*the* Document Approval
 	// Document" -- until a generated "Document Tracking" Application took the name the same night
 	// and panicked its way through code that had taken the id as proof. The fix added the
@@ -90,7 +90,7 @@ const (
 	DocumentStatusApproved = "approved"
 	DocumentStatusRejected = "rejected"
 
-	// CAP-V28 (ROADMAP.md, 2026-09-27): a saved default approval flow per Document Type.
+	// CAP-V28 (ROADMAP.md): a saved default approval flow per Document Type.
 	// TemplateStepMachineID's own Field ids deliberately reuse StepMachineID's own strings --
 	// ids are Machine-scoped, so there is no collision, and it keeps the parallel between a real
 	// step and a template step legible.
@@ -153,8 +153,8 @@ func decisionOf(r *data.Record) string {
 	return v
 }
 
-// DocumentReference is the document-approval scenario's own human-readable Document identity (ROADMAP.md's UI mockup
-// conformance audit, 2026-09-19) -- reuses Phase 9's per-Machine sort_order rather than a new
+// DocumentReference is the document-approval scenario's own human-readable Document identity (ROADMAP.md's UI design
+// conformance audit) -- reuses Phase 9's per-Machine sort_order rather than a new
 // Field, per this roadmap's own admission question ("can an existing primitive express it?").
 func DocumentReference(sortOrder int64) string {
 	return fmt.Sprintf("DOC-%04d", sortOrder)

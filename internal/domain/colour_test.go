@@ -42,7 +42,7 @@ func TestContrastRatioMatchesKnownPairs(t *testing.T) {
 	}
 }
 
-// Chromatic references, because every grey has r = g = b and a channel swap passes them all (the 2026-10-12 review
+// Chromatic references, because every grey has r = g = b and a channel swap passes them all (the review
 // swapped G and B and the suite stayed green). The OKLCH of the sRGB primaries is Björn Ottosson's published value;
 // the ratio pairs are WebAIM's.
 func TestParseColourValueOnChromaticReferences(t *testing.T) {

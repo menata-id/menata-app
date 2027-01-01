@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// TestRoutesRegistersSecureHeaders guards security audit 2026-09-19's M3/H2 fix: a future refactor
+// TestRoutesRegistersSecureHeaders guards security audit an earlier M3/H2 fix: a future refactor
 // of internal/web/router.go's Routes() must not silently drop the r.Use(secureHeaders) call that
 // sets baseline security response headers (nosniff, CSP, frame-ancestors) on every response,
 // including /uploads/*. No database, no live server needed -- this is a structural check over
@@ -59,7 +59,7 @@ func TestRoutesRegistersSecureHeaders(t *testing.T) {
 }
 
 // TestRoutesRegistersCSRFProtect is TestRoutesRegistersSecureHeaders' own counterpart for security
-// audit 2026-09-19's L1: a future refactor of Routes() must not silently drop the
+// audit L1: a future refactor of Routes() must not silently drop the
 // r.Use(csrfProtect(d.Cfg)) call, since that's the only place the double-submit CSRF check
 // (internal/web/csrf.go) is actually wired into the request path -- every public route and every
 // pr/ar-grouped route relies on this one global registration, none of them check it individually.
@@ -146,7 +146,7 @@ var routeVerbs = map[string]bool{
 	"Get": true, "Post": true, "Put": true, "Delete": true, "Patch": true, "Handle": true,
 }
 
-// TestUngatedRoutesAreOnlyTheKnownPublicSet is the security-audit-2026-09-19 methodology
+// TestUngatedRoutesAreOnlyTheKnownPublicSet is the security-audit methodology
 // recommendation: every route inside
 // r.Group(func(pr chi.Router) {...}) is automatically gated by requireAuth (pr.Use(requireAuth...)
 // applies to the whole sub-router, structurally impossible to bypass from within), so the real

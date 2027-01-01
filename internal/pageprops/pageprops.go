@@ -2,7 +2,7 @@
 // whether it is a switch, a choice among a closed set, or words. Nothing here is a list of its own. The names are the ones a page may write
 // (`ir.PermittedProps`, which a gate holds to each Component's contract), a choice is read from the closed vocabulary the runtime already validates against
 // (`domain.Known*`), and a property no vocabulary closes is words. A property the runtime learns therefore shows up in the panel the day it is
-// declared, and one it drops leaves the panel the same day; the tests in this package are what keeps it so (owner, 2026-12-09: Settings refers to the
+// declared, and one it drops leaves the panel the same day; the tests in this package are what keeps it so (Settings refers to the
 // capability).
 package pageprops
 

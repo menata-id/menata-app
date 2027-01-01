@@ -40,7 +40,7 @@ func pageFixture(t *testing.T) (manifest, appFile string) {
 	return manifest, appFile
 }
 
-// P0 (builder route N4, tracker 2026-12-08): one operation on one component of a `page:`, the heading's words. It is written where the node
+// P0 (builder route N4, tracker): one operation on one component of a `page:`, the heading's words. It is written where the node
 // is, addressed by the navigation item and the child indexes from the page's root, with every other line of the file byte-identical (comments
 // included) and the Workspace still loading.
 func TestEditPageNodeChangesOneComponentsTextAndTouchesNothingElse(t *testing.T) {

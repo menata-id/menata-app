@@ -270,7 +270,7 @@ func TestCreateRecord_api_taskCreationLogsActivity(t *testing.T) {
 }
 
 // TestEventOldValues_fetchFailureIsDistinctFromNoEventsDeclared is the regression test for a
-// code-review finding (2026-09-19): a GetRecord failure must make runEvents skip dispatch
+// code-review finding: a GetRecord failure must make runEvents skip dispatch
 // entirely, not silently compare against a nil map -- fmt.Sprint on a nil map's missing key
 // yields "<nil>", which would look like a change for almost any real new value and fire a bogus
 // Event off a transient read error. ok must be false here, not just values == nil, so the caller

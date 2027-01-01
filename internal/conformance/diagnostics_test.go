@@ -10,7 +10,7 @@ import (
 
 // The per-request query diagnostic has two parts that can each be disconnected without breaking a
 // single test or changing a single response, which is exactly how it came to under-report every
-// authenticated request between Phase 18 Step 3 and 2026-09-22: it counted honestly, but it was
+// authenticated request between Phase 18 Step 3 and: it counted honestly, but it was
 // wired below four middlewares that issue six queries between them, so what it counted was not
 // what the request cost. Nobody noticed, because a diagnostic has no user to complain.
 //

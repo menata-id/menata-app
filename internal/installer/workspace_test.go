@@ -10,7 +10,7 @@ import (
 )
 
 // TestEnsureWorkspaceManifest_writesAnEmptyInstallationThatLoads is the state a Workspace is in the
-// moment it is created. Nothing wrote it until 2026-09-30; every manifest had been written by hand.
+// moment it is created. Nothing wrote it earlier; every manifest had been written by hand.
 func TestEnsureWorkspaceManifest_writesAnEmptyInstallationThatLoads(t *testing.T) {
 	workspacesDir := filepath.Join(t.TempDir(), "workspaces")
 	if err := os.MkdirAll(workspacesDir, 0o755); err != nil {

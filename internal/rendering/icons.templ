@@ -11,7 +11,7 @@ package rendering
 // One <svg> element with the switch inside it, rather than one per case, so the shared attributes
 // -- the 24x24 box, the 1.8 stroke, round caps and joins -- are written once and cannot drift
 // between icons. That consistency *is* the icon set: it is the only thing making twelve separate
-// drawings read as one family (Flow 2 mockup, 2026-09-24).
+// drawings read as one family (design).
 //
 // class carries the size (size-4, size-5, ...) and nothing else. It is a caller-supplied literal
 // so Tailwind's scanner can see it in the .templ source -- a name assembled at runtime never
@@ -125,11 +125,11 @@ templ icon(name, class string) {
 				<path d="M16 11.5l2 2 3.5-3.5"></path>
 			case "sparkle":
 				// AI Metadata Assistant (Flow 2 gap study Tahap 8) -- the exact path
-				// NewApp.dc.html/M03b-WorkspaceMenu.dc.html draw for "Add an application".
+				// NewApp.dc.html/the design draw for "Add an application".
 				<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"></path>
 				<path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"></path>
 			case "bell":
-				// The header's own notification badge (Flow 2 gap study Tahap 6) -- no mockup board
+				// The header's own notification badge (Flow 2 gap study Tahap 6) -- no design board
 				// draws this screen's own icon, so this is a plain, conventional bell glyph in the
 				// same 24x24/stroke-1.8/round-cap style every other icon here already uses.
 				<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>

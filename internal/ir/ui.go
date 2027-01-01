@@ -13,7 +13,7 @@ import (
 // MaxDepth is the configured composition depth limit 007 §15.3 requires a compiler to reject beyond.
 //
 // Ten. It was eight, chosen when the deepest tree this corpus built was three; the Application Builder's screen (a stack, two splits, a column, the
-// inspector's collection and stack, a form and its input) then reached eight, and putting the menu's arrangement beside the inspector (mockup U03) needs
+// inspector's collection and stack, a form and its input) then reached eight, and putting the menu's arrangement beside the inspector needs
 // nine. A limit exists to stop runaway recursion rather than to be a budget anyone plans against, so it moved with the measurement and not by a rule of
 // thumb; ten leaves a level of room. It is named rather than inlined so the rejection can cite it.
 const MaxDepth = 10
@@ -36,7 +36,7 @@ var KnownNodeKinds = map[NodeKind]bool{NodeLayout: true, NodeStatic: true, NodeC
 // UINode is the UI IR: one node of a composed experience tree (007 §15).
 //
 // **Why this exists now, when `doc.go` deferred it.** That deferral named its own trigger -- "a second render
-// target ... one target means the templ functions already are the tree" -- and it was measured on 2026-09-30,
+// target ... one target means the templ functions already are the tree" -- and it was measured,
 // before the Experience Plane's primitives existed. It has expired on its own terms. There are now five
 // Layout primitives with 45 call sites and two registered Components with 13, so the *vocabulary* is shared
 // across screens and the only thing still hardcoded is the **composition**. A templ function is the tree only
@@ -270,7 +270,7 @@ var allowedProps = map[string][]string{
 // **Why a value is checked and not only a key.** A key outside `allowedProps` was already a rejection, but a
 // declared key with an unknown value (`columns: 9`, `gap: huge`) reached the renderer, whose closed parse
 // falls back to the default: a declaration that loads, renders and silently does something other than what it
-// says. Probed 2026-10-07 by raising an installed page's `columns` to 9 with the loader's page check disabled --
+// says. Probed by raising an installed page's `columns` to 9 with the loader's page check disabled --
 // the sweep stayed green, because nothing past the key was read.
 //
 // A key is looked up as `<type>/<key>` first, then as `<key>`: `align` is a different closed set on a `row`

@@ -26,7 +26,7 @@ import (
 
 // currentWorkspaceKey carries the installed Workspace, and its display name, for one request.
 //
-// This was package state until 2026-09-22 -- one `workspace` variable set once at startup by a
+// This was package state earlier -- one `workspace` variable set once at startup by a
 // `ConfigureWorkspace` whose own comment conceded it was "not safe to call concurrently with a
 // request in flight". That was true while one manifest described the whole process, and it is
 // exactly what made every Workspace render the same Applications: a Workspace row scoped records
@@ -84,7 +84,7 @@ func CurrentWorkspaceArchived(ctx context.Context) bool {
 // both metadata-hardcoding conformance gates depend on the property.
 // metadata.validateNavigationIDsAreUnique guarantees an id resolves to one item workspace-wide.
 // domain.RuntimeScreens is appended because the Workspace's own screens stopped being metadata on
-// 2026-09-21 (see metadata/app.yaml's comment where `navigation:` used to be). They are still
+// (see metadata/app.yaml's comment where `navigation:` used to be). They are still
 // looked up by id from eight .templ files, and the alternative to resolving them here was retyping
 // four routes and four labels as literals across those files -- the exact duplication the two
 // hardcoding gates exist to prevent. workspace.Navigation stays in the chain and stays first: it
@@ -120,7 +120,7 @@ func routeByID(ctx context.Context, id string) string {
 // own panic. For the rare caller that cannot assume "this id is my own sibling and therefore
 // exists" -- detailBackLink is the one so far: it gates on a Machine's bare id
 // (action.DocumentMachineID), which used to be a safe proxy for "this is Document Approval's own
-// Document" back when that id was process-wide unique. Workspace isolation (2026-09-27) made a
+// Document" back when that id was process-wide unique. Workspace isolation made a
 // different Workspace's own, unrelated Machine sharing that same id legitimate, so the id alone no
 // longer implies nav_approval_inbox exists here -- found the same day, a real "Document Tracking"
 // Application's detail page panicking on exactly that assumption.
@@ -135,7 +135,7 @@ func hasNavItem(ctx context.Context, id string) bool {
 
 // approvalMachineID is how a Page building a link into one of the approval engine's own screens
 // asks which Machine to name: by the role its Application cast it in, never by retyping
-// `action.DocumentMachineID` (2026-09-28).
+// `action.DocumentMachineID`.
 //
 // It is routeByID's sibling in intent. routeByID exists because a *route* declared in metadata must
 // not be retyped in a template; this exists because a *Machine id* that appears in a route is the
@@ -168,7 +168,7 @@ func runtimeScreenByID(id string) domain.NavigationItem {
 	panic("rendering: no runtime screen with id " + id)
 }
 
-// applicationNavEntry was deleted on 2026-09-24 with pageShell, its only caller. It turned an
+// applicationNavEntry was deleted with pageShell, its only caller. It turned an
 // Application into a synthetic navigation item so the old topbar could list "Document Approval"
 // beside the declared items. appShell's launcher renders Applications as cards from
 // Workspace.Applications directly, so there is nothing left to synthesize.
@@ -191,8 +191,8 @@ func labelByID(ctx context.Context, id string) string {
 // navigation item that names it, falling back to that item's Label when it declares none.
 //
 // Separate from labelByID because a menu entry and a heading answer different questions, which
-// the Flow 2 mockup made concrete: the Approval Inbox is "Inbox" in a tab strip and a 4-column
-// bottom bar, and "Pending my approval" at the top of its own page. Until 2026-09-24 a Page had
+// the design made concrete: the Approval Inbox is "Inbox" in a tab strip and a 4-column
+// bottom bar, and "Pending my approval" at the top of its own page. Earlier a Page had
 // only labelByID, so every heading in the app was whatever string also had to fit in a bottom bar.
 //
 // The fallback is here rather than in domain so an item declaring no title keeps working unchanged
@@ -202,7 +202,7 @@ func titleByID(ctx context.Context, id string) string {
 	for _, item := range declaredNavigation(ctx) {
 		if item.ID == id {
 			// No label fallback: metadata.LoadApplication stamps Title from Label when an author declares
-			// none (domain.DerivationNavTitle). It lived here until 2026-10-02, which made it an inference
+			// none (domain.DerivationNavTitle). It lived here earlier, which made it an inference
 			// happening at render time and explainable by nothing -- 001 #6's second clause names
 			// *rendering* exactly, and 005 Phase 4 owns "expand authoring conveniences". A renderer reads
 			// a resolved value; it does not resolve one.
@@ -271,7 +271,7 @@ func pwaRegistrationScript() templ.Component {
 	})
 }
 
-// csrfHeadersAttr returns pageShell's page-wide hx-headers value (security audit 2026-09-19, L1)
+// csrfHeadersAttr returns pageShell's page-wide hx-headers value (security audit, L1)
 // -- every HTMX request from anywhere inside pageShell, a <form> or a bare hx-* element alike
 // (e.g. this file's own hx-delete buttons with no enclosing <form>), inherits it, which is what
 // closes CSRF for every HTMX-driven POST/PUT/DELETE in one place instead of each individually. ctx
@@ -335,7 +335,7 @@ func csrfHiddenInput() templ.Component {
 	})
 }
 
-// **domain.BadgeTone moved to `domain.BadgeTone` on 2026-10-03, and the tones kept their meanings.** It was a
+// **domain.BadgeTone moved to `domain.BadgeTone`, and the tones kept their meanings.** It was a
 // closed set whose value is a bare string -- vocabulary, which
 // `conformance.TestDomainHoldsVocabularyAndRegistryHoldsDispatch` places in `internal/domain`, while the
 // *contract* that uses it is a dispatch seam and went to `internal/registry.Components`. `domain.ToneMuted` ->
@@ -936,7 +936,7 @@ func slaBadge(b experience.SLABadge) templ.Component {
 	})
 }
 
-// pageShell, pageHead, pageStyles and navLink were deleted on 2026-09-24, with their last two
+// pageShell, pageHead, pageStyles and navLink were deleted, with their last two
 // callers. They were the app's *other* stylesheet -- a 122-line hand-written <style> block and a
 // topbar that projected navigation as plain text links -- and capabilities.md carried a whole
 // section, "Styling: two systems, on purpose", explaining the coexistence as a planned transition
@@ -1983,7 +1983,7 @@ type CardTag struct {
 	Color domain.TagColor
 }
 
-// boardScreen is the project-board scenario's Board page (PM01): a heading and a one-line summary, the View switcher beside a
+// boardScreen is the project-board scenario's Board page: a heading and a one-line summary, the View switcher beside a
 // "New <machine>" affordance, then the columns. It replaced a Fields table, a record count and an "Add
 // Record" row, none of which belong on a board.
 //
@@ -2476,10 +2476,10 @@ func cardRole(c RecordCard, role domain.CardFieldRole) string {
 // because Tailwind reads class strings out of this file as text and cannot see one assembled at run time.
 // An unknown entry takes the neutral one, the same fallback composition applies before it gets here.
 //
-// Each hue is a property, `--color-tag-<hue>` (owner decision DK8, 2026-10-13), so dark mode gives it its own step;
-// input.css holds both. The light steps of blue, amber, emerald and cyan were deepened on 2026-10-14 (blue-700,
+// Each hue is a property, `--color-tag-<hue>`, so dark mode gives it its own step;
+// input.css holds both. The light steps of blue, amber, emerald and cyan were deepened (blue-700,
 // amber-800, emerald-800, cyan-800) so the ink reaches 4.5:1 over its own 10% fill on the page canvas, a card and a lane
-// (TestLightTagHuesMeetContrast); emerald, not green, is owner decision T1 (2026-10-12).
+// (TestLightTagHuesMeetContrast); emerald, not green, is decision T1.
 func tagClasses(c domain.TagColor) (chip, dot string) {
 	switch c {
 	case domain.TagBlue:
@@ -2596,7 +2596,7 @@ func tagChip(label string, color domain.TagColor) templ.Component {
 // is invalid HTML. Both come before the link in the source so that their static position is the title's
 // row, and they only show on hover
 // or focus (a finished card keeps its circle) -- except on a coarse pointer, where there is no hover to
-// reveal them, so both are always shown (S0.2, 2026-10-10; mockup MP01). Both write through PATCH, which changes the Field named and
+// reveal them, so both are always shown. Both write through PATCH, which changes the Field named and
 // nothing else, and both answer with the board.
 func boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
@@ -3466,7 +3466,7 @@ func cardTitleFieldID(m *domain.Machine) string {
 // composerRequiredFields is what the composer must ask besides the title because the Machine requires it and nothing else gives it a value:
 // not the group the column already sets, not the Field a view group's scope presets, and not a Field with a default or one the runtime
 // writes (the generic create form's own rule, domain.CreateFormInputs). Without these a Machine that requires, say, a relation answers
-// every "Add card" with `field is required` (the log of 2026-10-22).
+// every "Add card" with `field is required` (the log).
 func composerRequiredFields(m *domain.Machine, v domain.View, preset *ViewPreset) []domain.Field {
 	inputs, _ := m.CreateFormInputs()
 	var out []domain.Field
@@ -4063,7 +4063,7 @@ func createFormRow(m *domain.Machine, relations RelationOptions, groups GroupOpt
 // pattern); a Machine with no declared Permission for edit stays open to any actor, same as
 // before this existed. Delete additionally requires action.CanDelete's own business-state check
 // (Approval Step already decided, Document already approved) -- the same AND detail.templ's
-// canDeleteInView already applies, added here 2026-09-19 (code-review finding: this generic list/
+// canDeleteInView already applies, added here (code-review finding: this generic list/
 // board row had no business-state check at all, offering Delete for a record deleteAllowed would
 // then reject server-side). Called with nil steps -- unlike canDeleteInView, this generic row has
 // no Document's own child-collection steps in hand, so a Document row's own check degrades to
@@ -4635,7 +4635,7 @@ func RelationLabel(relations RelationOptions, machineID, id string) string {
 	return id
 }
 
-// slaBadge and sectionHeader were deleted on 2026-09-24, with the stylesheet that was their whole
+// slaBadge and sectionHeader were deleted, with the stylesheet that was their whole
 // reason for existing. Each had a Tailwind twin (slaBadgePill, sectionHeaderRow -- appshell.templ)
 // drawing the identical thing in the other system, which was a deliberate, documented cost of the
 // two-stylesheet transition; once the last pageStyles screen ported, the pair was simply the same
@@ -4761,7 +4761,7 @@ func projectedFieldValue(p ProjectedField) templ.Component {
 	})
 }
 
-// SummaryCard / recordSummaryCard / summaryCardList were deleted on 2026-09-21, with their last
+// SummaryCard / recordSummaryCard / summaryCardList were deleted, with their last
 // caller. They drew the Approval Inbox's My Documents list as plain rows -- avatar, title,
 // subtitle, status badge -- which is what board 11 specified before that board was retired; the
 // owner asked for one card face across both of that screen's lists, so My Documents now renders

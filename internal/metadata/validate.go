@@ -336,7 +336,7 @@ func Validate(m *domain.Machine) error {
 // validateView checks one declared arrangement. Each type states its own requirement, and the
 // cards one is the point of this whole step: a cards View whose Machine declares no card_fields
 // would render empty cards forever -- exactly the silent state Projection sat in from the day it
-// shipped until 2026-09-20, wired end to end with nothing declared for it to project. Requiring
+// shipped earlier, wired end to end with nothing declared for it to project. Requiring
 // the declaration is what stops that recurring one View at a time.
 func validateView(m *domain.Machine, v domain.View, fieldsByID map[string]domain.Field, seen map[string]bool) []string {
 	var issues []string
@@ -529,7 +529,7 @@ func validateEvent(m *domain.Machine, e domain.Event, fieldsByID map[string]doma
 		}
 	}
 
-	// Each Service owns its own required keys, and since 2026-09-30 it owns them *in one place*:
+	// Each Service owns its own required keys, and it owns them *in one place*:
 	// internal/registry.Services maps the name to the contract, so a new Service arrives with its
 	// validator attached instead of as a fifth arm here and a sixth somewhere else. An unknown name is
 	// a lookup miss, which is the same load error the `default:` arm reported.
@@ -1256,7 +1256,7 @@ func unboundActorField(permissionID, key, fieldID string, f domain.Field) string
 }
 
 // validateSignaturePlacement and validateSignatureStore check that each declared Field is this
-// Machine's own and can hold what the capability puts in it (Stage D, 2026-09-28).
+// Machine's own and can hold what the capability puts in it (Stage D).
 //
 // Everything these two blocks name is a Field of the declaring Machine, so unlike Sequencing there is
 // no second half deferred to application.go. What is deliberately *not* checked here is which
@@ -1308,9 +1308,7 @@ func signatureFieldOfType(m *domain.Machine, key, id string, want domain.FieldTy
 }
 
 // validateFlowTemplate and validateFlowTemplateStep check that a saved-flow declaration names this
-// Machine's own Fields, with types that can hold what the capability puts in them (Stage E2,
-// 2026-09-29).
-//
+// Machine's own Fields, with types that can hold what the capability puts in them.
 // Same posture as the signature blocks: an empty entry means "this Machine declares no such Field" and
 // every reader handles that explicitly, while a *named* Field that does not exist or cannot hold the
 // value is refused -- the mistake that would otherwise read as a feature quietly not working. Which
@@ -1406,7 +1404,7 @@ func contains(options []string, v string) bool {
 }
 
 // validateMachineIDsAreUnique guards the invariant that makes Workspace-level Machine loading
-// safe: one id, one Machine object (Fase 3, 2026-09-20). Before this, Machines were loaded per
+// safe: one id, one Machine object. Before this, Machines were loaded per
 // Application and a duplicate could not arise; now app.yaml lists files once and every Application
 // selects from the result, so listing the same file twice -- or two files declaring the same id --
 // would silently give half the runtime one object and half the other.
@@ -1508,7 +1506,7 @@ func validateNavigationIDsAreUnique(ws domain.Workspace) error {
 }
 
 // validateActionEffects closes every way an `actions:` block could declare a write the runtime cannot
-// perform, or can perform and should not (domain.ActionEffect; Stage B, 2026-09-28). Each of these is
+// perform, or can perform and should not (domain.ActionEffect; Stage B). Each of these is
 // silent at runtime if it loads, which is why they are all load-time errors (005 Phase 3):
 //
 //   - an Action outside KnownActions names no route, so the effect would never run;

@@ -58,7 +58,7 @@ func themeRoleDefaults(t *testing.T) []themeRoleDefault {
 		add("Tone", string(tone), "bg-"+strings.TrimPrefix(armFor(arms("toneFillVar"), p), "--color-")+" text-"+strings.TrimPrefix(armFor(arms("toneInkVar"), p), "--color-"))
 	}
 	// The tone edge (DS-D16) is part of each tone's palette, probed like a role so a changed edge arm or a hand-written
-	// copy of a new default is seen (the 2026-10-12 review changed the green arm and nothing failed).
+	// copy of a new default is seen (the review changed the green arm and nothing failed).
 	for tone := range domain.KnownBadgeTones {
 		add("ToneEdge", string(tone), "border-"+strings.TrimPrefix(armFor(arms("toneEdgeVar"), string(th.ToneFor(tone))), "--color-"))
 	}
@@ -68,7 +68,7 @@ func themeRoleDefaults(t *testing.T) []themeRoleDefault {
 	return roles
 }
 
-// TestEveryThemeCategoryHasAnImplRatchet is G1 of rencana 0.4 (2026-10-12): **every Theme role's default class is
+// TestEveryThemeCategoryHasAnImplRatchet is G1 of rencana 0.4: **every Theme role's default class is
 // counted by a gate, or is listed in themeRolesWithoutImplRatchet with the reason it is not.**
 //
 // **Why per role, by probe.** The first version mapped each `domain.Theme` category to a gate *name* and checked only
@@ -259,7 +259,7 @@ func readerArms(t *testing.T, src, fn string, consts map[string]string) map[stri
 	return out
 }
 
-// handWrittenSurfaceEdges freezes the literal `border-slate-200` left in `internal/rendering` (2026-10-12, rencana
+// handWrittenSurfaceEdges freezes the literal `border-slate-200` left in `internal/rendering` (rencana
 // 0.4). It is `border.surface`'s default, the edge of a surface, and it reads `borderClass(ctx, domain.BorderSurface)`.
 // The edges moved byte-identically: a dialog, a lane, three image frames, a suggestion chip, and the rest state of two
 // cards whose edge swaps by state. Counted from string literals only (`joinClassLiterals`), unprefixed, so `sm:` and
@@ -275,7 +275,7 @@ func TestHandWrittenSurfaceEdgesOnlyShrink(t *testing.T) {
 		"literal border-slate-200", "a surface's edge reads borderClass(ctx, domain.BorderSurface), so theme.border.surface moves it; an edge that is not a surface's goes in handWrittenSurfaceEdges with what it is")
 }
 
-// TestNoHandWrittenPanelPadding is a zero-floor gate (2026-10-12, rencana 0.4). `p-5` is the default of
+// TestNoHandWrittenPanelPadding is a zero-floor gate (rencana 0.4). `p-5` is the default of
 // `padding.panel` and `padding.section`. Every hand-written one sat on a surface, and all 14 moved byte-identically:
 // a `<section>` reads `PaddingSection` (the `sectionLayout` role), and any other card reads `PaddingPanel`.
 // Blind spots: `p-5` returned by a Go function, a variant (`sm:p-5`), and `px-5 py-5` (equal to `p-5`; none in the
@@ -307,7 +307,7 @@ func countLiteralTokens(t *testing.T, tok string) map[string]int {
 	scanned := 0
 	for _, e := range entries {
 		// layout.templ is read too: its readers are `return "..."` statements, which this never reads, and skipping the
-		// file only let a new primitive written with literals through (2026-10-12 review).
+		// file only let a new primitive written with literals through (review).
 		if e.IsDir() || !strings.HasSuffix(e.Name(), ".templ") {
 			continue
 		}
@@ -364,7 +364,7 @@ func keysOf[V any](m map[string]V) []string {
 
 // TestPanelAndSectionPaddingMatchTheirElement holds the rule rencana 0.4 migrated by: a hand-written `<section>` reads
 // `PaddingSection` (the `sectionLayout` role) and any other element reads `PaddingPanel`. The two roles share the default
-// `five`, so a byte-diff cannot tell them apart, and the 2026-10-12 review swapped five of them unseen. layout.templ is
+// `five`, so a byte-diff cannot tell them apart, and the review swapped five of them unseen. layout.templ is
 // skipped: its primitives choose their own role.
 func TestPanelAndSectionPaddingMatchTheirElement(t *testing.T) {
 	dir := filepath.Join(repoRoot(), "internal", "rendering")
@@ -393,7 +393,7 @@ func TestPanelAndSectionPaddingMatchTheirElement(t *testing.T) {
 		}
 	}
 	// 14 when rencana 0.4 migrated them (15 counted by 2.3d's review, one over the floor); 13 since 2.3d, when both dialogs' moved
-	// into `dialogClasses` (layout.templ); 12 since the Groups list became a declared page (W3, 2026-10-17); 11 since the member screens did (W5, 2026-10-17); 10 since the install screen did (W7b); 9 since Home did (W8a).
+	// into `dialogClasses` (layout.templ); 12 since the Groups list became a declared page; 11 since the member screens did; 10 since the install screen did; 9 since Home did.
 	if seen < 9 {
 		t.Fatalf("found %d panel/section padding readers, want at least 9 -- the scan is reading the wrong text", seen)
 	}

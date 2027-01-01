@@ -178,7 +178,7 @@ func TestStore_AISessionPublication_originIsTheFirstNewApplicationPublish(t *tes
 }
 
 // The publish route's update path reads the application's origin; that read names itself, or the
-// request is logged ANOMALY(unnamed) on every publish of an update (2026-10-25 log review).
+// request is logged ANOMALY(unnamed) on every publish of an update (log review).
 func TestStore_AIApplicationOrigin_namesItsRead(t *testing.T) {
 	pool := storePool(t)
 	store := NewStore(pool)

@@ -2,23 +2,18 @@ package domain
 
 // SignaturePlacement and SignatureStore are the two halves of "which Fields hold a signature", and
 // they exist because nothing else in metadata answers that question.
-//
 // Stages A-C of the approval engine removed literals by *deriving* them from declarations that were
 // already there: which Machine plays which role from `workflow:`, what an Action writes from
 // `actions:`, which records get composited from the Service's own trigger config. The signature shape
 // had no such declaration anywhere -- `fld_signature_x` was a string in internal/action and nothing
 // more -- so an Application could cast any Machine in the `step` role, under any names, and the
 // approval would still fail to composite unless its Fields happened to be called what this repo's own
-// template library calls them. That is a capability gap rather than a reading one (audit
-// 2026-09-28, §5), and these two blocks are the capability.
-//
+// template library calls them. That is a capability gap rather than a reading one (audit, §5), and these two blocks are the capability.
 // Machine-level, beside `fields:`, following Sequencing's own precedent: a block naming which Fields
 // play which role in one capability. Flat rather than nested, for the same reason Sequencing is.
-//
 // **Two blocks rather than one** because they answer different questions for different Machines --
 // where a box sits on *this* step, versus where a person's reusable image is kept. A single block
 // whose valid keys depend on which role its Machine was cast in is the shape that gets mis-declared.
-//
 // **Nil means the Machine declares none**, and there is no fallback to internal/action's constants.
 // Same contract as action.EngineFields and for the same reason: a silent fallback makes a Machine
 // that declares less than the template library look like it worked, while matching the wrong records.

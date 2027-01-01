@@ -113,7 +113,7 @@ func borderShadeVar(shade domain.BorderShade) string {
 	}
 }
 
-// inkClass is a text-colour role's class (owner decision DS-D15 stage 2, 2026-10-12). It no longer switches on the
+// inkClass is a text-colour role's class (decision DS-D15 stage 2). It no longer switches on the
 // Workspace's shade: each role is one CSS custom property, `--color-ink-<role>` (the Design System's own token names,
 // declared in input.css's `@theme` with the default shade), and a Workspace that moves a role overrides the property
 // in its page's `<head>` (themeStyle). So the class is the same under every theme, a Workspace may give a role a
@@ -213,7 +213,7 @@ func inkRoleVar(role domain.InkRole) string {
 // accepts only `#rrggbb` (domain.IsColourValue), and this checks again before writing, because the result goes into a
 // `<style>`.
 //
-// **Two blocks since dark mode (owner decision DK11, 2026-10-13).** Every declaration goes in a light block,
+// **Two blocks since dark mode.** Every declaration goes in a light block,
 // `@media (prefers-color-scheme:light){:root{…}}`, so in dark mode the page keeps input.css's dark defaults. A Workspace's
 // *hue* choices -- an accent hue, a tone remap -- also go in a dark block, at that hue's dark steps (accentDarkVar,
 // toneFillDarkVar and its pair), so a Workspace that picked violet links keeps violet links in the dark. Its shade and
@@ -221,7 +221,7 @@ func inkRoleVar(role domain.InkRole) string {
 // has no dark step to take.
 //
 // Every list is ranged from the domain's closed sets (sorted, for 007 §4.6 determinism), so a role or tone added there
-// is written here without anyone remembering to; the 2026-10-13 review dropped `neutral` and `muted` from a
+// is written here without anyone remembering to; the review dropped `neutral` and `muted` from a
 // hand-written list and nothing failed.
 func themeCSS(ctx context.Context) string {
 	th, def := CurrentWorkspace(ctx).Theme, domain.DefaultTheme()
@@ -528,7 +528,7 @@ func toneFillClass(ctx context.Context, tone domain.BadgeTone) string {
 }
 
 // hoverWashClass is the Design System's `hover-wash`: the fill a list row, a menu row or a secondary button takes on
-// hover (owner decision DS-D11, 2026-10-12: hover lives in recipes, not as a role of its own). The artifact defines
+// hover (decision DS-D11: hover lives in recipes, not as a role of its own). The artifact defines
 // `hover-wash` as an alias of `bg-base`, and input.css declares it so (`--color-hover-wash: var(--color-bg-base)`),
 // so a Workspace that moves `background.base` moves both with one override.
 func hoverWashClass(ctx context.Context) string {
@@ -555,7 +555,7 @@ func toneHoverFillClass(ctx context.Context, tone domain.BadgeTone) string {
 	}
 }
 
-// toneEdgeClass is the tone's edge (owner decision DS-D16, 2026-10-12): the pair becomes a triple of fill, ink and
+// toneEdgeClass is the tone's edge (decision DS-D16): the pair becomes a triple of fill, ink and
 // edge, all from the same palette, so a Workspace that remaps `warn` to red no longer keeps an amber rim. No Theme key
 // was added: the edge follows `theme.tone` like the other two. The Design System names two of these
 // (`tone-warn-border`, `danger-border`); GS1 checks both.
@@ -686,7 +686,7 @@ func layoutGap(ctx context.Context, g domain.Gap) string {
 }
 
 // stackLayout is vertical flow -- `flex flex-col gap-N`, the shape counted 61 times across the bespoke
-// screens on 2026-10-02 and the reason this primitive was built first.
+// screens and the reason this primitive was built first.
 func stackLayout(gap domain.Gap) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -768,10 +768,10 @@ func surfaceClasses(ctx context.Context) string {
 	}, " ")
 }
 
-// dialogClasses is the shell of a modal `<dialog>` (rencana 2.3d, 2026-10-14): the surface recipe with panel padding,
+// dialogClasses is the shell of a modal `<dialog>` (rencana 2.3d): the surface recipe with panel padding,
 // the strong ink, an elevation and the scrim. Two dialogs drew it, `signatureModal` as a literal list and
 // `leaveWorkspaceGuard` in another order; one reader keeps a Workspace's `theme:` moving both. **Width and centring are
-// in it since owner decision DW-1 (2026-10-14)**: `max-w-md` (448px), a mobile `w-[calc(100%-2rem)]` and `m-auto`. The
+// in it since decision DW-1**: `max-w-md` (448px), a mobile `w-[calc(100%-2rem)]` and `m-auto`. The
 // signature dialog was 440px wide with no auto margin, and Tailwind's preflight zeroes the margin the browser
 // centres a modal with, so it opened in the page's top-left corner (measured in Chromium, 1280 and 360px wide). It is a class reader and not a registered Component: what makes a dialog a dialog here is when
 // it opens and closes (a dirty-form check, a canvas), which is 007 §12.3's `actions` and has no declaration yet.
@@ -794,7 +794,7 @@ func tileClasses(ctx context.Context) string {
 	return strings.Join([]string{radiusClass(ctx, domain.RadiusControl), "border", borderClass(ctx, domain.BorderSurface)}, " ")
 }
 
-// The forms below put an existing colour role into another utility (owner decision 3.2d, 2026-10-13: no new roles;
+// The forms below put an existing colour role into another utility (decision 3.2d: no new roles;
 // every remaining colour pairs with one that exists). Each is a property `input.css` already declares, so a Workspace's
 // override and a future dark mode move them with their role. Each arm is a whole literal for Tailwind's scanner.
 
@@ -855,7 +855,7 @@ func controlAccentClass(ctx context.Context) string {
 	return "accent-accent"
 }
 
-// accentActiveClass is the active navigation item's ink: the accent's hover step (owner decision NAV1, blue-700).
+// accentActiveClass is the active navigation item's ink: the accent's hover step (decision NAV1, blue-700).
 func accentActiveClass(ctx context.Context) string {
 	return "text-accent-hover"
 }
@@ -909,7 +909,7 @@ func accentEdgeHoverClass(ctx context.Context) string {
 // touchTargetClass grows a small icon control's hit area on a touch screen without changing how it looks: a pseudo-element
 // 6px past each edge of the padding box, only under `pointer: coarse`. Measured in Chromium with touch emulation: the pencil
 // (no border) is 32px to a finger and the completion circle (a 2px border) 28px; with a fine pointer both stay 20px. WCAG 2.5.8 (AA) asks 24px, and the
-// 2026-10-14 audit measured three icon controls under it at 360px (the completion circle on a board card and in a checklist, and
+// audit measured three icon controls under it at 360px (the completion circle on a board card and in a checklist, and
 // the card's edit pencil). The control must be `relative`, which this adds. Gap plan K-05, narrowed by that measurement: the
 // 36px buttons and fields it first named already clear 24px, and the Design System asks 44px of the compact control alone.
 func touchTargetClass() string {
@@ -942,21 +942,21 @@ func raisedTintClass(ctx context.Context) string {
 	return "bg-bg-raised/70"
 }
 
-// unreadTintClass is an unread row's tint: the `info` tone's fill at 40% (owner decision CP2).
+// unreadTintClass is an unread row's tint: the `info` tone's fill at 40%.
 func unreadTintClass(ctx context.Context) string {
 	return "bg-tone-info-bg/40"
 }
 
 // markGoodFill, markGoodBorder and markGoodHoverBorder are the Design System artifact's `mark-good` token
 // (emerald-600): the solid fill of a "finished" mark. That covers a ticked checklist circle and a progress bar's
-// filled share. The artifact accepted it on 2026-10-07 and names it outside `tone-*` on purpose: a tone is a bg+ink
+// filled share. The artifact accepted it and names it outside `tone-*` on purpose: a tone is a bg+ink
 // pair a Workspace can remap through `theme.tone`, and this is one solid colour no Theme key moves. So it is a plain
 // reader and **not** a `domain` role. A Workspace that remaps `tone.good` today keeps its marks emerald; making that
 // follow would be a Theme decision, not a rename.
 //
 // Three readers rather than one string, because each is a different utility at its site. The hover form must stay a
 // literal here: Tailwind finds classes by reading source text, so `"hover:" + markGoodBorder()` would never emit.
-// Measured 2026-10-11: three sites carried these exact strings (checklist, the card checklist, Progress), so moving
+// Measured: three sites carried these exact strings (checklist, the card checklist, Progress), so moving
 // them changes no byte. Five more sites draw a finished mark in emerald-500, the value the artifact rejected for
 // contrast (about 2.1:1 on white); those stay as they are until the owner decides, because moving them darkens the
 // approval screens.
@@ -975,7 +975,7 @@ func scrimClass(backdrop bool) string {
 	return "bg-scrim"
 }
 
-// paperClass and paperInkClass are the PDF paper layer (owner decision DK9): a page image and what is drawn over it
+// paperClass and paperInkClass are the PDF paper layer: a page image and what is drawn over it
 // stay light in both modes, because a document is printed on white. The page PNG is transparent, so the image itself
 // carries the white (the 3.3 review found dark text on a dark page without it), and text on a marker over the page reads
 // a fixed paper ink rather than a Theme role, which would turn light in dark mode (slate-200 on a pale marker, 1.2:1).
@@ -1025,7 +1025,7 @@ func fileTypeTileClasses() string {
 // cannot take the height without the touch rule.
 //
 // It is a plain reader and not a Theme role, for the same reason `control-height` (36px, `h-9`) has none: Theme has
-// no height category, and adding one is a decision this slice does not take. It arrived 2026-10-12 with its two
+// no height category, and adding one is a decision this slice does not take. It arrived with its two
 // measured sites, review's View PDF and Download links. Both were 32px on phones too, so on a touch screen they grow to
 // 44px; on a mouse nothing moves. The third `h-8` in the tree, the attachment kind tile, is not a control, and stays
 // (TestHandWrittenCompactHeightsOnlyShrink).
@@ -1036,7 +1036,7 @@ func controlHeightCompact() string { return "h-8 pointer-coarse:h-11" }
 // variants (`p-5` twice, a `p-3` div once) are deliberately left alone: forcing them through this would
 // change what renders, and a primitive that quietly restyles its callers is worse than a repeated class.
 //
-// **Measured 2026-10-06: it has one live caller.** The twelve sites above were rewritten into other shapes since
+// **Measured: it has one live caller.** The twelve sites above were rewritten into other shapes since
 // (the the project-board scenario restyles), so the panel/section padding difference is one site wide today.
 func panelLayout(density domain.PanelDensity, frame domain.PanelFrame) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
@@ -1165,7 +1165,7 @@ func panelClasses(ctx context.Context, density domain.PanelDensity) string {
 	return surfaceClasses(ctx) + " " + paddingClass(ctx, domain.PaddingPanel)
 }
 
-// compactCardClasses is the small card a board column and a calendar day hold (mockups PM01, PM05): the tile's edge and radius, a raised fill and
+// compactCardClasses is the small card a board column and a calendar day hold: the tile's edge and radius, a raised fill and
 // 10px by 8px of room. The board's card and a `layout: panel` with `density: compact` both read it, so the two are one recipe, not two literals
 // that agree today.
 func compactCardClasses(ctx context.Context) string {
@@ -1176,7 +1176,7 @@ func compactCardClasses(ctx context.Context) string {
 // sites across nine screens carried as one class string, usually holding a heading as their first child
 // (21 of 25 measured `<section>` blocks do).
 //
-// **Same padding as `panelLayout` by default since D6 (owner, 2026-10-07).** They stay two roles
+// **Same padding as `panelLayout` by default since D6.** They stay two roles
 // (`domain.PaddingSection`, `domain.PaddingPanel`) so a Workspace can declare them apart, but both default to
 // p-5: the panel's p-4 had no rendered caller left to move, and two steps for one idea inside the token set was
 // the harder thing to defend. `domain.LayoutSection` records the argument.
@@ -1449,7 +1449,7 @@ func sectionSurface(gap domain.Gap, current bool, bucket sectionBucket) templ.Co
 }
 
 // sectionFillClass is a section's fill. The current one sits on the `info` tone's fill, where `secondary` ink measures
-// 4.38:1 (Chromium audit, 2026-10-14; the pair passes on white and fails on blue-50), and any section child may carry
+// 4.38:1 (Chromium audit; the pair passes on white and fails on blue-50), and any section child may carry
 // secondary ink (a placeholder, a meta line). So inside it `secondary` is the body ink: the property the role classes
 // read is redefined for the subtree, which keeps every child's own class and needs no per-child decision.
 func sectionFillClass(ctx context.Context, current, outside bool) string {
@@ -1760,7 +1760,7 @@ func columnsLayout(gap domain.Gap, align domain.ColumnsAlign) templ.Component {
 // nine, and it is counted by the renderer, so a page names no number.
 //
 // `divided` draws the items as rows of one surface, a rule between neighbours, instead of floating apart: the
-// shape every mockup list (Board Settings' Lists and Labels) has. The surface is `surfaceClasses` and the rule
+// shape every design list (Board Settings' Lists and Labels) has. The surface is `surfaceClasses` and the rule
 // reads the `divider` border role, so both follow the Workspace's theme; no gap separates the rows, because the
 // rule does. `gap` still sets the space inside a row, between its own parts.
 //
@@ -2609,9 +2609,9 @@ func rowClasses(ctx context.Context, gap domain.Gap, align domain.RowAlign, just
 
 // rowTrackClasses is the box a column of a row with `tracks:` draws around its child, a whole literal string for each step (the scanner
 // reads this file's text). The two fixed columns are fixed only from `sm` up. On a phone a row is one line (it declares `wrap: nowrap`;
-// one that wrapped put the icon, the name and the chevron on three lines, measured at 390px, 2026-10-22) and the badge keeps its own
+// one that wrapped put the icon, the name and the chevron on three lines, measured at 390px) and the badge keeps its own
 // width. The `field` stays in the flow: put it in a `layout: columns` with the name and the columns stack it under the name on a phone
-// (the mockup's phone row) and set it in its own column from `sm` up.
+// (the design's phone row) and set it in its own column from `sm` up.
 func rowTrackClasses(track domain.RowTrack) string {
 	switch track {
 	case domain.TrackFit:
@@ -2723,7 +2723,7 @@ func dividerClasses(ctx context.Context) string {
 // staticText renders one §12.6 static content node. Text arrives already resolved -- this function does
 // not read metadata, derive a heading, or fall back; `titleByID`/`descriptionByID` and
 // `domain.ResolveNavigationHeadings` own that, and a renderer that resolved its own content is the
-// render-time inference removed on 2026-10-02.
+// render-time inference removed.
 func staticText(kind domain.StaticKind, text string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -3244,8 +3244,7 @@ func staticLink(href, text string) templ.Component {
 }
 
 // pageHeader is the primitives' first consumer: the heading / subtitle block that **eleven** screens carried as
-// five identical lines each. It carried the Application's name as an eyebrow too, until the owner dropped it
-// (2026-10-18): the application bar beside the menu already names the Application, and no mockup draws it.
+// five identical lines each. It carried the Application's name as an eyebrow too, until the owner dropped it: the application bar beside the menu already names the Application, and no design draws it.
 //
 // Both strings are already declarations -- the navigation item's `title:` and `description:` -- so this
 // composes rather than decides. The subtitle is omitted when no
@@ -3349,7 +3348,7 @@ func uiLayout(n ir.UINode) templ.Component {
 				var templ_7745c5c3_Var117 string
 				templ_7745c5c3_Var117, templ_7745c5c3_Err = templ.ResolveAttributeValue(n.Props[ir.StackMoveProp])
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/layout.templ`, Line: 1571, Col: 50}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/layout.templ`, Line: 1570, Col: 50}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var117)
 				if templ_7745c5c3_Err != nil {
@@ -3834,7 +3833,7 @@ func uiNodeBody(n ir.UINode) templ.Component {
 				var templ_7745c5c3_Var135 string
 				templ_7745c5c3_Var135, templ_7745c5c3_Err = templ.ResolveAttributeValue(n.Props["anchor"])
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/layout.templ`, Line: 1670, Col: 31}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/layout.templ`, Line: 1669, Col: 31}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var135)
 				if templ_7745c5c3_Err != nil {
@@ -3938,7 +3937,7 @@ func uiNodeBody(n ir.UINode) templ.Component {
 					var templ_7745c5c3_Var138 string
 					templ_7745c5c3_Var138, templ_7745c5c3_Err = templ.JoinStringErrs(n.Props["text"])
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/layout.templ`, Line: 1701, Col: 124}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/layout.templ`, Line: 1700, Col: 124}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var138))
 					if templ_7745c5c3_Err != nil {
@@ -4259,7 +4258,7 @@ func gridColsFromProp(v string) domain.GridCols {
 // domain.KnownApplicationColors is a closed set that must be extended here in step.
 func appIconClasses(color string) string {
 	switch color {
-	// Each pair is a property, `--color-app-<colour>-bg|ink` (owner decision DK8, 2026-10-13), so dark mode gives it
+	// Each pair is a property, `--color-app-<colour>-bg|ink`, so dark mode gives it
 	// its own steps; input.css holds both.
 	case "blue":
 		return "bg-app-blue-bg text-app-blue-ink"

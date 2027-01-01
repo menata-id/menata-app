@@ -2,7 +2,7 @@ package domain
 
 // RadiusRole is what a rounded thing *is*, as a closed set — the first slice of 006's Theme.
 //
-// **Three roles, measured.** Counted across every `.templ` on 2026-10-04, radius has three values carrying
+// **Three roles, measured.** Counted across every `.templ`, radius has three values carrying
 // 185 of 194 uses: `md` 64 (controls — inputs, buttons), `lg` 60 (surfaces — panels, sections, cards), `full`
 // 61 (pills — badges, avatars). The remaining nine are a bare `rounded` (7) and two single-side uses, which
 // the inventory records as tail.
@@ -38,7 +38,7 @@ var KnownRadiusSteps = map[RadiusStep]bool{RadiusStepSmall: true, RadiusStepLarg
 
 // WeightRole is how strongly a piece of text is set, as a closed set — the second token category.
 //
-// **Two roles, and the measurement is why there are not three.** Counted 2026-10-04: `font-medium` 170 uses,
+// **Two roles, and the measurement is why there are not three.** Counted: `font-medium` 170 uses,
 // `font-normal` 11, `font-semibold` 2, `font-bold` 1. The inventory's first verdict called the last two
 // accidents to fold into medium — **re-measured per site, that was wrong on both**. `font-bold` sits on the
 // brand mark (`bg-brand`, a 26px glyph), which is 006's *branding*, a separate concern from weight; and the
@@ -48,7 +48,7 @@ var KnownRadiusSteps = map[RadiusStep]bool{RadiusStepSmall: true, RadiusStepLarg
 type WeightRole string
 
 const (
-	// WeightBody is ordinary text, explicitly unemphasised — the four sites that reset an inherited weight (three `<th>`, one group header; re-measured 2026-10-06 by grepping `font-normal`).
+	// WeightBody is ordinary text, explicitly unemphasised — the four sites that reset an inherited weight (three `<th>`, one group header; re-measured by grepping `font-normal`).
 	WeightBody WeightRole = "body"
 	// WeightEmphasis is a heading, a label, a value: the thing a reader should land on. 170 uses, so this is
 	// the default a primitive reaches for.
@@ -75,7 +75,7 @@ var KnownWeightSteps = map[WeightStep]bool{WeightStepNormal: true, WeightStepMed
 // **Eight roles, each one a size a primitive already hardcoded (caption shares `2xs` with label).** Measured: `sm` 194, `xs` 108, `2xs` 94,
 // `3xs` 64, `xl` 24, `base` 11, `2xl` 2. Six were declared first, without `base`: its 11 sites had **no
 // consistent role** *as counted*, so it stayed hand-written — a token needs a meaning, not just a count.
-// Reading them (2026-10-06) split the 11: seven are one section's own title (RoleSubheading), two are a
+// Reading them split the 11: seven are one section's own title (RoleSubheading), two are a
 // monogram and a menu label that are not headings, and the count had hidden that. `2xl` is kept despite 2
 // uses because both are `metric`'s value, which is one clear role.
 //
@@ -89,7 +89,7 @@ const (
 	RoleHeading TextRole = "heading"
 	// RoleSubheading is the title of one section inside a screen, below the screen's own RoleHeading: "Lists",
 	// "Comments and activity", "History". It is the `base` size, which sat unclaimed for as long as the type
-	// ladder existed; reading the seven `<h2 text-base font-medium>` sites (2026-10-06) found one job, and it
+	// ladder existed; reading the seven `<h2 text-base font-medium>` sites found one job, and it
 	// is not the panel title -- the 23 `text-sm font-medium` headings are body-sized and stay RoleBody.
 	RoleSubheading TextRole = "subheading"
 	// RoleBody is ordinary prose and row content. The most common by far (194 uses).
@@ -103,10 +103,10 @@ const (
 	// RoleCaption is the help line under a block's title or a control: one sentence saying what the thing above it
 	// does ("Choose a strong password you don't use elsewhere."). Same default size as RoleLabel and a different
 	// job -- a label is the text *inside* a badge, a caption is prose *beside* a block -- so a Workspace can size
-	// them apart. Eight sites moved to it (2026-10-06).
+	// them apart. Eight sites moved to it.
 	RoleCaption TextRole = "caption"
 	// RoleItem is the title of one item in a list or on a card: an Application's name, a group's, a member's, a
-	// document card's title (owner decision DS-D13, 2026-10-12). The mockups set these at 15px 223 times; the ladder had
+	// document card's title (decision DS-D13). The designs set these at 15px 223 times; the ladder had
 	// no step between body (14) and subheading (16), so they were a literal `text-[15px]` no theme could move.
 	RoleItem TextRole = "item"
 )
@@ -158,7 +158,7 @@ type BorderRole string
 const (
 	// BorderSurface outlines something content sits inside. Read through `rendering.surfaceClasses`, so a hand-written
 	// large-radius surface and `panelLayout`/`sectionLayout` move together; the thirteen rules that bound a region (a header, a table's head, the page's top bar and bottom nav) read it through
-	// `borderClass` too, as does the edge of the eleven small boxes inside a surface (`tileClasses`, 2026-10-07); a button's outline does not.
+	// `borderClass` too, as does the edge of the eleven small boxes inside a surface (`tileClasses`); a button's outline does not.
 	BorderSurface BorderRole = "surface"
 	// BorderControl outlines something a person types into or interacts with.
 	BorderControl BorderRole = "control"
@@ -212,8 +212,7 @@ const (
 	InkSecondary InkRole = "secondary"
 	// InkFaint is text that may be missed without loss: hints, placeholders, decoration.
 	InkFaint InkRole = "faint"
-	// InkAccent is the text that says "this does something": links and accent text (owner decision DS-D10,
-	// 2026-10-12). Unlike the four grey roles it takes a **hue** (`InkHue*`), so a Workspace can carry its brand
+	// InkAccent is the text that says "this does something": links and accent text (decision DS-D10). Unlike the four grey roles it takes a **hue** (`InkHue*`), so a Workspace can carry its brand
 	// colour into its links. Only text: an accent *fill* stays the primary Button's own recipe (DSD D3 holds).
 	InkAccent InkRole = "accent"
 )
@@ -280,7 +279,7 @@ func InkShadeFits(role InkRole, s InkShade) bool {
 // Three roles, by elevation: `raised` is a card, a panel or a bar sitting on the page; `base` is the page
 // itself; `sunken` is a lane or well recessed into it.
 //
-// **Read per site (2026-10-05) before building, and the reading both kept and qualified the decision.** The
+// **Read per site before building, and the reading both kept and qualified the decision.** The
 // 153 uses the inventory counted are 78 white + 54 slate-50 + 38 slate-100 as plain backgrounds, and what is
 // *not* a surface role takes most of the count away: 39 are `hover:` targets (interaction state), 21 are a
 // grey chip's own fill (the `grey` TonePalette's pair), and 9 are `h-px` menu dividers (a rule, not a
@@ -291,7 +290,7 @@ func InkShadeFits(role InkRole, s InkShade) bool {
 // gave `sunken` slate-50 could not draw the one slate-100 lane, and one that gave it slate-100 would move 16
 // screens, so the honest slice is the roles with a primitive or shared component to read them.
 //
-// **Revised by owner decision W1 (2026-10-12): a well follows its colour.** A slate-50 well reads `base` and a
+// **Revised by decision W1: a well follows its colour.** A slate-50 well reads `base` and a
 // slate-100 one `sunken`, which moves no pixel and gives a Workspace's theme reach over 13 wells (header bands, info
 // wells, icon wells, progress tracks). If a well ever needs to differ from the page, a `well` role is added beside
 // these rather than reversing W1. The greys that are not wells (dividers, chips, disabled controls) stay literal,
@@ -379,7 +378,7 @@ const (
 	// PaddingPanel is `panelLayout`'s padding on all sides.
 	PaddingPanel PaddingRole = "panel"
 	// PaddingSection is `sectionLayout`'s. It stays a separate role from PaddingPanel so a Workspace can still
-	// declare them apart, but **the defaults are equal since D6 (owner, 2026-10-07)**: the corpus held two
+	// declare them apart, but **the defaults are equal since D6**: the corpus held two
 	// values for one idea, panel's p-4 had no rendered caller left to move, and two steps inside one token set
 	// was harder to defend than two numbers in two primitives.
 	PaddingSection PaddingRole = "section"
@@ -439,7 +438,7 @@ const (
 //
 // **Two ladders, and the second one is the finding.** D4 asked for `px` and `py` to be separate ladders because
 // their distributions differ (`px-3` 50 and `px-4` 45 against `py-2` 24, `py-1.5` 19 and `py-2.5` 16). Counted
-// again on 2026-10-06 over the amounts a primitive can reach, the *membership* of the two is identical -- eight
+// again over the amounts a primitive can reach, the *membership* of the two is identical -- eight
 // amounts, half to five, all present on both -- so the distribution difference lives in each role's default and
 // not in a different set. What genuinely differs is the all-sides ladder: `p-0.5`, `p-1` and `p-1.5` have no
 // site anywhere, and admitting them would put three classes in the bundle that nothing uses, which is exactly
@@ -525,7 +524,7 @@ func DefaultTheme() Theme {
 			RoleLabel:      TextTiny,       // was text-2xs
 			RoleEyebrow:    TextMicro,      // was text-3xs
 			RoleCaption:    TextTiny,       // was text-2xs, beside RoleLabel
-			RoleItem:       TextNormalPlus, // was text-[15px] (owner decision DS-D13, 2026-10-12)
+			RoleItem:       TextNormalPlus, // was text-[15px] (decision DS-D13)
 		},
 		Gap: map[Gap]GapAmount{
 			GapXtight:      GapAmountOneHalf, // was gap-1.5 (hand-written; the Design System's gap-xtight)
@@ -534,8 +533,8 @@ func DefaultTheme() Theme {
 			GapComfortable: GapAmountFour,    // was gap-4
 			GapLoose:       GapAmountFive,    // was gap-5
 			GapRegion:      GapAmountSix,     // was gap-6 (the Design System's gap-region; DSD DS-G1)
-			GapMicro:       GapAmountOne,     // was gap-1 (owner decision G1, 2026-10-12; the Design System's gap-micro)
-			GapHair:        GapAmountHalf,    // was gap-0.5 (owner decision G1; the Design System's gap-hair)
+			GapMicro:       GapAmountOne,     // was gap-1 (decision G1; the Design System's gap-micro)
+			GapHair:        GapAmountHalf,    // was gap-0.5 (decision G1; the Design System's gap-hair)
 		},
 		Border: map[BorderRole]BorderShade{
 			BorderSurface: BorderSoft,    // was border-slate-200

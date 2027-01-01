@@ -21,7 +21,7 @@ import (
 // allInstalledWorkspaces is every manifest under metadata/workspaces/ and metadata/samples/, keyed by slug -- the
 // population Deps.Workspaces holds in production --, parsed once per test binary: routerSetupFor
 // calls it for every test that builds a router (~370), and re-reading every manifest each time was ~85% of such a
-// test's cost (profiled 2026-11-28: ~0.75 s of ~0.9 s, almost all YAML decoding). The map is a copy; a caller may add
+// test's cost (profiled: ~0.75 s of ~0.9 s, almost all YAML decoding). The map is a copy; a caller may add
 // its own Workspace to it, as routerSetupFor does.
 func allInstalledWorkspaces(t *testing.T) map[string]domain.Workspace {
 	t.Helper()
@@ -149,7 +149,7 @@ var installedRoutesRatchet = map[string]string{}
 // TestNoRouteBreaksInAWorkspaceThatDidNotInstallItsApplication sweeps every authenticated GET route
 // that takes no path parameter across **every** installed Workspace, which the other sweeps cannot
 // do: they build one Workspace (default, which installs everything), so a route that only breaks
-// where an Application is *absent* is outside their population. Measured 2026-10-05, that was eight
+// where an Application is *absent* is outside their population. Measured, that was eight
 // routes in each of four Workspaces -- panics in routeByID, and 500s -- found by a throwaway probe,
 // not by any gate.
 //
@@ -165,7 +165,7 @@ func TestNoRouteBreaksInAWorkspaceThatDidNotInstallItsApplication(t *testing.T) 
 		for _, e := range got {
 			// metadata/workspaces/ is a developer's own data and git-ignored except default
 			// (CLAUDE.md): sweeping it made this test cost grow with every Workspace made in the
-			// UI (measured 2026-11-25: 52 manifests, 74 s of a 235 s package) and differ from CI,
+			// UI (measured: 52 manifests, 74 s of a 235 s package) and differ from CI,
 			// which has only the tracked ones. MENATA_SWEEP_LOCAL_WORKSPACES=1 sweeps them all.
 			if dir == "workspaces" && os.Getenv("MENATA_SWEEP_LOCAL_WORKSPACES") == "" &&
 				e.Name() != "default.yaml" {

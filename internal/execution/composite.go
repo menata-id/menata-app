@@ -96,8 +96,8 @@ func compositeSignedDocument(ctx context.Context, svc Services, machines map[str
 		return
 	}
 	// Always the declared source, never a previous result: every run recomposites from scratch, which
-	// is what makes this safe to call on each approval rather than only on the last (owner request,
-	// 2026-09-19 -- every approval should land in the PDF immediately).
+	// is what makes this safe to call on each approval rather than only on the last (request,
+	// -- every approval should land in the PDF immediately).
 	source, err := readStoredFile(svc, displayString(parent.Values[cfg.SourceField]))
 	if err != nil {
 		fail(ctx, "composite signed document for %s: read %s: %v", parentID, cfg.SourceField, err)

@@ -38,7 +38,7 @@ func daysUntil(due, now time.Time) int {
 }
 
 // slaDetail is the day-scale sentence a card's footer carries beside its action ("SLA breached · 3
-// days", "5 days remaining"). The mockup draws hours ("SLA breached · 4h"); a due date is a bare
+// days", "5 days remaining"). The design draws hours ("SLA breached · 4h"); a due date is a bare
 // calendar date (`type: date`), so this says days and never invents a clock time -- hour precision
 // waits on a datetime Field type (see rendering.ApprovalInboxPage).
 func slaDetail(days int) string {
@@ -120,7 +120,7 @@ func ResolveSLABadge(value any, now time.Time) SLABadge {
 
 // ResolveRecordSLABadge is ResolveSLABadge for a record that may be finished. A finished record is never overdue,
 // whatever its date says -- the rule ResolveCardDate already keeps on cards -- so it shows its date, good-toned,
-// instead of a countdown. Until 2026-10-17 a paid instalment on a contract's page read OVERDUE beside "Paid".
+// instead of a countdown. Earlier a paid instalment on a contract's page read OVERDUE beside "Paid".
 func ResolveRecordSLABadge(value any, done bool, now time.Time) SLABadge {
 	badge := ResolveSLABadge(value, now)
 	if !badge.Present || !done {

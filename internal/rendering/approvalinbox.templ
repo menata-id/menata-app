@@ -21,7 +21,7 @@ const (
 )
 
 // FilterChip is one query-param chip on the Approval Inbox's own two tabs that carry filters:
-// the Inbox's SLA chips (board 07's "All / Overdue / Due today") and, since 2026-09-24, Assigned
+// the Inbox's SLA chips (board 07's "All / Overdue / Due today") and, Assigned
 // to me's decision chips ("All / Waiting for me / Not yet my turn / Approved by me / Rejected by
 // me", board 07b). Plain data -- no Href -- on purpose: internal/web may not hold a literal route
 // string metadata already declares (TestHandlersHaveNoHardcodedApplicationRoute), so the handler
@@ -72,7 +72,7 @@ type StepApprover struct {
 // list and a progress bar, none of which any other screen needs -- so this stays an Approval
 // Inbox-specific shape rather than a field added to SummaryCard.
 type PendingApprovalCard struct {
-	// ID is the Document's own record id -- added 2026-09-25 (Flow 2 gap study Tahap 4) for the
+	// ID is the Document's own record id -- added (Flow 2 gap study Tahap 4) for the
 	// Revise button on a Rejected row, which needs the id to POST to rather than parsing it back
 	// out of Href (Href points at a different screen -- the Review page -- for most statuses).
 	ID           string
@@ -80,7 +80,7 @@ type PendingApprovalCard struct {
 	Title        string
 	DocumentType string
 	// Mode is the Document's own fld_mode value (sequential/parallel) -- the older
-	// document-approval.html mockup showed a fabricated "ALL"/"ANY" quorum label that no Field in
+	// document-approval.html design showed a fabricated "ALL"/"ANY" quorum label that no Field in
 	// metadata/document.yaml models, so this renders the real Mode instead of inventing one.
 	Mode        string
 	Approved    int
@@ -93,7 +93,7 @@ type PendingApprovalCard struct {
 	// through this composed shape rather than only where a screen already draws it -- My
 	// Documents' own status filter chips (internal/web's mineTabContent) are the reader.
 	Status string
-	// SLA is the resolved due-date badge, replacing a raw `SLADue any` on 2026-10-03. The card used to
+	// SLA is the resolved due-date badge, replacing a raw `SLADue any`. The card used to
 	// call a page-local `parseSLA` that parsed the date and evaluated the rule against `time.Now()` --
 	// 007 §4.4 gives that to Composition and §4.6 forbids a renderer reading the clock at all.
 	SLA experience.SLABadge
@@ -141,8 +141,8 @@ type AssignedRow struct {
 	Href   string
 }
 
-// ApprovalInboxPage is the document-approval scenario's worklist, ported to the retired mockup 07-approval-inbox.html
-// (Fase 6a, 2026-09-20), and since 2026-09-24 the same page's third tab, Assigned to me
+// ApprovalInboxPage is the document-approval scenario's worklist, ported to the old design
+// (Fase 6a), and the same page's third tab, Assigned to me
 // (board 07b).
 //
 // ONE BOARD ELEMENT IS DELIBERATELY NOT RENDERED. Board 07 shows "SLA breached · 4h" and "8h
@@ -165,7 +165,7 @@ templ ApprovalInboxPage(filters []FilterChip, pending []PendingApprovalCard, dra
 		// the heading and its subtitle come from whichever item the request names, not from a
 		// branch of literals.
 		//
-		// The "APPROVAL" eyebrow that sat above this heading is gone (2026-09-24): board 07 has no
+		// The "APPROVAL" eyebrow that sat above this heading is gone: board 07 has no
 		// eyebrow, and it was a hardcoded word naming the Application on a screen whose chrome now
 		// names it two rows up (appshell.templ's applicationMenuRow).
 		{{ navID := "nav_approval_inbox" }}
@@ -188,7 +188,7 @@ templ ApprovalInboxPage(filters []FilterChip, pending []PendingApprovalCard, dra
 			//
 			// METADATA CANNOT EXPRESS THIS YET, and the exception is deliberate (CLAUDE.md, "Deciding
 			// whether a literal is a metadata-hardcoding violation", step 2). nav_new_approval was
-			// deleted from metadata on 2026-09-21: the submit form is not a menu destination, it is
+			// deleted from metadata: the submit form is not a menu destination, it is
 			// this screen's own call to action -- the same category as the Review screen, whose route
 			// internal/composition has always built as a literal because no navigation item names it.
 			// What is missing is a way for a Page to declare its own primary action (007 §12.3's
@@ -228,7 +228,7 @@ templ ApprovalInboxPage(filters []FilterChip, pending []PendingApprovalCard, dra
 						@emptyState("You haven't submitted any documents yet.")
 					}
 				} else {
-					// Two sections, Flow 2 mockup's own split (MyDocuments.dc.html) -- a Draft has
+					// Two sections, design's own split (MyDocuments.dc.html) -- a Draft has
 					// nowhere else to go (it isn't Pending, Approved or Rejected), and grouping it
 					// apart from Submitted is what makes "Continue" discoverable instead of an
 					// oddly-blank card sitting among real submissions.
@@ -351,7 +351,7 @@ templ assignedDecisionLabel(key, label string) {
 }
 
 // pendingApprovalCardGrid draws one card face for both of this screen's lists. Extracted when the
-// owner asked for My Documents to look like the Inbox (2026-09-21) -- the second caller is what
+// owner asked for My Documents to look like the Inbox -- the second caller is what
 // earned it a name, rather than the grid classes being written twice.
 templ pendingApprovalCardGrid(cards []PendingApprovalCard) {
 	@gridLayout(domain.GapComfortable, domain.GridCols1, domain.GridCols2) {
@@ -373,7 +373,7 @@ func activeFilterKey(filters []FilterChip) string {
 	return ""
 }
 
-// filterChip is one SLA filter chip. The active one carries `aria-current` (gap-plan P3a, 2026-10-14): until then the
+// filterChip is one SLA filter chip. The active one carries `aria-current`: until then the
 // selection was told by colour alone. It is not a SegmentedControl -- a pill with a count, one per filter, on a row
 // of its own -- and `TestNoHandWrittenSegmentedControl` lists it as the one exemption. It preserves the active tab for the same reason the tabs
 // preserve the active filter -- neither may silently discard the other.
@@ -386,10 +386,10 @@ templ filterChip(f FilterChip, hrefPrefix string) {
 }
 
 // pendingApprovalCard renders one PendingApprovalCard -- board 07's own grid card. A plain
-// navigation to the step's own detail page (2026-09-19: dropped the hx-get/hx-target inline swap
+// navigation to the step's own detail page (dropped the hx-get/hx-target inline swap
 // this used to layer on top -- a worklist click opens the record's page, not a pane below).
 //
-// The card became a <div> wrapping an inner <a> (2026-09-25, Flow 2 gap study Tahap 4), rather than
+// The card became a <div> wrapping an inner <a> (Flow 2 gap study Tahap 4), rather than
 // the whole card staying one <a>: a Rejected row's own Revise button (below) is a second
 // interactive element, and a <form>/<button> nested inside an <a> is invalid HTML that browsers
 // handle inconsistently on click. Every other status still behaves identically -- the inner <a>
@@ -398,7 +398,7 @@ templ filterChip(f FilterChip, hrefPrefix string) {
 //
 // Page-internal on purpose: capabilities.md records it as cataloged-but-not-yet-reused, which is
 // the honest state until a second, genuinely different screen needs the identical shape.
-// slaPillTone is the urgent SLA pill's colour (owner decision S1, 2026-10-12): overdue reads the `bad` tone and due
+// slaPillTone is the urgent SLA pill's colour: overdue reads the `bad` tone and due
 // today reads `warn`, so theme.tone moves both. Before, due today was a literal amber-700, one step lighter than the
 // warn ink (amber-800); the Design System had already folded amber ink to `tone-warn-ink`. Chosen in Go so the two
 // states cannot collide as templ.KV keys (L12).
@@ -442,7 +442,7 @@ templ pendingApprovalCard(c PendingApprovalCard) {
 				<h2 class={ "m-0", textClass(ctx, domain.RoleItem), weightClass(ctx, domain.WeightEmphasis) }>{ c.Title }</h2>
 				@staticText(domain.StaticCaption, c.Reference+" · "+c.DocumentType)
 			</div>
-			// A Draft's own line (Flow 2 mockup: "Not submitted / Last edited {date}") takes
+			// A Draft's own line (design: "Not submitted / Last edited {date}") takes
 			// priority over the ordinary submitted-by line below, which a Draft would otherwise
 			// also qualify for (Submitter is empty on every My Documents card, Draft included, so
 			// that branch alone would render nothing at all for one -- this is its real content).
@@ -464,9 +464,9 @@ templ pendingApprovalCard(c PendingApprovalCard) {
 					}
 				</p>
 			}
-			// Guarded on TotalSteps (2026-09-25): a Draft is guaranteed to have zero Approval Steps
+			// Guarded on TotalSteps: a Draft is guaranteed to have zero Approval Steps
 			// by construction, and rendering "0 of 0 approved" for one would read as a bug rather
-			// than the honest "hasn't gone anywhere yet" the mockup's own "--" draws. Every other
+			// than the honest "hasn't gone anywhere yet" the design's own "--" draws. Every other
 			// card keeps its existing progress bar unchanged.
 			if c.TotalSteps > 0 {
 				if len(c.Approvers) > 0 {
@@ -505,7 +505,7 @@ templ pendingApprovalCard(c PendingApprovalCard) {
 				}
 			</div>
 		}
-		// Revise (Flow 2 mockup: My Documents' Rejected row) -- a POST, not a link, so it cannot be
+		// Revise (design: My Documents' Rejected row) -- a POST, not a link, so it cannot be
 		// the inner <a> above. Moves the Document back to Draft and clears its own Approval Steps;
 		// see internal/web.reviseDocument's own doc comment for why that's a deliberate, documented
 		// exception to action.CanDeleteApprovalStep's rule rather than an oversight.
@@ -529,7 +529,7 @@ templ reviseForm(id, class string) {
 }
 
 // myDocumentsList draws one section of My Documents as the board's two shapes: a table from the small breakpoint up
-// and the card grid below it (owner decision M-D7, 2026-10-16: table on a desktop, cards on a phone). Both are in the
+// and the card grid below it (decision M-D7: table on a desktop, cards on a phone). Both are in the
 // page and CSS shows one, so no script is involved and each is complete on its own; `hidden` takes the other out of
 // the accessibility tree, so a screen reader reads the list once.
 templ myDocumentsList(cards []PendingApprovalCard, draft bool) {
@@ -541,7 +541,7 @@ templ myDocumentsList(cards []PendingApprovalCard, draft bool) {
 	</div>
 }
 
-// myDocumentsTable is My Documents' desktop shape (mockup 07a). Submitted: DOCUMENT, SUBMITTED, STATUS, PROGRESS and
+// myDocumentsTable is My Documents' desktop shape (design 07a). Submitted: DOCUMENT, SUBMITTED, STATUS, PROGRESS and
 // the row's one action. Drafts have no progress to show, so theirs is LAST EDITED in its place and the column goes.
 templ myDocumentsTable(cards []PendingApprovalCard, draft bool) {
 	{{ label := "Submitted documents" }}
@@ -732,7 +732,7 @@ func progressWidth(approved, total int) string {
 	return fmt.Sprintf("width:%d%%", progressPercent(approved, total))
 }
 
-// **parseSLA was deleted on 2026-10-03.** It parsed a date out of an `any` and called
+// **parseSLA was deleted.** It parsed a date out of an `any` and called
 // `experience.EvaluateSLA(t, time.Now())` -- the second of two render-time evaluation sites for a rule
 // `internal/composition` was already evaluating in four places with an injected `now`. See
 // `experience.ResolveSLABadge` for all three things that was wrong with, and PendingApprovalCard.SLA for

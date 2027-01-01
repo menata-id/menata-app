@@ -30,7 +30,7 @@ import (
 // in production because the empty result rendered as a legitimate-looking 404.
 //
 // **StatusNotApplicable is not a defect and this test must never treat it as one.** It is the
-// majority: measured 2026-09-29, 38 of 50 derivations on cast Machines are empty because they belong
+// majority: measured, 38 of 50 derivations on cast Machines are empty because they belong
 // to another role -- a Document is not decided, a signature store has no state model, nothing decides
 // a template. An earlier attempt to gate these numbers without that distinction produced noise, which
 // is why registry.WorkflowEngineSpec.Answers exists at all.
@@ -87,7 +87,7 @@ func TestInstalledCastsExplainWithoutDefects(t *testing.T) {
 // report undeclared forever, blaming metadata for a gap in Go.
 //
 // **The constant list is read out of the source, not retyped here.** It was a hand-maintained slice
-// until 2026-09-29 and proved the point within an hour: adding DerivationStatusTargets and
+// earlier and proved the point within an hour: adding DerivationStatusTargets and
 // DerivationActionWrites made this test fail with "not a domain.Derivation* constant" -- about two
 // constants that are, in fact, domain.Derivation* constants. A gate against drift that keeps its own
 // third copy of the list is one more thing to drift.
@@ -192,7 +192,7 @@ var unexplainedDerivationAccessors = map[string]string{
 }
 
 // TestEveryDerivationAccessorIsExplainedOrExcused is the other half of the drift guard, and the half
-// that was missing until 2026-09-29.
+// that was missing earlier.
 //
 // TestEveryDerivationIsOwedBySomeRole holds Derivation* against Answers. Nothing held the accessors:
 // a new function in internal/domain/actioneffect.go or internal/action/fields.go that never reaches
@@ -317,14 +317,11 @@ func readFile(t *testing.T, path string) string {
 
 // perViewerDatasets are `select: records` Datasets whose whole purpose is showing one identity its
 // own records, mapped to the reason. Each must declare a $current_user predicate.
-//
-// **This exists because the scoping became declarative, and a declaration can be deleted.** Before
-// 2026-09-29, composition.buildMyTasks filtered `fld_assignee != userID` in Go, where removing it
+// **This exists because the scoping became declarative, and a declaration can be deleted.** Before, composition.buildMyTasks filtered `fld_assignee != userID` in Go, where removing it
 // would have failed a unit test. The predicate now lives in metadata/task.yaml's ds_my_tasks_* buckets, and
 // deleting it there is silent: the Dataset still loads, the screen still renders, and every viewer
 // sees every assignee's Tasks bounded only by `limit: 200`. Measured by removing it -- the whole
 // suite stayed green.
-//
 // A named list rather than a sweep, because "is this Dataset per-viewer" is a judgement about what a
 // screen is for, which no scan can make. Same shape as readPathWriters and
 // unexplainedDerivationAccessors: the judgement is recorded once and reviewed.
@@ -336,8 +333,8 @@ var perViewerDatasets = map[string]string{
 }
 
 // unflaggedViewerPredicates are Datasets that already scope by `$current_user` but do not yet say so with
-// `viewer_scoped: true` (W5-0, 2026-10-15). Shrink-only: a flagged Dataset leaves the list, and a new Dataset
-// may not join it. Desain Request's two were flagged on 2026-10-15 at the owner's request, and the map is empty (and stays declared).
+// `viewer_scoped: true`. Shrink-only: a flagged Dataset leaves the list, and a new Dataset
+// may not join it. Desain Request's two were flagged at the request, and the map is empty (and stays declared).
 var unflaggedViewerPredicates = map[string]string{}
 
 // TestPerViewerDatasetsScopeByIdentity holds the three halves of "this list shows the viewer's own records".
@@ -426,7 +423,7 @@ func TestPerViewerDatasetsScopeByIdentity(t *testing.T) {
 // records when only a small projection is required") and §20, which names it with the word *never* --
 // "query all data -> render -> trim unauthorized rows".
 //
-// **Measured 2026-09-29, after the first migrations rather than before them.** It started at 19;
+// **Measured, after the first migrations rather than before them.** It started at 19;
 // recentEvents took it to 18, PersonalTasks to 17, and the first declared Relation
 // (ds_documents_with_steps, 007 §7.5) took all three approval screens' correlations to 11 -- the
 // three sites Step 0 measured as one shape. A ratchet locks in a pattern and one migration
@@ -438,13 +435,13 @@ func TestPerViewerDatasetsScopeByIdentity(t *testing.T) {
 //
 // **This paragraph used to end "Ten of the remaining reads correlate two Machines ... and cannot shrink
 // until 007 §7.5 Relation exists", and every clause of that was wrong by the time it was read
-// (retracted 2026-09-30).** Relation had shipped -- the paragraph directly above says so, and says it
+// (retracted).** Relation had shipped -- the paragraph directly above says so, and says it
 // took the count to 11 -- and `capabilities.md`'s own whole-Machine-read row had already corrected
 // "ten join sites" to three by measurement. Two documents contradicted each other and the one wired to
 // a gate held the stale half. That is 001 #8 in prose: the same number stated in two places is the same
 // number gone stale in one.
 //
-// **What the remaining 11 actually are**, measured 2026-09-30 rather than inferred from the shape of
+// **What the remaining 11 actually are**, measured rather than inferred from the shape of
 // the last sentence:
 //
 //   - 3 read the whole of mch_activity (approval.go, assigned.go, review.go), all feeding
@@ -466,12 +463,12 @@ func TestPerViewerDatasetsScopeByIdentity(t *testing.T) {
 // So: **this number will not fall again without a new primitive.** The map stays a gate against
 // regression, and is not a target. `capabilities.md`'s whole-Machine-read row carries the same figures
 // once; it is referenced here rather than restated, which is the lesson the retraction above cost.
-// **The population was wrong until 2026-10-10 (K08), and a directive gate that under-reports is worse than none.**
+// **The population was wrong earlier, and a directive gate that under-reports is worse than none.**
 // It scanned `internal/composition` only and excluded `loader.go` as "plumbing", so it reported 6 of 15 sites.
 // `loader.go` holds four readers of an entire Machine (RelationOptions, BoardColumns, ConstraintRelatedRecords,
 // AggregateDataset) -- the exclusion was right about the one line that *implements* the call and wrong about its
 // four callers -- and the same shape sat in `internal/web` (4) and `internal/execution` (1), which nobody
-// scanned. Keys are `<package>/<file>`. The 2026-09-29 and 2026-09-30 counts in the paragraphs above are composition alone.
+// scanned. Keys are `<package>/<file>`. The and counts in the paragraphs above are composition alone.
 //
 // The new entries are frozen, not judged: nobody has read whether each `internal/web` site legitimately
 // needs every record (a generic list or export would) or is a correlation waiting on a Dataset.
@@ -550,21 +547,17 @@ func TestWholeMachineReadsOnlyShrink(t *testing.T) {
 
 // TestInstalledMachinesExplainTheirNormalization is the corpus control for the Phase 4 half, the
 // counterpart of TestInstalledCastsExplainWithoutDefects for the engine half.
-//
 // Its one defect status is StatusUndeclared on a person target, which means normalization did not run
 // for that Machine -- the failure that produced metadata.Normalize in the first place.
-//
 // **That arm is unreachable through the loader, and mutation testing is how that was established
 // rather than assumed.** Disabling Normalize in Parse does not produce an undeclared person target
 // here: internal/metadata's own validation refuses the Machine first, with the three-branch message
-// added 2026-09-29 ("is a person field with no related machine -- this Machine was not normalised").
+// added ("is a person field with no related machine -- this Machine was not normalised").
 // So for that derivation this gate is a second line behind a check that already holds, and the real
 // coverage is metadata.TestExplain_anUnnormalisedPersonFieldIsADefect over a hand-built Machine --
 // which is the only way the state can arise, since it cannot be loaded. Worth stating plainly: a
 // green run here is not evidence that arm works.
-//
-// **StatusNotApplicable is the majority here too and must never be treated as a defect**: measured
-// 2026-09-29, 18 of 31 installed Machines are referenced by nothing and 13 declare their own views:.
+// **StatusNotApplicable is the majority here too and must never be treated as a defect**: measured, 18 of 31 installed Machines are referenced by nothing and 13 declare their own views:.
 // Both are ordinary, correct states.
 func TestInstalledMachinesExplainTheirNormalization(t *testing.T) {
 	wss, err := loadInstalledWorkspaces()
@@ -612,7 +605,7 @@ func TestEveryNormalizationDerivationIsProduced(t *testing.T) {
 	// Both producers, because normalization's subjects are not all Machines. metadata.Explain answers for
 	// Machines; ExplainNavigation answers for an Application's navigation, whose title inference lives on
 	// domain.NavigationItem and has no Machine to hang from. Checking only the first made a correctly
-	// emitted derivation fail this gate the day it was added (nav_title, 2026-10-02) -- the gate was
+	// emitted derivation fail this gate the day it was added (nav_title) -- the gate was
 	// right that nobody could see it and wrong about why.
 	seen := map[string]bool{}
 	for _, app := range wss {

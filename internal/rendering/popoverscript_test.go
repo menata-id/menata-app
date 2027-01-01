@@ -68,7 +68,7 @@ func TestBoardDragScript_aFingerHoldsACardToMoveIt(t *testing.T) {
 	}
 }
 
-// Opening one popover closes the others (2026-10-25): the shell's `toggle` listener closes every other open `details[data-popover]` that is
+// Opening one popover closes the others: the shell's `toggle` listener closes every other open `details[data-popover]` that is
 // neither the menu the new one came from nor something opened from it (a dialog inside a menu leaves the menu open). Text-pinned like the
 // scripts above; the browser check is in the slice's record. `name=` on <details> is not used for this, since it would close the parent.
 func TestShellScript_openingAPopoverClosesTheOthersButNotItsParent(t *testing.T) {

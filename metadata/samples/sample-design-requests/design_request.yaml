@@ -135,7 +135,7 @@ events:
       service: log_activity
       summary: "\"{fld_title}\" pindah dari {old} ke {new}"
 
-  # A new request: everyone holding the coordinator role (recipient_role, since 2026-10-16), whoever the request names.
+  # A new request: everyone holding the coordinator role (recipient_role), whoever the request names.
   # No preference key means "new request", so `assigned` is the nearest.
   - id: evt_request_created_notify
     on_create: true

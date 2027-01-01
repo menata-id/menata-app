@@ -3,7 +3,7 @@ name: User
 
 # This Machine holds what is true about a person *in this Workspace*, and nothing else.
 #
-# fld_name and fld_email used to live here and were removed on 2026-09-22 (migration 010, owner
+# fld_name and fld_email used to live here and were removed (migration 010, owner
 # decision): a full name and an email belong to the person who owns the login, not to any one
 # Workspace they happen to join. Keeping them here meant the same human carried a separately-typed
 # name in every Workspace -- entered again on each registration, and typed *by someone else* when
@@ -29,17 +29,17 @@ fields:
 # Workspace administration -- the same question /workspace-members answers, reached through the
 # generic CRUD screens instead.
 #
-# It declared nothing until 2026-09-21, which in this runtime means unrestricted: any authenticated
+# It declared nothing earlier, which in this runtime means unrestricted: any authenticated
 # member could rename anyone, change anyone's email, or delete the record an approval step's
 # fld_assignee points at. workspace_role is the arm that states the rule, and it is the first
 # declaration in this manifest that gates on the *Workspace* role rather than an Application one --
 # correctly, because "who administers this Workspace" is not a question any Application's own
 # vocabulary can answer.
 #
-# Since 2026-09-22 these rules are also narrower than they read, and correctly so: name and email
+# these rules are also narrower than they read, and correctly so: name and email
 # are no longer Fields here, so an admin editing this Machine's records can change what a person
 # has declared *in this Workspace* and can remove them from it, but cannot rename them or take
-# over their login. That is the owner's rule -- a full name is the right of whoever owns the email
+# over their login. That is the rule -- a full name is the right of whoever owns the email
 # -- enforced by there being nothing here to edit rather than by a carve-out.
 #
 # No `create` rule is declared, and that is not an oversight: the real create paths -- registration

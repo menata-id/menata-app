@@ -13,7 +13,7 @@ import (
 // Package workflow_binding_test.go holds the property closing the last three layers of Document Approval exists to give: the approval engine engages because an Application
 // *declares* that it does, not because anything is named a particular way.
 //
-// Until 2026-09-28 action.IsDocument/IsStep matched the literals app_document_approval +
+// Earlier action.IsDocument/IsStep matched the literals app_document_approval +
 // mch_document / mch_approval_step. Everything worked, and none of it could be renamed, varied or
 // installed twice -- 001 Principle #2 puts application behavior in the runtime, and an engine that
 // only wakes for one set of names is behavior owned by one application (audit Gap C).
@@ -43,7 +43,7 @@ func TestWorkflowEngineEngagesUnderAnyApplicationAndMachineNames(t *testing.T) {
 	// that is the point rather than an inconsistency: a Dataset id is named from Go (which is why
 	// internal/installer refuses to rename one), so what the engine requires of its `document` role is
 	// the same string in every Workspace. registry.KnownWorkflowEngines.Datasets is what makes the loader
-	// demand it -- added 2026-09-30, after its absence 500'd two real Workspaces for a day.
+	// demand it -- added, after its absence 500'd two real Workspaces for a day.
 	write("kantor/surat.yaml", `id: mch_surat
 name: Surat
 fields:

@@ -46,7 +46,7 @@ func firstRune(s string) string {
 // internal/composition (composition already imports rendering), and threading a per-member
 // initials slice through the handler for one avatar would be a worse trade than the lines here.
 //
-// This replaced an email-only memberInitials on 2026-09-22, whose own comment had been waiting for
+// This replaced an email-only memberInitials, whose own comment had been waiting for
 // exactly this ("When Fase 3 gives a member a real display name, both callers should take it from
 // there instead") -- the name arrived from the identity rather than from Fase 3, but it arrived.
 func personInitials(name, email string) string {

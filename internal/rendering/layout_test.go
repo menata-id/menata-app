@@ -222,7 +222,7 @@ func TestStatusBadge_rendersEachDeclaredTone(t *testing.T) {
 	}
 }
 
-// TestStatusBadge_sizeChoosesTheRoomAroundTheLabel pins what the 2026-10-05 chip slice could not diff: the
+// TestStatusBadge_sizeChoosesTheRoomAroundTheLabel pins what the chip slice could not diff: the
 // six compact chips sit on screens whose dev data renders none of them (my-tasks, the activity feed, the
 // workspace home), so the exact class set each size draws is held here instead. The literals are the
 // pre-migration ones -- `px-2 py-0.5` for the six dense-row chips, `px-2.5 py-1` for the nine that were the
@@ -473,7 +473,7 @@ func renderWithTheme(t *testing.T, th domain.Theme, c templ.Component) string {
 
 // TestPaddingFollowsTheWorkspaceTheme pins the **pre-migration literal beside the intended one** for all three
 // primitives: the default must be byte-for-byte the class each hardcoded, and a declaration must replace it
-// with no recompile. Section and panel are equal by default since D6 (2026-10-07; panel was p-4) and a Workspace
+// with no recompile. Section and panel are equal by default since D6 (panel was p-4) and a Workspace
 // can still declare them apart.
 func TestPaddingFollowsTheWorkspaceTheme(t *testing.T) {
 	cases := []struct {
@@ -560,7 +560,7 @@ func TestStaticMessageAndNote_defaultIsTheLiteralEachSiteReplaced(t *testing.T) 
 }
 
 // TestStaticSubheading_defaultIsTheLiteralEachSiteReplaced pins the pre-migration `<h2>` string beside the new
-// output and a declared theme moving it. Seven sites moved (2026-10-06); the live diff reaches Board Settings,
+// output and a declared theme moving it. Seven sites moved; the live diff reaches Board Settings,
 // the board's History and Comments, and the checklist/attachments sections that the dev database populates.
 func TestStaticSubheading_defaultIsTheLiteralEachSiteReplaced(t *testing.T) {
 	var buf bytes.Buffer
@@ -581,7 +581,7 @@ func TestStaticSubheading_defaultIsTheLiteralEachSiteReplaced(t *testing.T) {
 }
 
 // TestStaticHeadingEyebrowParagraph_followTheTheme pins the literals 23 h1, 2 eyebrow and the paragraph kind
-// wrote before they read the Theme (2026-10-06), and shows a declared role moving each. `heading` and
+// wrote before they read the Theme, and shows a declared role moving each. `heading` and
 // `eyebrow` were declarable and read by nothing until this.
 func TestStaticHeadingEyebrowParagraph_followTheTheme(t *testing.T) {
 	cases := []struct {
@@ -613,7 +613,7 @@ func TestStaticHeadingEyebrowParagraph_followTheTheme(t *testing.T) {
 
 // TestStaticOverline_defaultIsTheLiteralEachSiteReplaced pins the nine-site pre-migration `<span>` (Account x3,
 // Administration x3, Drafts, Submitted, SLA) and shows the eyebrow role and the secondary ink each moving it. The ink
-// changed once on purpose (rencana 1.2b, 2026-10-13): a section label names its section, so it is content, and the
+// changed once on purpose (rencana 1.2b): a section label names its section, so it is content, and the
 // Design System keeps `faint` for hints and decoration. slate-400 became slate-500.
 func TestStaticOverline_defaultIsTheLiteralEachSiteReplaced(t *testing.T) {
 	var buf bytes.Buffer
@@ -682,7 +682,7 @@ func TestStaticCaption_defaultIsTheLiteralEachSiteReplaced(t *testing.T) {
 // out here rather than read from the code, because a test that reads the answer from the thing under test
 // cannot fail.
 //
-// The primary hover changed once on purpose (owner decision CP1, 2026-10-13): slate-800 became `strong` at 90%, so the
+// The primary hover changed once on purpose: slate-800 became `strong` at 90%, so the
 // button's hover follows the fill it belongs to.
 func TestButtonClasses_defaultIsTheLiteralEachSiteReplaced(t *testing.T) {
 	ctx := context.Background()
@@ -790,10 +790,10 @@ func TestButton_reproducesTheUnreachedReviewAndInstallSites(t *testing.T) {
 	}
 }
 
-// The literal changed once on purpose (2026-10-12, DS-D14): `outline-none` became `focus:outline-solid`. Under
+// The literal changed once on purpose (DS-D14): `outline-none` became `focus:outline-solid`. Under
 // Tailwind v4, `outline-none` sets `--tw-outline-style: none`, which `focus:outline-2` then reuses, so no field drew
 // its focus ring at all (measured in Chromium: outline-style none on a focused input).
-// A field states its own weight (gap plan K-17, 2026-10-15): form controls inherit `font-weight` from the label that wraps them, and the
+// A field states its own weight: form controls inherit `font-weight` from the label that wraps them, and the
 // Move and Copy forms on the record page had been drawing their inputs at 500 because their labels were medium. `font-normal` is the one
 // token beyond the literal this test is named for.
 func TestFieldClasses_defaultIsTheLiteralItReplaced(t *testing.T) {
@@ -1002,7 +1002,7 @@ func TestAuthenticatedFields_followTheThemeAtHandWrittenSites(t *testing.T) {
 	}
 }
 
-// TestSecondaryButtonOutlineReadsTheSurfaceBorder pins owner decision D8 (2026-10-07): a secondary button's outline
+// TestSecondaryButtonOutlineReadsTheSurfaceBorder pins decision D8: a secondary button's outline
 // is the surface edge, so declaring `border.surface` moves it and declaring `border.control` does not (that key is
 // an input's own rim). The default stays the slate-200 the literal wrote.
 func TestSecondaryButtonOutlineReadsTheSurfaceBorder(t *testing.T) {
@@ -1023,7 +1023,7 @@ func TestSecondaryButtonOutlineReadsTheSurfaceBorder(t *testing.T) {
 }
 
 // TestSectionMigration_defaultsAreTheLiteralsEachSiteReplaced pins the pre-migration literal beside the
-// primitive's default for the sites a live diff cannot reach (2026-10-07). `inferenceSummary` was reached and
+// primitive's default for the sites a live diff cannot reach. `inferenceSummary` was reached and
 // byte-identical; `newapplication`'s change summary needs an AI session, and `ChildSectionView` needs a child
 // collection, neither of which the dev database holds.
 func TestSectionMigration_defaultsAreTheLiteralsEachSiteReplaced(t *testing.T) {
@@ -1040,7 +1040,7 @@ func TestSectionMigration_defaultsAreTheLiteralsEachSiteReplaced(t *testing.T) {
 }
 
 // TestDividedRowClasses_defaultsAreTheLiteralsThreeSitesReplaced pins the pre-migration literal beside the
-// reader's output (2026-10-07): approvalinbox (gap-2) and workspacemembers x2 (gap-3) each wrote
+// reader's output: approvalinbox (gap-2) and workspacemembers x2 (gap-3) each wrote
 // `flex flex-col gap-N border-b border-slate-100 px-4 py-3 last:border-b-0 sm:flex-row sm:items-center sm:gap-4`.
 // A declared `border.divider` and `gap` must move it with no recompile.
 func TestDividedRowClasses_defaultsAreTheLiteralsThreeSitesReplaced(t *testing.T) {
@@ -1152,7 +1152,7 @@ func TestCollection_orderedDrawsAnOlWithOneOrdinalPerItem(t *testing.T) {
 	}
 }
 
-// TestCollection_dividedDrawsOneSurfaceWithARuleBetweenRows pins the mockup's list shape (PM06): one bordered,
+// TestCollection_dividedDrawsOneSurfaceWithARuleBetweenRows pins the design's list shape: one bordered,
 // raised surface, each row padded and ruled in the divider role, the last row ruleless. Expected strings are
 // written out, not derived from the readers. Ordered keeps the `<ol>` and the counted ordinal; undivided draws
 // neither the surface nor the rule.
@@ -1491,7 +1491,7 @@ func TestWells_followTheirBackgroundRole(t *testing.T) {
 }
 
 // DS-D16: every palette's edge, pinned. GS1 checks only the two edges the Design System names (warn, bad); this holds
-// the rest, so a changed arm (the 2026-10-12 review moved green to -300 and nothing failed) is seen.
+// the rest, so a changed arm (the review moved green to -300 and nothing failed) is seen.
 func TestToneEdgeClass_eachPaletteHasItsEdge(t *testing.T) {
 	want := map[domain.TonePalette]string{
 		domain.PaletteGrey: "border-slate-200", domain.PaletteGreyFaint: "border-slate-100", domain.PaletteBlue: "border-blue-200",

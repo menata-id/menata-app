@@ -16,7 +16,7 @@ import (
 // and the view is handed `Truncation{}` -- left that gate **green**: every rendering case still passed,
 // because each one constructs its own Truncation. The two halves of the chain were each covered and the
 // join between them was not, which is how a signal with zero consumers got shipped in the first place
-// (Selection.Truncated, 2026-09-29, read by nothing for a day).
+// (Selection.Truncated, read by nothing for a day).
 //
 // So this asserts the join: a Selection that was cut short produces a view that says so.
 func TestBuildersCarryTheBoundToTheirView(t *testing.T) {

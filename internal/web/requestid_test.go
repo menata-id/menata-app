@@ -92,8 +92,7 @@ func TestAPanickingHandlerAnswers500WithItsRequestID(t *testing.T) {
 	}
 }
 
-// TestARepeatedPanicIsStillDedupedAfterRecovery: the stack of a route polled by an open tab was a quarter of the log
-// (2026-09-30); recovering here must keep going through DedupePanics, or the fix would bring that back.
+// TestARepeatedPanicIsStillDedupedAfterRecovery: the stack of a route polled by an open tab was a quarter of the log; recovering here must keep going through DedupePanics, or the fix would bring that back.
 func TestARepeatedPanicIsStillDedupedAfterRecovery(t *testing.T) {
 	var buf bytes.Buffer
 	prev := panicLog

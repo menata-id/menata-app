@@ -20,9 +20,9 @@ import (
 )
 
 // showNewApplication serves the AI Metadata Assistant's own conversation screen (Flow 2 gap study
-// Tahap 8, NewApp.dc.html/M03c-NewApp.dc.html): describe a new application, or a change to one
+// Tahap 8, NewApp.dc.html/the design): describe a new application, or a change to one
 // already installed, in plain language. requireWorkspaceAdmin-gated, same group as
-// /workspace-settings/-members/-groups -- matching the mockup's own "Only workspace admins can add
+// /workspace-settings/-members/-groups -- matching the design's own "Only workspace admins can add
 // applications" and the owner's own "whoever creates a workspace can build an application" (they
 // are always that workspace's admin, per registerWorkspace).
 //
@@ -73,7 +73,7 @@ func showNewApplication(store *data.Store, aiClient aiassist.Client, cfg config.
 			}
 		} else {
 			// Workspace Home's own "Add an application" box/chips (Flow 2 canvas re-audit,
-			// ROADMAP.md, 2026-09-27; auto-send reversal 2026-09-27) -- a plain GET query param.
+			// ROADMAP.md; auto-send reversal) -- a plain GET query param.
 			// This handler itself still performs no write: PrefillIdea only pre-fills the message
 			// input. What sends it is client-side (rendering.NewApplicationPage's own form carries
 			// new-application.js calls requestSubmit() when the input already holds a
@@ -152,7 +152,7 @@ func postNewApplicationMessage(store *data.Store, aiClient aiassist.Client, cfg 
 //
 // A proposed change that does not validate gets one automatic correction round: the issues go back
 // to the model as a turn and it answers once more. Without it the model's "your change is ready"
-// stood in the conversation beside no Review button, and nobody told it why (2026-09-30: an
+// stood in the conversation beside no Review button, and nobody told it why (an
 // extend_application with no additions, twice). One round, not a loop -- a model that cannot fix it
 // once is talking to a person who can see its message and answer.
 func runAssistantTurn(ctx context.Context, store *data.Store, aiClient aiassist.Client, cfg config.Config, workspaceID string, session *data.AISession, actor domain.Actor) error {
@@ -231,9 +231,9 @@ func storeModelTurn(ctx context.Context, store *data.Store, workspaceID string, 
 }
 
 // recordCapabilityGaps writes one row and one AI-GAP log line per gap a reply names. The log line is
-// the reader (owner decision 2026-10-15: gaps feed the development process, not a screen), so it is
+// the reader (decision: gaps feed the development process, not a screen), so it is
 // a stable key=value line and carries the request text quoted, never the conversation. The fields that
-// existed first keep their places; the specification fields (plan 2026-10-25, A1) follow, and a reader
+// existed first keep their places; the specification fields follow, and a reader
 // picks every one by name.
 func recordCapabilityGaps(ctx context.Context, store *data.Store, workspaceID, sessionID string, reply aiassist.Reply) error {
 	for _, g := range reply.Gaps() {
@@ -394,7 +394,7 @@ func grantPublishedRoles(ctx context.Context, w http.ResponseWriter, req *http.R
 	actor := currentActor(req, store, cfg)
 	// The conversation's own answer to "which role will you hold yourself" (aiassist.GeneratedApplication.PublisherRole, validated to be
 	// one of the Application's own roles). Without it nobody held any role in a brand-new Application the moment it existed, its creator
-	// included, and the redirect after publishing sent them straight into requireApplicationAccess's 403 (found 2026-09-27). Skipped when
+	// included, and the redirect after publishing sent them straight into requireApplicationAccess's 403. Skipped when
 	// the Application declares no roles at all, matching validateNewApplication: nothing gates on holding one there.
 	if newAppID != "" && change.Application != nil && change.Application.PublisherRole != "" {
 		if err := store.SetMemberAppRole(ctx, workspaceID, actor.ID, newAppID, change.Application.PublisherRole); err != nil {
@@ -433,7 +433,7 @@ func failPublish(ctx context.Context, w http.ResponseWriter, req *http.Request, 
 // leaves the conversation alone -- no turn is added and the session keeps its status, so Publish can
 // simply be pressed again once the cause is gone.
 //
-// Handing these to returnToConversation is what it did until 2026-09-30, when a missing manifest
+// Handing these to returnToConversation is what it did earlier, when a missing manifest
 // reached the model as a mistake to correct and the model answered "please try again", which could
 // never succeed.
 func publishEnvironmentError(w http.ResponseWriter, err error) {
@@ -494,7 +494,7 @@ func discardNewApplication(store *data.Store) http.HandlerFunc {
 		workspaceID, _ := data.WorkspaceScope(ctx)
 
 		// Resolved through this Workspace's own scope first, exactly as every sibling handler here does
-		// (lines 63, 118, 204, 247). This one did not until 2026-09-29: it passed the URL parameter
+		// (lines 63, 118, 204, 247). This one did not earlier: it passed the URL parameter
 		// straight to UpdateAISessionStatus, whose statement had no Workspace predicate either, so a
 		// Workspace admin could discard *another* Workspace's draft Application by id. Both halves are
 		// fixed -- the store carries the predicate now -- and this stays because a handler that reads
@@ -542,7 +542,7 @@ func reviewPlan(change aiassist.GeneratedChange, ws domain.Workspace) aiassist.P
 // existingStateFor builds what aiassist.Validate checks a proposal against: the ids already taken
 // *in this Workspace*, which is the whole scope that matters now.
 //
-// Between 2026-09-27 morning and the Workspace-isolation change later the same day this also
+// Between morning and the Workspace-isolation change later the same day this also
 // seeded every Machine id in the process, because back then ids genuinely were a global namespace:
 // cmd/server deduped Machines by id across Workspaces, and a generated Machine's file was named
 // from its id alone into one shared directory -- which is how a generated Application for the
@@ -587,7 +587,7 @@ func buildConversationView(session *data.AISession) (rendering.ConversationView,
 	}
 	// Only a change that validated (runAssistantTurn sets "generated" for exactly that) is offered for
 	// review. hasChange alone put a Review button under a change the automatic check had just refused,
-	// and the review page then answered 422 (2026-09-30).
+	// and the review page then answered 422.
 	view.ReadyToReview = hasChange && session.Status == data.AISessionStatusGenerated
 	if change != nil {
 		view.Summary = *change

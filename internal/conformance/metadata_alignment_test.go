@@ -45,7 +45,7 @@ func TestAppManifestLoads(t *testing.T) {
 //
 // Unfiltered matters for the same reason routeByID/labelByID read AllNavigation: an Application
 // with show_nav: false still owns its routes and labels, so both gates must still cover them.
-// **Every installed Workspace, not just `default`.** It read default.yaml alone until 2026-09-29, and
+// **Every installed Workspace, not just `default`.** It read default.yaml alone earlier, and
 // installing Document Approval into example-studio is what made that visible: that Workspace began
 // declaring /approval-inbox and four more routes, and nothing checked any of them had a handler. The
 // routes happened to be fine -- same declarations, same handlers -- but "happened to be fine" is not
@@ -246,12 +246,11 @@ var runtimeLevelRoutes = map[string]bool{
 	"/workspace-groups": true,
 	"/switch-workspace": true,
 	"/choose-workspace": true,
-	// /switch-workspace's own "Add workspace" row (ChooseWorkspacePage's canCreateWorkspace,
-	// 2026-09-21) -- same criterion as the two routes directly above, a fixed router.go literal
+	// /switch-workspace's own "Add workspace" row (ChooseWorkspacePage's canCreateWorkspace) -- same criterion as the two routes directly above, a fixed router.go literal
 	// reachable regardless of which Application is configured.
 	"/create-workspace": true,
 	// Account menu destinations (internal/rendering/appshell.templ's accountMenu, Account menu
-	// port 2026-09-21): the signed-in identity's own settings, same criterion as
+	// port): the signed-in identity's own settings, same criterion as
 	// /workspace-members above -- they exist regardless of which Applications a Workspace
 	// configures, registered as fixed literals in router.go, declared by no navigation list.
 	"/account-profile":  true,
@@ -898,10 +897,8 @@ func fieldByID(m *domain.Machine, id string) (domain.Field, bool) {
 	return domain.Field{}, false
 }
 
-// TestApprovalStepDeclaresItsSignedDocumentEvent is the same "absent, not malformed" family (Stage C,
-// 2026-09-28): load-time validation refuses a composite naming a Field the parent does not have, and has
+// TestApprovalStepDeclaresItsSignedDocumentEvent is the same "absent, not malformed" family (Stage C): load-time validation refuses a composite naming a Field the parent does not have, and has
 // nothing to say about an Event that is simply missing.
-//
 // Missing is the whole feature disappearing quietly. Approvals still record, the status still rolls up,
 // every screen still renders -- and no signed PDF is ever produced again, which is the one outcome of
 // this Application anybody outside it sees. Before Stage C that could not happen (the call was
@@ -935,7 +932,7 @@ func TestApprovalStepDeclaresItsSignedDocumentEvent(t *testing.T) {
 }
 
 // TestApprovalStepDeclaresItsDecideEffect is the same "absent, not malformed" family as the three gates
-// below it (Stage B, 2026-09-28): load-time validation refuses an `actions:` block that names a Field
+// below it (Stage B): load-time validation refuses an `actions:` block that names a Field
 // the Machine does not have, and has nothing to say about one that is simply missing.
 //
 // Missing is not cosmetic here. action.ApplyEffect writes what the Machine declares and nothing else, so

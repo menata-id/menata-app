@@ -24,7 +24,7 @@ import (
 	"menata.app/internal/rendering"
 )
 
-// The sections of the builder's tree, in the order the mockups (U01-U04) draw them. A part's place is "<section>/<Machine>/<Field>": the
+// The sections of the builder's tree, in the order the designs (U01-U04) draw them. A part's place is "<section>/<Machine>/<Field>": the
 // Tree reads the title as a path, so a name that holds a slash is written with a different mark.
 const (
 	builderSectionData     = "Data & form"
@@ -35,7 +35,7 @@ const (
 	builderSectionChecks   = "Needs checking"
 )
 
-// builderKindWord is what the tree and the inspector's heading call a kind of part, in the plain words of the mockup's tree (U03: "Vendor data", "Home page",
+// builderKindWord is what the tree and the inspector's heading call a kind of part, in the plain words of the design's tree (U03: "Vendor data", "Home page",
 // "Pending component"): the person's word for it, not the runtime's. The kind itself (`fld_kind`) stays what the builder branches on.
 func builderKindWord(kind string) string {
 	switch kind {
@@ -71,7 +71,7 @@ func builderKindWord(kind string) string {
 	return strings.ToLower(kind)
 }
 
-// A section of the tree is a part of its own (U03/U05): a heading a person can select, with a "+" beside it that opens the form which adds to the section. Its id
+// A section of the tree is a part of its own: a heading a person can select, with a "+" beside it that opens the form which adds to the section. Its id
 // is "<app>/sections/<key>".
 const (
 	builderSectionKeyData  = "data"
@@ -149,7 +149,7 @@ func builderPlaceName(name string) string {
 // share a Machine; the address selects it with `?node=`. Nothing here is written: the builder's writes are `builder.Apply` through its own routes.
 func builderNodesProvider(store *data.Store, cfg config.Config) composition.RuntimeProvider {
 	return func(ctx context.Context, l *composition.Loader, viewer domain.Actor) ([]*data.Record, error) {
-		// The inspector has three tabs (mockup U01-U03): Settings, Ask AI and Code. Every other word, the Details, Edit, View, Try and Rules of an address from before,
+		// The inspector has three tabs: Settings, Ask AI and Code. Every other word, the Details, Edit, View, Try and Rules of an address from before,
 		// opens Settings, so a redirect or a link kept anywhere still lands on the part's settings.
 		selected, tab := l.SourceParam("builder_nodes", "node"), "Setup"
 		switch l.SourceParam("builder_nodes", "tab") {
@@ -517,7 +517,7 @@ func wantsCode(id, selected, tab string) bool {
 	return selected != "" && id == selected && tab == "Code"
 }
 
-// builderMenuProvider is the reader of the `builder_menu` source: while the menu is the part read, the menu's arrangement (mockup U03, "Susunan menu") as one list in the
+// builderMenuProvider is the reader of the `builder_menu` source: while the menu is the part read, the menu's arrangement (design, "Susunan menu") as one list in the
 // order the menu draws it -- a heading for each group ("— kelompok —"), each item under its group and its parent. An item says who is offered it, where a drag of it is posted
 // (`move`) and that a drop on it means "next to this item" (`onto`); a heading takes a drop that puts the item in the group. An item is a way to the screen that holds its own
 // settings, which is where its link goes.
@@ -626,7 +626,7 @@ func choiceLines(m *domain.Machine, f domain.Field) string {
 	return strings.Join(lines, "\n")
 }
 
-// builderCheck is one thing about an Application that loads and runs but is worth a look (the mockups' "1 hal perlu dicek"): not a fault -- a fault does
+// builderCheck is one thing about an Application that loads and runs but is worth a look (the designs' "1 hal perlu dicek"): not a fault -- a fault does
 // not load -- but a thing declared and doing nothing. Detail is what to do about it, in a line.
 type builderCheck struct{ Text, Detail string }
 

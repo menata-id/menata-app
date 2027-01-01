@@ -127,7 +127,7 @@ func TestResolve_todayOffset(t *testing.T) {
 }
 
 // $week is the Monday of the request's week, with `?week=N` stepping whole weeks. 2026-10-10 is a Saturday, so
-// its week starts on 2026-10-05; every day of the week -- Sunday included, which Go counts as day 0 -- must land
+// its week starts; every day of the week -- Sunday included, which Go counts as day 0 -- must land
 // on the same Monday.
 func TestResolve_weekIsTheMondayOfTheSelectedWeek(t *testing.T) {
 	for today, want := range map[string]string{

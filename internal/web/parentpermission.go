@@ -10,10 +10,9 @@ import (
 
 // allowsActionResolvingParents is authorization.AllowsAction for a write handler: it reads the parent records
 // a Permission's parent_actor arm names (authorization.ParentRefs), through the Workspace-scoped store, and
-// asks authorization.AllowsActionWithParents (K21).
+// asks authorization.AllowsActionWithParents.
 //
-// The parents are fetched here, in the transport layer, because authorization is a pure function that a
-// .templ also calls and the rendering plane performs no I/O. A Machine with no parent arm costs exactly what
+// The parents are fetched here, in the transport layer, because authorization is a pure function that a.templ also calls and the rendering plane performs no I/O. A Machine with no parent arm costs exactly what
 // it did before: ParentRefs is empty, nothing is read.
 //
 // A parent that cannot be read is simply absent, and an absent parent refuses the Permission (it can only

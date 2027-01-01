@@ -8,7 +8,7 @@ import (
 	"menata.app/internal/config"
 )
 
-// csrfProtect is a global, double-submit-cookie CSRF gate (security audit 2026-09-19, L1),
+// csrfProtect is a global, double-submit-cookie CSRF gate (security audit, L1),
 // registered once in Routes() alongside secureHeaders rather than per route group -- it covers the
 // public POST routes (/login, /register, ...) and the pr/ar groups (requireAuth/
 // requireWorkspaceAdmin) uniformly, without being registered more than once.

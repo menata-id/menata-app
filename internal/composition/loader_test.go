@@ -71,7 +71,7 @@ func TestDisplayString(t *testing.T) {
 	}
 }
 
-// ApproverOptions is the fix for a hole the roles decision of 2026-09-21 opened: an unfiltered
+// ApproverOptions is the fix for a hole the roles decision opened: an unfiltered
 // picker lets a submitter name someone who can never decide, producing a step that looks normal
 // and is actionable by nobody.
 func TestApproverOptions(t *testing.T) {

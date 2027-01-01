@@ -20,7 +20,7 @@ import (
 // thing binding the two**. Without it they are two lists, which is the shape the whole refactor exists to
 // leave.
 //
-// What it replaced (2026-09-30): `domain.KnownServices`, a names-only `map[string]bool`, plus a four-case
+// What it replaced: `domain.KnownServices`, a names-only `map[string]bool`, plus a four-case
 // `switch e.Then.Name` in `internal/metadata/validate.go` and **three more** in `internal/execution` --
 // each covering the subset its own dispatch path happened to need, with nothing checking that a new
 // Service reached all four. A Service added to the change path and forgotten on the create path would
@@ -143,7 +143,7 @@ func TestRegistryDependsOnDomainOnly(t *testing.T) {
 // widen the rule rather than move the fact -- and the failure message says so, so the next person hitting
 // it is not left guessing which side to obey.
 //
-// Measured when written (2026-09-30): eleven vocabulary maps in domain, all `→ bool`, and two structured
+// Measured when written: eleven vocabulary maps in domain, all `→ bool`, and two structured
 // ones in registry -- `Services` (`map[string]Service`, carrying Validate) and `KnownWorkflowEngines`
 // (`map[string]WorkflowEngineSpec`, carrying the cast and the derivations each role owes). Both of the
 // structured ones lived in `domain` until today, which is what made the *declaration* plane own a

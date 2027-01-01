@@ -9,7 +9,7 @@ import (
 )
 
 // handWrittenControlBorders freezes, per file, the literal `border-slate-300` tokens left in `internal/rendering`
-// (2026-10-12, rencana 0.2d). `border-slate-300` is what `borderClass(ctx, domain.BorderControl)` answers by
+// (rencana 0.2d). `border-slate-300` is what `borderClass(ctx, domain.BorderControl)` answers by
 // default, the rim of a control, and a literal one does not move when a Workspace declares
 // `theme.border.control`.
 //

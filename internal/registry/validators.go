@@ -8,7 +8,7 @@ import (
 )
 
 // The three per-Service contract validators, moved here from internal/metadata/validate.go on
-// 2026-09-30 so a Service's name and its contract live in one place (007 §14).
+// so a Service's name and its contract live in one place (007 §14).
 //
 // **Moved verbatim, on purpose.** Each was already a pure function over `*domain.Machine`,
 // `domain.Event` and the Machine's own Fields, with an identical signature -- which is what made the
@@ -26,7 +26,7 @@ import (
 // are really values the watched Field can hold. The other half -- that target_field exists on the
 // *parent* Machine and that set/default are among its options -- needs both Machines loaded, so it
 // lives in application.go beside validateRelationTargets.
-// validateComposite is composite_signed_document's own same-file half (Stage C, 2026-09-28): the three
+// validateComposite is composite_signed_document's own same-file half (Stage C): the three
 // Fields it names, and that the one on *this* Machine is a reference to the record being composited.
 //
 // Whether source_field and target_field exist at all is a cross-Machine question -- they live on the

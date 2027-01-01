@@ -1,5 +1,5 @@
 # Project Management -- task boards, a personal worklist, a calendar and a dashboard. Formerly the "Project Management"
-# navigation *group* inside the single app_task_tracker Application; Fase 3 (2026-09-20) promoted
+# navigation *group* inside the single app_task_tracker Application; Fase 3 promoted
 # it to a real Application, the second Application of the original navigation sample.
 #
 # Unlike Document Approval this declares no show_nav, so it keeps its own menu chrome -- the same
@@ -29,7 +29,7 @@ machines:
   - mch_checklist_item
 
 view_groups:
-  # The Board, Table and Calendar are three arrangements of the same tasks and share one header (domain.ViewGroup; mockups PM01, PM05,
+  # The Board, Table and Calendar are three arrangements of the same tasks and share one header (domain.ViewGroup; designs,
   # PM08): the project's name with Switch project beside it, a summary made of counts, and the switch between the three. The scope
   # parameter is `project`; a request with none shows every project's tasks, so tasks that name no project stay visible. Every
   # Dataset a screen of the group reads over mch_task carries the same optional comparison (the loader checks), and the Board
@@ -56,9 +56,9 @@ view_groups:
       new: New project              # the form that makes one more project, in the menu and, with none yet, as the pill itself
 
 navigation:
-  # Dashboard leads and is the Application's home (home_card), then Board / My Tasks / Calendar (the project-board scenario menu order, owner 2026-10-20),
+  # Dashboard leads and is the Application's home (home_card), then Board / My Tasks / Calendar (the project-board scenario menu order, owner),
   # then the rest behind "More" (rendering.appMenuTabLimit). mch_task's default view is vw_task_board;
-  # until 2026-10-11 only `default`'s copy declared this item, so every other install had no Board in its menu.
+  # earlier only `default`'s copy declared this item, so every other install had no Board in its menu.
   - id: nav_board
     label: Tasks
     route: /machines/mch_task
@@ -67,7 +67,7 @@ navigation:
     description: Tasks grouped by List.
     view_group: vg_tasks
     summary: counts
-  # My Tasks, declared (K15, 2026-10-11): four Collections over four Datasets (the Task Machine's ds_my_tasks_*) that
+  # My Tasks, declared: four Collections over four Datasets (the Task Machine's ds_my_tasks_*) that
   # say what the bespoke My Tasks screen computed in Go -- overdue, the next seven days, later (undated, or past
   # the window: the first `any:` group) and completed. Each row's date badge, list name, tags and project come from
   # the Machine's own declarations (`date:`/`group:` derived roles, `card_tags:`, the `container` role); the
@@ -284,7 +284,7 @@ navigation:
                     describes: title
                   binding:
                     write: transition
-  # Moved here from document-approval.yaml (2026-09-21): the page composes Projects, Tasks and
+  # Moved here from document-approval.yaml: the page composes Projects, Tasks and
   # their Activity -- this Application's Machines -- and had only ever been declared over there
   # because both Applications were one before Fase 3 split them.
   - id: nav_dashboard
@@ -430,7 +430,7 @@ navigation:
   # The Table, the Board's second arrangement of the same tasks (the project-board scenario PM08): one flat list, a row per Task -- the completion
   # circle, the title, the List it sits in, its labels, its date in the tone the Machine derives, and who holds it. Every cell is
   # a template over the Machine's own declarations (a column's `cell:`), so the page names no Field, status, route or colour. It is
-  # not a menu entry (`in_menu: false`): it is reached from the Board's view switch, as the mockup draws it.
+  # not a menu entry (`in_menu: false`): it is reached from the Board's view switch, as the design draws it.
   - id: nav_task_table
     label: Table
     route: /pages/nav_task_table
@@ -507,7 +507,7 @@ navigation:
                 size: compact
                 presence: present
                 from: { initials: "person:initials", label: person }
-  # The Calendar, declared (K15 Calendar, stages 1-5, then slice 4 of the the project-board scenario alignment to mockup PM05): a week (`?week=N`) or a month (`?month=N`),
+  # The Calendar, declared (K15 Calendar, stages 1-5, then slice 4 of the the project-board scenario alignment to design): a week (`?week=N`) or a month (`?month=N`),
   # chosen with `?range=week|month`, one section per day through `group: date`, today set apart. The date controls sit on the left because they belong
   # to this arrangement (the right of the header is the view group's). A task is a card -- its labels, a circle and its title, who holds it -- and a
   # card can be moved to another day (`moves: true`: a drop writes the task's own date through the generic patch route). A finished task keeps its day

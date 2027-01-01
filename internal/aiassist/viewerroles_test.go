@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// The log of 2026-10-22 (session aise_387fe67e): "why can't I create a card?" was answered with a guess ("you may not
+// The log (session aise_387fe67e): "why can't I create a card?" was answered with a guess ("you may not
 // hold one of those roles"), because the model was never told which roles the person holds. It is told now: for each
 // installed Application, the roles the person talking holds and, per permission, the roles it asks for. Only that
 // person's own roles -- never another member's.

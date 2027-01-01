@@ -2,8 +2,7 @@
 
 package aiassist
 
-// evalCase is one request the baseline measurement (plan 2026-10-25, C1) puts to the real model.
-//
+// evalCase is one request the baseline measurement puts to the real model.
 // Group says what the case is for:
 //   - "control": everything asked for is within what the assistant can write today, so ANY capability gap the
 //     model records is a false one;
@@ -11,8 +10,7 @@ package aiassist
 //     satisfies the case when its key is in WantKeys (a need the register already knows) or its class is in
 //     WantClasses (a need the register does not know yet, where only the family can be asserted);
 //   - "template": a ready-made application covers it; the model must point at WantTemplate (or record a gap);
-//   - "table": the request names columns, a search and a status filter, which the assistant can now write (D2,
-//     plan 2026-10-25): the case is satisfied by a change that carries a menu entry with a table (list.columns)
+//   - "table": the request names columns, a search and a status filter, which the assistant can now write: the case is satisfied by a change that carries a menu entry with a table (list.columns)
 //     and no capability gap.
 //
 // The expectations are written by hand from the case corpus and the register, not read from the log: the log

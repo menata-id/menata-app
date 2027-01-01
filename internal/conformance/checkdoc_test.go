@@ -24,8 +24,8 @@ import (
 //
 // So a key added to the real doc and not to the mirror makes the strict check reject a file that
 // internal/metadata accepts perfectly well. That is not a hypothetical: `blocks_member_removal` landed
-// on machineDoc on 2026-09-27, the mirror was not updated, and copying mch_approval_step verbatim
-// failed on 2026-09-28 with "field blocks_member_removal not found" -- a file the loader would have
+// on machineDoc, the mirror was not updated, and copying mch_approval_step verbatim
+// failed with "field blocks_member_removal not found" -- a file the loader would have
 // been happy with. The same shape would have broken the AI assistant's own extend path the first time
 // it edited that Machine.
 //
@@ -116,7 +116,7 @@ func contains(haystack []string, needle string) bool {
 	return false
 }
 
-// TestMetadataDecodesStrictly is the lock on the hole closed 2026-09-28: every YAML this runtime reads
+// TestMetadataDecodesStrictly is the lock on the hole closed: every YAML this runtime reads
 // goes through internal/metadata's own decodeStrict, which rejects a key it has no home for.
 //
 // A bare yaml.Unmarshal is lenient, and its leniency is invisible -- the file loads, the Machine is

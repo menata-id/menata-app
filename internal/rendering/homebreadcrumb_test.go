@@ -9,7 +9,7 @@ import (
 	"menata.app/internal/domain"
 )
 
-// Workspace Home names itself in its own heading, so the shell's breadcrumb is the Workspace's name alone (mockup board 03): no
+// Workspace Home names itself in its own heading, so the shell's breadcrumb is the Workspace's name alone (design board 03): no
 // "/ Applications" after it, whichever of the screen's two names the page passes -- its menu word or its heading. Another
 // Workspace-level screen still says which one it is.
 func TestShellBreadcrumb_HomeIsTheWorkspaceNameAlone(t *testing.T) {
@@ -40,7 +40,7 @@ func TestShellBreadcrumb_HomeIsTheWorkspaceNameAlone(t *testing.T) {
 	}
 }
 
-// The Workspace's name in the shell is a link to its Home and nothing more (owner decision, 2026-10-22): no menu button, no popover.
+// The Workspace's name in the shell is a link to its Home and nothing more: no menu button, no popover.
 // "Workspace settings" and "New application" are on Home itself, and "Switch workspace" is the launcher's "All Workspaces".
 func TestShellBreadcrumb_theWorkspaceNameIsALinkNotAMenu(t *testing.T) {
 	items := []domain.NavigationItem{{ID: "nav_home", Label: "Home", Title: "Applications", Heading: "Applications", Route: "/home"}}

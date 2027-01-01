@@ -43,10 +43,9 @@ type Inbox struct {
 	// Mine is every Document this identity submitted, which is a different question from
 	// Pending's "waiting on me" and deliberately unfiltered by SLA.
 	//
-	// The same rendering.PendingApprovalCard the Pending list uses, by owner instruction
-	// (2026-09-21): "tampilan card nya sama, hanya beda bahwa card tersebut dari semua dokumen yang
+	// The same rendering.PendingApprovalCard the Pending list uses, by instruction: "tampilan card nya sama, hanya beda bahwa card tersebut dari semua dokumen yang
 	// dia submit". It was rendering.SummaryCard -- a plain list row -- which is what the board 11
-	// mockup drew, but that board was retired and the owner wants one card face across both views.
+	// design drew, but that board was retired and the owner wants one card face across both views.
 	// The card's own "Submitted by" line is what distinguishes the two here: it is left empty,
 	// since on this list the submitter is always the viewer, and pendingApprovalCard omits the line
 	// entirely rather than rendering "Submitted by you".
@@ -138,17 +137,14 @@ func pendingStepsFor(steps []*data.Record, docByID map[string]*data.Record, step
 
 // PendingApprovalCount is the number the nav badge shows: how many Approval Steps this viewer can
 // decide right now.
-//
 // It exists because the badge used to obtain that integer by composing the entire Approval Inbox
 // (ApprovalInbox, via showPendingCount) -- which reads the activity log and every member's name to
 // build cards nobody renders. The badge fires on every page carrying it: 463 times in the six
-// hours of log reviewed on 2026-09-22, roughly a third of all requests. Two reads is what the
+// hours of log reviewed, roughly a third of all requests. Two reads is what the
 // number actually needs.
-//
 // It shares pendingStepsFor with the inbox itself, so the badge and the list it links to cannot
 // drift apart. SLA-breach detection is no longer anything either of these does at all: it moved
-// off the read path entirely, onto execution.RunScheduledEvents (Flow 2 canvas re-audit,
-// 2026-09-27) -- see this file's own history for the GET-triggered write it replaced.
+// off the read path entirely, onto execution.RunScheduledEvents (Flow 2 canvas re-audit) -- see this file's own history for the GET-triggered write it replaced.
 func PendingApprovalCount(ctx context.Context, l *Loader, userID string, stepMachine, docMachine *domain.Machine) (int, error) {
 	if stepMachine == nil || docMachine == nil {
 		return 0, nil // no approval Application here -- see ApprovalInbox's own note
@@ -176,13 +172,13 @@ func PendingApprovalCount(ctx context.Context, l *Loader, userID string, stepMac
 	return len(pendingStepsFor(steps, docByID, stepsByDoc, userID, stepMachine.Sequencing, f)), nil
 }
 
-// MineFilters is My Documents' own status chip row (Flow 2 mockup, My Documents' "All / Draft /
+// MineFilters is My Documents' own status chip row (design, My Documents' "All / Draft /
 // In review / Approved / Rejected"), counts built from mine -- the *unfiltered* list -- so a chip's
 // own count never changes depending on which chip is already active, the same rule
 // pendingTabContent's Overdue/Due-today chips and assignedTabContent's four decision chips both
 // already follow.
 //
-// The Draft chip landed 2026-09-25 (Flow 2 gap study Tahap 4) alongside the save-as-draft flow
+// The Draft chip landed (Flow 2 gap study Tahap 4) alongside the save-as-draft flow
 // that can finally produce that status -- this row used to explain why there was no such chip
 // ("fld_status declares exactly [in_review, approved, rejected]"); that condition is gone.
 func MineFilters(mine []rendering.PendingApprovalCard, statusKey string) []rendering.FilterChip {
@@ -199,7 +195,7 @@ func MineFilters(mine []rendering.PendingApprovalCard, statusKey string) []rende
 	}
 }
 
-// SplitDrafts partitions My Documents' own cards into Drafts and Submitted (Flow 2 mockup's own
+// SplitDrafts partitions My Documents' own cards into Drafts and Submitted (design's own
 // two sections, MyDocuments.dc.html) -- a Draft card shows "Continue", nothing else does. Order
 // within each half is preserved from mine, and either half may come back empty (a status chip
 // narrows mine before this runs, so e.g. the Draft chip active leaves submitted empty).
@@ -230,7 +226,7 @@ func FilterCardsByStatus(cards []rendering.PendingApprovalCard, statusKey string
 }
 
 // SearchCards narrows cards to those whose Title or Reference contains q, case-insensitively -- My
-// Documents' own search box (Flow 2 mockup: "Search title or DOC number…"). An empty q returns
+// Documents' own search box (design: "Search title or DOC number…"). An empty q returns
 // cards unchanged, the same convention every filter on this app already uses.
 func SearchCards(cards []rendering.PendingApprovalCard, q string) []rendering.PendingApprovalCard {
 	if q == "" {
@@ -336,20 +332,20 @@ func buildInbox(sel Selection, names map[string]string, userID string, now time.
 		// behavior.SequencingMode rather than the raw fld_mode this used to print, so one card face
 		// cannot report the mode two different ways depending on which tab drew it. Submitter stays
 		// empty: see Inbox.Mine (every card here was submitted by the viewer, so it would read
-		// "Submitted by you" on every one). SubmittedAt is filled in now (2026-09-25) -- it always
+		// "Submitted by you" on every one). SubmittedAt is filled in now -- it always
 		// was resolved (`submissions[d.ID]`, the same map the Pending branch reads), just never
 		// rendered because pendingApprovalCard's own "Submitted by" line, the only place it used to
 		// appear, is gated on Submitter being non-empty. A Draft card's own "Not submitted -- Last
 		// edited {SubmittedAt}" line (rendering) is this field's first real reader.
 		//
-		// **The href was wrong until 2026-09-24**, and the comment here explained why at the time:
+		// **The href was wrong earlier**, and the comment here explained why at the time:
 		// "the href goes to the Document, not to a step's review screen, because on this list the
 		// viewer is the submitter and has no step to decide." The premise was right and the
 		// conclusion did not follow. Having no step to decide is a reason not to show a decision
 		// bar -- which the Review screen already handles, gating it on authorization.AllowsAction --
 		// not a reason to send someone to the Document's *generic record page*, which is the one
 		// destination this repo had already ruled out for these two Machines ("POC scaffolding no
-		// real approver should land on", owner request 2026-09-19). A submitter asking "where has
+		// real approver should land on", request). A submitter asking "where has
 		// my document got to" got a field-by-field CRUD form with an Edit and a Delete button.
 		//
 		// It links the Review screen by Document id now (internal/web.reviewStep resolves which
@@ -414,7 +410,7 @@ type submission struct {
 // submissionsOf maps a Document id to its submission: the person in the Field its create Permission stamps
 // (action.EngineFields.Submitter) and the record's creation time, which is when it was submitted.
 //
-// It read the activity log until 2026-10-10 (K18) and that was the wrong source in two ways: it needed every
+// It read the activity log earlier and that was the wrong source in two ways: it needed every
 // event of the Workspace in memory to answer a question about the Documents on one screen, and a log row is
 // evidence that something happened, not the declared owner of a record -- `fld_submitted_by`'s own comment
 // records the authorization review that found exactly this. A Document with nothing in the Field has no
@@ -511,7 +507,7 @@ func Initials(name string) string {
 // order of an approval chain, which is not the storage sort_order (creation order) and not the
 // order the database happened to return them in.
 //
-// Extracted from stepStates on 2026-09-24 when ReviewStepForDocument needed the same ordering to
+// Extracted from stepStates when ReviewStepForDocument needed the same ordering to
 // answer "which step is this Document waiting on". Two copies of a sort that decides which
 // approver a screen names first is the kind of duplication that reads identical until one of them
 // gains a tiebreak.
@@ -529,7 +525,7 @@ func orderedBySequence(steps []*data.Record, f action.EngineFields) []*data.Reco
 // reviewHref is a Document card's destination: its Review screen, or -- for a Document with no
 // Approval Steps, which that screen has nothing to draw for -- its generic record page, the one
 // place that can still show something. A Draft is the one status guaranteed to have zero steps by
-// construction (2026-09-25, Tahap 4) and has its own real destination -- the submit wizard,
+// construction and has its own real destination -- the submit wizard,
 // reopened on this draft -- so it takes priority over the zero-steps fallback rather than landing
 // on the generic record page like the other, pre-existing zero-step edge case still does.
 func reviewHref(docMachineID, documentID string, steps int, status string) string {

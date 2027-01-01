@@ -55,7 +55,7 @@ const (
 // (contract → validator → resolver → renderer). Nothing here decides what to run: `metadata` still
 // validates a declaration, `data` still coerces and checks a value, `rendering` still picks a control --
 // and §14 explicitly permits each of those as "a Go map or compiler-checked switch", objecting only to
-// "business-specific switch statements scattered across handlers". Measured 2026-09-30: the three that
+// "business-specific switch statements scattered across handlers". Measured: the three that
 // remain are in metadata/parse.go, data/validate.go and rendering/controls.templ. **None is a handler**,
 // each is one resolution point for its own plane's concern, and each already has a `default`.
 //
@@ -166,7 +166,7 @@ type Field struct {
 	// Enforced by internal/data.ValidateRecord on every write, so an update that changes the other Field
 	// into the value is refused until this one is filled.
 	RequiredWhen *FieldCondition
-	// ShowWhen (`show_when: {field, equals}`, 2026-10-28, Apps Builder Fase 8d) asks for this Field only while another status Field of the record holds
+	// ShowWhen (`show_when: {field, equals}`, Apps Builder Fase 8d) asks for this Field only while another status Field of the record holds
 	// one value ("the contract number, for a Contract"). A form draws it hidden and unasked until then (the shell's listener shows it as the other Field
 	// changes), and while it is not shown it is not required and a value is neither judged nor needed. A value already stored is kept. Nil is a Field asked always.
 	ShowWhen *FieldCondition
@@ -174,7 +174,7 @@ type Field struct {
 	// ("priority decides the due date"). Nil for none. Applied by internal/data.ApplyDefaults only where the
 	// submitter left the Field empty, and only on create, like Default.
 	DefaultFrom *FieldDefaultFrom
-	// LockedWhen (`locked_when: {field, equals}`, owner decision K1, 2026-10-17) keeps this Field as it is once the
+	// LockedWhen (`locked_when: {field, equals}`, decision K1) keeps this Field as it is once the
 	// stored record holds Equals in Field: an instalment's gross cannot change after it is Paid. SetOnce (`set_once:
 	// true`) keeps it as it is once it has a value: a contract's number. Both are judged against the record as stored,
 	// enforced by the generic update routes, and read by every edit form, which shows a locked Field as text.
@@ -192,7 +192,7 @@ type Field struct {
 	// Currency (`currency: IDR` on a money Field, plan A2) is the currency its figures are written in: "Rp 180,000,000".
 	// One of KnownCurrencies; an input still takes the bare number.
 	Currency string
-	// Categories (`categories:` on a status Field, 2026-10-17) categorise this Field's own options the way a Machine's
+	// Categories (`categories:` on a status Field) categorise this Field's own options the way a Machine's
 	// `status_categories:` does for its one lifecycle Field, so a second status -- a contract's payment beside its
 	// lifecycle -- is drawn in the tones its options mean. Read by StatusTone only.
 	Categories map[string]StatusCategory
@@ -339,7 +339,7 @@ const (
 var KnownFieldStamps = map[FieldStamp]bool{FieldStampCurrentUser: true}
 
 // ComputeOp is one operation a computed Field may declare. A closed registry, like KnownAggregates: an operation is
-// added here, with its evaluation in ComputeExpr.Eval, when a real case needs it (plan A1, 2026-10-18: a contract's net,
+// added here, with its evaluation in ComputeExpr.Eval, when a real case needs it (plan A1: a contract's net,
 // paid and outstanding).
 type ComputeOp string
 
@@ -722,7 +722,7 @@ type RelationBlock struct {
 // all -- a person is).
 //
 // Introduced on its first real case (mch_approval_step's own pending-step guard, Flow 2 canvas
-// re-audit, ROADMAP.md, 2026-09-27) rather than its second -- a deliberate, named exception to
+// re-audit, ROADMAP.md) rather than its second -- a deliberate, named exception to
 // this repo's usual "wait for a second real case" discipline: the owner judged the shape general
 // on inspection (an actor-Field plus a business-state condition, the same two ingredients
 // Constraint.BlockIf and Schedule's own GuardField/GuardEquals already share), not assumed ahead
@@ -755,7 +755,7 @@ type MemberRemovalBlock struct {
 // worked example, a second/third real case proven three times over before this was built, never
 // assumed ahead of it). The schedule shape closes this comment's own long-standing note that it
 // was "the one deferred shape, waiting on their own second real case": the SLA-breach reminder
-// (ROADMAP.md, Flow 2 canvas re-audit, 2026-09-27) is that second case, replacing
+// (ROADMAP.md, Flow 2 canvas re-audit) is that second case, replacing
 // internal/composition's own logSLABreaches -- a GET-triggered write that stood in for a
 // scheduler this runtime had never built.
 type Event struct {
@@ -766,7 +766,7 @@ type Event struct {
 	// Schedule is the third trigger shape's own configuration, nil for the other two.
 	Schedule *Schedule
 	Then     Service
-	// Disabled (`enabled: false`, 2026-10-28, Apps Builder Fase 10) switches the rule off without deleting it: no write, creation or passing of time fires it until it is switched
+	// Disabled (`enabled: false`, Apps Builder Fase 10) switches the rule off without deleting it: no write, creation or passing of time fires it until it is switched
 	// on again. The zero value is a rule that runs, which is every Event that existed before the key did.
 	Disabled bool
 }
@@ -930,7 +930,7 @@ var FieldIDPattern = regexp.MustCompile(`^fld_[a-z][a-z0-9_]*$`)
 // ViolatesOptions reports whether f constrains its values to a declared option list and value is not
 // on it. A Field's own question, answered by the Field, because two planes now ask it:
 // internal/metadata's validators (eight call sites) and internal/registry's per-Service ones. It was an
-// unexported two-line helper in metadata until 2026-09-30; copying it across the plane boundary would
+// unexported two-line helper in metadata earlier; copying it across the plane boundary would
 // have been 001 #8 over a predicate that is purely a property of the Field.
 //
 // An empty option list means the Field constrains nothing, so nothing can violate it.
@@ -1012,14 +1012,14 @@ type Machine struct {
 	// RecordPage is the route of the page an Application declares for one record of this Machine (`record_of:` on a
 	// navigation item), stamped at load; "" when none, and a record opens on the generic record route.
 	RecordPage string
-	// DeletableUnless are the states a record of this Machine may not be deleted in (`deletable_unless:`, owner decision
+	// DeletableUnless are the states a record of this Machine may not be deleted in (`deletable_unless:`, decision
 	// K1): see DeleteGuard. Read by the delete routes and by every Delete a screen offers.
 	DeletableUnless []DeleteGuard
 	// Bounds are aggregate constraints over this Machine's own records (`ensure:`): see AggregateBound.
 	Bounds []AggregateBound
 	Events []Event
 	// MemberRemovalBlocks declare when a record naming a person blocks deactivating them out of
-	// the Workspace (Flow 2 canvas re-audit, ROADMAP.md, 2026-09-27) -- see MemberRemovalBlock's
+	// the Workspace (Flow 2 canvas re-audit, ROADMAP.md) -- see MemberRemovalBlock's
 	// own doc comment for why this is not a second Constraint shape.
 	MemberRemovalBlocks []MemberRemovalBlock
 	Permissions         []Permission
@@ -1081,7 +1081,7 @@ type Machine struct {
 	// which needs a case this repo does not have yet.
 	//
 	// mch_activity is the whole of it today: internal/web.logActivity and every declared
-	// log_activity Event write it, and until 2026-09-21 any authenticated member could edit or
+	// log_activity Event write it, and earlier any authenticated member could edit or
 	// delete those rows through the generic CRUD screens -- an audit trail with no integrity
 	// property at all, found by the authorization review rather than by a case.
 	AppendOnly bool
@@ -1128,7 +1128,7 @@ var KnownStatusCategories = map[StatusCategory]bool{
 	StatusStart: true, StatusActive: true, StatusAttention: true, StatusDone: true, StatusStopped: true,
 }
 
-// StatusCategories assigns a category to options of one status Field (K-15, 2026-10-15). It is declared and
+// StatusCategories assigns a category to options of one status Field. It is declared and
 // not derived because measurement showed nothing derives it: of the one installed Machine with a
 // `transitions:` graph (Document), `approved` and `rejected` both have outgoing edges so "no edge out" finds
 // no end state, `draft` is in no edge at all, and Document declares no `completion:`. An option left out is
@@ -1285,14 +1285,14 @@ func (m *Machine) Finished(values map[string]any) bool {
 
 // LabelField is the Field a record of this Machine is named by -- in a picker, a relation cell, a page heading, a
 // container's line: its `title` card role, or its first Field of its own words when it declares none. One answer for every place
-// that names a record; until 2026-10-17 pickers and headings read the first Field only, so an instalment whose first
+// that names a record; earlier pickers and headings read the first Field only, so an instalment whose first
 // Field is its contract was named by that contract's id.
 func (m *Machine) LabelField() string {
 	if id := m.CardFieldFor(CardFieldRoleTitle); id != "" {
 		return id
 	}
 	// The first Field that holds words of its own: a relation's value is another record's id, which is never a name
-	// (a payment plan whose first Field is its instalment is named by its plan number, 2026-10-18).
+	// (a payment plan whose first Field is its instalment is named by its plan number).
 	// A Field of words first (a plan's number, a label), then any other of its own (a date, a number): never a relation's
 	// id, a file's key or a group.
 	for _, f := range m.Fields {
@@ -1356,7 +1356,7 @@ var AddableFieldTypes = []FieldType{FieldTypeText, FieldTypeLongText, FieldTypeN
 
 // AddableFieldTypeLabel is the words a picker uses for a type a person can add. A **choice list** is a `status` Field no Transition names: it is asked for
 // as a select on every form (EditFormInputs, "an ordinary choice") and drawn as a badge, so "a list of values" is not a second type but the status type left
-// ungoverned (the Apps Builder plan's Value List, measured composable on 2026-10-28, so not a new capability); the picker says so in its one entry.
+// ungoverned (the Apps Builder plan's Value List, measured composable, so not a new capability); the picker says so in its one entry.
 func AddableFieldTypeLabel(t FieldType) string {
 	switch t {
 	case FieldTypeLongText:

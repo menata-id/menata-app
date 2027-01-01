@@ -13,8 +13,7 @@ import (
 	"menata.app/internal/rendering"
 )
 
-// currentWorkspace resolves which Workspace a request is in and puts its installation on ctx
-// (2026-09-22). Registered before currentApplication, which reads what this resolves.
+// currentWorkspace resolves which Workspace a request is in and puts its installation on ctx. Registered before currentApplication, which reads what this resolves.
 //
 // This is the fix for what the owner found on a brand-new Workspace: Example Studio had just been
 // created, its Home should have been empty, and it showed two Applications. The Applications came
@@ -52,7 +51,7 @@ func currentWorkspace(store *data.Store, workspaces map[string]domain.Workspace,
 }
 
 // currentApplication resolves which Application a request is in and puts it on ctx for the
-// rendering layer (Fase 3, 2026-09-20). Registered inside the authenticated group, after
+// rendering layer. Registered inside the authenticated group, after
 // requireAuth, since no pre-auth screen has an Application.
 //
 // THE DERIVATION, and why it is Machine-first rather than navigation-first:
@@ -160,7 +159,7 @@ func machineIDFromPath(path string) (string, bool) {
 }
 
 // requireApplicationAccess refuses a request that is inside an Application the viewer holds no
-// role in (owner decision, 2026-09-21: *someone who is not a member of an application cannot do
+// role in (decision: *someone who is not a member of an application cannot do
 // anything in it* -- not even look).
 //
 // It is registered immediately after currentApplication and reads what that middleware just
@@ -383,15 +382,12 @@ func ownedApplicationRoutes(d Deps) map[string]bool {
 
 // requireInstalledApplication answers 404 for a route some Application owns when the request's
 // Workspace has not installed that Application.
-//
 // **It exists because those routes are registered globally and nothing else stopped them.**
 // `requireApplicationAccess` lets a request in no Application pass untouched (correctly: Workspace
 // Home has none), and so a request for `/calendar` in a Workspace that never installed Task Tracker
 // reached `showCalendar`, which asks `routeByID` for an id this Workspace does not have and panics --
-// or, for `/dashboard`, `/my-tasks`, `/sprint` and `/team-capacity` (all since deleted or declared), answered 500. Measured
-// 2026-10-05: eight routes in each of four Workspaces. The shape is `ds_documents_with_steps` again,
+// or, for `/dashboard`, `/my-tasks`, `/sprint` and `/team-capacity` (all since deleted or declared), answered 500. Measured: eight routes in each of four Workspaces. The shape is `ds_documents_with_steps` again,
 // a requirement that lived only in Go and was reachable only through the failure it caused.
-//
 // Placed after currentApplication, which already did the work: a route that resolved to an Application
 // is by construction installed here (it was found in this Workspace's own navigation), so this only
 // has to ask about the *unresolved* ones. `routeByID` stays fail-loud -- an absent id inside an

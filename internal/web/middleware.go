@@ -22,7 +22,7 @@ import (
 // client can react; a full-page navigation is redirected to /login.
 //
 // Beyond the cookie's own signature, this also checks its generation against
-// data.Store.CurrentSessionGeneration (security audit 2026-09-19, M2): logout and a successful
+// data.Store.CurrentSessionGeneration (security audit, M2): logout and a successful
 // password reset each bump the affected subject's generation, so a cookie issued before that bump
 // is rejected here even though its HMAC still verifies -- this is the one enforcement point for
 // that revocation, the same way this is already the one place Workspace scope gets resolved. A
@@ -78,7 +78,7 @@ func requireAuth(store *data.Store, defaultWorkspaceID string, cfg config.Config
 // requireWorkspaceAdmin gates Workspace administration (Members, Groups, the Approval Role
 // Matrix) behind a real "admin" WorkspaceRole.
 //
-// **It used to fail open**, and that was found by the 2026-09-21 authorization review rather than
+// **It used to fail open**, and that was found by the authorization review rather than
 // by a case: an absent membership row was let through, so the gate passed whenever its own lookup
 // found nothing. The intent was narrow and legitimate -- the shared admin credential's
 // placeholder identity predates Workspace membership entirely and has no row -- but the
@@ -96,12 +96,10 @@ func requireWorkspaceAdmin(store *data.Store, cfg config.Config) func(http.Handl
 
 			// membershipFor, not store.GetMembership: resolveIdentity already read this exact row
 			// for this request, and GetMembership is four queries, not one. Every admin route
-			// was paying for it twice (2026-09-22 sweep: `/workspace-members` at repeated=6,
+			// was paying for it twice (sweep: `/workspace-members` at repeated=6,
 			// `/workspace-groups` at 5, `/authorization-matrix` at 4 -- all three behind this gate).
-			//
 			// The four branches below are unchanged, and that is deliberate rather than incidental:
-			// this gate **used to fail open** for any identity it could not find (2026-09-21
-			// authorization review), so "row absent -> refuse, except the one configured admin
+			// this gate **used to fail open** for any identity it could not find (authorization review), so "row absent -> refuse, except the one configured admin
 			// identity" is the behaviour, not an implementation detail. Two shape changes to watch:
 			// membershipFor reports an absent row as (nil, nil) where GetMembership reports
 			// ErrRecordNotFound, so absence is tested on the value; and when the identity was
@@ -169,8 +167,7 @@ var activeMembershipReadAllowlist = map[string]bool{
 	"/api/notifications/unread-count":   true,
 }
 
-// requireActiveMembership evicts a deactivated member (Flow 2 canvas re-audit, ROADMAP.md,
-// 2026-09-27) from every request, not just future logins -- the mockup's own guarantee is "can no
+// requireActiveMembership evicts a deactivated member (Flow 2 canvas re-audit, ROADMAP.md) from every request, not just future logins -- the design's own guarantee is "can no
 // longer open [this workspace]", present tense. Registered immediately after resolveIdentity, the
 // same position blockWritesToArchivedWorkspace already takes and for the identical reason: it
 // reads what resolveIdentity already resolved (membershipFor, zero extra query on any route that
@@ -178,12 +175,10 @@ var activeMembershipReadAllowlist = map[string]bool{
 // every single request (requestIdentity.Membership, no cross-request cache) -- so an already-open
 // tab loses access on its very next real page load or write, not merely its next login, with no
 // separate revocation mechanism needed.
-//
 // Unlike blockWritesToArchivedWorkspace, this blocks every method on everything not allowlisted,
 // not just writes: an archived Workspace is deliberately still readable (its own "read-only"
 // framing), while a deactivated membership's own guarantee is that the person can no longer open
 // the Workspace at all.
-//
 // The shared admin credential's placeholder identity (cfg.AdminUserID) has no membership row --
 // membershipFor returns (nil, nil) for it, which this treats as active, the same fail-open-for-
 // exactly-that-one-identity posture requireWorkspaceAdmin already documents for the identical case.
@@ -264,7 +259,7 @@ func blockWritesToArchivedWorkspace(store *data.Store) func(http.Handler) http.H
 // queryDiagnostics reports what each request actually read: how many statements it issued, how
 // many of those repeated a target it had already fetched, and the per-target breakdown. Phase 6 needed a throwaway probe inside internal/data to learn
 // this; making it permanent is what lets the next forcing condition show up as a number during
-// development rather than as a surprise in production -- see the Method's 2026-09-18 correction
+// development rather than as a surprise in production -- see the Method's correction
 // for why this repo can no longer wait for real use to reveal its thresholds.
 //
 // It logs rather than setting a response header because the count is only final once the handler
@@ -275,7 +270,7 @@ func blockWritesToArchivedWorkspace(store *data.Store) func(http.Handler) http.H
 // named half, recorded by the Store methods themselves, and it is what the breakdown lists. They
 // should agree. **When they don't, the difference is the point** -- it is a statement issued by
 // something that did not name itself, which is precisely the state that made this diagnostic
-// under-report every authenticated request before 2026-09-22: it was registered below four
+// under-report every authenticated request before that: it was registered below four
 // middlewares and counted none of them. Reconciling the two numbers into one would restore
 // exactly the blind spot the second number exists to expose, so the gap is printed instead.
 func queryDiagnostics(next http.Handler) http.Handler {
@@ -357,8 +352,7 @@ var logHealthyPolls = false
 const slowPollAt = 100 * time.Millisecond
 
 // quietPoll reports whether a request is a healthy badge poll, which logRequest leaves out. The two
-// badge counts are fetched on a timer by every open tab and were half of all request lines measured
-// 2026-10-24, so the log was mostly the same four statements repeated. Their cost is not lost: the
+// badge counts are fetched on a timer by every open tab and were half of all request lines measured, so the log was mostly the same four statements repeated. Their cost is not lost: the
 // query budget is held by TestNavBadgeQueryCost, a slow statement still writes SLOW-QUERY, and a poll
 // that is not a plain 200, that repeats or leaves a statement unnamed, or that takes slowPollAt is
 // logged like any other request. The set is activeMembershipReadAllowlist's, the routes already
@@ -376,7 +370,7 @@ func formatMillis(d time.Duration) string {
 
 // anomalyMarker is the token a periodic log review greps for.
 //
-// It exists because the 2026-09-22 review had to read 1853 lines to find what was wrong with
+// It exists because the review had to read 1853 lines to find what was wrong with
 // them. Conformance gates cover the routes someone wrote a fixture for -- two of fifty-four when
 // this was added -- so the log is the only thing that observes the rest, and it observes them
 // under real traffic rather than under a test's idea of it. Marking the interesting lines is what

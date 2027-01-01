@@ -17,7 +17,7 @@ import (
 )
 
 // sendInviteEmail builds email's invite-acceptance link and queues it (internal/outbox delivers it),
-// binding workspaceID into the token itself (security audit 2026-09-19, H1) -- mirrors
+// binding workspaceID into the token itself (security audit, H1) -- mirrors
 // sendVerificationEmail's shape (verification.go), a 7-day validity since an invite commonly sits
 // unread over a weekend, longer than the other two tokens' shorter-lived, more time-sensitive
 // flows.
@@ -32,7 +32,7 @@ func sendInviteEmail(ctx context.Context, store *data.Store, cfg config.Config, 
 
 // acceptInviteNewCredentialHeading/acceptInviteExistingCredentialHeading are showAcceptInvite/
 // submitAcceptInvite's two headings -- which one applies depends on whether the invited email
-// already holds a credential elsewhere (security audit 2026-09-19, H1 follow-up: CAP-O10's own
+// already holds a credential elsewhere (security audit, H1 follow-up: CAP-O10's own
 // reference shape distinguishes "create your account" from "confirm the one you already have",
 // rather than treating an existing credential as an error).
 const (
@@ -57,12 +57,12 @@ func showAcceptInvite(store *data.Store, cfg config.Config) http.HandlerFunc {
 	}
 }
 
-// submitAcceptInvite is where a membership begins (owner decision, 2026-09-22). Until this runs,
+// submitAcceptInvite is where a membership begins. Until this runs,
 // the invitation is a row in pending_invites and nothing else: no mch_user record, no membership,
 // no role, nothing any list or authorization check can see.
 //
 // It is also the one place an invited person's credential is created, or an existing one confirmed
-// (security audit 2026-09-19, H1 + its own CAP-O10 follow-up) -- closing the gap authenticateMember
+// (security audit, H1 + its own CAP-O10 follow-up) -- closing the gap authenticateMember
 // used to leave open, where the first successful login attempt for an invited email created a
 // credential from whatever password was POSTed, regardless of who sent it.
 //

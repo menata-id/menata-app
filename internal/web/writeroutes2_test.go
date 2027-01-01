@@ -29,7 +29,7 @@ import (
 // nothing is what makes the coverage worth its lines.
 //
 // The two /new-application routes this file once recorded as uncovered are covered in
-// newapplication_test.go (2026-09-29). The claim here that they "need a fixture of a different kind"
+// newapplication_test.go. The claim here that they "need a fixture of a different kind"
 // was wrong: createGeneratedSession already existed in that file and already drove publishNewApplication
 // twice -- it had simply never been pointed at them. Covering them found a cross-Workspace write.
 
@@ -435,8 +435,7 @@ func TestSubmitCreateWorkspace_createsTheWorkspaceWithThisPersonAsAdmin(t *testi
 	if !admin {
 		t.Error("the creator is not an admin of the Workspace they just created -- nobody can administer it")
 	}
-	// And its installation, without which the first publish or install into it has nowhere to go
-	// (2026-09-30).
+	// And its installation, without which the first publish or install into it has nowhere to go.
 	if _, err := os.Stat(filepath.Join(cfg.MetadataPath, "created-by-test.yaml")); err != nil {
 		t.Errorf("the new Workspace has no manifest: %v", err)
 	}

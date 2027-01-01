@@ -69,12 +69,12 @@ func requestID(next http.Handler) http.Handler {
 
 // panicLog is where a recovered panic goes. It is the same dedupe the http.Server's own ErrorLog uses, because
 // recovering here means net/http never sees the panic to print it: without it one broken route polled by an open
-// tab would write its forty-line stack again on every poll (2026-09-30, panicdedupe.go).
+// tab would write its forty-line stack again on every poll (panicdedupe.go).
 var panicLog = ServerErrorLog()
 
 // recoverRequest turns a panic in any later middleware or handler into a 500 that names the request id, and logs it
 // in the shape DedupePanics reads ("http: panic serving <addr>: <message>" first, then the id, then the stack).
-// Until 2026-12-03 production had none: only the test harness installed chi's Recoverer, so net/http cut the
+// Earlier production had none: only the test harness installed chi's Recoverer, so net/http cut the
 // connection and the person saw a reset instead of a page, with no id to quote.
 //
 // http.ErrAbortHandler is net/http's own "drop this connection" and passes through. When the handler had already begun

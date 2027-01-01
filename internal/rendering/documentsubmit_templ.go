@@ -15,7 +15,7 @@ import (
 )
 
 // DocumentSubmitPage is the document-approval scenario's submission wizard, ported to
-// the retired mockup 08-submit-document.html (Fase 6c-2).
+// the old design (Fase 6c-2).
 //
 // EVERY OPTION LIST ON THIS SCREEN COMES FROM METADATA. `documentType` and `mode` are
 // mch_document's own Fields, passed in rather than retyped: fld_document_type was fixed when the
@@ -31,7 +31,7 @@ import (
 // deferral table carries what the third step would be for, and the finding behind it -- a
 // Document becomes in_review the moment this form is submitted, before any signature is placed.
 //
-// "Save this as the default approval flow for <Type>" -- CAP-V28, ROADMAP.md, 2026-09-27 -- is
+// "Save this as the default approval flow for <Type>" -- CAP-V28, ROADMAP.md -- is
 // rendered now (the checkbox below the approver rows). Picking a Document Type fetches that
 // type's own saved flow, if one exists (GET /documents/new/approval-flow-template, htmx-triggered
 // on the doc_type <select>'s change event) and replaces the approver rows and mode fieldset with
@@ -40,7 +40,7 @@ import (
 //
 // draft is the zero value on a fresh submission and the Draft's own stored values when this page
 // is reopened by "Continue" on My Documents (internal/web.showDocumentContinue, Flow 2 gap study
-// Tahap 4, 2026-09-25) -- see DraftPrefill's own doc comment for what each half of this page does
+// Tahap 4) -- see DraftPrefill's own doc comment for what each half of this page does
 // differently. Approver rows are never prefilled either way: a Draft is guaranteed to carry none
 // (see internal/web.continueDocumentWizard's own doc comment).
 func DocumentSubmitPage(documentType, mode domain.Field, approvers RelationOptions, groups GroupOptions, fields StepFields, workspaceName string, viewer Viewer, switchWorkspaceHref string, draft DraftPrefill) templ.Component {
@@ -778,7 +778,7 @@ func DocumentSubmitPage(documentType, mode domain.Field, approvers RelationOptio
 }
 
 // DraftPrefill is DocumentSubmitPage's own "which mode is this render" switch (Flow 2 gap study
-// Tahap 4, 2026-09-25). The zero value (ID == "") is a fresh submission: no prefill, both the
+// Tahap 4). The zero value (ID == "") is a fresh submission: no prefill, both the
 // "Save as draft" button and the file input's `required` are live, and the form posts to
 // POST /documents. A non-empty ID is "Continue" reopening an existing Draft
 // (internal/web.showDocumentContinue): the four fields already on this form are prefilled from it,
@@ -816,8 +816,7 @@ func modeChecked(draftMode, opt string, i int) bool {
 	return i == 0
 }
 
-// modeFieldset is DocumentSubmitPage's own Mode picker, extracted (CAP-V28, ROADMAP.md,
-// 2026-09-27) so ApprovalFlowTemplateRows below can re-render it out-of-band when a saved
+// modeFieldset is DocumentSubmitPage's own Mode picker, extracted (CAP-V28, ROADMAP.md) so ApprovalFlowTemplateRows below can re-render it out-of-band when a saved
 // template's own mode should replace whatever the wizard currently shows. selected is either a
 // Draft's own stored fld_mode (the page's initial render) or a saved template's (the fragment's
 // own re-render); "" means neither -- modeChecked's existing fallback to the Field's first option
@@ -984,7 +983,7 @@ func modeFieldsetContent(mode domain.Field, selected string) templ.Component {
 		var templ_7745c5c3_Var58 string
 		templ_7745c5c3_Var58, templ_7745c5c3_Err = templ.JoinStringErrs(mode.Name)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 191, Col: 111}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 190, Col: 111}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var58))
 		if templ_7745c5c3_Err != nil {
@@ -1051,7 +1050,7 @@ func modeFieldsetContent(mode domain.Field, selected string) templ.Component {
 			var templ_7745c5c3_Var64 string
 			templ_7745c5c3_Var64, templ_7745c5c3_Err = templ.ResolveAttributeValue(mode.ID)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 198, Col: 37}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 197, Col: 37}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var64)
 			if templ_7745c5c3_Err != nil {
@@ -1064,7 +1063,7 @@ func modeFieldsetContent(mode domain.Field, selected string) templ.Component {
 			var templ_7745c5c3_Var65 string
 			templ_7745c5c3_Var65, templ_7745c5c3_Err = templ.ResolveAttributeValue(opt)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 198, Col: 51}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 197, Col: 51}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var65)
 			if templ_7745c5c3_Err != nil {
@@ -1100,7 +1099,7 @@ func modeFieldsetContent(mode domain.Field, selected string) templ.Component {
 			var templ_7745c5c3_Var67 string
 			templ_7745c5c3_Var67, templ_7745c5c3_Err = templ.JoinStringErrs(opt)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 199, Col: 8}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 198, Col: 8}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var67))
 			if templ_7745c5c3_Err != nil {
@@ -1118,7 +1117,7 @@ func modeFieldsetContent(mode domain.Field, selected string) templ.Component {
 // wizardField is one labelled control on this page. Not authField (authshell.templ): that one is
 // the pre-auth kit's, owns its own <input> and its own sizing, and its doc comment says so. This
 // wraps whatever control it is given, because this form has four different ones.
-// **`wizardField` became `field` on 2026-10-03** -- `registry.Components`' fifth member and §12.3's own
+// **`wizardField` became `field`** -- `registry.Components`' fifth member and §12.3's own
 // `Field`. The markup is unchanged: this was already a label plus a slotted control, which is exactly the
 // contract, so registering it was naming what was here rather than building anything.
 //
@@ -1188,7 +1187,7 @@ func field(forID, label, note, flag, node, when, watch string, hidden bool) temp
 			var templ_7745c5c3_Var71 string
 			templ_7745c5c3_Var71, templ_7745c5c3_Err = templ.ResolveAttributeValue(watch)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 223, Col: 30}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 222, Col: 30}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var71)
 			if templ_7745c5c3_Err != nil {
@@ -1201,7 +1200,7 @@ func field(forID, label, note, flag, node, when, watch string, hidden bool) temp
 			var templ_7745c5c3_Var72 string
 			templ_7745c5c3_Var72, templ_7745c5c3_Err = templ.ResolveAttributeValue(when)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 224, Col: 24}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 223, Col: 24}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var72)
 			if templ_7745c5c3_Err != nil {
@@ -1246,7 +1245,7 @@ func field(forID, label, note, flag, node, when, watch string, hidden bool) temp
 			var templ_7745c5c3_Var75 string
 			templ_7745c5c3_Var75, templ_7745c5c3_Err = templ.ResolveAttributeValue(forID)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 229, Col: 21}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 228, Col: 21}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var75)
 			if templ_7745c5c3_Err != nil {
@@ -1272,7 +1271,7 @@ func field(forID, label, note, flag, node, when, watch string, hidden bool) temp
 			var templ_7745c5c3_Var77 string
 			templ_7745c5c3_Var77, templ_7745c5c3_Err = templ.JoinStringErrs(label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 229, Col: 114}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 228, Col: 114}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var77))
 			if templ_7745c5c3_Err != nil {
@@ -1324,7 +1323,7 @@ func field(forID, label, note, flag, node, when, watch string, hidden bool) temp
 			var templ_7745c5c3_Var80 string
 			templ_7745c5c3_Var80, templ_7745c5c3_Err = templ.JoinStringErrs(note)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 236, Col: 57}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 235, Col: 57}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var80))
 			if templ_7745c5c3_Err != nil {
@@ -1381,7 +1380,7 @@ func wizardSelect(id, name string, options []string, placeholder, selected strin
 		var templ_7745c5c3_Var83 string
 		templ_7745c5c3_Var83, templ_7745c5c3_Err = templ.ResolveAttributeValue(id)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 247, Col: 16}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 246, Col: 16}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var83)
 		if templ_7745c5c3_Err != nil {
@@ -1394,7 +1393,7 @@ func wizardSelect(id, name string, options []string, placeholder, selected strin
 		var templ_7745c5c3_Var84 string
 		templ_7745c5c3_Var84, templ_7745c5c3_Err = templ.ResolveAttributeValue(name)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 247, Col: 30}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 246, Col: 30}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var84)
 		if templ_7745c5c3_Err != nil {
@@ -1420,7 +1419,7 @@ func wizardSelect(id, name string, options []string, placeholder, selected strin
 		var templ_7745c5c3_Var86 string
 		templ_7745c5c3_Var86, templ_7745c5c3_Err = templ.JoinStringErrs(placeholder)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 248, Col: 32}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 247, Col: 32}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var86))
 		if templ_7745c5c3_Err != nil {
@@ -1438,7 +1437,7 @@ func wizardSelect(id, name string, options []string, placeholder, selected strin
 			var templ_7745c5c3_Var87 string
 			templ_7745c5c3_Var87, templ_7745c5c3_Err = templ.ResolveAttributeValue(opt)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 250, Col: 22}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 249, Col: 22}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var87)
 			if templ_7745c5c3_Err != nil {
@@ -1461,7 +1460,7 @@ func wizardSelect(id, name string, options []string, placeholder, selected strin
 			var templ_7745c5c3_Var88 string
 			templ_7745c5c3_Var88, templ_7745c5c3_Err = templ.JoinStringErrs(opt)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 250, Col: 60}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 249, Col: 60}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var88))
 			if templ_7745c5c3_Err != nil {
@@ -1491,7 +1490,7 @@ func firstOption(f domain.Field) string {
 }
 
 // StepPrefill is one saved Approval Flow Template step's own values, rendered back into an
-// ApproverRow (CAP-V28, ROADMAP.md, 2026-09-27) the same way DraftPrefill renders a Draft's own
+// ApproverRow (CAP-V28, ROADMAP.md) the same way DraftPrefill renders a Draft's own
 // stored Document Fields back into this page. The zero value renders ApproverRow's original blank
 // row unchanged -- every existing caller (DocumentSubmitPage's initial row, newApproverRow's own
 // "+ Add approver" fragment) passes it.
@@ -1504,7 +1503,7 @@ func firstOption(f domain.Field) string {
 // always read req.Form[f.ActorType] and friends, while these three attributes were
 // action.FieldStep* constants -- so the two ends of one form agreed by coincidence rather than by
 // reading one declaration. A comment in internal/web claimed otherwise, including after an edit on
-// 2026-09-29 that strengthened it to "**Every** input name comes from the step Machine's own
+// that strengthened it to "**Every** input name comes from the step Machine's own
 // declarations". That was false until this struct existed.
 type StepFields struct {
 	ApproverType  string
@@ -1634,7 +1633,7 @@ func ApproverRow(approvers RelationOptions, groups GroupOptions, fields StepFiel
 		var templ_7745c5c3_Var97 string
 		templ_7745c5c3_Var97, templ_7745c5c3_Err = templ.ResolveAttributeValue(fields.ApproverType)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 320, Col: 29}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 319, Col: 29}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var97)
 		if templ_7745c5c3_Err != nil {
@@ -1660,7 +1659,7 @@ func ApproverRow(approvers RelationOptions, groups GroupOptions, fields StepFiel
 		var templ_7745c5c3_Var99 string
 		templ_7745c5c3_Var99, templ_7745c5c3_Err = templ.ResolveAttributeValue(domain.ActorKindUser)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 324, Col: 39}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 323, Col: 39}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var99)
 		if templ_7745c5c3_Err != nil {
@@ -1683,7 +1682,7 @@ func ApproverRow(approvers RelationOptions, groups GroupOptions, fields StepFiel
 		var templ_7745c5c3_Var100 string
 		templ_7745c5c3_Var100, templ_7745c5c3_Err = templ.JoinStringErrs(domain.ActorKindUser)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 324, Col: 124}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 323, Col: 124}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var100))
 		if templ_7745c5c3_Err != nil {
@@ -1696,7 +1695,7 @@ func ApproverRow(approvers RelationOptions, groups GroupOptions, fields StepFiel
 		var templ_7745c5c3_Var101 string
 		templ_7745c5c3_Var101, templ_7745c5c3_Err = templ.ResolveAttributeValue(domain.ActorKindGroup)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 325, Col: 40}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 324, Col: 40}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var101)
 		if templ_7745c5c3_Err != nil {
@@ -1719,7 +1718,7 @@ func ApproverRow(approvers RelationOptions, groups GroupOptions, fields StepFiel
 		var templ_7745c5c3_Var102 string
 		templ_7745c5c3_Var102, templ_7745c5c3_Err = templ.JoinStringErrs(domain.ActorKindGroup)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 325, Col: 126}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 324, Col: 126}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var102))
 		if templ_7745c5c3_Err != nil {
@@ -1741,7 +1740,7 @@ func ApproverRow(approvers RelationOptions, groups GroupOptions, fields StepFiel
 		var templ_7745c5c3_Var104 string
 		templ_7745c5c3_Var104, templ_7745c5c3_Err = templ.ResolveAttributeValue(fields.Assignee)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 328, Col: 25}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 327, Col: 25}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var104)
 		if templ_7745c5c3_Err != nil {
@@ -1772,7 +1771,7 @@ func ApproverRow(approvers RelationOptions, groups GroupOptions, fields StepFiel
 			var templ_7745c5c3_Var106 string
 			templ_7745c5c3_Var106, templ_7745c5c3_Err = templ.ResolveAttributeValue(opt.ID)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 334, Col: 26}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 333, Col: 26}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var106)
 			if templ_7745c5c3_Err != nil {
@@ -1795,7 +1794,7 @@ func ApproverRow(approvers RelationOptions, groups GroupOptions, fields StepFiel
 			var templ_7745c5c3_Var107 string
 			templ_7745c5c3_Var107, templ_7745c5c3_Err = templ.JoinStringErrs(opt.Label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 334, Col: 83}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 333, Col: 83}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var107))
 			if templ_7745c5c3_Err != nil {
@@ -1822,7 +1821,7 @@ func ApproverRow(approvers RelationOptions, groups GroupOptions, fields StepFiel
 		var templ_7745c5c3_Var109 string
 		templ_7745c5c3_Var109, templ_7745c5c3_Err = templ.ResolveAttributeValue(fields.ApproverGroup)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 338, Col: 30}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 337, Col: 30}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var109)
 		if templ_7745c5c3_Err != nil {
@@ -1853,7 +1852,7 @@ func ApproverRow(approvers RelationOptions, groups GroupOptions, fields StepFiel
 			var templ_7745c5c3_Var111 string
 			templ_7745c5c3_Var111, templ_7745c5c3_Err = templ.ResolveAttributeValue(opt.ID)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 344, Col: 26}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 343, Col: 26}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var111)
 			if templ_7745c5c3_Err != nil {
@@ -1876,7 +1875,7 @@ func ApproverRow(approvers RelationOptions, groups GroupOptions, fields StepFiel
 			var templ_7745c5c3_Var112 string
 			templ_7745c5c3_Var112, templ_7745c5c3_Err = templ.JoinStringErrs(opt.Label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 344, Col: 80}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 343, Col: 80}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var112))
 			if templ_7745c5c3_Err != nil {
@@ -1993,8 +1992,7 @@ func approverGroupClass(ctx context.Context) string {
 	return "approver-group hidden group-has-[option[value=Group]:checked]:block min-w-44 grow " + fieldClasses(ctx)
 }
 
-// ApprovalFlowTemplateRows is the doc_type <select>'s own htmx fragment (CAP-V28, ROADMAP.md,
-// 2026-09-27, showApprovalFlowTemplateRows in internal/web/document.go): one ApproverRow per saved
+// ApprovalFlowTemplateRows is the doc_type <select>'s own htmx fragment (CAP-V28, ROADMAP.md, showApprovalFlowTemplateRows in internal/web/document.go): one ApproverRow per saved
 // step (or one blank row when steps is empty, matching a fresh wizard's own starting state) inside
 // #approver-rows' own innerHTML, plus modeFieldsetOOB updating the Mode picker independently --
 // the response is two sibling fragments, not one, because the hx-target/hx-swap on the doc_type
@@ -2062,7 +2060,7 @@ func ApprovalFlowTemplateRows(approvers RelationOptions, groups GroupOptions, fi
 		var templ_7745c5c3_Var124 string
 		templ_7745c5c3_Var124, templ_7745c5c3_Err = templ.JoinStringErrs(defaultFlowTypeLabel(documentType))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 380, Col: 135}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/documentsubmit.templ`, Line: 378, Col: 135}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var124))
 		if templ_7745c5c3_Err != nil {

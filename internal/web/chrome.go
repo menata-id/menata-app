@@ -13,8 +13,8 @@ import (
 )
 
 // shellChrome is what rendering.appShell needs beyond the page's own content: the Workspace name
-// for its breadcrumb (Fase 2 of the the retired the document-approval scenario-flow1 mockups port), and the viewer's own Name/
-// Email/Initials for the Account menu (added Account menu port, 2026-09-21) -- all three read
+// for its breadcrumb (Fase 2 of the the retired the document-approval scenario-flow1 designs port), and the viewer's own Name/
+// Email/Initials for the Account menu (added Account menu port) -- all three read
 // from the one mch_user record this function already loads, so Email costs nothing new and Name
 // is exposed rather than only its derived Initials.
 type shellChrome struct {
@@ -44,7 +44,7 @@ type shellChrome struct {
 // is what makes this a function rather than three copies -- and keeps each of them inside
 // internal/conformance's own handler-size budget (TestHandlersStaySmall).
 //
-// **It reads what resolveIdentity already resolved, as of 2026-09-22.** This comment used to
+// **It reads what resolveIdentity already resolved.** This comment used to
 // argue the opposite at length -- that carrying chrome on ctx "would add a Workspace lookup and a
 // user-record read to every authenticated request... Three explicit call sites cost less and say
 // more" -- and the measurement contradicted it. There are fifteen call sites, not three; the
@@ -88,7 +88,7 @@ func resolveChrome(ctx context.Context, req *http.Request, store *data.Store, cf
 	}
 
 	// The viewer's name and email come from their identity, not from their mch_user record: both
-	// stopped being Fields on 2026-09-22 (metadata/user.yaml, migration 010) because they belong
+	// stopped being Fields (metadata/user.yaml, migration 010) because they belong
 	// to whoever owns the login rather than to one Workspace. The membership row is what ties this
 	// session's record id to that identity, so it is the first hop.
 	userName, userEmail, userRole := "", "", ""
@@ -119,7 +119,7 @@ func (c shellChrome) Viewer() rendering.Viewer {
 // it (Workspace Home's own "Manage members" link, workspacehome.templ's inline `workspaceRole !=
 // "member"` check) -- most callers, including pageChrome (pages.go), discard it with `_`.
 // rendering.membersHiddenFor, which this comment used to say workspaceRole fed, was deleted
-// 2026-09-21 along with appShell's own hiddenNavIDs parameter (capabilities.md, "Navigation: one
+// along with appShell's own hiddenNavIDs parameter (capabilities.md, "Navigation: one
 // filter now, not two") -- the launcher stopped listing individual destinations at all, so there
 // was nothing left for a viewer-level filter to hide.
 //
@@ -131,14 +131,14 @@ func (c shellChrome) Viewer() rendering.Viewer {
 // switchHref is "" exactly when this identity has no membership row with a real email -- the
 // shared admin credential's placeholder identity (predates per-user accounts, ROADMAP.md), which
 // has nothing a Workspace list could be keyed on. Every other identity gets "/switch-workspace"
-// unconditionally (owner request, 2026-09-20): that screen is where an "add workspace" entry
+// unconditionally: that screen is where an "add workspace" entry
 // point is meant to land next, so it stays offered even to someone who belongs to only this one
 // Workspace today.
 func viewerWorkspaceContext(ctx context.Context, store *data.Store, userID string) (workspaceRole, switchHref string) {
 	if userID == "" {
 		return "", ""
 	}
-	// resolveIdentity read this membership once for the whole request; before 2026-09-22 this was
+	// resolveIdentity read this membership once for the whole request; before that this was
 	// a fourth read of it (see resolveChrome above). The fallback is the same as everywhere else
 	// here: a handler mounted without the middleware, which means a test.
 	if id, ok := identityFrom(ctx); ok {

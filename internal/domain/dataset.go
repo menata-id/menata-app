@@ -11,7 +11,7 @@ import "menata.app/internal/expression"
 // KnownActions at one entry until a second real case reached it.
 type AggregateKind string
 
-// count_distinct and percentage arrived 2026-10-11 with the Dashboard's two derived hints (K15 D1): "In 2 projects"
+// count_distinct and percentage arrived with the Dashboard's two derived hints (K15 D1): "In 2 projects"
 // is how many distinct Projects the cards sit in, and "18% of all cards" is one count as a share of another --
 // §7.4's own "derived measures may use ... percentage".
 const (
@@ -42,7 +42,7 @@ var KnownAggregates = map[AggregateKind]bool{
 // Dataset's `where:` already is rather than a second, parallel filter syntax: the hand-written
 // aggregations this primitive replaces filter with `status != done`, which is expression.OpNotEquals
 // spelled as Go, and "overdue" is two of them at once (not finished, and past its date), which is why it
-// is a conjunction and not one Comparison (2026-10-10). A measure resolves `$today` and `$done` and no other
+// is a conjunction and not one Comparison. A measure resolves `$today` and `$done` and no other
 // context value: an aggregate has no viewer and no request parameters to resolve them against.
 type Measure struct {
 	ID        string
@@ -208,7 +208,7 @@ type Relation struct {
 	// Via is the reference Field on Machine whose value is the declaring Machine's record id.
 	Via string
 	// Where narrows the children to the ones a comparison on the child Machine keeps -- "the cards still open" --
-	// so a count over the Relation answers a filtered question (2026-10-11, the Dashboard's per-project Open).
+	// so a count over the Relation answers a filtered question (the Dashboard's per-project Open).
 	// Comparisons name the child's Fields; `$done` is the child's own `completion:` value and `$today` the request's
 	// date. Nil keeps every child.
 	Where *expression.Predicate

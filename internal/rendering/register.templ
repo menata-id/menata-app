@@ -7,12 +7,12 @@ import "menata.app/internal/domain"
 // -- there is no path to a bare user account with nowhere to go. errorMsg is shown when a prior
 // attempt failed; empty renders no message.
 //
-// Ported onto the shared authShell kit (Fase 1, 2026-09-20). the retired the document-approval scenario-flow1 mockups has no
+// Ported onto the shared authShell kit. the retired the document-approval scenario-flow1 designs has no
 // registration board of its own, so this follows board 01's own control sizing and card shape
 // rather than inventing a second visual language for the one screen the design skipped.
 //
 // The name and email inputs are named "full_name"/"email", not "fld_name"/"fld_email" as they
-// were until 2026-09-22: those are no longer Fields of any Machine (metadata/user.yaml gave both
+// were earlier: those are no longer Fields of any Machine (metadata/user.yaml gave both
 // up to the identity, migration 010), and a form input wearing an `fld_` prefix that
 // data.ValuesFromForm would never resolve is a name that lies about where its value goes.
 templ RegistrationPage(errorMsg string) {

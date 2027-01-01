@@ -108,7 +108,7 @@ const ButtonMethodDelete = "delete"
 const ButtonMethodPost = "post"
 
 // ButtonMethodPrint is what a `Button` bound with `write: print` is: no request at all -- it opens the browser's print dialog
-// for the page (mockup K02e's Print). Derived, never written; it has no route, and its pair is no route.
+// for the page (design's Print). Derived, never written; it has no route, and its pair is no route.
 const ButtonMethodPrint = "print"
 
 // ButtonMethodPDF is what a `Button` bound with `write: pdf` is: a plain request for the page's own address with `/pdf`
@@ -137,8 +137,8 @@ func RecordMoveRoute(recordRoute, direction string) string {
 //
 // The rule is the generic create form's own (`rendering.newCardPopover`): a Field is asked for unless it is
 // computed (derived on save), stamped (written by the runtime from the request) or a file (a form of a different
-// encoding). **A relation or person Field is a select of the related Machine's records** (2026-10-17: an instalment is
-// created for a contract, mockup K01f) whose Choices the composition fills, the way the generic create form's picker
+// encoding). **A relation or person Field is a select of the related Machine's records** (an instalment is
+// created for a contract, design) whose Choices the composition fills, the way the generic create form's picker
 // does. **A group Field is not drawn, and is returned in `unsupported`**: its options are the Workspace's Groups, which
 // no page reads yet. The loader turns a required one into an error, so a Form over such a Machine fails at load and
 // does not silently omit a Field the Machine marks required.
@@ -258,7 +258,7 @@ func (f Field) Input() FormInput {
 
 // TransitionInputs are what moving a record along e asks for: the Fields that become required when e's Field takes e's
 // `to` (`required_when:`), each required. "Mark as paid" asks for the proof of payment, so the form and the edge are
-// one submit (mockup K02d).
+// one submit.
 func (m *Machine) TransitionInputs(e Transition) []FormInput {
 	var out []FormInput
 	for _, f := range m.Fields {

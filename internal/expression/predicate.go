@@ -16,7 +16,7 @@ package expression
 // replace proliferation of independent mini-languages". A second filter syntax for record selection
 // would be that proliferation.
 //
-// **Disjunction arrived with its first case (2026-10-10, K15).** Until then the boundary was that nothing
+// **Disjunction arrived with its first case.** Until then the boundary was that nothing
 // filtered on an OR; My Tasks' "Later" bucket is "open, and either undated or due after next week", which no
 // conjunction says. It is one group beside All rather than a nested tree, because that is the shape the case
 // has and a recursive boolean language would be the proliferation 007 §9 warns about; a second case that

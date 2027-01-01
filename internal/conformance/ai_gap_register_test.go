@@ -9,7 +9,7 @@ import (
 	"menata.app/internal/registry"
 )
 
-// The gap register (aiassist.KnownGaps, plan 2026-10-25 A2) is the vocabulary the assistant names a missing
+// The gap register (aiassist.KnownGaps, plan A2) is the vocabulary the assistant names a missing
 // capability by, and a status the log's readers trust: "built" has to mean the capability exists AND the
 // assistant can write it -- the same sentence registry.Capabilities states with AIWritable. So a gap cannot be
 // declared built while its slot is missing, and an open or planned gap cannot name a capability as if it were

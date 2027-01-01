@@ -30,7 +30,7 @@ func showProfile(store *data.Store, cfg config.Config) http.HandlerFunc {
 	}
 }
 
-// submitProfile writes the signed-in identity's own full name -- and since 2026-09-22 it writes it
+// submitProfile writes the signed-in identity's own full name -- and it writes it
 // to the identity itself (migration 010), so one save changes it in every Workspace at once rather
 // than only in whichever one the viewer happened to be looking at.
 //
@@ -41,7 +41,7 @@ func showProfile(store *data.Store, cfg config.Config) http.HandlerFunc {
 // The email comes from the session's own membership (currentUserEmail), never from a form or URL
 // parameter, so there is no way to reach another identity's name through this handler -- the same
 // property that makes it safe without a new Permission (see rendering.ProfilePage's doc comment),
-// and the enforcement of the owner's rule that a full name may only be changed by the person who
+// and the enforcement of the rule that a full name may only be changed by the person who
 // owns it.
 func submitProfile(store *data.Store, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
@@ -78,7 +78,7 @@ func submitProfile(store *data.Store, cfg config.Config) http.HandlerFunc {
 }
 
 // showAccountNotifications renders the signed-in identity's own email-notification preferences
-// (Flow 2 gap study Tahap 6, ports the retired mockup account-notifications.html's two real rows) -- an
+// (Flow 2 gap study Tahap 6, ports the old design's two real rows) -- an
 // identity-level credential, the same "Account" placement Profile/Security already establish.
 //
 // credentialFor, not a second store.GetCredential: resolveChrome's own identity already read this

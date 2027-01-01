@@ -88,7 +88,7 @@ func headMeta(title string) templ.Component {
 }
 
 // appShell is the chrome every Workspace-level screen shares, ported from
-// the retired the document-approval scenario-flow1 mockups's own boards (03 Workspace home, 04 Workspace members, 05 Edit member):
+// the retired the document-approval scenario-flow1 designs's own boards (03 Workspace home, 04 Workspace members, 05 Edit member):
 // a 9-dot application launcher, a "Workspace / Page" breadcrumb, and the viewer's avatar.
 //
 // It is the third shell, alongside authShell (no Workspace chosen yet) and pageShell (the
@@ -105,7 +105,7 @@ func headMeta(title string) templ.Component {
 // value belongs").
 //
 // Viewer groups the three identity fields the Account menu needs (Name, Email, Initials) --
-// added together (Account menu port, 2026-09-21) rather than as three more positional strings,
+// added together (Account menu port) rather than as three more positional strings,
 // since appShell's signature already carried six. internal/web.resolveChrome/shellChrome is
 // where all three are read, from the one mch_user record it already loads.
 type Viewer struct {
@@ -113,7 +113,7 @@ type Viewer struct {
 	Email    string
 	Initials string
 	// WorkspaceRole is the viewer's role in the Workspace they are looking at ("admin"/"member"),
-	// added 2026-09-24 with the Workspace menu (removed 2026-10-22; the launcher offers the same) -- which offers a requireWorkspaceAdmin-gated
+	// added with the Workspace menu (removed; the launcher offers the same) -- which offers a requireWorkspaceAdmin-gated
 	// destination and must not offer it to someone it would only ever 403.
 	//
 	// It sits on Viewer rather than arriving as a fourth appShell parameter because it is a fact
@@ -124,7 +124,7 @@ type Viewer struct {
 	// Applications is the installed Applications this viewer can open, in declaration order --
 	// internal/web.openableApplications, the same predicate requireApplicationAccess gates with. The
 	// launcher and the mobile "More" sheet list these rather than CurrentWorkspace(ctx).Applications,
-	// so neither offers an Application that would only answer 403 (S0.1, 2026-10-10). Presentation
+	// so neither offers an Application that would only answer 403. Presentation
 	// only, like WorkspaceRole: the middleware is the real gate.
 	Applications []domain.Application
 	// HiddenNav is the ids of the current Application's navigation items this viewer is not offered (`visible_to:`), left out of its menu and bottom bar.
@@ -132,7 +132,7 @@ type Viewer struct {
 	HiddenNav map[string]bool
 }
 
-// TWO PARAMETERS WERE REMOVED ON 2026-09-21, both dead the moment the launcher stopped listing
+// TWO PARAMETERS WERE REMOVED ON, both dead the moment the launcher stopped listing
 // navigation items:
 //
 //   - activeNavID named the item this page *is*, so the launcher could mark it current. The
@@ -140,7 +140,7 @@ type Viewer struct {
 //   - hiddenNavIDs were the items this *viewer* must not be offered (rendering.membersHiddenFor,
 //     deleted with it). It existed because moving navigation into the launcher would otherwise
 //     have offered a plain member `nav_workspace_members`, a link that only ever 403s -- the
-//     code-review finding of 2026-09-19. The launcher offers the Workspace's administration
+//     code-review finding. The launcher offers the Workspace's administration
 //     screens to *nobody* now, so there is nothing left to filter, and a filter that filters
 //     nothing reads as protection without being it. The server-side gate (requireWorkspaceAdmin)
 //     was always the real one and is untouched; Workspace Home's own "Manage members" link keeps
@@ -151,11 +151,11 @@ type Viewer struct {
 // internal/web.viewerWorkspaceContext's second return value. "" exactly for the shared admin
 // credential's placeholder identity (no membership row, so no email a Workspace list could be
 // keyed on); every real identity gets the link regardless of how many Workspaces they actually
-// belong to, by owner request (2026-09-20) -- /switch-workspace is where an "add workspace" entry
+// belong to, by request -- /switch-workspace is where an "add workspace" entry
 // point is meant to land next, so it stays offered even to a single-Workspace identity.
 // pageColumnClasses is the one column the page and the top bar share: centred, at most 1180px wide, a gutter in from each side
 // (`px-4`, `sm:px-6`). The bar's background and rule run edge to edge, but what is in it -- the launcher, the breadcrumb, the
-// menu -- sits in this same column, so on a wide screen the bar's left edge is the page's left edge (owner, 2026-10-19: on a
+// menu -- sits in this same column, so on a wide screen the bar's left edge is the page's left edge (on a
 // 1900px screen the bar's content stood far out to the sides of a page that was centred).
 const pageColumnClasses = "mx-auto w-full max-w-[1180px] px-4 sm:px-6"
 
@@ -866,12 +866,10 @@ func tabParam(rawQuery string) string {
 	return ""
 }
 
-// bottomBarItems is appShell's mobile row: the menu's own first three entries (owner spec,
-// the retired mockup README.md: "dengan 3-4 icon"), in the same Priority order the desktop row already
+// bottomBarItems is appShell's mobile row: the menu's own first three entries (the old design: "dengan 3-4 icon"), in the same Priority order the desktop row already
 // uses -- not a separate declaration, so the two rows can never disagree about which items lead.
-//
-// THREE, not four, since 2026-09-24: the fourth column is always "More" (applicationBottomBar's
-// own sheet), which is the Flow 2 mockup's M07/M07b pair. That is a real trade and worth naming --
+// THREE, not four: the fourth column is always "More" (applicationBottomBar's
+// own sheet), which is the design's M07/M07b pair. That is a real trade and worth naming --
 // an Application declaring four or more navigation items now surfaces three of them here instead
 // of four. It is the right way round: the items past the third are reachable from the desktop row
 // and the launcher either way, while *leaving the Application* had no mobile affordance at all
@@ -888,7 +886,7 @@ func bottomBarOverflow(menu []navMenuItem) []navMenuItem {
 
 // appMenuTabLimit is how many of an Application's menu items applicationMenuRow draws as tabs
 // before the rest collapse behind a "More" dropdown -- the desktop twin of bottomBarItems' three.
-// Four because Project Management's mockup (the project-board scenario canvas, PM01..PM06) draws Board / My Tasks /
+// Four because Project Management's design (the project-board scenario canvas, PM01..PM06) draws Board / My Tasks /
 // Dashboard / Calendar and then "More"; Document Approval declares three items, so it never
 // overflows. A Go literal describing behaviour the metadata cannot express yet (no per-item
 // "overflow" declaration exists): 007 §12.2 is the target, and writing-guide.md's "What comes free
@@ -916,15 +914,12 @@ func anyActive(items []navMenuItem) bool {
 }
 
 // applicationMenuRow is appShell's header, second row: the current Application's own menu,
-// `hidden` below `sm` where applicationBottomBar takes over instead (owner spec,
-// the retired mockup README.md's "Menu Navigasi" -- see appShell's own doc comment above).
-//
+// `hidden` below `sm` where applicationBottomBar takes over instead (the old design's "Menu Navigasi" -- see appShell's own doc comment above).
 // It opens on the Application naming itself -- its own declared icon tile and name, then a rule --
-// which is the Flow 2 mockup's board 07 and is not decoration: with the Workspace name one row up
+// which is the design's board 07 and is not decoration: with the Workspace name one row up
 // and the page's own <h1> below, this row was the only place that ever said *which Application you
-// are in*, and before 2026-09-24 it said it nowhere.
-//
-// The mockup's right-hand "Settings" link is now drawn, the same call moreSheet makes for the
+// are in*, and before that it said it nowhere.
+// The design's right-hand "Settings" link is now drawn, the same call moreSheet makes for the
 // same reason it used to defer this: it is present exactly when app declares a SettingsHub item
 // (settingsHubItem) -- absent for an Application that declares none, rather than pointing at
 // /authorization-matrix (a Workspace-level admin screen) and calling it this Application's own,
@@ -1055,7 +1050,7 @@ func applicationMenuRow(menu []navMenuItem, app domain.Application, width string
 		var templ_7745c5c3_Var44 string
 		templ_7745c5c3_Var44, templ_7745c5c3_Err = templ.JoinStringErrs(app.Name)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 489, Col: 135}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 484, Col: 135}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var44))
 		if templ_7745c5c3_Err != nil {
@@ -1101,7 +1096,7 @@ func applicationMenuRow(menu []navMenuItem, app domain.Application, width string
 			var templ_7745c5c3_Var48 templ.SafeURL
 			templ_7745c5c3_Var48, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL(item.Href))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 495, Col: 35}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 490, Col: 35}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var48))
 			if templ_7745c5c3_Err != nil {
@@ -1123,7 +1118,7 @@ func applicationMenuRow(menu []navMenuItem, app domain.Application, width string
 				var templ_7745c5c3_Var49 string
 				templ_7745c5c3_Var49, templ_7745c5c3_Err = templruntime.SanitizeStyleAttributeValues("anchor-name: --menata-app-sub-" + item.ID)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 498, Col: 55}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 493, Col: 55}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var49))
 				if templ_7745c5c3_Err != nil {
@@ -1164,7 +1159,7 @@ func applicationMenuRow(menu []navMenuItem, app domain.Application, width string
 			var templ_7745c5c3_Var51 string
 			templ_7745c5c3_Var51, templ_7745c5c3_Err = templ.JoinStringErrs(item.Label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 505, Col: 16}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 500, Col: 16}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var51))
 			if templ_7745c5c3_Err != nil {
@@ -1230,7 +1225,7 @@ func applicationMenuRow(menu []navMenuItem, app domain.Application, width string
 						var templ_7745c5c3_Var55 templ.SafeURL
 						templ_7745c5c3_Var55, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL(child.Href))
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 515, Col: 39}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 510, Col: 39}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var55))
 						if templ_7745c5c3_Err != nil {
@@ -1274,7 +1269,7 @@ func applicationMenuRow(menu []navMenuItem, app domain.Application, width string
 						var templ_7745c5c3_Var57 string
 						templ_7745c5c3_Var57, templ_7745c5c3_Err = templ.JoinStringErrs(child.Label)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 522, Col: 20}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 517, Col: 20}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var57))
 						if templ_7745c5c3_Err != nil {
@@ -1349,7 +1344,7 @@ func applicationMenuRow(menu []navMenuItem, app domain.Application, width string
 					var templ_7745c5c3_Var61 templ.SafeURL
 					templ_7745c5c3_Var61, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL(item.Href))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 536, Col: 37}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 531, Col: 37}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var61))
 					if templ_7745c5c3_Err != nil {
@@ -1393,7 +1388,7 @@ func applicationMenuRow(menu []navMenuItem, app domain.Application, width string
 					var templ_7745c5c3_Var63 string
 					templ_7745c5c3_Var63, templ_7745c5c3_Err = templ.JoinStringErrs(item.Label)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 543, Col: 18}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 538, Col: 18}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var63))
 					if templ_7745c5c3_Err != nil {
@@ -1424,7 +1419,7 @@ func applicationMenuRow(menu []navMenuItem, app domain.Application, width string
 			var templ_7745c5c3_Var65 templ.SafeURL
 			templ_7745c5c3_Var65, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL(hub.Route))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 550, Col: 35}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 545, Col: 35}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var65))
 			if templ_7745c5c3_Err != nil {
@@ -1454,7 +1449,7 @@ func applicationMenuRow(menu []navMenuItem, app domain.Application, width string
 			var templ_7745c5c3_Var67 string
 			templ_7745c5c3_Var67, templ_7745c5c3_Err = templ.JoinStringErrs(hub.Label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 554, Col: 15}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 549, Col: 15}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var67))
 			if templ_7745c5c3_Err != nil {
@@ -1508,7 +1503,7 @@ func menuTrigger(target, label, class string) templ.Component {
 		var templ_7745c5c3_Var70 string
 		templ_7745c5c3_Var70, templ_7745c5c3_Err = templ.ResolveAttributeValue(target)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 566, Col: 24}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 561, Col: 24}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var70)
 		if templ_7745c5c3_Err != nil {
@@ -1539,7 +1534,7 @@ func menuTrigger(target, label, class string) templ.Component {
 			var templ_7745c5c3_Var72 string
 			templ_7745c5c3_Var72, templ_7745c5c3_Err = templ.ResolveAttributeValue(label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 569, Col: 21}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 564, Col: 21}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var72)
 			if templ_7745c5c3_Err != nil {
@@ -1657,7 +1652,7 @@ func navBadge(badge, navID, class string) templ.Component {
 			var templ_7745c5c3_Var78 string
 			templ_7745c5c3_Var78, templ_7745c5c3_Err = templ.ResolveAttributeValue("/api/nav-badge/" + navID)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 608, Col: 37}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 603, Col: 37}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var78)
 			if templ_7745c5c3_Err != nil {
@@ -1674,7 +1669,7 @@ func navBadge(badge, navID, class string) templ.Component {
 
 // applicationBottomBar is the mobile counterpart of applicationMenuRow -- owner spec's other half:
 // a fixed bar, icon over label, shown only below `sm` where the header's own second row is
-// `hidden`. The Flow 2 mockup's M07-Inbox board is the visual reference: 76px tall, evenly split
+// `hidden`. The design's M07-Inbox board is the visual reference: 76px tall, evenly split
 // columns, active in blue-600, the rest in slate-500, with a red count bubble on the tab whose
 // item declares a badge.
 //
@@ -1744,7 +1739,7 @@ func applicationBottomBar(items []navMenuItem, more []navMenuItem, app domain.Ap
 			var templ_7745c5c3_Var83 templ.SafeURL
 			templ_7745c5c3_Var83, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL(item.Href))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 627, Col: 35}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 622, Col: 35}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var83))
 			if templ_7745c5c3_Err != nil {
@@ -1792,7 +1787,7 @@ func applicationBottomBar(items []navMenuItem, more []navMenuItem, app domain.Ap
 			var templ_7745c5c3_Var85 string
 			templ_7745c5c3_Var85, templ_7745c5c3_Err = templ.JoinStringErrs(item.Label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 637, Col: 16}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 632, Col: 16}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var85))
 			if templ_7745c5c3_Err != nil {
@@ -1816,10 +1811,10 @@ func applicationBottomBar(items []navMenuItem, more []navMenuItem, app domain.Ap
 }
 
 // moreSheet is the bottom bar's fourth column: a bottom sheet holding what the three tabs do not -- the rest of THIS Application's own
-// screens (the bar draws the first three; before 2026-10-22 the rest were not reachable on a phone at all) and its settings.
+// screens (the bar draws the first three; before that the rest were not reachable on a phone at all) and its settings.
 //
 // It holds nothing that leaves the Application. Home, the other Applications and the Workspace picker are the 9-dot launcher's, and the
-// account is the avatar's, so each of the three areas of the chrome answers one question (owner, 2026-10-22): the launcher is where to go,
+// account is the avatar's, so each of the three areas of the chrome answers one question: the launcher is where to go,
 // the avatar is who is signed in, the bottom bar is where you are inside this Application. The sheet used to repeat the launcher's three
 // groups, which is why a phone showed the Applications twice.
 //
@@ -1827,7 +1822,7 @@ func applicationBottomBar(items []navMenuItem, more []navMenuItem, app domain.Ap
 // declaring none, never a link to nowhere. A tab with nothing behind it is not drawn: an Application of three screens and no settings
 // has a bar of three.
 //
-// THE POPOVER API, not <details> (2026-09-24): `popover` gives light dismiss (a click anywhere outside closes it) and Escape for free,
+// THE POPOVER API, not <details>: `popover` gives light dismiss (a click anywhere outside closes it) and Escape for free,
 // and paints in the top layer, so no z-index anywhere can trap it. The sheet itself -- the shade, the panel, the handle -- is sheetPanel,
 // shared with the launcher and the account menu.
 func moreSheet(app domain.Application, more []navMenuItem) templ.Component {
@@ -1950,7 +1945,7 @@ func moreSheet(app domain.Application, more []navMenuItem) templ.Component {
 				var templ_7745c5c3_Var94 string
 				templ_7745c5c3_Var94, templ_7745c5c3_Err = templ.JoinStringErrs(app.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 674, Col: 111}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 669, Col: 111}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var94))
 				if templ_7745c5c3_Err != nil {
@@ -1973,7 +1968,7 @@ func moreSheet(app domain.Application, more []navMenuItem) templ.Component {
 					var templ_7745c5c3_Var96 templ.SafeURL
 					templ_7745c5c3_Var96, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL(item.Href))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 678, Col: 37}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 673, Col: 37}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var96))
 					if templ_7745c5c3_Err != nil {
@@ -2083,7 +2078,7 @@ func moreSheet(app domain.Application, more []navMenuItem) templ.Component {
 					var templ_7745c5c3_Var104 string
 					templ_7745c5c3_Var104, templ_7745c5c3_Err = templ.JoinStringErrs(item.Label)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 688, Col: 176}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 683, Col: 176}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var104))
 					if templ_7745c5c3_Err != nil {
@@ -2127,7 +2122,7 @@ func moreSheet(app domain.Application, more []navMenuItem) templ.Component {
 					var templ_7745c5c3_Var106 templ.SafeURL
 					templ_7745c5c3_Var106, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL(hub.Route))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 695, Col: 39}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 690, Col: 39}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var106))
 					if templ_7745c5c3_Err != nil {
@@ -2227,7 +2222,7 @@ func moreSheet(app domain.Application, more []navMenuItem) templ.Component {
 					var templ_7745c5c3_Var114 string
 					templ_7745c5c3_Var114, templ_7745c5c3_Err = templ.JoinStringErrs(hub.Title)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 700, Col: 99}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 695, Col: 99}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var114))
 					if templ_7745c5c3_Err != nil {
@@ -2265,7 +2260,7 @@ func moreSheet(app domain.Application, more []navMenuItem) templ.Component {
 // sheet on a phone -- a dark shade over everything except the bottom bar, and a rounded panel
 // pinned to the bottom -- and, for the two in the header, an anchored dropdown at `sm` and up.
 //
-// Extracted on 2026-09-24, at the third use rather than the second, which is what
+// Extracted, at the third use rather than the second, which is what
 // ui-composition-decomposition-criteria.md asks for. The second use is also
 // what created the bug that forced it: the More sheet was built with a shade and positioned above
 // the bar, the account menu was left as the bare panel it had always been, and the owner found the
@@ -2274,11 +2269,10 @@ func moreSheet(app domain.Application, more []navMenuItem) templ.Component {
 // the popover, which is exactly where light dismiss does not fire.
 //
 // aboveBar is appShell's own hasAppMenu: a Workspace-level screen has no bottom bar, so its shade
-// covers the whole viewport (mockup M11/M12, `inset: 0`), while inside an Application it stops at
+// covers the whole viewport (design, `inset: 0`), while inside an Application it stops at
 // the bar's top edge (M07b, `bottom: 76px`) and leaves the bar lit and legible.
 //
-// The shade is a <button popovertargetaction="hide">, not a styled ::backdrop and not a div: a real
-// ::backdrop covers the whole viewport including that bar, light dismiss does not fire inside a
+// The shade is a <button popovertargetaction="hide">, not a styled ::backdrop and not a div: a real::backdrop covers the whole viewport including that bar, light dismiss does not fire inside a
 // popover so the shade must dismiss it itself, and a button is keyboard-reachable where a div with
 // a click handler is not.
 //
@@ -2321,7 +2315,7 @@ func sheetPanel(id string, aboveBar bool, desktop string) templ.Component {
 		var templ_7745c5c3_Var117 string
 		templ_7745c5c3_Var117, templ_7745c5c3_Err = templ.ResolveAttributeValue(id)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 737, Col: 9}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 731, Col: 9}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var117)
 		if templ_7745c5c3_Err != nil {
@@ -2339,7 +2333,7 @@ func sheetPanel(id string, aboveBar bool, desktop string) templ.Component {
 			var templ_7745c5c3_Var118 string
 			templ_7745c5c3_Var118, templ_7745c5c3_Err = templruntime.SanitizeStyleAttributeValues("position-anchor: --" + id)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 740, Col: 37}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 734, Col: 37}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var118))
 			if templ_7745c5c3_Err != nil {
@@ -2379,7 +2373,7 @@ func sheetPanel(id string, aboveBar bool, desktop string) templ.Component {
 		var templ_7745c5c3_Var121 string
 		templ_7745c5c3_Var121, templ_7745c5c3_Err = templ.ResolveAttributeValue(id)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 748, Col: 21}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 742, Col: 21}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var121)
 		if templ_7745c5c3_Err != nil {
@@ -2488,20 +2482,20 @@ func sheetPanelClasses(ctx context.Context, desktop string) string {
 	return "sm:static sm:max-h-none sm:overflow-visible sm:rounded-lg sm:border " + surfaceFromSm(ctx) + " sm:pb-2 sm:shadow-lg"
 }
 
-// accountMenu is the avatar's own menu (Account menu port, 2026-09-21, from
-// the retired mockup nav-chrome.js's accountHTML): identity, Profile, Security, Notifications, Sign out. Page-internal --
+// accountMenu is the avatar's own menu (Account menu port, from
+// the old design's accountHTML): identity, Profile, Security, Notifications, Sign out. Page-internal --
 // capabilities.md's own promotion rule ("earns a row here only once a second... Page needs the
 // identical shape") -- since appShell is its only caller; it does not yet get a "Shared rendering
 // components" row of its own.
 //
 // A `popover`, like appLauncher and moreSheet -- see moreSheet's own comment for why all three
-// left <details> on 2026-09-24. This is the menu the owner actually hit the old behaviour on:
+// left <details>. This is the menu the owner actually hit the old behaviour on:
 // with no light dismiss anywhere, the avatar was the only control that would close *anything*,
 // so it became the way to dismiss the More sheet too.
 //
 // Its panel is positioned bottom-sheet-style on mobile (pinned to the viewport bottom, rounded top
 // corners) and as a right-anchored dropdown at `sm` and up, via Tailwind classes alone -- ported
-// from the retired mockup nav-chrome.js's sheetPanelClasses(). `sm:top-17` rather than CSS anchor positioning:
+// from the old design's sheetPanelClasses(). `sm:top-17` rather than CSS anchor positioning:
 // the header is a fixed 60px and sticky at top-0, so the panel's own offset is knowable without a
 // feature that is still Chromium-only.
 //
@@ -2513,7 +2507,7 @@ func sheetPanelClasses(ctx context.Context, desktop string) string {
 // screens had no sign-out at all before this.
 //
 // Notifications (`/account-notifications`) is listed beside them: it is the same kind of route, and
-// it was reached only from the Application Settings hub's own row until S2.1 (2026-10-10) removed
+// it was reached only from the Application Settings hub's own row until S2.1 removed
 // that row -- a per-Application row linking to a personal page -- which would otherwise have left the
 // page with no link at all. A per-Application notification policy is S3.3.
 // notificationBell is the header's own entry point into /notifications (Flow 2 gap study Tahap 6)
@@ -2630,7 +2624,7 @@ func menuLink(label, href string, current bool) templ.Component {
 		var templ_7745c5c3_Var134 templ.SafeURL
 		templ_7745c5c3_Var134, templ_7745c5c3_Err = templ.JoinURLErrs(templ.URL(href))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 843, Col: 26}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 837, Col: 26}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var134))
 		if templ_7745c5c3_Err != nil {
@@ -2666,7 +2660,7 @@ func menuLink(label, href string, current bool) templ.Component {
 		var templ_7745c5c3_Var136 string
 		templ_7745c5c3_Var136, templ_7745c5c3_Err = templ.JoinStringErrs(label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 843, Col: 298}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 837, Col: 298}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var136))
 		if templ_7745c5c3_Err != nil {
@@ -2730,7 +2724,7 @@ func accountMenu(viewer Viewer, aboveBar bool) templ.Component {
 		var templ_7745c5c3_Var140 string
 		templ_7745c5c3_Var140, templ_7745c5c3_Err = templ.JoinStringErrs(viewer.Initials)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 854, Col: 20}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 848, Col: 20}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var140))
 		if templ_7745c5c3_Err != nil {
@@ -2805,7 +2799,7 @@ func accountMenu(viewer Viewer, aboveBar bool) templ.Component {
 					var templ_7745c5c3_Var146 string
 					templ_7745c5c3_Var146, templ_7745c5c3_Err = templ.JoinStringErrs(viewer.Name)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 863, Col: 153}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 857, Col: 153}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var146))
 					if templ_7745c5c3_Err != nil {
@@ -2842,7 +2836,7 @@ func accountMenu(viewer Viewer, aboveBar bool) templ.Component {
 					var templ_7745c5c3_Var149 string
 					templ_7745c5c3_Var149, templ_7745c5c3_Err = templ.JoinStringErrs(viewer.Email)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 866, Col: 116}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 860, Col: 116}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var149))
 					if templ_7745c5c3_Err != nil {
@@ -2970,8 +2964,8 @@ func accountMenu(viewer Viewer, aboveBar bool) templ.Component {
 	})
 }
 
-// appLauncher is the 9-dot menu at the head of the bar (redesigned 2026-09-20, by owner request,
-// from a flat list of every declared item to the retired mockup nav-chrome.js's own card shape). Three
+// appLauncher is the 9-dot menu at the head of the bar (redesigned, by request,
+// from a flat list of every declared item to the old design's own card shape). Three
 // parts, top to bottom:
 //
 //  1. A header row -- "WORKSPACE" eyebrow + the Workspace's own name, linking to Workspace Home
@@ -2985,7 +2979,7 @@ func accountMenu(viewer Viewer, aboveBar bool) templ.Component {
 //     The launcher's whole job is to get you *into* an Application; its screens are that
 //     Application's own menu's problem.
 //
-//     Until 2026-09-21 an Application with ShowNav false (Document Approval) was the exception,
+//     Earlier an Application with ShowNav false (Document Approval) was the exception,
 //     listing every one of its screens flat, "because the launcher is deliberately the only place
 //     those screens stay reachable -- collapsing it to a card would orphan them". That premise is
 //     gone: Document Approval has its own menu now, the strip across the top of its screens, which
@@ -2998,7 +2992,7 @@ func accountMenu(viewer Viewer, aboveBar bool) templ.Component {
 // it names no declared navigation item at all, so the caller-supplied href stays a plain string
 // exactly like ChooseWorkspacePage's own pre-auth links.
 //
-// A `popover` since 2026-09-24 (it was <details> before) -- see moreSheet for the reasoning and
+// A `popover` (it was <details> before) -- see moreSheet for the reasoning and
 // for what the old mechanism cost. pageShell's own details.nav-group dropdown is untouched: that
 // stylesheet and that topbar are a separate system (capabilities.md, "Styling: two systems, on
 // purpose"), and changing it here would be a port nobody asked for.
@@ -3081,7 +3075,7 @@ func appLauncher(workspaceName, switchWorkspaceHref string, viewer Viewer, above
 			var templ_7745c5c3_Var161 templ.SafeURL
 			templ_7745c5c3_Var161, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL(routeByID(ctx, "nav_home")))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 925, Col: 54}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 919, Col: 54}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var161))
 			if templ_7745c5c3_Err != nil {
@@ -3151,7 +3145,7 @@ func appLauncher(workspaceName, switchWorkspaceHref string, viewer Viewer, above
 			var templ_7745c5c3_Var167 string
 			templ_7745c5c3_Var167, templ_7745c5c3_Err = templ.JoinStringErrs(workspaceName)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 927, Col: 141}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 921, Col: 141}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var167))
 			if templ_7745c5c3_Err != nil {
@@ -3167,7 +3161,7 @@ func appLauncher(workspaceName, switchWorkspaceHref string, viewer Viewer, above
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 210, "       ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 210, "      ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -3228,7 +3222,7 @@ func appLauncher(workspaceName, switchWorkspaceHref string, viewer Viewer, above
 				var templ_7745c5c3_Var173 templ.SafeURL
 				templ_7745c5c3_Var173, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL(routeByID(ctx, "nav_workspace_settings")))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 941, Col: 69}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 934, Col: 69}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var173))
 				if templ_7745c5c3_Err != nil {
@@ -3284,7 +3278,7 @@ func appLauncher(workspaceName, switchWorkspaceHref string, viewer Viewer, above
 				var templ_7745c5c3_Var177 string
 				templ_7745c5c3_Var177, templ_7745c5c3_Err = templ.JoinStringErrs(labelByID(ctx, "nav_workspace_settings"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 946, Col: 48}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 939, Col: 48}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var177))
 				if templ_7745c5c3_Err != nil {
@@ -3404,7 +3398,7 @@ func appLauncher(workspaceName, switchWorkspaceHref string, viewer Viewer, above
 				var templ_7745c5c3_Var187 templ.SafeURL
 				templ_7745c5c3_Var187, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL(switchWorkspaceHref))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 972, Col: 48}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 965, Col: 48}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var187))
 				if templ_7745c5c3_Err != nil {
@@ -3477,7 +3471,7 @@ func launcherAppCard(app domain.Application) templ.Component {
 		var templ_7745c5c3_Var191 templ.SafeURL
 		templ_7745c5c3_Var191, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL(launcherAppHomeRoute(ctx, app)))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 981, Col: 56}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 974, Col: 56}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var191))
 		if templ_7745c5c3_Err != nil {
@@ -3533,7 +3527,7 @@ func launcherAppCard(app domain.Application) templ.Component {
 		var templ_7745c5c3_Var195 string
 		templ_7745c5c3_Var195, templ_7745c5c3_Err = templ.JoinStringErrs(app.Name)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 984, Col: 135}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 977, Col: 135}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var195))
 		if templ_7745c5c3_Err != nil {
@@ -3569,7 +3563,7 @@ func launcherAppCard(app domain.Application) templ.Component {
 			var templ_7745c5c3_Var198 string
 			templ_7745c5c3_Var198, templ_7745c5c3_Err = templ.JoinStringErrs(app.Description)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 986, Col: 105}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 979, Col: 105}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var198))
 			if templ_7745c5c3_Err != nil {
@@ -3588,7 +3582,7 @@ func launcherAppCard(app domain.Application) templ.Component {
 	})
 }
 
-// launcherLink was deleted on 2026-09-21 with its last caller (launcherAppGroup). The launcher
+// launcherLink was deleted with its last caller (launcherAppGroup). The launcher
 // lists Applications now, not their screens, so there is no per-screen row left to render.
 //
 // It carried the pending-approval badge (hx-get /api/approval-inbox/pending-count) on the Approval
@@ -3602,8 +3596,7 @@ func launcherAppCard(app domain.Application) templ.Component {
 // reviewdocument.templ's own reviewProgress is deliberately not approvalStepper even though both draw a
 // []StepApprover: Preflight ties chrome to content (capabilities.md, "Styling: two systems, on purpose"), so a
 // pageStyles class name (.activity-feed, .section-link) renders unstyled under appShell's app.css.
-// The count strip these once shared with `summaryCountTiles` is a `page:` grid of Metrics now (K15 D4,
-// 2026-10-11); the helper and its `SummaryItem` went with the last bespoke screen that called it.
+// The count strip these once shared with `summaryCountTiles` is a `page:` grid of Metrics now; the helper and its `SummaryItem` went with the last bespoke screen that called it.
 // activityFeedListRow is the activity feed as a `Collection` whose item slot holds one entry row. It and
 // `taskRowList` were structurally identical and are the two independent callers `Collection` arrived with.
 func activityFeedListRow(entries []ActivityEntry) templ.Component {
@@ -3673,7 +3666,7 @@ func activityEntryRow(a ActivityEntry) templ.Component {
 		var templ_7745c5c3_Var201 string
 		templ_7745c5c3_Var201, templ_7745c5c3_Err = templ.JoinStringErrs(a.Summary)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 1025, Col: 18}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 1017, Col: 18}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var201))
 		if templ_7745c5c3_Err != nil {
@@ -3714,7 +3707,7 @@ func activityEntryRow(a ActivityEntry) templ.Component {
 		var templ_7745c5c3_Var204 string
 		templ_7745c5c3_Var204, templ_7745c5c3_Err = templ.JoinStringErrs(a.When)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 1029, Col: 104}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 1021, Col: 104}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var204))
 		if templ_7745c5c3_Err != nil {
@@ -3770,7 +3763,7 @@ func sectionHeaderRow(title, linkHref, linkLabel string) templ.Component {
 			var templ_7745c5c3_Var207 templ.SafeURL
 			templ_7745c5c3_Var207, templ_7745c5c3_Err = templ.JoinURLErrs(templ.URL(linkHref))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 1036, Col: 32}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 1028, Col: 32}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var207))
 			if templ_7745c5c3_Err != nil {
@@ -3796,7 +3789,7 @@ func sectionHeaderRow(title, linkHref, linkLabel string) templ.Component {
 			var templ_7745c5c3_Var209 string
 			templ_7745c5c3_Var209, templ_7745c5c3_Err = templ.JoinStringErrs(linkLabel)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 1036, Col: 144}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 1028, Col: 144}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var209))
 			if templ_7745c5c3_Err != nil {
@@ -3815,7 +3808,7 @@ func sectionHeaderRow(title, linkHref, linkLabel string) templ.Component {
 	})
 }
 
-// **slaBadgePill was deleted on 2026-10-03 and its four callers now take a resolved badge.** It took an
+// **slaBadgePill was deleted and its four callers now take a resolved badge.** It took an
 // `any`, parsed `"2006-01-02"` out of it and called `experience.EvaluateSLA(due, time.Now())` -- a renderer
 // acquiring business data its contract does not represent (007 §12.3) and reading the clock, so identical
 // input did not produce identical output (§4.6, a MUST: the same record rendered "1 day left" and then
@@ -3905,7 +3898,7 @@ func scriptFile(name string) templ.Component {
 		var templ_7745c5c3_Var212 string
 		templ_7745c5c3_Var212, templ_7745c5c3_Err = templ.ResolveAttributeValue(assetURL("/js/" + name + ".js"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 1079, Col: 46}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/appshell.templ`, Line: 1071, Col: 46}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var212)
 		if templ_7745c5c3_Err != nil {

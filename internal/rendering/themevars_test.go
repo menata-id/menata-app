@@ -11,7 +11,7 @@ import (
 	"menata.app/internal/domain"
 )
 
-// Since DS-D15 stage 2 (2026-10-12) a colour role's class is the same under every theme (`text-ink-body`), and what
+// Since DS-D15 stage 2 a colour role's class is the same under every theme (`text-ink-body`), and what
 // it draws is decided by a custom property: input.css's `@theme` default, overridden by the Workspace's themeCSS in
 // the page's `<head>`. A byte comparison can no longer show that a site follows the theme, so the tests that used to
 // compare classes compare **what a class computes to**: resolveColourRoles rewrites each role class to the palette
@@ -240,7 +240,7 @@ func TestThemeCSSWritesEveryMovedRoleAndOnlyThose(t *testing.T) {
 }
 
 // TestThemeCSSWritesEachRoleAndToneWhenMovedAlone moves every border role, background role and tone on its own, to a
-// value other than its default, and requires an override naming it. The 2026-10-13 review dropped `neutral` and
+// value other than its default, and requires an override naming it. The review dropped `neutral` and
 // `muted` from themeCSS's tone list and every other test stayed green, because none moved those two.
 func TestThemeCSSWritesEachRoleAndToneWhenMovedAlone(t *testing.T) {
 	def := domain.DefaultTheme()

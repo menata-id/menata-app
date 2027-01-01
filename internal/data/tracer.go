@@ -35,7 +35,7 @@ const slowSQLMax = 200
 // else, so the identity, Workspace and membership queries every authenticated request issues were
 // invisible to the diagnostic that claimed to report "what each request actually read" -- and the
 // number it printed instead (`repeated=0`, on most lines) read as a guarantee it had no standing
-// to give. A log review on 2026-09-22 found that, not a slow page.
+// to give. A log review found that, not a slow page.
 //
 // So the total is taken where it cannot be forgotten: pgx calls this for Query, QueryRow and Exec
 // on every connection, so a Store method added later is counted whether or not its author knows
@@ -121,7 +121,7 @@ const (
 // Classifying is not naming, and that is why this is safe where the comment on countQuery refuses
 // to name a read after its SQL: the first keyword answers only "is this a read", a question it
 // answers exactly, and gives no label. It exists because `reads` counts only reads, so every POST
-// that wrote was reported `unnamed` -- 28 of the 28 unnamed lines in the 2026-10-05 log window
+// that wrote was reported `unnamed` -- 28 of the 28 unnamed lines in the log window
 // were writes -- and a marker that fires on every healthy write is one a reader learns to ignore.
 // No statement in this tree starts with WITH; one that did would classify as a read and surface as
 // unnamed, which is the failure direction that is visible rather than silent.

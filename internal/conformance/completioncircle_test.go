@@ -6,7 +6,7 @@ import (
 )
 
 // TestNoHandWrittenCompletionCircle is a zero-floor gate beside `Toggle`, the registered Component for a record's completion circle
-// (2026-10-19; build, migrate, then gate). A ringed 20px circle that says whether a record is finished is `completionCircle` in
+// (build, migrate, then gate). A ringed 20px circle that says whether a record is finished is `completionCircle` in
 // controls.templ and nothing else: the Toggle a `page:` declares, a board card's hover circle and a checklist row each reach it, so
 // the ring, the finished fill, the check and the accessible name ("Mark “x” complete") cannot drift apart. Before it there were two
 // hand-written copies of one class expression (a board card's and a checklist's), and a Toggle would have been a third.

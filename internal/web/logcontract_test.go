@@ -220,8 +220,7 @@ func TestTheRouteScriptsReadTheRequestLine(t *testing.T) {
 
 // TestNoSourceReplacesTheLoggerWithoutTheContract: the line tests above build their output through the std logger, so a
 // process-wide swap made in main (slog.SetDefault turns every log.Printf into `time=… level=INFO msg="…"`; log.SetFlags or
-// SetPrefix drops the date every reader anchors on) would pass all of them while changing every line in production. Measured
-// 2026-12-04. A migration installs its handler by making the
+// SetPrefix drops the date every reader anchors on) would pass all of them while changing every line in production. Measured. A migration installs its handler by making the
 // std logger write the contract's shape, and then edits this list on purpose.
 func TestNoSourceReplacesTheLoggerWithoutTheContract(t *testing.T) {
 	forbidden := regexp.MustCompile(`\b(slog\.SetDefault|log\.SetFlags|log\.SetPrefix)\(`)

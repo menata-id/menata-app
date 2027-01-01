@@ -28,7 +28,7 @@ var addressMakers = map[string]bool{"machineAt": true, "fieldAt": true, "permiss
 // (addr, address) or a call to one of the *At makers -- never a literal, so a new check cannot say a fault without
 // saying where it is. An Issue is also never written as a composite literal outside issue.go.
 //
-// Reads the sources (not the behaviour), so it sees a check no test happens to reach. Mutation-proved 2026-11-19:
+// Reads the sources (not the behaviour), so it sees a check no test happens to reach. Mutation-proved:
 // an `atf("", ...)` in validate.go, a bare `Issue{Message: ...}` in lists.go, and a `p.refuse("x", ...)` in plan.go
 // each fail it.
 func TestEveryIssueIsMadeWithAnAddress(t *testing.T) {
@@ -282,7 +282,7 @@ func TestIssueCopiesWhatItOffers(t *testing.T) {
 }
 
 // editable_by names roles the Application declares. The loader refuses an undeclared one, but only at load -- after the
-// review the person approved (measured 2026-11-19: Validate let it through) -- so the assistant is told in the conversation,
+// review the person approved (measured: Validate let it through) -- so the assistant is told in the conversation,
 // on a new Application and on an update alike, and a declared role is not refused.
 func TestEditableByIsJudgedWhereTheAssistantCanStillFixIt(t *testing.T) {
 	change := validLeaveRequestChange()
@@ -314,7 +314,7 @@ func TestEditableByIsJudgedWhereTheAssistantCanStillFixIt(t *testing.T) {
 // TestLoaderFaultsAreSplitAndAddressed holds what LoaderIssues does with what the loader says: one Issue per sentence
 // (not the whole error wrapped into one), each at the part its opening names, and every sentence naming its Machine.
 // Real loader faults, not made-up sentences, so a change to the loader's wording that the reader no longer understands
-// fails here. Mutation-proved 2026-11-19.
+// fails here. Mutation-proved.
 func TestLoaderFaultsAreSplitAndAddressed(t *testing.T) {
 	m := &domain.Machine{ID: "mch_x", Name: "X", Fields: []domain.Field{
 		{ID: "fld_a", Name: "A", Type: domain.FieldTypeStatus},

@@ -46,7 +46,7 @@ func TestInstalledNavigationExplainsItsHeadings(t *testing.T) {
 // TestRuntimeScreensResolveTheirHeadings covers the half the loader cannot: domain.RuntimeScreens are
 // declared in Go and never pass through LoadApplication, so they are resolved by an init in their own
 // file. A screen added to that list without the init running would render a blank heading on a
-// Workspace-level page -- which is what happened for one build on 2026-10-02.
+// Workspace-level page -- which is what happened for one build.
 func TestRuntimeScreensResolveTheirHeadings(t *testing.T) {
 	if len(domain.RuntimeScreens) == 0 {
 		t.Fatal("domain.RuntimeScreens is empty -- this gate would pass by measuring nothing")
@@ -60,7 +60,7 @@ func TestRuntimeScreensResolveTheirHeadings(t *testing.T) {
 
 // TestRendererDoesNotResolveNavigationHeadings forbids the fallback coming back to where it started.
 //
-// titleByID returned `item.Title` or, failing that, `item.Label` until 2026-10-02 -- an inference running
+// titleByID returned `item.Title` or, failing that, `item.Label` earlier -- an inference running
 // at render time, which 005 Phase 4 assigns to normalization and 001 #6's second clause names *rendering*
 // among the places an unexplained one must not act. Moving it to the loader is only half a fix: **mutation
 // showed that restoring the fallback leaves every test green**, because a redundant fallback is

@@ -12,7 +12,7 @@ import (
 	"menata.app/internal/installer"
 )
 
-// Replays (plan 2026-10-25, C2) are conversations the real model actually had, recorded by `make aieval` with
+// Replays are conversations the real model actually had, recorded by `make aieval` with
 // AIEVAL_RECORD and kept in testdata/replays, one file per run. They let everything downstream of the model --
 // the reply's decoding, Validate, the writer and the loader behind it, the repair of a gap -- be tested against
 // what the model really produces, without calling it. The fixtures are the model's own words, not hand-written

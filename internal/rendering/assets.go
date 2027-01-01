@@ -41,7 +41,7 @@ func SetAssetFingerprints(m map[string]string) {
 // CDNs drop it from the cache key or refuse to cache a URL that has one at all, and this app is
 // already served through one (caddy) with more to come. A filename has no such special cases.
 //
-// This is what closes the failure the owner hit twice on 2026-09-24: `app.css` had no fingerprint
+// This is what closes the failure the owner hit twice: `app.css` had no fingerprint
 // and no Cache-Control at all, so browsers fell back to heuristic freshness and kept serving a
 // stylesheet from before a deploy. The symptom was a UI that "still looks the old way" after a
 // restart -- a cache problem wearing a rendering problem's clothes, which is the expensive kind.

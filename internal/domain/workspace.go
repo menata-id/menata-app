@@ -5,7 +5,7 @@ import "time"
 // Workspace is the highest organizational boundary (001-design-principles.md Principle #9,
 // 004-runtime-metadata.md "Workspace"). It owns the Machines and the Applications inside it.
 //
-// Machines are workspace-level and unique by id across the Workspace (Fase 3, 2026-09-20), not
+// Machines are workspace-level and unique by id across the Workspace, not
 // owned per Application: several Applications genuinely share one (mch_user is every
 // Application's identity, mch_activity is written by all of them), so per-Application ownership
 // would load the same file twice and produce two Machine objects with one id. An Application
@@ -20,7 +20,7 @@ type Workspace struct {
 	// thousands and the mark before the decimals. The zero value is the international format (NumberFormat.Or).
 	Number NumberFormat
 	// Slug names which Workspace this manifest installs into, matched against the `workspaces`
-	// table's own slug column at load time (metadata/workspaces/<slug>.yaml, 2026-09-22).
+	// table's own slug column at load time (metadata/workspaces/<slug>.yaml).
 	//
 	// It replaced an `ID`/`Name` pair that the manifest used to declare. Both were wrong once a
 	// Workspace could be created through the UI: the `ws_...` id is generated at that moment, so
@@ -41,11 +41,11 @@ type Workspace struct {
 	//
 	// It sits on the Workspace because which Workspace a request is in is a per-request fact
 	// (CLAUDE.md, "One manifest per Workspace"), so what a Machine id means is one too. Until
-	// 2026-09-27 the Machines themselves were loaded process-wide and shared instead -- one file,
+	// the Machines themselves were loaded process-wide and shared instead -- one file,
 	// one object, however many Workspaces installed it -- with cmd/server unioning every
 	// Workspace's Machines into a single id-keyed map and *deduping by id, first loaded wins*. Two
 	// Workspaces could therefore not hold different definitions under one id: the second silently
-	// got the first one's Machine. That is what this field exists to end (owner decision, same
+	// got the first one's Machine. That is what this field exists to end (decision, same
 	// day: Workspaces are isolated, and installing a template copies it).
 	//
 	// Two Workspaces installing the same template file each get their own *domain.Machine value
@@ -69,9 +69,9 @@ type Workspace struct {
 	// assistant sees them): they exist for the runtime's own pages to bind.
 	RuntimeMachines []*Machine
 	// SuggestedApplications are Workspace Home's own "Add an application" chips (Flow 2 canvas
-	// re-audit, ROADMAP.md, 2026-09-27) -- example prompts for the AI Metadata Assistant, declared
+	// re-audit, ROADMAP.md) -- example prompts for the AI Metadata Assistant, declared
 	// here rather than as literals in internal/rendering so a Workspace whose business the
-	// mockup's own three examples don't fit can declare its own. Empty is valid: a Workspace with
+	// design's own three examples don't fit can declare its own. Empty is valid: a Workspace with
 	// no suggestions renders the input box alone, the chip row omitted, the same "empty list is a
 	// normal state" posture Applications itself already takes.
 	SuggestedApplications []ApplicationSuggestion
@@ -179,7 +179,7 @@ func (w Workspace) ApplicationForRoute(route string) (Application, bool) {
 // runtime. An open set would mean building names, which fails silently in the browser rather than
 // at load (capabilities.md, "two scanner rules").
 //
-// The tokens are Tailwind's own scale names, matching the retired mockup nav-metadata.js's `color` field.
+// The tokens are Tailwind's own scale names, matching the old design's `color` field.
 var KnownApplicationColors = map[string]bool{
 	"blue":    true,
 	"emerald": true,
@@ -194,7 +194,7 @@ type Application struct {
 	Name string
 	// WorkspaceSlug is the Workspace whose manifest installed this Application -- the slug, since
 	// that is what a manifest names (domain.Workspace.Slug). Several Workspaces may each install
-	// their own *copy* of the same template (metadata/applications/, 2026-09-27 Workspace
+	// their own *copy* of the same template (metadata/applications/, Workspace
 	// isolation), so this says which installation produced *this* value, not something the
 	// Application file itself declares.
 	WorkspaceSlug string
@@ -209,7 +209,7 @@ type Application struct {
 	//
 	// Icon must be one of KnownIcons and Color one of KnownApplicationColors -- two closed sets
 	// for the same reason, since both are names the renderer must recognize to draw anything at
-	// all. Icon was a single literal character until 2026-09-24, the the retired mockup nav-metadata.js
+	// all. Icon was a single literal character earlier, the the old design
 	// placeholder its own comment called "not-yet-scoped" for a real SVG set; KnownIcons is that
 	// set arriving.
 	//
@@ -248,7 +248,7 @@ type Application struct {
 	// and therefore worth giving ids, in ROADMAP.md's the document-approval scenario Fase 7.
 	Roles []string
 	// ShowNav reports whether this Application renders persistent menu chrome. False is
-	// the retired mockup nav-metadata.js's own `showNav: false` (owner request, 2026-09-19, for Document
+	// the old design's own `showNav: false` (request, for Document
 	// Approval), and replaces what app.yaml used to express as a `hidden_nav_groups` entry naming
 	// a group label. It suppresses the *menu* only: every route stays a valid destination,
 	// reachable from contextual in-page links and from the launcher, which is uniform and never

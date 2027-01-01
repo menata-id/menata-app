@@ -79,9 +79,7 @@ func (m *Machine) EffectFor(actionName string) (ActionEffect, bool) {
 
 // ActionTargets is the set of values actionName may move field to, read off the declared Transitions --
 // which is how a route stops hardcoding the pair of values it accepts.
-//
-// internal/web's own submittedDecision checked against the literals "approved"/"rejected" until
-// 2026-09-28; those two strings are exactly the `to:` values of the two edges naming `action: decide`,
+// internal/web's own submittedDecision checked against the literals "approved"/"rejected" until; those two strings are exactly the `to:` values of the two edges naming `action: decide`,
 // so the check is a derivation rather than a list. Empty means this Machine declares no edge for that
 // Action on that Field, and the caller has nothing to accept.
 func (m *Machine) ActionTargets(actionName, field string) []string {
@@ -201,7 +199,7 @@ func (m *Machine) OrderField() string {
 	return m.Sequencing.OrderField
 }
 
-// OpenValue was deleted on 2026-09-29, and the reason is worth leaving here because the method looked
+// OpenValue was deleted, and the reason is worth leaving here because the method looked
 // entirely reasonable: it read sequencing.open_value, which really is "the value a record holds while
 // nobody has acted" -- in the template library.
 //

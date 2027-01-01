@@ -22,7 +22,7 @@ import (
 // fetched it again; requireApplicationAccess resolved the Actor and discarded it, so each of the
 // sixteen handlers calling currentActor paid for it again; resolveChrome and
 // viewerWorkspaceContext each called GetMembership, which is not one query but four (the
-// membership row, its per-Application roles, and GroupsByMember's two). Measured on 2026-09-22
+// membership row, its per-Application roles, and GroupsByMember's two). Measured
 // through the real router, /home issued **seventeen** queries, eight of them a second
 // GetMembership. The diagnostic that should have shown this was itself registered below the
 // middleware, so it reported three to seven reads and `repeated=0`.
@@ -237,7 +237,7 @@ func actorFromMembership(userID string, m *data.Membership) domain.Actor {
 // email it logs in with.
 //
 // The name comes from the credential rather than from the mch_user record because both name and
-// email stopped being Fields on 2026-09-22 (metadata/user.yaml, migration 010) -- they belong to
+// email stopped being Fields (metadata/user.yaml, migration 010) -- they belong to
 // whoever owns the login, not to one Workspace's record of them.
 // viewerNameFor is pure -- cred is already-resolved (or nil), never fetched here, so every caller
 // controls its own query cost instead of this function silently adding one of its own.

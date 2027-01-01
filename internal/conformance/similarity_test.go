@@ -22,7 +22,7 @@ import (
 // **Why it does not fail.** This repo has deleted two gates that were about 50% false findings. Whether two sites with
 // one fingerprint are one *meaning* is a judgement a fingerprint cannot make (CLAUDE.md: "two cases" is a claim about
 // sameness). The rule is to read the groups, label each real or false, record the rate, and promote the report to a
-// gate only if the rate is high. The first reading was taken 2026-10-12.
+// gate only if the rate is high. The first reading was taken.
 func TestDesignSimilarityReport(t *testing.T) {
 	dir := filepath.Join(repoRoot(), "internal", "rendering")
 	entries, err := os.ReadDir(dir)

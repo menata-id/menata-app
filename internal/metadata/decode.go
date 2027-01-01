@@ -16,8 +16,8 @@ import (
 // exactly like a right one. Everything the loader *knows* is validated strictly -- an unknown field
 // type, a dangling relation target, a `cards` View with no `card_fields`, an engine it cannot realize
 // -- so a *misspelled or retired* key was the one mistake that produced no error anywhere: the Machine
-// loaded clean and simply lacked the capability. Proved on 2026-09-20 by loading a copy of metadata/
-// whose mch_document used the pre-2026-09-20 singular `view:` block: no error, zero Views. 005 Phase 3
+// loaded clean and simply lacked the capability. Proved by loading a copy of metadata/
+// whose mch_document used the older singular `view:` block: no error, zero Views. 005 Phase 3
 // says invalid metadata must not reach compilation, and an unknown key is invalid for the binary
 // reading it.
 //

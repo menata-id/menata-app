@@ -1,7 +1,7 @@
 package action
 
 // CanReviseDocument and CanContinueDraft gate the two Draft-related moves Tahap 4 added
-// (2026-09-25) the same way CanDeleteDocument gates delete: a plain business-state check in Go,
+//  the same way CanDeleteDocument gates delete: a plain business-state check in Go,
 // not a declared Transition. internal/conformance.TestDocumentStatusIsDerivedNotSettable holds a
 // deliberate invariant that predates Draft -- no mch_document transition on fld_status may declare
 // an Action, because a Document's status is derived from its Approval Steps

@@ -6,7 +6,7 @@ import "menata.app/internal/domain"
 // a literal happens to look.
 //
 // titleByID reads NavigationItem.Heading, which metadata.LoadApplication resolves from Title-or-Label at
-// load (005 Phase 4). A hand-built fixture bypasses that, so before 2026-10-02 two fixtures here rendered
+// load (005 Phase 4). A hand-built fixture bypasses that, so before that two fixtures here rendered
 // an **empty heading** and their tests failed -- correctly, and for the same reason the "Normalize first"
 // rule exists for Machine fixtures: a fixture that skips the runtime's own resolution is not standing in
 // for the real thing.

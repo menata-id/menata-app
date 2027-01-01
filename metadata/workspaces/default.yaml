@@ -1,16 +1,12 @@
 # Default Workspace's own installation manifest.
-#
 # One file per Workspace, discovered by scanning this directory (internal/metadata.LoadWorkspaces):
 # dropping a file in here is what *installs* a set of Applications into a Workspace, and removing
-# it leaves that Workspace with none. This replaced the single process-wide metadata/app.yaml on
-# 2026-09-22, which made every Workspace show the same Applications no matter which one you were
+# it leaves that Workspace with none. This replaced the single process-wide metadata/app.yaml on, which made every Workspace show the same Applications no matter which one you were
 # looking at -- a Workspace row scoped records and membership, but not what the Workspace *is*.
-#
 # `workspace:` names its target by **slug**, not by the `ws_...` id. The id is generated when a
 # Workspace is created through the UI (Add workspace), so it is not something a person can write
 # down here; the slug is already unique in the `workspaces` table and is what a human can actually
 # type. The runtime matches it at load time.
-#
 # The Workspace's *name* is deliberately absent: it lives in the `workspaces` row, written when the
 # Workspace was created, and restating it here would be the duplication 001 Principle #8 rules out.
 workspace: default
@@ -18,7 +14,7 @@ workspace: default
 # machines: every Machine available in this Workspace, unique by id here. An Application's own
 # `machines:` selects from this set by id.
 #
-# Two kinds of path, and the split is the whole point (2026-09-27, Workspace isolation):
+# Two kinds of path, and the split is the whole point (Workspace isolation):
 #
 #   default/*.yaml  -- this Workspace's **own copies**, made when its Applications were installed.
 #                      They started byte-identical to the templates in metadata/, and editing one
@@ -26,8 +22,7 @@ workspace: default
 #                      means now: copied, not pointed at. Before this, every Workspace referenced
 #                      the same file, so a second Workspace installing Document Approval shared
 #                      one mch_document with this one -- and a generated Application that happened
-#                      to pick that id overwrote it outright (ROADMAP.md).
-#   ../*.yaml       -- the three runtime-level Machines, claimed by no Application and deliberately
+#                      to pick that id overwrote it outright (ROADMAP.md).../*.yaml       -- the three runtime-level Machines, claimed by no Application and deliberately
 #                      still shared. mch_user is the one that genuinely crosses Workspaces (a
 #                      membership points at one of its records, so one identity has one per
 #                      Workspace it belongs to); mch_activity and mch_notification are runtime
@@ -80,7 +75,7 @@ applications:
   - default/applications/maintenance.yaml
   - default/applications/lending.yaml
   - default/applications/accounting.yaml
-  # Example Studio's two Applications (copied from example-studio, 2026-10-17), for the owner to try here as well. Copied
+  # Example Studio's two Applications (copied from example-studio), for the owner to try here as well. Copied
   # into this Workspace rather than installed from the library: the second relates to the first's Machines (K-6).
   - default/applications/production-contracts.yaml
   - default/applications/instalments-payments.yaml
@@ -160,9 +155,9 @@ navigation:
             rows: records
 
 # suggested_applications: Workspace Home's own "Add an application" chips (Flow 2 canvas
-# re-audit, ROADMAP.md, 2026-09-27) -- example prompts for the AI Metadata Assistant, declared
-# per-Workspace rather than as literals in internal/rendering (owner instruction, 2026-09-27):
-# these three are the mockup's own examples, plausible defaults for any Workspace, not a fixed
+# re-audit, ROADMAP.md) -- example prompts for the AI Metadata Assistant, declared
+# per-Workspace rather than as literals in internal/rendering (instruction):
+# these three are the design's own examples, plausible defaults for any Workspace, not a fixed
 # global list -- a different Workspace's manifest may declare its own or none at all.
 suggested_applications:
   - label: "Leave & permits"

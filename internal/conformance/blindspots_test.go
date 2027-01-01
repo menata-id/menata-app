@@ -6,8 +6,8 @@ import (
 	"testing"
 )
 
-// The four ratchets below close blind spots the 2026-10-14 design-system audit measured, in the shape this repo uses for a
-// population it cannot yet migrate (gap plan P7, 2026-10-15): freeze what is there per file, so a new one fails and a
+// The four ratchets below close blind spots the design-system audit measured, in the shape this repo uses for a
+// population it cannot yet migrate: freeze what is there per file, so a new one fails and a
 // removed one fails until the entry drops. They count `.templ` sources with comments stripped, token by token, and are
 // frozen at what the audit measured. None says the tokens are wrong; each says nothing new may arrive unnoticed.
 
@@ -45,7 +45,7 @@ var allowedShadows = map[string][]string{
 	"appshell.templ":  {"shadow-[0_-8px_24px_rgba(15,23,42,0.16)]", "sm:shadow-lg"},
 	"authshell.templ": {"shadow-[0_1px_2px_rgba(15,23,42,0.04)]"},
 	"layout.templ":    {"shadow-lg"},
-	// shadow-lg (board.js) is the artifact's popover shadow, on the copy of a card the drag script hands the browser to draw under the pointer (mockup PM01b's lifted card).
+	// shadow-lg (board.js) is the artifact's popover shadow, on the copy of a card the drag script hands the browser to draw under the pointer (design's lifted card).
 	"machine.templ": {"hover:shadow-sm", "open:shadow-md"},
 	"board.js":      {"shadow-lg"},
 	"popover.templ": {"shadow-lg"},

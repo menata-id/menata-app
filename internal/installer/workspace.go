@@ -15,7 +15,7 @@ import (
 // EnsureWorkspaceManifest makes sure metadata/workspaces/<slug>.yaml exists, writing the empty
 // installation if it does not, and returns the Workspace that file installs, loaded from disk.
 //
-// Creating a Workspace used to write a `workspaces` row and no manifest (found 2026-09-30). Reading
+// Creating a Workspace used to write a `workspaces` row and no manifest. Reading
 // tolerated that -- no manifest resolves to the zero Workspace -- but every write derived its path
 // from that zero Workspace's empty slug, so the first publish into a new Workspace aimed at
 // metadata/workspaces/.yaml. Every manifest that existed had been written by hand.
@@ -118,7 +118,7 @@ func WorkspaceOwnDir(workspaceManifestPath string) (string, error) {
 // disk write), which no change to the metadata can fix.
 //
 // The distinction exists for the AI assistant's publish handler: it hands a rejection back to the
-// conversation to be corrected, and until 2026-09-30 it handed back everything, so a missing
+// conversation to be corrected, and earlier it handed back everything, so a missing
 // manifest came back to the model as a mistake to fix and the model told the person to retry.
 type RejectedError struct{ Err error }
 

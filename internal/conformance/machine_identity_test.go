@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// Package machine_identity_test.go holds one rule, learned expensively on 2026-09-27: outside
+// Package machine_identity_test.go holds one rule, learned expensively: outside
 // internal/action itself, no code may decide "is this Machine one of Document Approval's" by
 // comparing a bare id.
 //
@@ -91,7 +91,7 @@ func TestNoBareMachineIDIdentityChecks(t *testing.T) {
 // the one the fix above introduced: comparing a Machine's or Application's id against a literal
 // app_... string.
 //
-// That was 2026-09-27's answer -- action.IsDocument asked `m.ApplicationID == "app_document_approval"`
+// That was an earlier answer -- action.IsDocument asked `m.ApplicationID == "app_document_approval"`
 // -- and it was right about the question and wrong about the answer. It identified the Application
 // correctly, and by its *name*, so the approval engine woke for exactly one Application name:
 // renaming Document Approval, or installing a second approval Application beside it, silently
@@ -164,7 +164,7 @@ func TestNoApplicationIDIdentityChecks(t *testing.T) {
 // internal/action is excluded from the Machine-id gate because it legitimately owns those constants,
 // and that exclusion is correct for naming a Machine -- but a `case StepMachineID:` is not naming
 // one, it is claiming that any Machine called that is this engine's. action.CanDelete did exactly
-// that until 2026-09-28, and all three of its callers passed machine.ID, so a Workspace holding its
+// that earlier, and all three of its callers passed machine.ID, so a Workspace holding its
 // own unrelated mch_approval_step had this engine's delete rule applied to its records. The gate that
 // should have caught it could not see inside the one package it does not scan.
 //

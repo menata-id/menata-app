@@ -21,8 +21,7 @@ func sign(secret, subject string) string {
 	return hex.EncodeToString(mac.Sum(nil))
 }
 
-// encodeCookie packs subject, the session generation it was issued under (security audit
-// 2026-09-19, M2), and their signature into one cookie value: "<subject>|<generation>.<hex hmac>".
+// encodeCookie packs subject, the session generation it was issued under (security audit, M2), and their signature into one cookie value: "<subject>|<generation>.<hex hmac>".
 // Signing the subject itself (rather than a fixed literal)
 // is what lets a session actually identify a real mch_user record (Phase 7); signing generation
 // alongside it is what makes revocation possible without a server-side session store keyed by
@@ -88,7 +87,7 @@ func CheckCredentials(username, password, wantUsername, wantPassword string) boo
 
 // SetSessionCookie sets a signed session cookie naming subject -- the mch_user record ID this
 // login resolves to, or a placeholder identity if none is configured yet --
-// and generation, the session-revocation counter it was issued under (security audit 2026-09-19,
+// and generation, the session-revocation counter it was issued under (security audit,
 // M2). Callers fetch generation from data.Store.CurrentSessionGeneration(ctx, subject) at the
 // moment they sign someone in, so a session issued after a bump always carries the new number.
 func SetSessionCookie(w http.ResponseWriter, secret, subject string, generation int, secure bool) {
@@ -127,7 +126,7 @@ func CurrentUserID(r *http.Request, keys []string) (string, bool) {
 }
 
 // CurrentSession returns the subject and generation a valid session cookie names -- the one place
-// both are needed together, requireAuth's own revocation check (security audit 2026-09-19, M2):
+// both are needed together, requireAuth's own revocation check (security audit, M2):
 // it compares generation against data.Store.CurrentSessionGeneration(ctx, subject) and treats a
 // mismatch as unauthenticated, even though the cookie's HMAC signature alone still verifies.
 func CurrentSession(r *http.Request, keys []string) (subject string, generation int, ok bool) {

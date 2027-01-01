@@ -553,7 +553,7 @@ func placeCard(w http.ResponseWriter, req *http.Request, store *data.Store, mach
 // authorization.AllowsAction's own answer. Both allowsRecordEdit (below, which doesn't have the
 // record yet and must fetch it) and editRecordRow (which already fetched it to render the edit
 // form) call this instead of each re-stating the same check with its own copy of the error
-// string, code-review finding 2026-09-19.
+// string, code-review finding.
 func recordEditAllowed(ctx context.Context, store *data.Store, machine *domain.Machine, values map[string]any, actor domain.Actor) bool {
 	return len(machine.PermissionsFor(domain.ActionEdit)) == 0 || allowsActionResolvingParents(ctx, store, machine, domain.ActionEdit, values, actor)
 }
@@ -1180,8 +1180,7 @@ func deleteAllowed(ctx context.Context, store *data.Store, machine *domain.Machi
 		// action.CanDelete is the single source of truth for this business-state check --
 		// internal/rendering's canDeleteInView (detail.templ) and RecordRow (machine.templ) call
 		// the exact same function to decide whether to offer the Delete button in the first
-		// place, so all three can't drift out of sync with each other (code-review finding,
-		// 2026-09-19).
+		// place, so all three can't drift out of sync with each other (code-review finding).
 		if ok, reason := action.CanDelete(machine, existing.Values, steps); !ok {
 			return false, http.StatusUnprocessableEntity, reason, nil
 		}
@@ -1221,7 +1220,7 @@ func sameStoredValue(submitted, stored any) bool {
 }
 
 // keepsLockedFields refuses an update that changes a Field its Machine locks for the record as stored (`locked_when:`,
-// `set_once:`, owner decision K1): a paid instalment's gross, a contract's number. A locked Field the request leaves out
+// `set_once:`, decision K1): a paid instalment's gross, a contract's number. A locked Field the request leaves out
 // keeps its stored value -- the whole-record routes write what they are sent, so leaving a Field out would otherwise erase
 // it (the review of step 1 did exactly that to a paid instalment's VAT). It runs before computed Fields are derived, so
 // they are derived from the kept values. A Field sent unchanged is not judged, so a form that sends the record back whole
@@ -1333,7 +1332,7 @@ func handleFileUploads(req *http.Request, machine *domain.Machine, files *storag
 // composable Field Type already used for genuinely different content (mch_document.fld_file's
 // PDFs, mch_task.fld_attachment's free-form attachments, capabilities.md's own Field Types table),
 // so an allowlist would need updating every time a new attachment use case appears; a denylist of
-// "things a browser executes" doesn't (security audit 2026-09-19, H2).
+// "things a browser executes" doesn't (security audit, H2).
 var dangerousUploadContentTypes = []string{
 	"text/html",
 	"image/svg+xml",
@@ -1417,7 +1416,7 @@ func carryForwardStored(ctx context.Context, store *data.Store, machine *domain.
 }
 
 // allowsRecordCreate enforces any declared domain.ActionCreate Permission before the generic
-// create routes write anything (2026-09-21 authorization review).
+// create routes write anything (authorization review).
 //
 // Creation was the one write path in this runtime with no authorization check of any kind, on
 // every Machine. The reason was real and is recorded on domain.ActionCreate: a record-scoped rule

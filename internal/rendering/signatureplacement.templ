@@ -45,7 +45,7 @@ type PlacementStep struct {
 	// and gating on "may edit this step" sent them to a screen where every marker was static.
 	Editable bool
 	// Fields are the form-input names this step's three forms submit under, resolved by Composition
-	// from the Machine's own signature_placement: declaration (Stage D, 2026-09-28) instead of typed
+	// from the Machine's own signature_placement: declaration (Stage D) instead of typed
 	// here as action.FieldStepSignatureX and friends.
 	//
 	// They are the same for every step in a view, and carried per step anyway: placementMarker,
@@ -67,9 +67,8 @@ type PlacementFields struct {
 	Width string
 }
 
-// SignaturePlacementPage is board 09 (the retired mockup 09-signature-positions.html,
+// SignaturePlacementPage is board 09 (the old design,
 // Fase 6c-3): place one signature box per approval step on the Document's own rendered page.
-//
 // FOUR BOARD ELEMENTS ARE DELIBERATELY NOT RENDERED, each for a reason in ROADMAP.md's deferral
 // table rather than an oversight: the zoom controls (nothing stores or needs a zoom level -- the
 // app serves one rendered size), the selected-step highlight (no selection model exists, and the
@@ -79,13 +78,10 @@ type PlacementFields struct {
 // persisted by its own request, so a button claiming to *save* would claim a staging step that
 // does not exist. The board's own "STEP 2 OF 3" is likewise "Step 2 of 2" here, because two
 // screens exist.
-//
-// What this DOES have that the board's footer does not spell out: a "Done" link (owner report,
-// 2026-09-21 -- landing here after submitting a Document left no way back to My Documents short of
+// What this DOES have that the board's footer does not spell out: a "Done" link (-- landing here after submitting a Document left no way back to My Documents short of
 // the browser's own back button). It says "Done", not "Save", for the reason above, and its
 // destination is routeByID(ctx, "nav_my_documents") rather than a retyped "/approval-inbox?tab=mine" --
 // metadata/applications/document-approval.yaml already declares that route under nav_my_documents.
-//
 // What this has that the board does not: page navigation (the board shows only "Page 6 of 6"), a
 // numeric width control beside the box's own resize corner, and an honest "Not placed yet" state --
 // every step on the board is pre-placed.
@@ -119,7 +115,7 @@ templ SignaturePlacementPage(v PlacementView, workspaceName string, viewer Viewe
 // SignaturePlacementPage and signaturePlacementBlock. Sharing it is not only tidiness: both
 // wrappers re-fetch *this page* and hx-select its #sig-body after every successful request, so the
 // detail page's embed was already being replaced by this markup on the first drag. Before
-// 2026-10-05 it rendered its own first, built for the deleted pageStyles stylesheet, so until that
+// it rendered its own first, built for the deleted pageStyles stylesheet, so until that
 // first drag the embed showed unstyled class names and markers with no positioning at all.
 //
 // The htmx wiring stays on a wrapper and `splitLayout` sits inside it, rather than the primitive
@@ -179,7 +175,7 @@ templ placementBody(v PlacementView) {
 // placed width and derives its height from the image's own aspect ratio, and every image is the
 // toDataURL of signatureModal's canvas, whose pixel size is these two constants. A box drawn at any
 // other ratio would show the user a height the stamp does not have -- which is exactly the complaint
-// that produced the box (owner, 2026-10-05: a width in percent, with nothing on screen showing what
+// that produced the box (a width in percent, with nothing on screen showing what
 // it means). Change the canvas and the boxes follow; the two cannot disagree.
 const (
 	signatureCanvasWidth  = 400
@@ -209,8 +205,8 @@ templ placementCanvas(v PlacementView) {
 // placementMarker is one placed step's box: board 09's labelled, dashed rectangle, drawn at the
 // size the signature will actually be stamped -- its width is the step's own Width percentage of the
 // canvas, the same percentage of the page compositeOne scales the image to, and its height follows
-// signatureCanvasWidth/Height. Before 2026-10-05 it was a fixed 28px circle, so the width was a number in a
-// sidebar that nothing on the page illustrated (owner report: "tidak nampak di layar, sehingga user
+// signatureCanvasWidth/Height. before that it was a fixed 28px circle, so the width was a number in a
+// sidebar that nothing on the page illustrated ("tidak nampak di layar, sehingga user
 // tidak tahu apakah ukurannya segitu atau tidak").
 //
 // THE POSITIONAL CSS IS NOT DECORATION. The drag script writes the pointer's percentage straight
@@ -324,7 +320,7 @@ templ approverKindBadge(kind string) {
 // placementSubline is the card's second line: where this step's marker is.
 //
 // **Board 09 puts a department here** ("Finance · Page 6", "Director · Page 6", "4 members · Page 6")
-// -- the approver's own job title, or a Group's size. Until 2026-09-29 this substituted
+// -- the approver's own job title, or a Group's size. Earlier this substituted
 // mch_approval_step's fld_step_name for it, a free-text field the wizard offered as "(optional)" and
 // which nobody ever filled: 0 of 23 records carried the key. That field is deleted; the substitution
 // went with it, and the line now renders only what it can actually answer.
@@ -396,7 +392,7 @@ templ widthControl(s PlacementStep, page int) {
 // so the first pointermove threw a TypeError on form.querySelector and left the page half-broken
 // with nothing in the UI to say why.
 //
-// Two things changed when the circle became a box (2026-10-05). A move now keeps the pointer's
+// Two things changed when the circle became a box. A move now keeps the pointer's
 // offset from the box's centre: a 28px circle could snap its centre under the pointer unnoticed, a
 // box a quarter of the page wide jumps visibly if grabbed near its edge. And a pointerdown on the
 // `.sig-resize` corner resizes instead of moving -- symmetrically about the centre, since X/Y are

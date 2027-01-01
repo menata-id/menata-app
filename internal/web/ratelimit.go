@@ -183,7 +183,7 @@ func paced(buckets *limiter.Buckets, route string, who func(*http.Request) (work
 // PaidPace holds the buckets of the routes that spend the model provider's money (see rateLimitPaid).
 type PaidPace struct{ Assistant, Reading *limiter.Buckets }
 
-// DefaultPaidPace is the pacing production runs. Sized from the measured use (2026-12-04: a maximum of 24 assistant turns in one
+// DefaultPaidPace is the pacing production runs. Sized from the measured use (a maximum of 24 assistant turns in one
 // hour, a median of 4): 6 at once and one more every 10 seconds is never felt in a conversation and stops a loop in seconds. A
 // document reading is slower than a turn and is often done in a batch, so 6 at once and one more every 20 seconds.
 func DefaultPaidPace() *PaidPace {

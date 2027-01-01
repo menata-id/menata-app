@@ -68,7 +68,7 @@ func (w Workspace) MachinesInWorkflowRole(engine, role string) []*Machine {
 //
 //  2. Otherwise the Workspace's *sole* Machine in that role. Some real routes belong to no
 //     Application: the submit wizard's own /documents/new and POST /documents are named by no
-//     navigation item (nav_new_approval was deleted on 2026-09-21, owner instruction -- declaring a
+//     navigation item (nav_new_approval was deleted, instruction -- declaring a
 //     submit form as a menu entry was the wrong shape for it), so nothing resolves an Application
 //     for them, and a Workspace with one approval Application still has exactly one right answer.
 //

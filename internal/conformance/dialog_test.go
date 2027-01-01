@@ -10,7 +10,7 @@ import (
 
 var dialogTagStart = regexp.MustCompile(`(?i)<dialog[\s>]`)
 
-// TestEveryDialogReadsTheShell is a zero-floor gate beside `dialogClasses` (rencana 2.3d, 2026-10-14; build, migrate,
+// TestEveryDialogReadsTheShell is a zero-floor gate beside `dialogClasses` (rencana 2.3d; build, migrate,
 // then gate). A modal `<dialog>` in `internal/rendering` draws its surface, padding, ink, elevation and scrim through that
 // one reader, so a Workspace's `theme:` moves every dialog together; width stays per site (440px and 448px differ, and
 // folding them is a decision nobody took).

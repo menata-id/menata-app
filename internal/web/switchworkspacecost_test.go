@@ -16,7 +16,7 @@ import (
 
 // TestSwitchWorkspaceCostIsFlatInWorkspaceCount is the one assertion the sweep cannot make.
 //
-// /switch-workspace was the only true N+1 the 2026-09-22 query audit found: loadWorkspaceChoices
+// /switch-workspace was the only true N+1 the query audit found: loadWorkspaceChoices
 // called GetWorkspace once per membership. It showed up as `repeated=1` -- a number small enough
 // to look like any of the other six findings -- purely because the identity it was measured with
 // belonged to one Workspace. **`repeated=0` would not have said it was fixed**, and does not say

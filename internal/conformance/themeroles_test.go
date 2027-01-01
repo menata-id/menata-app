@@ -14,12 +14,12 @@ import (
 
 // unreadThemeRoles are the declarable Theme roles that no renderer reads, each with the reason. A role in
 // theme.go is vocabulary a Workspace author may write in YAML and the loader validates -- so a role nothing
-// reads is a key that loads and changes no pixel (2026-10-06: `heading` and `eyebrow` were exactly this until
+// reads is a key that loads and changes no pixel (`heading` and `eyebrow` were exactly this until
 // `staticText` started reading them). The list may only shrink: an entry whose role is now read fails, and so
 // does one naming a constant that no longer exists. A new role arrives with its reader or lands here with a
 // reason, which is the Theme-side form of "a primitive arrives with the uses it replaces".
 //
-// The map is empty since 2026-10-06 and stays declared: an empty list is an ordinary gate, and the next
+// The map is empty and stays declared: an empty list is an ordinary gate, and the next
 // declarable role with no reader fails until it either gets one or lands here. `WeightBody` and `BorderDivider`
 // were its last two entries, listed as needing "a divider Component or a table primitive" -- a claim nobody had
 // checked against the readers, because `borderClass` and `weightClass` already mapped both and only had no

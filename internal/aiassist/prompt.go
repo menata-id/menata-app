@@ -11,22 +11,22 @@ import (
 // composableSurface is the vocabulary this assistant is grounded to.
 //
 // **Its own comment used to claim that keeping it in sync was "a review discipline ... not a new kind of
-// drift risk". Measured 2026-09-30: it had drifted.** Three statements were stale, and checking each one
+// drift risk". Measured: it had drifted.** Three statements were stale, and checking each one
 // against the code -- rather than stopping at "these capabilities shipped, so the prompt is wrong" --
 // produced a finding sharper than the first read suggested:
 //
 //   - "Notifications ... no such capability exists in this runtime yet" is false about the *runtime*
-//     (send_notification has been in the registry since 2026-09-26, named by four real metadata files)
+//     (send_notification has been in the registry, named by four real metadata files)
 //     and **right about the conclusion, for a reason it never gave**: GeneratedEvent carries no service
 //     field at all, and aiassist's own validate/writer set log_activity unconditionally. The assistant
 //     cannot emit a notification Event because its generated shape has no slot for one. Correct outcome,
 //     wrong reason -- so the reason is now the true one.
 //   - "the decide/... engine ... is Go code hardcoded to mch_document/mch_approval_step specifically" is
-//     simply wrong since Stage A (2026-09-28); the engine acts on whichever Machines an Application casts,
+//     simply wrong since Stage A; the engine acts on whichever Machines an Application casts,
 //     under any names, and TestWorkflowEngineEngagesUnderAnyApplicationAndMachineNames proves it. What
 //     *is* true is that the engine's screens are Go routes no generated metadata can add, so a generated
 //     workflow: block would engage mechanics with no screen to reach them.
-//   - a saved default approval flow shipped 2026-09-27 and stays on the never-generate list for the same
+//   - a saved default approval flow shipped and stays on the never-generate list for the same
 //     screen reason, not for the "does not exist" reason it used to carry.
 //
 // **The lesson worth keeping is the near-miss, not the drift**: the first pass of this fix removed the
@@ -34,7 +34,7 @@ import (
 // GeneratedEvent's own shape is what stopped the assistant being told it could emit something its
 // publish path would silently turn into log_activity.
 //
-// **Resolved 2026-10-15 (W3):** GeneratedEvent now carries a service, recipient_field and preference_key, so the
+// **Resolved:** GeneratedEvent now carries a service, recipient_field and preference_key, so the
 // assistant can emit send_notification and the writer no longer forces log_activity. The paragraph above is the
 // record of why the earlier refusal was right then; the prompt below states the present truth.
 //
@@ -361,7 +361,7 @@ any code.
 	// mch_user/mch_activity/mch_notification are claimed by none, so listing Applications alone
 	// under-reported what is taken: internal/web.existingStateFor validates against all of them, so
 	// the assistant could propose one, be rejected, and never have been told the id was in use
-	// (found 2026-09-28 -- the owner's own "AI bisa antisipasi ini bukan?"). Telling it what
+	// (found -- the owner's own "AI bisa antisipasi ini bukan?"). Telling it what
 	// validation already knows is what makes anticipating a collision possible rather than lucky.
 	if len(takenMachineIDs) > 0 {
 		b.WriteString("Machine ids already taken in this workspace -- a new machine may not reuse one: ")
@@ -437,8 +437,7 @@ type InstalledList struct {
 }
 
 // ViewerRolesSection tells the model what the person it is talking to holds in each installed Application, and what each
-// permission asks for, so "why can't I create a card?" is answered from the data and not from a guess (the log of
-// 2026-10-22). roles is that person's own effective roles keyed by Application id (domain.Actor.Roles); a role of an
+// permission asks for, so "why can't I create a card?" is answered from the data and not from a guess (the log of). roles is that person's own effective roles keyed by Application id (domain.Actor.Roles); a role of an
 // Application that is not installed is not mentioned, and nobody else's roles are ever passed in. It is empty when
 // nothing is installed.
 func ViewerRolesSection(installed []InstalledApplication, roles map[string][]string) string {

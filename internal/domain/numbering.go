@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// FieldNumbering (`numbering: {pattern: "CTR/{fld_contract_kind}/{seq:3}", codes: {Cast: C, Crew: K, Item: I}}`, 2026-10-18,
+// FieldNumbering (`numbering: {pattern: "CTR/{fld_contract_kind}/{seq:3}", codes: {Cast: C, Crew: K, Item: I}}`,
 // plan A4) makes a text Field a **number the runtime assigns** when the record is created: "CTR/C/026", "PP-0146",
 // "PO/2026/0087". Nobody types it -- no form asks for it, an edit leaves it as it is -- so two records can never claim one
 // number and the pattern is the one statement of how this Workspace numbers its documents.

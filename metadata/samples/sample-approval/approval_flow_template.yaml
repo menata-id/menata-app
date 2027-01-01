@@ -1,9 +1,9 @@
-# Installed from metadata/approval_flow_template.yaml on 2026-09-30.
+# Installed from metadata/approval_flow_template.yaml.
 # This is this Workspace's own copy: editing it changes nothing anywhere else, and the
 # template it came from is unchanged (internal/installer).
 
 # A saved default approval flow per Document Type (CAP-V28, Flow 2 canvas re-audit gap #1,
-# ROADMAP.md, 2026-09-27) -- board 08's own "Save this as the default approval flow for
+# ROADMAP.md) -- board 08's own "Save this as the default approval flow for
 # **Contract** documents" checkbox, which had no template entity or write direction to point at
 # until now (documentsubmit.templ's own top comment named exactly this as the blocker).
 #
@@ -28,7 +28,7 @@ fields:
     required: true
     options: [sequential, parallel]
 
-# Which Fields this saved flow is keyed by and what it remembers (Stage E2, 2026-09-29). Until this
+# Which Fields this saved flow is keyed by and what it remembers. Until this
 # block existed, internal/web named fld_document_type and fld_mode itself -- so an Application could
 # cast any Machine in the engine's `flow_template` role (Stage A) and saving a default flow would
 # still write to Fields that Machine might not have.

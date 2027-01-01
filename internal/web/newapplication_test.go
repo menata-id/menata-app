@@ -29,7 +29,7 @@ import (
 // validGeneratedChange is a proposal that **passes aiassist.Validate** -- mirroring
 // internal/aiassist's own validLeaveRequestChange, since that one is unexported.
 //
-// It was not valid until 2026-09-29, and that mattered: the change this fixture built had no Machines,
+// It was not valid earlier, and that mattered: the change this fixture built had no Machines,
 // which Validate rejects ("an application needs at least one machine"). Every test using the fixture
 // still passed, because they read the session's *status* -- which the fixture sets directly -- and none
 // of them validated. So the review screen's own re-validation, the thing its doc comment says it exists
@@ -83,7 +83,7 @@ func createGeneratedSession(t *testing.T, ctx context.Context, store *data.Store
 }
 
 // TestShowHomeDraftApplications_listsGeneratedSession is the row Workspace Home's own lazy
-// hx-get renders (Flow 2 canvas re-audit, ROADMAP.md, 2026-09-27): a session that has reached
+// hx-get renders (Flow 2 canvas re-audit, ROADMAP.md): a session that has reached
 // "generated" status shows up, named and linked to its own review screen.
 func TestShowHomeDraftApplications_listsGeneratedSession(t *testing.T) {
 	pool := authTestPool(t)
@@ -144,7 +144,7 @@ func TestShowHomeDraftApplications_omitsOtherStatuses(t *testing.T) {
 }
 
 // TestShowNewApplication_prefillsIdeaWhenNoSessionYet is Workspace Home's own "Add an
-// application" chips/box (Flow 2 canvas re-audit, ROADMAP.md, 2026-09-27): a plain ?idea= query
+// application" chips/box (Flow 2 canvas re-audit, ROADMAP.md): a plain ?idea= query
 // param pre-fills the first message, and only when no conversation has started yet.
 func TestShowNewApplication_prefillsIdeaWhenNoSessionYet(t *testing.T) {
 	pool := authTestPool(t)
@@ -175,9 +175,7 @@ func TestShowNewApplication_prefillsIdeaWhenNoSessionYet(t *testing.T) {
 }
 
 // TestExistingStateFor_reservesOnlyThisWorkspacesIDs is the validation half of Workspace
-// isolation, and it deliberately asserts the *opposite* of what this test said earlier on
-// 2026-09-27.
-//
+// isolation, and it deliberately asserts the *opposite* of what this test said earlier on.
 // Its first version widened the check to every Machine id in the process, which was right while
 // Machines were shared: the empty "Example Studio" Workspace naming its own mch_document really did
 // overwrite the one "default" had installed, because both resolved to the same file. Isolation
@@ -287,7 +285,7 @@ func TestExistingStateFor_populatesApplicationsForUpdate(t *testing.T) {
 }
 
 // TestPublishNewApplication_grantsThePublisherTheirChosenRole is the regression test for the other
-// half of the same 2026-09-27 incident: publishing a brand-new Application used to grant nobody
+// half of the same incident: publishing a brand-new Application used to grant nobody
 // any role in it, including its own creator, so the redirect straight into
 // requireApplicationAccess landed on a 403 ("you have no role in <name>"). The conversation now
 // asks which of its own declared roles the publisher will hold (GeneratedApplication.
@@ -393,7 +391,7 @@ func (c *recordingAIClient) Generate(_ context.Context, _ string, turns []aiassi
 	return c.reply, nil
 }
 
-// TestPublishNewApplication_failureReturnsToTheConversation is the owner's own point (2026-09-27):
+// TestPublishNewApplication_failureReturnsToTheConversation is the owner's own point:
 // a publish that fails is almost always a *fixable* proposal, and the only participant who can fix
 // it is the assistant -- the person who clicked Publish never wrote the metadata. Ending on
 // http.Error(422, "1 issue(s): ...") made a dead end out of something the conversation was already
@@ -764,7 +762,7 @@ func (c *sequenceAIClient) Generate(_ context.Context, _ string, turns []aiassis
 	return r, nil
 }
 
-// TestPostNewApplicationMessage_anInvalidChangeGetsOneCorrectionRound is the 2026-09-30 conversation:
+// TestPostNewApplicationMessage_anInvalidChangeGetsOneCorrectionRound is the conversation:
 // the model twice said its change was ready while sending an extend_application with no additions,
 // no Review button appeared, and nobody told the model why. Now it is told once and answers again.
 func TestPostNewApplicationMessage_anInvalidChangeGetsOneCorrectionRound(t *testing.T) {

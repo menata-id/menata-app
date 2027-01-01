@@ -1,4 +1,4 @@
-# Installed from metadata/signature.yaml on 2026-09-28.
+# Installed from metadata/signature.yaml.
 # This is this Workspace's own copy: editing it changes nothing anywhere else, and the
 # template it came from is unchanged (internal/installer).
 #
@@ -22,7 +22,7 @@ fields:
     type: file
     required: true
 
-# Which Fields hold a person's reusable signature (Stage D, 2026-09-28) -- the counterpart of
+# Which Fields hold a person's reusable signature (Stage D) -- the counterpart of
 # mch_approval_step's own signature_placement:. This Machine is the one an Application casts in the
 # engine's optional `signature` role, and until this block existed the compositing found an
 # approver's saved image by naming fld_owner/fld_image itself.
@@ -33,7 +33,7 @@ signature_store:
 
 # permissions: a signature record names whose signature it is (fld_owner), and that value decides
 # whose image gets composited onto an approved PDF (internal/web.signatureImageFor looks
-# mch_signature up by exactly this field). Until 2026-09-21 this Machine declared nothing, which
+# mch_signature up by exactly this field). Earlier this Machine declared nothing, which
 # in this runtime means unrestricted -- so any authenticated member could create a signature
 # record naming *someone else* as its owner, and that image would then be stamped onto a document
 # as that person's signature. Found by an authorization review, not by a case.
@@ -42,7 +42,7 @@ signature_store:
 # being checked are the ones being submitted, so this reads "you may only create a signature that
 # names you". edit and delete then say the same thing about a record that already exists.
 #
-# roles: [approver] -- owner decision, 2026-09-21. A signature exists to be composited onto a
+# roles: [approver] -- decision. A signature exists to be composited onto a
 # document at the moment its holder approves a step (internal/web.signatureImageFor), and since
 # the same day only an approver decides anything. A submitter or a reviewer holding a signature
 # record is therefore a stored image nothing can ever use.

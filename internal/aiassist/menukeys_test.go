@@ -59,7 +59,7 @@ func TestPlanMenuDoesNotCallAnEchoedListChanged(t *testing.T) {
 
 // A refusal must not send the model to a second refusal. An item that opens a screen the model cannot name (no Machine) cannot be removed, so the
 // refusal of pointing it elsewhere must not say "remove it"; an item that opens a Machine can be removed, so the advice to remove it is real.
-// (The log of 2026-10-27: one session alternated between "remove it and add a new one" and "cannot be removed" until it gave up.)
+// (The log: one session alternated between "remove it and add a new one" and "cannot be removed" until it gave up.)
 func TestMenuRefusalsDoNotContradictEachOther(t *testing.T) {
 	cur := []GeneratedMenuItem{
 		{ID: "nav_screen", Label: "My Tasks"},

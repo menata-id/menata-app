@@ -14,7 +14,7 @@ import (
 	"menata.app/internal/domain"
 )
 
-// Dark mode (rencana 3.3, owner decisions DK1–DK11, 2026-10-13) is one block in input.css that redefines every colour
+// Dark mode (rencana 3.3, decisions DK1–DK11) is one block in input.css that redefines every colour
 // property under `prefers-color-scheme: dark`. These tests hold that block: every property has a dark value
 // (TestEveryColourPropertyHasADarkValue), every pair the light gates measure is measured again in the dark
 // (TestDarkColourPairsMeetContrast), and a Workspace's hue choices reach the dark block while its shade and value

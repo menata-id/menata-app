@@ -12,8 +12,8 @@ fields:
     # Stored and displayed in exactly this casing -- a deliberate one-off departure from
     # fld_status/fld_mode's lowercase convention below.
     #
-    # Changed 2026-09-19 from [Contract, SOP, Policy, Report, Other] (document-submit.html's own
-    # five mockup labels, ROADMAP.md UI mockup conformance audit B1) to a local taxonomy, as a
+    # Changed from [Contract, SOP, Policy, Report, Other] (document-submit.html's own
+    # five design labels, ROADMAP.md UI design conformance audit B1) to a local taxonomy, as a
     # real test of the add-only/disable-not-delete discipline -- hot-reload itself isn't built yet, so this was
     # done by hand: edit here, migrate the one existing record's stored value (see git log for
     # this line), then restart. The five old labels are dropped outright (not kept as
@@ -35,7 +35,7 @@ fields:
     name: Status
     type: status
     required: true
-    # draft added back 2026-09-25 (Flow 2 gap study Tahap 4) alongside the save-as-draft flow and
+    # draft added back (Flow 2 gap study Tahap 4) alongside the save-as-draft flow and
     # the Rejected -> Draft ("Revise") move below -- both real code paths that can now produce it,
     # closing the condition this Field's own comment used to name for leaving it out.
     options: [draft, in_review, approved, rejected]
@@ -45,7 +45,7 @@ fields:
   - id: fld_signed_file
     name: Signed File
     type: file
-  # fld_submitted_by: who submitted this Document. Added 2026-09-21 by the authorization review,
+  # fld_submitted_by: who submitted this Document. Added by the authorization review,
   # which found that a Document had no owner anywhere on the record -- so "only the submitter may
   # delete their own document" was not a rule this runtime could express, and any authenticated
   # member could delete anyone's in-review Document (the only guard was business state: not
@@ -60,7 +60,7 @@ fields:
     type: person
 
 # A Document logs its own submission to the Activity feed (ROADMAP.md Phase 21 round 2 Step I),
-# generalized here (2026-09-19) from internal/web's own hardcoded logRecordCreated switch into a
+# generalized here from internal/web's own hardcoded logRecordCreated switch into a
 # declared on_create Event -- workflow-behavior-decomposition-criteria.md's own B1-B5 worked
 # example, a real third case alongside mch_task/mch_project below proving
 # the creation-trigger shape before it was built.
@@ -96,7 +96,7 @@ events:
       preference_key: decided
       summary: "Your document was rejected"
 
-  # SLA-breach reminder (Flow 2 canvas re-audit, 2026-09-27) -- domain.Event's third trigger shape,
+  # SLA-breach reminder (Flow 2 canvas re-audit) -- domain.Event's third trigger shape,
   # fired on the passage of time rather than a write (internal/execution.RunScheduledEvents, on a
   # ticker started by cmd/server/main.go). Replaces internal/composition's own logSLABreaches, a
   # GET-triggered write that stood in for a scheduler this runtime had never built.
@@ -132,7 +132,7 @@ events:
 #
 # `create` with actor_field reads "you may only create a Document that names you as its
 # submitter" -- it restricts whose name you may submit under. Its `roles:` arm is the owner's own
-# decision of 2026-09-21: *a reviewer can only look -- they cannot submit and they cannot
+# decision: *a reviewer can only look -- they cannot submit and they cannot
 # approve*, so submitting is approver and submitter, never reviewer. The wizard fills the field
 # with the signed-in identity (internal/web.submitDocumentWizard).
 #
@@ -164,7 +164,7 @@ permissions:
   - id: prm_delete_document_not_reviewer
     action: delete
     roles: [approver, submitter]
-  # prm_revise_document: Flow 2 gap study Tahap 4, 2026-09-25 -- gates internal/web.reviseDocument
+  # prm_revise_document: gates internal/web.reviseDocument
   # (Rejected -> Draft, "Revise" on My Documents; not a declared Transition -- see the transitions:
   # block's own note on why fld_status may declare none). Same scope as
   # prm_edit_document_not_reviewer, deliberately: no actor_field yet, for the identical reason that
@@ -175,7 +175,7 @@ permissions:
     roles: [approver, submitter]
 
 # actions: what `revise` and `create` write onto a Document beyond the submitted values
-# (domain.ActionEffect, ROADMAP.md Stage B, 2026-09-28).
+# (domain.ActionEffect, ROADMAP.md Stage B).
 #
 # Both were literals in internal/web until this block existed -- `values[FieldDocumentStatus] =
 # DocumentStatusDraft` and `values[FieldDocumentSubmittedBy] = actor.ID` -- which meant an Application
@@ -225,7 +225,7 @@ actions:
 # other. Listing only the "expected" three would make a real rollup result look like an
 # undeclared transition the day a step is deleted and the next decision recomputes past it.
 #
-# Draft (2026-09-25, Tahap 4) deliberately gets no edges here at all, in either direction. Its two
+# Draft deliberately gets no edges here at all, in either direction. Its two
 # moves (submit-a-draft-into-review, revise-a-rejected-document-back-to-draft) are person-performed,
 # which is exactly what this block's own invariant forbids declaring for fld_status -- so both stay
 # undeclared on purpose, which also means the *generic* edit route still can't move either value
@@ -274,7 +274,7 @@ transitions:
 # page reads it, which is why the library has to carry it: installing copies, so a Workspace that installs
 # this template without it cannot take the page.
 datasets:
-  # Documents with their own Approval Steps attached (007 §7.5 Relation, Tahap A, 2026-09-29).
+  # Documents with their own Approval Steps attached (007 §7.5 Relation, Tahap A).
   #
   # Three composed functions built this correlation by hand -- buildInbox, PendingApprovalCount and
   # buildAssigned each indexed Documents by id and grouped Steps by fld_document. One shape, three
@@ -361,7 +361,7 @@ views:
     name: Cards
     type: cards
 
-# status_categories (K-15, 2026-10-15): which of the five closed categories each status means, so a process map
+# status_categories: which of the five closed categories each status means, so a process map
 # can colour a state without guessing. Declared because nothing derives it here: approved and rejected both have
 # edges out, and draft is in no edge. See domain.StatusCategories.
 status_categories:

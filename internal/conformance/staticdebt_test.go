@@ -11,7 +11,7 @@ import (
 
 // handWrittenMutedParagraphs counts the muted sentences still drawn as a hand-written `<p>` instead of
 // `staticText(domain.StaticMessage|StaticNote, ...)`, per file, **shrink-only** -- the third directive ratchet,
-// built after eleven sites moved (2026-10-06; build, migrate, then gate).
+// built after eleven sites moved (build, migrate, then gate).
 //
 // **Every floor here is a `<p>` carrying something `staticText` must not accept**, and none is debt -- the
 // boundary working, on the same terms as `row`'s floors:
@@ -20,9 +20,9 @@ import (
 //     inside a text run is exactly what `staticText` does not draw (007 §12.6 static content is a leaf).
 //   - `installapplication.templ`, `workspacesettings.templ`: a page's description at `leading-6`. Sharing a
 //     line-height no text role names -- a **finding**, not a miss: if a role for it is ever declared, these
-//     are the first consumers. (`appsettings.templ`'s two left 2026-10-11: they read `textClass`/`inkClass`
+//     are the first consumers. (`appsettings.templ`'s two left: they read `textClass`/`inkClass`
 //     and keep `leading-6` as a literal, which is the same boundary drawn from the Theme side.)
-//   - `rolematrix.templ` left 2026-10-11 the same way as `appsettings.templ`'s two: size and ink read the Theme,
+//   - `rolematrix.templ` left the same way as `appsettings.templ`'s two: size and ink read the Theme,
 //     while the spacing and width (`py-3`, `max-w-[760px]`) and board 06's inline link stay as they were --
 //     Layout's (§12.2) and a leaf Static kind must not accept them (§12.3's "arbitrary properties").
 //   - `inference.templ` (3): two add `max-w-prose`; the third is a multi-line sentence whose surrounding
@@ -137,10 +137,10 @@ func TestNoHandWrittenSubheading(t *testing.T) {
 
 var eyebrowSpanTag = regexp.MustCompile(`(?s)<span\b((?:[^>{]|\{[^}]*\})*)>`)
 
-// TestNoHandWrittenHeadingOrEyebrow holds four floors (the faint overline and the panel title joined 2026-10-06) at **zero**: a heading element at `text-xl` is a screen's
+// TestNoHandWrittenHeadingOrEyebrow holds four floors (the faint overline and the panel title joined) at **zero**: a heading element at `text-xl` is a screen's
 // own title and goes through `@staticText(domain.StaticHeading, ...)`, and the blue `text-3xs` uppercase span is
 // `StaticEyebrow`, so `theme.text.heading` / `theme.text.eyebrow` move all of them together (both roles were
-// declarable and read by nothing until 2026-10-06). Counted syntactically with `//` comments stripped.
+// declarable and read by nothing earlier). Counted syntactically with `//` comments stripped.
 // Deliberately **not** claimed: the two `<h1 text-2xl>` (a larger title, its own measurement), and appshell's
 // `font-medium` "Workspace" label, which carries a weight the Eyebrow kind does not accept.
 func TestNoHandWrittenHeadingOrEyebrow(t *testing.T) {
@@ -166,7 +166,7 @@ func TestNoHandWrittenHeadingOrEyebrow(t *testing.T) {
 				t.Errorf("%s: a hand-written heading at text-xl -- use `@staticText(domain.StaticHeading, text)` (007 §12.6; theme.text.heading)", e.Name())
 			}
 			if hasToken(m[1], "text-2xl") {
-				// 2026-10-14 (gap-plan P3d): two screen titles were hand-written 24px `<h1>`s that this gate, matching only
+				// (gap-plan P3d): two screen titles were hand-written 24px `<h1>`s that this gate, matching only
 				// text-xl, never saw. No StaticText kind draws the display size, so the fix is the role, not a kind.
 				t.Errorf("%s: a hand-written heading at text-2xl -- read `textClass(ctx, domain.RoleDisplay)` and `weightClass(ctx, domain.WeightEmphasis)` (theme.text.display)", e.Name())
 			}
@@ -191,8 +191,7 @@ func TestNoHandWrittenHeadingOrEyebrow(t *testing.T) {
 }
 
 // handWrittenCaptions counts the help lines still drawn as a hand-written `<p>` instead of
-// `staticText(domain.StaticCaption, ...)`, per file, **shrink-only** -- built after eight sites moved
-// (2026-10-06). The population is counted by class *set* (a `<p>` holding `m-0`, `text-2xs`, `text-slate-500`, any
+// `staticText(domain.StaticCaption, ...)`, per file, **shrink-only** -- built after eight sites moved. The population is counted by class *set* (a `<p>` holding `m-0`, `text-2xs`, `text-slate-500`, any
 // extras), not by the exact literal the census used: the literal found 16, the set finds more, and the
 // difference is the lesson `handWrittenMutedParagraphs` already records.
 //
@@ -238,7 +237,7 @@ func TestHandWrittenCaptionsOnlyShrink(t *testing.T) {
 		if e.Name() == "layout.templ" {
 			continue // as the muted-paragraph gate: staticText itself is written here
 		}
-		// Read through joinClassExpressions since 2026-10-12: rencana 0.2b spliced a radius reader into one caption's
+		// Read through joinClassExpressions: rencana 0.2b spliced a radius reader into one caption's
 		// class, and a literal-only pattern lost the site by that edit alone (L13). Size readers read as literals too (P5).
 		src := joinClassExpressions(inkReadersAsLiterals(typeReadersAsLiterals(mutedParaNote.ReplaceAllString(string(b), ""))))
 		for _, m := range captionPara.FindAllStringSubmatch(src, -1) {
@@ -265,7 +264,7 @@ func TestHandWrittenCaptionsOnlyShrink(t *testing.T) {
 // handWrittenButtonFloors are the `.templ` sites that still style a button-shaped element by calling
 // buttonClasses directly instead of `@button(...)`. Each is a floor with its reason, not debt: the Button
 // Component's contract accepts a label, a variant and a name/value pair, and these carry something it must not
-// (007 §12.3 -- a Component may not accept arbitrary properties). Counted 2026-10-06 by `buttonClasses(` in
+// (007 §12.3 -- a Component may not accept arbitrary properties). Counted by `buttonClasses(` in
 // each .templ outside controls.templ, `//` lines removed.
 var handWrittenButtonFloors = map[string]int{
 	"approvalinbox.templ":      1, // hx-* wiring on the button
@@ -280,7 +279,7 @@ var handWrittenButtonFloors = map[string]int{
 
 // handWrittenButtonLiterals are `<button class="h-9 ...">` written out by hand, with no buttonClasses call.
 // They are NOT the Button Component's shape -- `px-3` against its `px-4`, and a slate-300 outline against its
-// slate-200 -- so folding them in would shift pixels. **D8 was decided 2026-10-07 (outline = `border.surface`),
+// slate-200 -- so folding them in would shift pixels. **D8 was decided (outline = `border.surface`),
 // and it did not move these four into `@button`**: three read `border.control` and `radius.control` now (a slate-300
 // outline is a control's rim, kept as it was) and stay floors; the fourth is a red `Deactivate` that stays literal. They are counted after
 // `joinClassExpressions`, because splicing a reader into the class made them invisible to the old pattern.
@@ -342,7 +341,7 @@ func TestHandWrittenButtonsOnlyShrink(t *testing.T) {
 	check("hand-written h-9 button(s)", "use `@button(...)`; a literal button is the shape the Component replaces", literals, handWrittenButtonLiterals)
 }
 
-// handWrittenRawButtons is the third population of TestHandWrittenButtonsOnlyShrink (rencana 2.3a, 2026-10-13): every
+// handWrittenRawButtons is the third population of TestHandWrittenButtonsOnlyShrink (rencana 2.3a): every
 // `<button>` in `internal/rendering/*.templ` that is neither a `buttonClasses(` caller nor a literal `h-9` button, which
 // the two maps above already count. Before it, nothing counted these, so a new one could be added without anyone
 // asking whether `@button` could draw it. **29 across 16 files**, each a floor with a reason read from the site.
@@ -727,7 +726,7 @@ func TestEveryButtonNamesItsType(t *testing.T) {
 
 // handWrittenFieldFloors are the `.templ` sites that draw an `<input>`/`<select>`/`<textarea>` with a literal
 // `border-slate-300` instead of reading `border.control`. **The four that remain are all on pre-auth screens, and
-// that is the reason rather than the 15px size** (2026-10-07): `currentWorkspace` is installed only inside the
+// that is the reason rather than the 15px size**: `currentWorkspace` is installed only inside the
 // authenticated route group (`internal/web/router.go`), so sign in, register, password reset, accept-invite and choose-workspace
 // render with no Workspace on ctx and no `theme:` block can reach them. The earlier note called all seven "a size is
 // not a Theme role yet"; the three authenticated ones (account's name field, the invite-role select, the signature
@@ -743,7 +742,7 @@ func TestEveryButtonNamesItsType(t *testing.T) {
 // while no declaration could ever reach the page: a ratchet falling by an edit to an attribute, not by a
 // capability. The way back is a runtime-level theme loaded before any Workspace exists (a new metadata key, loader
 // support and the installer mirror), worth building only when a cross-Workspace branding need is real; there is
-// no such case in the case list (grepped for brand|theme|logo|login, 2026-10-07: one unrelated hit). Until then the four stay literal and say so.
+// no such case in the case list (grepped for brand|theme|logo|login: one unrelated hit). Until then the four stay literal and say so.
 var handWrittenFieldFloors = map[string]int{}
 
 var fieldTagOpen = regexp.MustCompile(`(?s)<(?:input|select|textarea)\b(?:[^>{]|\{[^}]*\})*>`)
@@ -789,7 +788,7 @@ func TestHandWrittenFieldsOnlyShrink(t *testing.T) {
 
 // handWrittenDividerFloors are the `.templ` sites that still write the divider shade (`border-slate-100`,
 // `divide-slate-100`) or a reset to normal weight (`font-normal`) as a literal instead of reading
-// `borderClass(ctx, domain.BorderDivider)` / `weightClass(ctx, domain.WeightBody)`. Counted 2026-10-06 over each
+// `borderClass(ctx, domain.BorderDivider)` / `weightClass(ctx, domain.WeightBody)`. Counted over each
 // file's tokens with `//` lines removed, `layout.templ` excluded because it is where the readers live. Each is a
 // floor with its reason, and none is a missing capability:
 //   - appshell.templ, inference.templ, newapplication.templ: a rule between a *region* and the next (the nav strip
@@ -844,7 +843,7 @@ func TestHandWrittenDividersOnlyShrink(t *testing.T) {
 
 // handWrittenSurfaceFloors are the `.templ` sites that still write the surface recipe by hand -- a class set holding
 // `rounded-lg`, `border` and the literal `border-slate-200` -- instead of reading `surfaceClasses(ctx)`. The
-// eighth directive ratchet (2026-10-06; find the readers, migrate, then gate): 34 sites in 18 files moved, and
+// eighth directive ratchet (find the readers, migrate, then gate): 34 sites in 18 files moved, and
 // until they did a Workspace's `theme.border.surface` recoloured only what `panelLayout`/`sectionLayout` drew.
 //
 // **What this does not count, stated so the next slice does not rediscover it:** the `rounded-md` +
@@ -902,7 +901,7 @@ func TestHandWrittenSurfacesOnlyShrink(t *testing.T) {
 	}
 }
 
-// TestNoHandWrittenRegionRule is a zero-floor gate (2026-10-06): no class set in `internal/rendering` may hold
+// TestNoHandWrittenRegionRule is a zero-floor gate: no class set in `internal/rendering` may hold
 // `border-t`, `border-b` or `border-y` beside a literal `border-slate-200`. A rule that bounds a region -- a card's
 // header, a table's head, the page's top bar and bottom nav -- reads `borderClass(ctx, domain.BorderSurface)`, so
 // `theme.border.surface` moves the frame's rules together with the box they sit in. Thirteen sites moved (twelve
@@ -948,7 +947,7 @@ func TestNoHandWrittenRegionRule(t *testing.T) {
 	}
 }
 
-// TestNoHandWrittenDividedRow is a zero-floor gate (2026-10-07): no class set in `internal/rendering` may hold
+// TestNoHandWrittenDividedRow is a zero-floor gate: no class set in `internal/rendering` may hold
 // `last:border-b-0` beside `sm:flex-row`. That pair is a divided list's row -- stacked on a phone, cells side by side
 // from `sm:`, a rule under each but the last -- and it reads `dividedRowClasses(ctx, gap)`, so `theme.border.divider`
 // and `theme.gap` move every such list together. Three sites carried one literal (approvalinbox, workspacemembers
@@ -991,13 +990,13 @@ func TestNoHandWrittenDividedRow(t *testing.T) {
 }
 
 // handWrittenTileFloors are the `.templ` sites still writing `rounded-md border border-slate-200` by hand after the
-// eleven tiles moved to `tileClasses(ctx)` (2026-10-07; read, migrate, then gate -- no primitive). **None of the ten is
+// eleven tiles moved to `tileClasses(ctx)` (read, migrate, then gate -- no primitive). **None of the ten is
 // a tile**, which is the finding: the census that found 21 sites sorted them by reading into 11 tiles, 7 controls and
 // 3 that are neither, and the reading is what the floors below record. The seven controls are outlines that wait on
-// owner decision D8 (which border role a button's outline is): moving them would shift buttons. The other three are an
+// decision D8 (which border role a button's outline is): moving them would shift buttons. The other three are an
 // image frame, an image edge and a segmented control's track, none of which is a box holding content.
 //
-// **Updated 2026-10-07 after D8 (a button's outline reads `border.surface`).** Seven sites left: the calendar's
+// **Updated after D8 (a button's outline reads `border.surface`).** Seven sites left: the calendar's
 // three controls, `reviewdocument`'s View PDF / Download, the disabled Enable button (all `tileClasses`) and the
 // view switch's track (`tileClasses` + `background.raised`), byte-identical by default. **Three remain and none is
 // button-shaped**: a read-only email box (a field on slate-50, a disabled look), a clipped image frame, and the
@@ -1058,7 +1057,7 @@ func TestHandWrittenTilesOnlyShrink(t *testing.T) {
 // signature: a status badge, a button and a surface use a solid -50/-100 tint or white, never a /10 one.
 var tagTint = regexp.MustCompile(`^bg-[a-z]+-[0-9]+/10$`)
 
-// TestNoHandWrittenTag is a zero-floor gate (2026-10-08): no class set in `internal/rendering` may hold
+// TestNoHandWrittenTag is a zero-floor gate: no class set in `internal/rendering` may hold
 // `rounded-full` beside a `bg-<colour>-<step>/10` fill. That pair is a tag chip, and it reads
 // `@tagChip(label, color)` -- the renderer of `domain.ComponentTag` -- so the closed palette stays the only
 // place a tag's colour is decided. Five sites drew a tag, all through one function, so the migration moved no
@@ -1105,7 +1104,7 @@ func TestNoHandWrittenTag(t *testing.T) {
 // handWrittenCreateForms counts the `hx-post` attributes that post to a Machine's generic create route
 // (`/machines/<id>/records`, nothing after `records`) in a hand-written `.templ`, per file, **shrink-only** --
 // the directive ratchet beside `TestEveryInstalledFormNamesNoRouteOrField`, installed after `Form` shipped
-// (T1, 2026-10-09; build, migrate, then gate). A page now declares a create form with `component: Form` and
+// (T1; build, migrate, then gate). A page now declares a create form with `component: Form` and
 // `binding: {dataset, write: create}`; a new hand-written one should ask whether that can express it.
 //
 // **Every entry is a floor with the thing a bound Form does not carry yet**, none is a verdict:
@@ -1165,7 +1164,7 @@ func TestHandWrittenCreateFormsOnlyShrink(t *testing.T) {
 }
 
 // TestNoHandWrittenTable is a zero-floor gate, installed after `dataTable` replaced the six hand-written
-// `<table>` elements (K12 stage 1, 2026-10-10; build, migrate, then gate): the only `<table>` in
+// `<table>` elements (K12 stage 1; build, migrate, then gate): the only `<table>` in
 // `internal/rendering` is the one in `table.templ`. A table drawn by hand loses what the renderer forces -- an
 // accessible name, `scope="col"` headers, the Theme-read cell rules -- and none of the six replaced had a name.
 // Comments are stripped first, so prose naming the tag does not count; the sanity check requires exactly one
@@ -1201,7 +1200,7 @@ func TestNoHandWrittenTable(t *testing.T) {
 	}
 }
 
-// TestNoHandWrittenMarkGood is a zero-floor gate (2026-10-11): the Design System artifact's `mark-good` fill and
+// TestNoHandWrittenMarkGood is a zero-floor gate: the Design System artifact's `mark-good` fill and
 // edge (emerald-600) are written only by `markGoodFill`/`markGoodBorder`/`markGoodHoverBorder` in `layout.templ`. A
 // "finished" mark elsewhere reads them. Three sites carried the literals and moved byte-identically (checklist, the
 // card checklist, Progress); render output was compared at HEAD and after, 13,892 bytes each.
@@ -1211,7 +1210,7 @@ func TestNoHandWrittenTable(t *testing.T) {
 //
 // It also refuses `bg-`/`border-emerald-500`, the value the artifact rejected for a finished mark. Measured, that
 // is 2.46:1 on white, below WCAG 1.4.11's 3:1, where emerald-600 is 3.67:1. Five approval-screen marks used it
-// until the owner moved them on 2026-10-12 (`approvalinbox`'s progress bar, and `reviewdocument`'s done step and
+// until the owner moved them (`approvalinbox`'s progress bar, and `reviewdocument`'s done step and
 // three "signed" markers). One use stays, in `markGoodExempt`: the board's drag-and-drop slot, a JavaScript string
 // for a transient drop target, which is not a finished mark.
 func TestNoHandWrittenMarkGood(t *testing.T) {
@@ -1267,15 +1266,15 @@ func TestNoHandWrittenMarkGood(t *testing.T) {
 }
 
 // markGoodExempt is the closed list of emerald-500 uses that are not a finished mark, with the count per file. Empty
-// since owner decision CP6 (2026-10-13) moved the board's drag-and-drop slot to mark-good; it stays declared.
+// since decision CP6 moved the board's drag-and-drop slot to mark-good; it stays declared.
 var markGoodExempt = map[string]int{}
 
 // markGoodScriptUses is the closed list of mark-good literals a reader cannot reach: a class written by JavaScript.
 // The board's drag-and-drop draws its landing slot (`slot.className = "h-1 rounded-full bg-emerald-600"`) and the
-// target lane's ring in a script, where no Go reader runs (CP6, 2026-10-13: emerald-500 folded to mark-good).
+// target lane's ring in a script, where no Go reader runs (CP6: emerald-500 folded to mark-good).
 var markGoodScriptUses = map[string]int{"machine.templ": 1}
 
-// TestNoHandWrittenIconTile holds the zero floor for `IconTile` (007 §12.3, 2026-10-22): an Application's face -- an icon on its
+// TestNoHandWrittenIconTile holds the zero floor for `IconTile` (007 §12.3): an Application's face -- an icon on its
 // declared tint -- is drawn by `iconTile` alone, so the tint is read from `appIconClasses` in exactly one place. Four hand-written
 // `span`s drew it before (the application menu row, the More sheet, the launcher card and the Workspace Home list), differing in a
 // size and a corner; a fifth reading the tint would be the same shape again, and the way to find one is the one function that
@@ -1329,7 +1328,7 @@ var chevronMarkSites = map[string]struct {
 	"chooseworkspace.templ": {1, "the smaller (size-3) marker inside a workspace card's own button, which sits after a label and is not at a row's end"},
 }
 
-// TestNoHandWrittenRowChevron holds the floor for the row's chevron (2026-10-22): the mark at the end of a row that opens something was
+// TestNoHandWrittenRowChevron holds the floor for the row's chevron: the mark at the end of a row that opens something was
 // written out by hand in five places (the settings rows, the application menu's sheet), each a span of the faint ink around the same
 // icon, and a page's `layout: row` could not say it at all. It is one `rowChevron` now, so its ink, its size and the `aria-hidden` a
 // decorative mark needs cannot drift. Measured by text in the `.templ` sources with comments removed; a chevron drawn another way
@@ -1373,7 +1372,7 @@ func TestNoHandWrittenRowChevron(t *testing.T) {
 	}
 }
 
-// TestNoHandWrittenDividerRule holds the floor for the thin rule (2026-10-22): `static: divider` -- named by 007 §12.6 from the start --
+// TestNoHandWrittenDividerRule holds the floor for the thin rule: `static: divider` -- named by 007 §12.6 from the start --
 // and the six separators inside the shell's menus and sheets each wrote a 1px rule in the divider edge role by hand. They draw it through
 // `dividerClasses` now (a menu site adds the margin its geometry wants), so the rule's height and colour are one decision. Measured by
 // text: a class expression in a `.templ` holding `h-px` and `BorderDivider` may exist only in layout.templ's `dividerClasses`. Blind spots,

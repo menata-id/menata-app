@@ -163,7 +163,7 @@ func parseCompiledColours(t *testing.T, css string) compiledCSS {
 	t.Helper()
 	// A class rule that redefines a role (`sectionFillClass`'s `[--color-ink-secondary:var(--color-ink-body)]`, which
 	// holds only inside today's calendar cell) is not the role's value on a page. Read only the theme's own
-	// declarations: without this the last alias in the file wins, and from 2026-10-14 to the design-system audit that
+	// declarations: without this the last alias in the file wins, and to the design-system audit that
 	// day GS3 measured `secondary` as `body` (10.34:1 where the role is 4.77:1).
 	css = classRuleRe.ReplaceAllString(css, "")
 	out := compiledCSS{}
@@ -245,7 +245,7 @@ func TestInkShadeColoursMatchTheCompiledCSS(t *testing.T) {
 }
 
 // TestEveryAccentHueDrawsItsOwnHue: each hue's arm names that hue, and its hover is the same hue one step darker. A
-// swapped arm (emerald drawing cyan) passes every contrast check, because both hues clear 4.5:1 (the 2026-10-12
+// swapped arm (emerald drawing cyan) passes every contrast check, because both hues clear 4.5:1 (the
 // review's surviving mutation).
 func TestEveryAccentHueDrawsItsOwnHue(t *testing.T) {
 	step := regexp.MustCompile(`^--color-([a-z]+)-([0-9]+)$`)
@@ -339,7 +339,7 @@ func TestDomainContrastAgreesWithThisGate(t *testing.T) {
 	}
 }
 
-// TestTextOnSunkenMeetsContrast holds owner decision 2026-10-13: no `secondary` text on `sunken`. The default
+// TestTextOnSunkenMeetsContrast holds decision: no `secondary` text on `sunken`. The default
 // secondary is 4.35:1 on the default sunken, so text drawn on a sunken surface by a shared component reads a darker
 // role. The loader cannot require secondary to pass on sunken without refusing the default Theme, which is why the
 // rule is held here, at the sites, and why domain.InkSurfaces leaves sunken out for secondary.
@@ -429,7 +429,7 @@ func TestToneInkAndBorderColoursMatchTheCompiledCSS(t *testing.T) {
 // the raised card, the page canvas, a sunken lane (board cards) and the `info` fill of today's calendar cell. The fill's
 // alpha is read from the chip's own `bg-tag-<hue>/N` class, so a change of the fill is measured and not assumed. The dark
 // twin is in TestDarkColourPairsMeetContrast, which covers `raised` only (a reviewer measured dark at 6.3:1 or more on all of
-// them). Added 2026-10-14 after a Chromium audit found a blue chip at 4.32:1; measuring every hue then found blue, amber,
+// them). Added after a Chromium audit found a blue chip at 4.32:1; measuring every hue then found blue, amber,
 // emerald and cyan below 4.5:1 on one surface or more (the audit had met only what the dev data holds).
 func TestLightTagHuesMeetContrast(t *testing.T) {
 	ctx := context.Background()
@@ -482,7 +482,7 @@ func TestLightTagHuesMeetContrast(t *testing.T) {
 }
 
 // TestCurrentSectionReadsSecondaryAsBody: the current section sits on the `info` tone's fill, where secondary ink is
-// 4.38:1 (measured in Chromium, 2026-10-14), so inside it the secondary property is the body ink; an ordinary section keeps
+// 4.38:1 (measured in Chromium), so inside it the secondary property is the body ink; an ordinary section keeps
 // secondary as it is. The measurement is the browser's; this holds the wiring.
 func TestCurrentSectionReadsSecondaryAsBody(t *testing.T) {
 	ctx := context.Background()
@@ -498,7 +498,7 @@ func TestCurrentSectionReadsSecondaryAsBody(t *testing.T) {
 
 // TestCompiledColoursReadTheThemeNotAClassOverride pins what GS3 measures for `secondary`: slate-500 in light mode, as
 // the theme declares it, and not the body ink a class override gives it inside today's calendar cell. The audit of
-// 2026-10-14 found GS3 printing 10.34:1 for a role that is 4.77:1, so a lighter secondary would have passed.
+// found GS3 printing 10.34:1 for a role that is 4.77:1, so a lighter secondary would have passed.
 func TestCompiledColoursReadTheThemeNotAClassOverride(t *testing.T) {
 	light := compiledColours(t)
 	if light["ink-secondary"] != light["slate-500"] || light["ink-secondary"] == light["ink-body"] {

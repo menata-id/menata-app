@@ -3,7 +3,7 @@
 // directory, renaming any id the Workspace already uses, and it owns the atomic,
 // rolled-back-on-failure write discipline every path that edits Runtime Metadata on disk needs.
 //
-// **Installing is copying** (Workspace isolation, 2026-09-27). A Workspace's Applications live under
+// **Installing is copying** (Workspace isolation). A Workspace's Applications live under
 // metadata/workspaces/<slug>/ and diverge on their own; the library holds what they were copied
 // *from*. Pointing two Workspaces at one file is the model this replaced, and it ended with a
 // generated Application overwriting the real Document Approval Machine another Workspace had

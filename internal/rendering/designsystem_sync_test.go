@@ -80,7 +80,7 @@ func TestDesignSystemTokensMatchTheCode(t *testing.T) {
 			if want != got {
 				t.Errorf("%s: Design System %s, code %s (%s) -- the artifact and the code disagree; decide which is right and move the other (R8)", name, want, got, colour[name])
 			}
-			// Dark mode (2026-10-13): the artifact's `dark` theme against input.css's dark block. A token with no dark
+			// Dark mode: the artifact's `dark` theme against input.css's dark block. A token with no dark
 			// value inherits its light one, as the artifact reads it.
 			wantDark := normalizeColour(ds.colourIn(t, name, "dark"))
 			gotDark := normalizeColour(cssDark.colourOf(t, colour[name]))
@@ -122,7 +122,7 @@ func TestDesignSystemTokensMatchTheCode(t *testing.T) {
 }
 
 // dsAcceptedNotInCode: accepted by the artifact, not yet in code. Shrinks as each lands (rencana 0.7). Empty since
-// 2026-10-12 (control-height-compact was the last); an empty map stays declared, like any emptied ratchet.
+// (control-height-compact was the last); an empty map stays declared, like any emptied ratchet.
 var dsAcceptedNotInCode = map[string]string{}
 
 // dsUnmapped: tokens no Theme reader answers for, with the reason. Each is a record, not a check.

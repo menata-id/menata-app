@@ -23,7 +23,7 @@ import (
 // the two into one value (see domain.Actor) is what makes "I forgot the groups" impossible to
 // write; this function is what makes it cheap not to.
 //
-// It IS resolved in a middleware and carried on ctx, as of 2026-09-22 -- resolveIdentity. This
+// It IS resolved in a middleware and carried on ctx -- resolveIdentity. This
 // comment used to argue the opposite ("a middleware would charge every /api/* call and every HTMX
 // partial for something only permission-checking pages need"), and measuring the real router
 // showed the argument had it backwards: sixteen handlers call this function, requireApplicationAccess

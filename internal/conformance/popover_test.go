@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// TestNoHandWrittenPopover is a zero-floor gate beside `Popover` (gap plan K-04, 2026-10-15): a panel that floats under
+// TestNoHandWrittenPopover is a zero-floor gate beside `Popover`: a panel that floats under
 // its trigger is `@popover(label, title, trigger, align, density) { ... }`, so its panel recipe (the surface, the shadow, the
 // width and the 6px under the trigger), its trigger looks and its room follow one contract. It reads each opening tag in
 // internal/rendering (comments stripped, a `>` inside a quoted attribute or a templ expression not closing the tag, as

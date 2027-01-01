@@ -34,7 +34,7 @@ func renderMyDocuments(t *testing.T) string {
 	return page.String()
 }
 
-// My Documents is a table on a desktop and cards on a phone (owner decision M-D7). Both are in the page and CSS picks one,
+// My Documents is a table on a desktop and cards on a phone (decision M-D7). Both are in the page and CSS picks one,
 // so each is held complete on its own.
 func TestMyDocuments_isATableFromTheSmallBreakpointAndCardsBelowIt(t *testing.T) {
 	html := renderMyDocuments(t)

@@ -521,7 +521,7 @@ func planMenu(p *Plan, current, desired []GeneratedMenuItem) {
 		if n.MachineID != "" && n.MachineID != old.MachineID {
 			if old.MachineID == "" {
 				// An item that opens a screen the model cannot name again is not removable (below), so "remove it and add a new one" would send the
-				// model to a second refusal: measured in the log of 2026-10-27, where one session alternated between the two until it gave up.
+				// model to a second refusal: measured in the log, where one session alternated between the two until it gave up.
 				p.refuse(menuAt(n.ID, i+1), "menu item %s opens a screen that cannot be named again, so it cannot be pointed somewhere else -- keep it as it is and add a new menu item that opens %s", n.ID, n.MachineID)
 			} else {
 				p.refuse(menuAt(n.ID, i+1), "menu item %s cannot be pointed somewhere else -- remove it and add a new one", n.ID)

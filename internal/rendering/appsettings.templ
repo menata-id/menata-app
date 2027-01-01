@@ -100,7 +100,7 @@ templ settingsRow(href, label, description string, current bool) {
 }
 
 // notBuiltYetTag is the muted tag a placeholder row wears instead of a link. It sits on `sunken`, so its text reads
-// `body`: `secondary` is 4.35:1 there (owner decision 2026-10-13, no secondary text on sunken; held by
+// `body`: `secondary` is 4.35:1 there (decision, no secondary text on sunken; held by
 // TestTextOnSunkenMeetsContrast).
 templ notBuiltYetTag() {
 	<span class={ radiusClass(ctx, domain.RadiusPill), backgroundClass(ctx, domain.BackgroundSunken), "px-1.5 py-0.5", textClass(ctx, domain.RoleEyebrow), weightClass(ctx, domain.WeightEmphasis), "tracking-wide", inkClass(ctx, domain.InkBody), "uppercase" }>Not built yet</span>
@@ -139,8 +139,7 @@ templ settingsSection(title string) {
 }
 
 // settingsListRow is one linked destination inside a settingsSection: 60px tall, a body-size label, a
-// secondary description and a chevron. The label is an item title at 15px (RoleItem, owner decision DS-D13,
-// 2026-10-12), as the mockup sets it; it read body (14px) while the ladder had no step between body and subheading.
+// secondary description and a chevron. The label is an item title at 15px (RoleItem, decision DS-D13), as the design sets it; it read body (14px) while the ladder had no step between body and subheading.
 templ settingsListRow(href, label, description string) {
 	<a href={ templ.SafeURL(href) } class={ "flex min-h-15 items-center", layoutGap(ctx, domain.GapDefault), "border-b px-4 py-2.5 last:border-b-0", hoverWashClass(ctx), borderClass(ctx, domain.BorderDivider) }>
 		<span class={ "flex min-w-0 grow flex-col", layoutGap(ctx, domain.GapHair) }>
@@ -206,7 +205,7 @@ templ settingsTurnOffNote() {
 // present only when it has a row (never gated on which nav items happen to be declared). Members & roles
 // points at this Application's own scoped page and, like Permissions, carries the runtime's own title: it
 // is a runtime view of the Application's `roles:`, not a navigation item the Application declares.
-// Groups is a Workspace-level screen placed under Configuration pending owner decision M-D1 -- a link
+// Groups is a Workspace-level screen placed under Configuration pending decision M-D1 -- a link
 // placement only. Communication holds one honest placeholder, and only for an Application with roles.
 templ settingsLists(hub SettingsHubView) {
 	if hub.ShowAccess {
@@ -331,7 +330,7 @@ func membersLinkFor(hub SettingsHubView) string {
 // function for the landing view and the Permissions view (activeSection), the same mobile/desktop
 // pair in one file every ported screen uses, extended with a third axis (boards M06a, RoleMatrix):
 //
-//   - Desktop with Access: a sidebar (settingsSidebar) beside the Permissions pane -- the mockup always
+//   - Desktop with Access: a sidebar (settingsSidebar) beside the Permissions pane -- the design always
 //     shows both together, so the page's own heading is the pane's, not the hub's.
 //   - Without Access, on either breakpoint: the landing list alone -- a role matrix for an Application
 //     with no roles would be an empty card.

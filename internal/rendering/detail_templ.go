@@ -38,7 +38,7 @@ type ChildSection struct {
 // from len(Activity) because "this Workspace keeps no activity log" and "this record has no history yet"
 // are different answers, and only the second draws a section.
 type RecordExtras struct {
-	// Move is the record's own Move panel (PM02c), nil when its Machine has no board View to move within.
+	// Move is the record's own Move panel, nil when its Machine has no board View to move within.
 	Move               *RecordMove
 	Tags               []CardTag
 	ShowActivity       bool
@@ -202,13 +202,13 @@ func RecordDetailPage(m *domain.Machine, r *data.Record, relations RelationOptio
 // detailBackLink is Document/Approval Step's own back-link exception: those two Machines only
 // exist as part of the document-approval scenario's Document Approval flow, so their own generic Machine page
 // (/machines/mch_document, /machines/mch_approval_step) is POC scaffolding no real approver
-// should land on (owner request, 2026-09-19) -- send them back to Approval Inbox instead, via the
+// should land on -- send them back to Approval Inbox instead, via the
 // same routeByID/labelByID idiom documentsubmit.templ's own "← Approval Inbox" link already uses.
 // Every other
 // Machine (Task, Project, ...) has no bespoke flow of its own, so its generic page remains the
 // real destination.
 //
-// The id match alone stopped being enough to take that branch on 2026-09-27: Workspace isolation
+// The id match alone stopped being enough to take that branch: Workspace isolation
 // lets a different Workspace's own, unrelated Machine share the bare id action.DocumentMachineID
 // (a real "Document Tracking" Application did exactly this), and that Workspace declares no
 // nav_approval_inbox at all -- routeByID's own panic-on-unknown-id is correct in general (a page
@@ -1100,7 +1100,7 @@ func RecordDetailView(m *domain.Machine, r *data.Record, relations RelationOptio
 // Both are <details> so the menu opens and closes without script. Share is a clipboard write, which has no
 // declarative form: a named exception to 007 §12.3's `actions` (the Component contract's gesture slot, not built
 // yet), the same class as boardDragScript, and listed in writing-guide.md's "What comes free vs. what's
-// hardcoded today". Join, Make template, Watch and Archive from the mockup need a write primitive or a Machine
+// hardcoded today". Join, Make template, Watch and Archive from the design need a write primitive or a Machine
 // nothing declares yet, and are not drawn.
 func recordActionsMenu(m *domain.Machine, r *data.Record, canMove bool, move *RecordMove, canCopy bool, cp *RecordCopy) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
@@ -1822,7 +1822,7 @@ func recordActivity(extras RecordExtras) templ.Component {
 }
 
 // pdfThumbnail is a small preview of a Document's own PDF (Step 3's internal/pdf, ROADMAP.md's UI
-// mockup conformance audit) -- the capability already existed, reachable only from the
+// design conformance audit) -- the capability already existed, reachable only from the
 // signature-placement screen; this is the detail page's own use of the same route, not a new one.
 // documentPreviewField is the Field /pdf-preview renders for a Document: `source_field` on the Event that
 // triggers the compositing Service, read from the step Machine the request's Application casts. The
@@ -2305,7 +2305,7 @@ func recordTitle(m *domain.Machine, r *data.Record) string {
 
 // hiddenDetailField skips an Approval Step's own raw signature-placement fields from the
 // generic field list -- the raw percentages are noise, not information a viewer needs (the UX
-// review that named this, 2026-09-19).
+// review that named this).
 //
 // The human-readable form now lives on the review screen (reviewdocument.templ's
 // reviewSignaturePanel), not on this page: signatureConfirmation, which used to say it here in
@@ -2313,7 +2313,7 @@ func recordTitle(m *domain.Machine, r *data.Record) string {
 // declared on the Machine and would still render as five raw numbers without it.
 //
 // **Which** five Fields is no longer a list here: it is exactly the set this Machine's own
-// signature_placement: block declares (Stage D, 2026-09-28), asked through
+// signature_placement: block declares (Stage D), asked through
 // domain.SignaturePlacement.Fields. So a step Machine naming its coordinates anything at all hides
 // the right ones, and this predicate cannot drift from the declaration the placement screen writes
 // through -- the two were separate lists until that block existed.

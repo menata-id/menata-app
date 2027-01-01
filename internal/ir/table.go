@@ -142,7 +142,7 @@ func lowerTable(n domain.PageNode, r Resolver, path string) ([]UINode, error) {
 			return nil, err
 		}
 	}
-	// The Table's children are its row actions (owner decision K1, 2026-10-17): a template lowered once per record, the
+	// The Table's children are its row actions: a template lowered once per record, the
 	// way a Collection's item is -- an Edit, a Delete, a transition, each offered only where the record's own rules let
 	// this viewer -- and drawn as one more cell at the row's end, under an unnamed header.
 	var actions *domain.PageNode
@@ -151,7 +151,7 @@ func lowerTable(n domain.PageNode, r Resolver, path string) ([]UINode, error) {
 			Props: map[string]string{"gap": string(domain.GapTight), "align": string(domain.RowAlignCenter), "justify": string(domain.RowJustifyStart)}, Children: rowActions}
 		headers, aligns = append(headers, ""), append(aligns, string(domain.TableAlignEnd))
 	}
-	// `complete: true` is the Collection's claim, read the same way (owner decision K2): a list cut by its Dataset's bound
+	// `complete: true` is the Collection's claim, read the same way: a list cut by its Dataset's bound
 	// says so under the rows, with the count it was cut from when the resolver knows it.
 	base, err := lowerComplete(n, set, path)
 	if err != nil {

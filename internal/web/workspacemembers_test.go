@@ -26,7 +26,7 @@ func inviteRoleWorkspace() domain.Workspace {
 	}}}
 }
 
-// TestSubmitInviteMember_recordsInvitationWithoutMembership pins the owner's rule from 2026-09-22:
+// TestSubmitInviteMember_recordsInvitationWithoutMembership pins the rule :
 // inviting someone records an *invitation*, not a membership. Until they accept, they hold no
 // membership row, no mch_user record and no role -- so they cannot appear in a member list, be
 // picked as an approver, or pass any authorization check.
@@ -205,7 +205,7 @@ func postDeactivate(t *testing.T, store *data.Store, machines map[string]*domain
 }
 
 // TestSubmitDeactivateMember_blockedByPendingApprovalStep is the general guard's own first real
-// case (Flow 2 canvas re-audit, ROADMAP.md, 2026-09-27): deactivating someone with an open,
+// case (Flow 2 canvas re-audit, ROADMAP.md): deactivating someone with an open,
 // undecided Approval Step assigned to them would leave that step permanently undecidable by
 // anyone, so it is refused rather than allowed silently.
 func TestSubmitDeactivateMember_blockedByPendingApprovalStep(t *testing.T) {
@@ -294,8 +294,7 @@ func TestSubmitDeactivateMember_succeedsWithNoPendingSteps(t *testing.T) {
 	}
 }
 
-// TestSubmitReactivateMember_reversesDeactivation is Reactivate's own proof -- owner instruction,
-// 2026-09-27: reversible, mirroring Workspace archive/restore, even though the mockup draws only
+// TestSubmitReactivateMember_reversesDeactivation is Reactivate's own proof -- instruction: reversible, mirroring Workspace archive/restore, even though the design draws only
 // the one direction.
 func TestSubmitReactivateMember_reversesDeactivation(t *testing.T) {
 	pool := authTestPool(t)

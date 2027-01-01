@@ -52,7 +52,7 @@ func editFixture(t *testing.T) (manifest, machineFile string) {
 	return filepath.Join(dir, "acme.yaml"), filepath.Join(dir, "acme", "note.yaml")
 }
 
-// U1, "only the ones not finished" (board Tampilan; plan 2026-12-05 §U1): one free condition on the list's Dataset, written
+// U1, "only the ones not finished" (board Tampilan; plan §U1): one free condition on the list's Dataset, written
 // where the Dataset is, with the screen's own optional condition kept, every other line of the file byte-identical, and the
 // Workspace still loading.
 func TestEditListAddsAFreeConditionAndTouchesNothingElse(t *testing.T) {

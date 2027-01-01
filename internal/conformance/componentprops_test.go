@@ -9,7 +9,7 @@ import (
 )
 
 // TestPermittedPropsAreTheContractsInputs ties UI IR's per-Component key list to the registry contract (independent
-// review of SegmentedControl, 2026-10-14): `allowedProps` widened to accept `class` passed every test, because the
+// review of SegmentedControl): `allowedProps` widened to accept `class` passed every test, because the
 // registry validator refused it first. Two lists that decide one thing drift unless something holds them together.
 func TestPermittedPropsAreTheContractsInputs(t *testing.T) {
 	for typ, c := range registry.Components {

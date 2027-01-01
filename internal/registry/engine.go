@@ -4,7 +4,7 @@ import (
 	"menata.app/internal/domain"
 )
 
-// This file is the workflow-engine half of the Service seam's own pattern (§5.2 step 2, 2026-09-30):
+// This file is the workflow-engine half of the Service seam's own pattern (§5.2 step 2):
 // one closed catalogue of engines, each carrying the cast it takes and the derivations each role owes.
 //
 // **Moved from internal/domain rather than newly written.** It had always been a registry -- a closed map
@@ -33,7 +33,7 @@ type WorkflowEngineSpec struct {
 	// makes an empty derivation triageable, and it was added because measurement showed nothing else
 	// could be.
 	//
-	// **Measured 2026-09-29, and it refuted two framings before this one.** Probing every derivation
+	// **Measured, and it refuted two framings before this one.** Probing every derivation
 	// over every Machine in both installed Workspaces gave 173 empties out of 308 -- useless, since
 	// mch_user legitimately declares no `decide` transition. Narrowing to Machines *cast in a role*
 	// gave 38 of 50 still empty -- also useless, and for a reason worth keeping: a Document is not
@@ -50,7 +50,7 @@ type WorkflowEngineSpec struct {
 	// which the Machine cast in that role must therefore declare. Validated at load
 	// (internal/metadata.validateWorkflowDatasets).
 	//
-	// **This field exists because its absence shipped a 500 to two Workspaces.** Tahap A (2026-09-29)
+	// **This field exists because its absence shipped a 500 to two Workspaces.** Tahap A
 	// moved the Document-to-Step correlation out of three hand-written index loops and into a declared
 	// Relation, `ds_documents_with_steps` -- adding it to the template library and to `default`'s own
 	// copy. An install *copies*, so a library change never reaches a Workspace that installed earlier:

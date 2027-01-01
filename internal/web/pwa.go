@@ -44,7 +44,7 @@ func serveManifest(w http.ResponseWriter, _ *http.Request) {
 // would serve stale or wrong records, not a feature). The one real behavior beyond that is a small
 // offline fallback for a failed page navigation.
 //
-// TWO THINGS IT USED TO DO THAT COST REAL TIME, both found on 2026-09-24 by reading the edge log
+// TWO THINGS IT USED TO DO THAT COST REAL TIME, both found by reading the edge log
 // after the owner asked why the app did not open immediately. Neither was visible in the app's own
 // log, because both happen in the browser *before* a request is sent:
 //
@@ -97,7 +97,7 @@ self.addEventListener('fetch', (event) => {
 // serveServiceWorker sends the worker with no-cache, which is not belt-and-braces: a stale
 // service worker is the worst thing in this app to have cached, because it sits in front of every
 // navigation and outlives any page. The reverse proxy in front of this app was matching /sw.js as
-// "*.js" and stamping it `max-age=31536000, immutable` (found 2026-09-24); browsers cap a worker
+// "*.js" and stamping it `max-age=31536000, immutable`; browsers cap a worker
 // script's own cache at 24h regardless, so the damage was bounded rather than permanent -- but a
 // day is still a day of serving the previous worker to everyone who had it.
 func serveServiceWorker(w http.ResponseWriter, _ *http.Request) {

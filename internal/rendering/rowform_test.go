@@ -14,7 +14,7 @@ import (
 )
 
 // A <form> cannot be a child of a <tr>: the HTML parser closes it at once, so the cells land outside it and a Save inside it sends nothing
-// (found 2026-10-25 on a phone: a row's inline edit did nothing, and no request reached the server). A row keeps its form in one cell and
+// (found on a phone: a row's inline edit did nothing, and no request reached the server). A row keeps its form in one cell and
 // its controls say form=<id>. Measured, not guessed: in Chromium the form held 0 of the row's 5 controls.
 func TestNoFormIsAChildOfATableRow(t *testing.T) {
 	files, _ := filepath.Glob("*.templ")

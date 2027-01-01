@@ -11,8 +11,8 @@ import (
 // TestClaimMatrixCitesRealArtifacts holds 007 §40 to citing this repository.
 //
 // §40 is the matrix every other claim in that document defers to for its status, and `CLAUDE.md` tells
-// every session to read 001-007 before any architectural decision. **Until 2026-10-02 it described a
-// different repository**: dated 2026-09-11, its evidence column cited `CAP-` rows, `CR-` gap numbers,
+// every session to read 001-007 before any architectural decision. **Earlier it described a
+// different repository**:, its evidence column cited `CAP-` rows, `CR-` gap numbers,
 // `composable-runtime-blueprint.md` and `internal/metadata/compile.go` — none of which exist here — and it
 // was wrong in both directions. It claimed "CEL expression evaluation — PROVEN" for a runtime with no CEL,
 // and it listed Dataset, Relation and Projection as PROPOSED after all three had shipped.

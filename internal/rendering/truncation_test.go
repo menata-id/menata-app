@@ -8,7 +8,7 @@ import (
 
 // TestTruncationIsRenderedNotSwallowed is the gate for a signal that existed and was read by nothing.
 //
-// `composition.Selection.Truncated` shipped 2026-09-29 and had **zero** consumers: the runtime knew a
+// `composition.Selection.Truncated` shipped and had **zero** consumers: the runtime knew a
 // `limit:` had cut a list short and no screen said so. 007 §21.9 requires a composed experience
 // exceeding its budget to "fail clearly or degrade through an explicit runtime policy", and §20 names
 // the neighbouring shape with the word *never* -- a bound that silently drops rows is the same class,

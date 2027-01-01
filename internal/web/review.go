@@ -19,8 +19,8 @@ import (
 	"menata.app/internal/storage"
 )
 
-// showReviewDocument serves board 10 (the retired mockup 10-review-document.html, Fase 6b):
-// one Approval Step, seen by whoever has to decide it -- or, since 2026-09-24, one Document, seen
+// showReviewDocument serves board 10 (the old design, Fase 6b):
+// one Approval Step, seen by whoever has to decide it -- or, one Document, seen
 // by whoever opened it from a list of Documents. See reviewStep below for why both.
 //
 // Registered under /machines/{machineID}/records/{id}/review alongside the two sibling routes that
@@ -46,7 +46,7 @@ func showReviewDocument(store *data.Store, files *storage.Store, cfg config.Conf
 		// One Loader for the whole request: ReviewDocument and the page count both read this Step's
 		// own Document, and resolving which Step to open on lists the very steps ReviewDocument then
 		// lists again. Two Loaders would each read all of it afresh -- measured at three reads of one
-		// Document before this (the per-record route sweep, 2026-09-28).
+		// Document before this (the per-record route sweep).
 		ld := composition.NewLoader(store, machines)
 		step, ok := reviewStep(ctx, w, ld, machine, chi.URLParam(req, "id"), actor.ID)
 		if !ok {
@@ -112,9 +112,9 @@ func documentPageCount(ctx context.Context, ld *composition.Loader, files *stora
 // **Two id kinds, one screen, and the second one is the point.** The Inbox lists *steps* -- each
 // card is a decision the viewer owes -- so it links the step it already knows. My Documents lists
 // *Documents*, and the viewer there is the submitter, who has no step of their own; until
-// 2026-09-24 those cards went to the Document's generic record page instead, which is the page
+// those cards went to the Document's generic record page instead, which is the page
 // this repo had already ruled out for these two Machines ("POC scaffolding no real approver should
-// land on", owner request 2026-09-19, recorded on rendering.detailBackLink). The screen itself was
+// land on", request, recorded on rendering.detailBackLink). The screen itself was
 // always the right destination: it draws the document, its PDF, every step's state and the SLA,
 // and its Approve/Reject bar is gated on authorization.AllowsAction, so a submitter simply does
 // not see one. What was missing was a way to reach it holding a Document.

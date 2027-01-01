@@ -86,7 +86,7 @@ type Config struct {
 	AndroidCertFingerprints []string
 
 	// ScheduleIntervalMinutes is how often cmd/server's own ticker calls
-	// execution.RunScheduledEvents (the SLA-breach reminder, Flow 2 canvas re-audit 2026-09-27) --
+	// execution.RunScheduledEvents (the SLA-breach reminder, Flow 2 canvas re-audit) --
 	// the first, and so far only, schedule-shaped Event this runtime evaluates. 15 minutes by
 	// default: frequent enough that "overdue" reads as roughly real-time, infrequent enough that
 	// it never competes meaningfully with request traffic for the pool.
@@ -117,7 +117,7 @@ type Config struct {
 	MaxAssistantTurnsPerWorkspaceHour int
 
 	// BackupDir is where installer.SnapshotWorkspace writes a Workspace's installation before an install or an
-	// assistant publish rewrites it (K10). Empty disables snapshots.
+	// assistant publish rewrites it. Empty disables snapshots.
 	BackupDir string
 }
 
@@ -165,7 +165,7 @@ const DefaultMaxUploadMB = 20
 // DefaultMaxReadingsPerHour is MaxReadingsPerHour when unset.
 const DefaultMaxReadingsPerHour = 60
 
-// The assistant's defaults come from measured use (2026-12-04, 29 days: 26 person-hours with a median of 4 turns, p95 18
+// The assistant's defaults come from measured use (29 days: 26 person-hours with a median of 4 turns, p95 18
 // and a maximum of 24 in one hour), so they sit well above any ordinary conversation: a safety net against a runaway
 // loop or an abusive session, not a rationing of normal use. Revisit with the ASSISTANT-LIMIT log lines.
 const (

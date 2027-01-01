@@ -7,7 +7,7 @@ import (
 	"menata.app/internal/data"
 )
 
-// blockUnavailableWorkspace answers 503 for a request in a Workspace whose manifest failed to load (K09).
+// blockUnavailableWorkspace answers 503 for a request in a Workspace whose manifest failed to load.
 // Without it that Workspace would resolve to the zero domain.Workspace -- no Machines, no Applications -- and
 // every screen would fail in its own way, or worse render empty and look like lost data.
 //

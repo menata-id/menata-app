@@ -11,15 +11,12 @@ import (
 	"menata.app/internal/domain"
 )
 
-// handWrittenRadii freezes, per file, the literal corner classes left in `internal/rendering` (2026-10-12,
-// rencana 0.2b). A corner that is a Theme role reads `radiusClass(ctx, domain.Radius*)`, so `theme.radius` moves it:
+// handWrittenRadii freezes, per file, the literal corner classes left in `internal/rendering` (rencana 0.2b). A corner that is a Theme role reads `radiusClass(ctx, domain.Radius*)`, so `theme.radius` moves it:
 // - `control` (small): inputs, buttons, menu rows, and the small boxes inside a surface;
 // - `surface` (large): cards, panels, dialogs, empty-state boxes;
 // - `pill` (full): badges and chips.
-//
 // 57 sites moved, and 106 pages plus 12 component renders were byte-identical. The audit counted 98; the measured
 // population was 117.
-//
 // **Read by meaning (menjaga-design-system R2).** Each entry below is a corner the three roles do not describe, or
 // one whose move would be a decision:
 //   - **circles and bars** (avatars, step circles, dots, progress bars, a switch, the sheet grabber): geometry. A
@@ -28,14 +25,14 @@ import (
 //     which has no Theme role. A small `rounded-md` tile (a file-type tile, a `size-6` app icon) is a box inside a
 //     surface and reads `control`, the `tileClasses` precedent;
 //   - **menu rows drawn `rounded-lg`**, beside other menu rows drawn `rounded-md`. Folding them is a decision (R1);
-//   - **`rounded`** (4px) and **`rounded-xl`**: off the ladder, and owner decision DS-D17 (radius 4px/sheet) is open;
+//   - **`rounded`** (4px) and **`rounded-xl`**: off the ladder, and decision DS-D17 (radius 4px/sheet) is open;
 //   - **pre-auth** screens: no Workspace on ctx, so no theme reaches them;
 //   - chat bubbles, which have their own shape.
 //
 // Counted after `joinClassLiterals` (string literals only, so a reader call is not a corner), whole-corner tokens only.
 // So the "117" is whole-corner tokens. **Not counted:** side corners and arbitrary values (`rounded-t-2xl` on the
 // sheet, `rounded-r-md` and `rounded-[10px]` in the pre-auth shell, `rounded-tl-sm` on a signature marker; four in
-// the tree on 2026-10-12), variant-prefixed corners, and a corner returned by a Go function (`avatarClasses`).
+// the tree), variant-prefixed corners, and a corner returned by a Go function (`avatarClasses`).
 var handWrittenRadii = map[string]struct {
 	n   int
 	why string
@@ -114,7 +111,7 @@ func TestHandWrittenRadiiOnlyShrink(t *testing.T) {
 // TestRadiusRewriteMatchesTheDefaultTheme holds `radiusDefaults`, the hand-written table `radiusReadersAsLiterals`
 // uses, to the code it stands for: `domain.DefaultTheme`'s step for each role, mapped through `radiusClass`'s own
 // arms in layout.templ. Without it a change to the default Theme would leave the shape gates reading the old corner
-// (found by the 2026-10-12 independent review).
+// (found by the independent review).
 func TestRadiusRewriteMatchesTheDefaultTheme(t *testing.T) {
 	b, err := os.ReadFile(filepath.Join(repoRoot(), "internal", "rendering", "layout.templ"))
 	if err != nil {
@@ -185,7 +182,7 @@ func TestInkRewriteMatchesTheDefaultTheme(t *testing.T) {
 
 // TestColourRewriteMatchesTheDefaultTheme holds every entry of colourDefaults to the code: the reader's own `return` for
 // that argument in layout.templ, resolved through input.css's `@theme` defaults to the palette class it draws. The first
-// version derived only the background and tone entries, and the 2026-10-13 review changed four of the seven reader-form
+// version derived only the background and tone entries, and the review changed four of the seven reader-form
 // readers (onFillClass to text-black, among them) with the whole suite green.
 func TestColourRewriteMatchesTheDefaultTheme(t *testing.T) {
 	layout, err := os.ReadFile(filepath.Join(repoRoot(), "internal", "rendering", "layout.templ"))

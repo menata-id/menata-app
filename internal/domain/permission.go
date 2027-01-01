@@ -20,7 +20,7 @@ const (
 
 // ActionCreate governs the generic record-creation routes (POST .../records and the JSON twin).
 //
-// It did not exist until the authorization review of 2026-09-21, and the reason it did not is
+// It did not exist until the authorization review, and the reason it did not is
 // recorded above and in internal/web's own create handler: "record creation has no existing
 // record to match an actor field against yet, so it deliberately has no Action here." That was a
 // correct reading of the *record-scoped* shape and it stopped being the whole story when the role
@@ -36,7 +36,7 @@ const (
 const ActionCreate = "create"
 
 // ActionRevise is the second cross-record Action beyond a plain field write (Flow 2 gap study
-// Tahap 4, 2026-09-25): Rejected -> Draft on a Document (`POST .../revise`,
+// Tahap 4): Rejected -> Draft on a Document (`POST .../revise`,
 // internal/web.reviseDocument). Deliberately not folded into ActionEdit -- the write carries a
 // side effect (deleting the Document's own already-decided Approval Steps) that a plain
 // generic-edit PUT must not be able to trigger, the same reasoning that already keeps
@@ -108,7 +108,7 @@ type Permission struct {
 	// User/Group toggle, and board 09's note "Approvers are supplied by Groups".
 	DynamicActor *DynamicActorGate
 	// ParentActor is a second, separate requirement: the acting identity must be the value of a Field on the
-	// record this one *points at* (007 §27 Q3's "one generic primitive"; K21, 2026-10-10). "Only this
+	// record this one *points at* (007 §27 Q3's "one generic primitive"; K21). "Only this
 	// Document's submitter may add steps to it" is the case that named it -- a rule about the parent, declared
 	// on the child, which no other arm can say because every other arm reads the record acted on or the actor.
 	//

@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// G2 of the design-system plan (rencana 3.5, 2026-10-13): **a class a screen writes must exist in the stylesheet, and
+// G2 of the design-system plan (rencana 3.5): **a class a screen writes must exist in the stylesheet, and
 // the palette is closed.**
 //
 // Tailwind turns whatever it can parse into CSS and silently drops the rest, so a class it cannot compile does not

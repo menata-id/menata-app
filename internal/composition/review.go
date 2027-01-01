@@ -15,7 +15,7 @@ import (
 	"menata.app/internal/storage"
 )
 
-// ReviewDocument composes board 10 (the retired mockup 10-review-document.html, Fase 6b):
+// ReviewDocument composes board 10 (the old design, Fase 6b):
 // one Approval Step, seen by the person who has to decide it, with the Document it belongs to.
 //
 // This function exists because the screen it feeds may contain no field reads of its own. A new
@@ -147,7 +147,7 @@ func buildReview(step, document *data.Record, siblings []*data.Record, names map
 	}
 
 	// The Field holding the upload comes from the compositing Event's own `source_field` rather than
-	// from a constant (action.CompositeFields, 2026-09-29): it is the declaration that already answers
+	// from a constant (action.CompositeFields): it is the declaration that already answers
 	// "which Field is the document", and reading a constant meant a Workspace naming its upload
 	// anything else showed no file at all -- silently, on the screen whose subject is the document.
 	if key := DisplayString(document.Values[action.CompositeFields(stepMachine).SourceField]); key != "" {
@@ -171,7 +171,7 @@ func buildReview(step, document *data.Record, siblings []*data.Record, names map
 		}
 	}
 
-	// The Signature positions panel (2026-09-29 redesign): every sibling's own marker on whichever
+	// The Signature positions panel (redesign): every sibling's own marker on whichever
 	// page they share, not only the viewer's own. ordered is derived the same way stepStates
 	// derived v.Steps above (orderedBySequence over the same siblings), so the two slices line up
 	// index for index -- signatureBoxes relies on that rather than re-deriving it a second time.
@@ -342,9 +342,9 @@ func canStillDecide(stepMachine *domain.Machine, decision string) bool {
 // the viewer there is the submitter, who has no step of their own to point at.
 //
 // It exists because the alternative shapes were both worse. Sending a submitter to the Document's
-// *generic* record page is what the app did until 2026-09-24, and that page is the one this repo
+// *generic* record page is what the app did earlier, and that page is the one this repo
 // already ruled out for these two Machines: "POC scaffolding no real approver should land on"
-// (owner request, 2026-09-19, recorded on rendering.detailBackLink). Making the Review screen's
+// (request, recorded on rendering.detailBackLink). Making the Review screen's
 // whole view model tolerate a nil step would spread "there may be no step" through every field and
 // every branch of a screen whose entire subject is a step's own decision.
 //
@@ -356,7 +356,7 @@ func canStillDecide(stepMachine *domain.Machine, decision string) bool {
 //     silently handed *whichever other sibling the Document is waiting on instead*, and the
 //     screen's footer then read as if nobody's decision had landed ("Awaiting its own assignee's
 //     decision") with no mention that the viewer's own already had. Found on a real parallel,
-//     two-approver Document (2026-09-29): the first approver, revisiting after approving, saw the
+//     two-approver Document: the first approver, revisiting after approving, saw the
 //     second approver's still-pending step and read the page as "you haven't signed" even though
 //     the Approval Progress list beside it already said otherwise -- two panels answering the same
 //     question two different ways because only one of them was asked about the viewer's own step.
@@ -378,7 +378,7 @@ func canStillDecide(stepMachine *domain.Machine, decision string) bool {
 // internal/web 404s, and internal/composition's own card falls back to the generic page rather
 // than linking a screen with nothing to render.
 //
-// **docMachine is required, and passing nil here was a live 404 for a day** (2026-09-28). The Field
+// **docMachine is required, and passing nil here was a live 404 for a day**. The Field
 // reaching a step's parent is derived by *comparing* the step Machine's relations against the document
 // Machine's id (action.DeclaredFields), so with nil there is no id to match and f.Parent comes back
 // empty -- ListRecordsBy then filters on "" , matches no rows, and every Document looked like a

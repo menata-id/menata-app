@@ -238,7 +238,7 @@ steps:
       hides:
         - Update crew contact sheet
 
-  # --- The Board (slice 3, mockup PM01) -----------------------------------------------------------------------------------------
+  # --- The Board -----------------------------------------------------------------------------------------
   # A board speaks of the Machine it arranges -- tasks, not cards -- in the Machine's own name, and the lane for records that sit in
   # no list says so in the same words.
   - id: the-board-says-task-not-card
@@ -304,7 +304,7 @@ steps:
         - <option value="$first-season" selected
         - name="fld_project" value="$first-season"
 
-  # --- The Calendar (slice 4, mockup PM05) -----------------------------------------------------------------------------------------
+  # --- The Calendar -----------------------------------------------------------------------------------------
   # Two tasks on today: one open, one finished. Dates are the request's own clock (`$today`), which a case cannot write as a literal.
   - id: rehearsal
     as: nia

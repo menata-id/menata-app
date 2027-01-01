@@ -101,7 +101,7 @@ func TestHandleFileUploads_multipartWithFile(t *testing.T) {
 // uploadOneFile is the shared multipart-request builder for the content-sniffing tests below --
 // TestHandleFileUploads_multipartWithFile already covers the non-rejection path with an arbitrary
 // filename/content pair, so this only varies content, matching handleFileUploads' own sniff-by-
-// bytes-not-extension behavior (security audit 2026-09-19, H2).
+// bytes-not-extension behavior (security audit, H2).
 func uploadOneFile(t *testing.T, filename string, content []byte) (*http.Request, *storage.Store) {
 	t.Helper()
 	var body strings.Builder
@@ -172,7 +172,7 @@ func TestHandleFileUploads_allowsRealPDF(t *testing.T) {
 // that could silently drift from what ships. It also returns the installed Workspace, which the
 // caller puts on the request ctx exactly as internal/web's currentWorkspace middleware does in
 // production -- detailBackLink's own routeByID(ctx, "nav_approval_inbox") resolves through it and
-// panics without it. Before 2026-09-22 this set package state and undid it in a Cleanup; a
+// panics without it. before that this set package state and undid it in a Cleanup; a
 // per-request value needs neither.
 func loadRealMachines(t *testing.T) (map[string]*domain.Machine, domain.Workspace) {
 	t.Helper()
@@ -180,7 +180,7 @@ func loadRealMachines(t *testing.T) (map[string]*domain.Machine, domain.Workspac
 }
 
 // loadRealMachinesFrom loads one installed Workspace's manifest by file stem. Each manifest is parsed once per test
-// binary (17 callers, including routerSetupFor: ~6.7 s of the package's ~42 s CPU, profiled 2026-11-28); the Machines map
+// binary (17 callers, including routerSetupFor: ~6.7 s of the package's ~42 s CPU, profiled); the Machines map
 // is a fresh copy per call, the *Machine values and the Workspace's slices are shared, which no caller writes to.
 func loadRealMachinesFrom(t *testing.T, manifest string) (map[string]*domain.Machine, domain.Workspace) {
 	t.Helper()
@@ -320,7 +320,7 @@ func TestShowRecordRow_nonDocumentDetailHasNoSignaturePlacement(t *testing.T) {
 }
 
 // TestShowRecordRow_documentDetailWithoutApprovalStepMachineDoesNotPanic reproduces the
-// 2026-09-27 crash exactly: a Workspace whose own Machine happens to be named
+// crash exactly: a Workspace whose own Machine happens to be named
 // action.DocumentMachineID (mch_document) but is not Document Approval's -- it has no
 // mch_approval_step at all, which is legitimate now that Workspace isolation lets a generated
 // Application choose that shape (aiassist.Validate refuses it going forward, but this guards any

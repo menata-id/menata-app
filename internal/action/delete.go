@@ -42,15 +42,15 @@ func CanDeleteDocument(status string, steps []*data.Record) (ok bool, reason str
 // RecordRow (both presentation, deciding whether to show a Delete button at all) all call this
 // instead of each keeping their own copy of the switch on machineID -- three independently
 // maintained copies is exactly the drift risk a single source of truth exists to remove
-// (code-review finding, 2026-09-19: RecordRow had no copy at all, offering Delete for a record
+// (code-review finding: RecordRow had no copy at all, offering Delete for a record
 // the server would then reject). steps may be nil -- CanDeleteDocument degrades to a
 // status-only check, the same fallback detail.templ's canDeleteInView already used when no child
 // collection carried the steps.
 //
-// It takes the Machine, not its id, since 2026-09-28 -- and that is a fix, not a signature tidy-up.
+// It takes the Machine, not its id -- and that is a fix, not a signature tidy-up.
 // This switched on the bare ids, and all three callers passed machine.ID, so *any* Workspace's own
 // Machine named mch_approval_step had this engine's step-delete rule applied to its records. The
-// 2026-09-27 conversion to IsStep/IsDocument missed it because internal/action is precisely the
+// conversion to IsStep/IsDocument missed it because internal/action is precisely the
 // package TestNoBareMachineIDIdentityChecks excludes, so nothing was watching this file.
 func CanDelete(m *domain.Machine, values map[string]any, steps []*data.Record) (ok bool, reason string) {
 	// A Machine's own `deletable_unless:` first: it is the declared rule, and it holds for every Machine alike.

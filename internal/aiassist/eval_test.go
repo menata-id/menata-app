@@ -1,6 +1,6 @@
 //go:build aieval
 
-// The baseline measurement of the assistant (plan 2026-10-25, C1): it puts a fixed set of requests to the real
+// The baseline measurement of the assistant: it puts a fixed set of requests to the real
 // model and reports how well it builds what it can and records what it cannot. It is behind a build tag because
 // it calls a paid API, is not deterministic, and has no business in `make test` or the pre-push hook:
 //

@@ -20,13 +20,10 @@ var emptyStateExempt = map[string]struct {
 	// wait for another screen that needs a title and a description; folding the padding into `p-8` is a visible change.
 }
 
-// TestNoHandWrittenEmptyState is a zero-floor gate beside `EmptyState`, the twelfth registered Component (rencana 2.3c,
-// 2026-10-13; build, migrate, then gate). A list that holds nothing says so with `@emptyState(text)`, so the corner, the
+// TestNoHandWrittenEmptyState is a zero-floor gate beside `EmptyState`, the twelfth registered Component (rencana 2.3c; build, migrate, then gate). A list that holds nothing says so with `@emptyState(text)`, so the corner, the
 // edge, the fill, the size and the ink follow one contract and a Workspace's `theme:` moves every one at once.
-//
 // It counts a class attribute holding `border-dashed` **and** `text-center`, read after `joinClassExpressions` so a box
 // whose corner is a Theme reader is still seen. The renderer (`emptystate.templ`) is the one file not scanned.
-//
 // **What it cannot see, stated:** an empty state drawn without a dashed edge (a plain `<p>` or a `staticText`, which is
 // how a declared `Collection` says `empty:`), a box whose class arrives from a Go function, and a dashed centred box
 // that is not an empty state (none exists today). The population this replaces was counted by *reading* each of the 13

@@ -61,7 +61,7 @@ func TestWrite_newApplication_writesReloadableFiles(t *testing.T) {
 		t.Errorf("application file missing its own id, got:\n%s", appBytes)
 	}
 	// Regression: a generated Application used to declare no navigation at all, so its Workspace
-	// Home card had no HomeRoute and linked back to /home -- found 2026-09-27 in the same
+	// Home card had no HomeRoute and linked back to /home -- found in the same
 	// conversation that also surfaced the missing publisher_role. One item, home_card: true,
 	// pointing at the generic page of the Application's own first Machine, is enough.
 	for _, want := range []string{"navigation:", "id: nav_leave_requests", "route: /machines/mch_leave_request", "home_card: true"} {
@@ -144,7 +144,7 @@ func TestWrite_newApplication_isLoadableByRealMetadataLoader(t *testing.T) {
 	}
 }
 
-// TestWrite_newApplication_refusesToOverwriteAnExistingMachineFile reproduces the 2026-09-27
+// TestWrite_newApplication_refusesToOverwriteAnExistingMachineFile reproduces the
 // incident exactly: a generated Machine whose id maps onto a file that already exists. The
 // generated filename comes from the id alone into one flat directory, so an id another Workspace's
 // Application already uses is the same path -- "different Workspace" and "different Application"
@@ -232,7 +232,7 @@ func TestWrite_newApplication_refusesToOverwriteAnExistingApplicationFile(t *tes
 // makes, exercised through a hole Validate genuinely still has: navigation ids. Validate checks no
 // navigation at all, while the loader requires them unique across the whole Workspace
 // (metadata.validateNavigationIDsAreUnique -- a duplicate would make routeByID resolve to
-// whichever loaded first). Since 2026-09-27 a generated Application brings one nav item of its
+// whichever loaded first). a generated Application brings one nav item of its
 // own, derived from its id, so a Workspace already using that id is a real collision nobody
 // checks before the write.
 //
@@ -296,7 +296,7 @@ func TestWrite_rollsBackWhenGeneratedMetadataDoesNotLoad(t *testing.T) {
 	}
 }
 
-// TestWrite_refusesAManifestNamingNoWorkspace is the 2026-09-30 incident: a Workspace with no manifest
+// TestWrite_refusesAManifestNamingNoWorkspace is the incident: a Workspace with no manifest
 // resolved to an empty slug, and publishing aimed at metadata/workspaces/.yaml. That made the
 // Workspace's own directory the manifest directory itself, so the generated files were written into
 // the directory the loader scans as manifests before the missing manifest was noticed. It must refuse

@@ -34,7 +34,7 @@ type PageNode struct {
 	// has no other way to name a destination.
 	To string
 	// In (`in: app_instalments_payments`, beside to:) makes the link a **link into another Application of the same Workspace**
-	// (2026-10-18, mockup K01d's "Create payment plan"). Applications install and remove on their own, so the link is
+	// (design's "Create payment plan"). Applications install and remove on their own, so the link is
 	// drawn only while that Application is installed here and this viewer may open it, and is simply not drawn otherwise;
 	// the loader refuses an `in:` that names an installed Application's item it does not have. Valid only on a link with
 	// to:, and never the page's own Application (use to: alone).
@@ -97,7 +97,7 @@ type PageNode struct {
 	// opens the instalment form already naming its contract.
 	Pass map[string]string
 	// Counts (`counts: {all: msr_unpaid, overdue: msr_overdue}` on a FilterChips bound with `rows: total`) is the Measure
-	// each named view's chip counts: chips over named views of a list, not over a Dimension's values (mockup K02a).
+	// each named view's chip counts: chips over named views of a list, not over a Dimension's values.
 	Counts map[string]string
 	// Values (`values: {fld_contract: $parameters.contract}`) are what a create Form starts with from its request: each
 	// Field the form asks for, filled from a `$parameters.<name>` and drawn fixed (its words, not a control) when the
@@ -169,8 +169,7 @@ const (
 //   - From, a Projection role (`card_fields`, 007 §7.6) or a derived role (`created:label`, `date:label`): what the
 //     Machine already says about a record's shape, one Field per role;
 //   - Field, one Field of the Dataset's Machine by id: a list shows as many columns as the screen needs, and a
-//     Machine has one `title` role but a contract list shows its number, its party and its category side by side
-//     (mockup K01b; gap U-02). The cell is the Field's value as the record's own page shows it -- a figure grouped, a
+//     Machine has one `title` role but a contract list shows its number, its party and its category side by side. The cell is the Field's value as the record's own page shows it -- a figure grouped, a
 //     date as a day, a relation as the related record's label, a status as a badge in the tone its category gives.
 type PageColumn struct {
 	Header string
@@ -179,13 +178,13 @@ type PageColumn struct {
 	Align  string
 	Href   string
 	// Of, beside field:, draws the cell as a fraction with a bar ("1/3"): the column's Field over this one (plan U-02,
-	// mockup K01b's Instalments). On a dimension-bound Table, beside from: measure:<a>, it names measure <b>.
+	// design's Instalments). On a dimension-bound Table, beside from: measure:<a>, it names measure <b>.
 	Of string
 	// Related (`related: rel_x`) shows the first record a Dataset's Relation found for the row -- its title and, when it
 	// has one, its status in its tone (K02a's "PP-0146 Submitted").
 	Related string
 	// Under, beside field:, draws a second line in the cell: another Field of the same record, smaller, under the first
-	// ("Dimas Prayoga -- Week 2" over "CTR/K/031", mockup K02a's Instalment).
+	// ("Dimas Prayoga -- Week 2" over "CTR/K/031", design's Instalment).
 	Under string
 	// Total puts this column in the Table's total row, added up from the rows shown: `sum` (a fraction's both figures,
 	// with `of:`) or `count`. TotalLabel words it ("9 contracts" from total: count, total_label: contracts; alone, a
@@ -198,14 +197,14 @@ type PageColumn struct {
 	// every record template is. A column shows exactly one of from:, field:, related: or a cell.
 	Cell bool
 	// HideHeader keeps the header's words for assistive technology and draws none of them (`hide_header: true`): the completion
-	// circle's column is headed "Complete" for a screen reader and heads nothing for the eye, as the mockups draw it.
+	// circle's column is headed "Complete" for a screen reader and heads nothing for the eye, as the designs draw it.
 	HideHeader bool
 	// Empty is the words the cell says when its template draws nothing for a record (no label, no date, nobody assigned --
 	// "—", "no list"). Valid only beside cell:.
 	Empty string
 }
 
-// PageRowPositionColumn is a column's `from:` that shows the row's own place in the list, 1 first (mockup K01d's "#"). It
+// PageRowPositionColumn is a column's `from:` that shows the row's own place in the list, 1 first (design's "#"). It
 // is a position, never a stored value, so no Dataset or Machine is asked for it.
 const PageRowPositionColumn = "row:number"
 
@@ -425,7 +424,7 @@ const (
 // roles are, so it can never be a Projection role.
 const PageBucketLabelRole = "bucket:label"
 
-// The other roles a bucket's heading template reads, each a part of the same name so a heading can set its parts apart (the mockup's small
+// The other roles a bucket's heading template reads, each a part of the same name so a heading can set its parts apart (the design's small
 // weekday over a bold date; a month cell's bare day number): `bucket:day` ("Mon"), `bucket:date` ("05 Oct") and `bucket:number` ("5").
 const (
 	PageBucketDayRole    = "bucket:day"
@@ -447,7 +446,7 @@ const PageFillWeeks = "weeks"
 // its template reading the value and every Measure through PageRowLabelRole/PageMeasureRole), `records` a
 // Collection item per record, and
 // `total` one Metric holding a Measure's figure over the whole Dataset -- the mode for a number that has no
-// breakdown, whose label the author writes because there is no Dimension value to name it (2026-10-10).
+// breakdown, whose label the author writes because there is no Dimension value to name it.
 const (
 	PageRowsDimension = "dimension"
 	PageRowsRecords   = "records"
@@ -520,7 +519,7 @@ const PageRecordRole = "record"
 const (
 	PageDateLabelRole = "date:label"
 	PageDateToneRole  = "date:tone"
-	// PageDateRelativeRole is the same date said against the request's day (plan U-08, mockup K01a's "12 days"): "12
+	// PageDateRelativeRole is the same date said against the request's day (plan U-08, design's "12 days"): "12
 	// days late", "today", "in 5 days"; a finished record's date is said as its day.
 	PageDateRelativeRole = "date:relative"
 )
@@ -544,7 +543,7 @@ func PageFieldStepsRole(fieldID string) string { return "steps:" + fieldID }
 
 // PageFileRole and PageFileHrefRole are the keys of a file Field's name with its size ("ctr-c-026.pdf · 1.4 MB") and of the
 // address that serves it ("/uploads/<key>"): a file Field's value is a storage key, which is not for reading, so a page reads
-// the file through these (mockup K01d's Document). Empty when the record holds no file.
+// the file through these (design's Document). Empty when the record holds no file.
 func PageFileRole(fieldID string) string { return "file:" + fieldID }
 
 // PageFieldValueRole is the key of a Field's stored value as the record holds it -- a relation's record id, a money
@@ -602,7 +601,7 @@ func ForeignLinkID(applicationID, itemID string) string { return applicationID +
 // PageBlockedRolePrefix and PageBlockedRoleOf are the derived role that says why an edge is not offered: `blocked:trn_contract_close`
 // is the declared reason (Constraint.Reason) of a Constraint that holds back this edge for this record -- "A contract cannot
 // be closed while any instalment is not yet Paid." -- and empty when the edge is not held back, so a node reading it (a
-// Callout) is drawn only while there is something to say (mockup K01d's Status panel).
+// Callout) is drawn only while there is something to say (design's Status panel).
 const PageBlockedRolePrefix = "blocked:"
 
 func PageBlockedRoleOf(transitionID string) string { return PageBlockedRolePrefix + transitionID }

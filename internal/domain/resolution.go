@@ -24,7 +24,7 @@ package domain
 //     answer. This is Stage E1: every id came back empty for a flow-template step, and the wizard
 //     was one throwaway probe away from writing four values under the empty key and saving an
 //     approval flow with no approvers.
-//   - StatusNotApplicable -- the question does not belong to this role at all. Measured 2026-09-29:
+//   - StatusNotApplicable -- the question does not belong to this role at all. Measured:
 //     38 of 50 derivations on Machines cast in a role are empty, and every one of them is this --
 //     a Document is not decided (its steps are), a signature store has no state model, nothing
 //     decides a template. Without this status those 38 are indistinguishable from the one above,
@@ -89,7 +89,7 @@ const (
 	DerivationParent         = "parent"
 	DerivationDocumentStatus = "document_status"
 	// DerivationSubmitter is the Field a document Machine stamps with whoever created it: the actor_field of
-	// its own create Permission. Added 2026-10-10 (K18) so the approval screens stop recovering who submitted
+	// its own create Permission. Added so the approval screens stop recovering who submitted
 	// from the activity log -- a log row, which is evidence of an event and a poor input to anything else.
 	DerivationSubmitter          = "submitter"
 	DerivationSignaturePlacement = "signature_placement"
@@ -97,7 +97,7 @@ const (
 	DerivationCompositeSource    = "composite_source"
 	DerivationFlowTemplate       = "flow_template"
 	DerivationFlowTemplateStep   = "flow_template_step"
-	// DerivationStatusTargets and DerivationActionWrites were added 2026-09-29, by the measurement
+	// DerivationStatusTargets and DerivationActionWrites were added, by the measurement
 	// that preceded the accessor drift gate: both are derivations the runtime acts on that nothing
 	// reported.
 	//
@@ -113,7 +113,7 @@ const (
 	DerivationStatusTargets = "status_targets"
 	DerivationActionWrites  = "action_writes"
 
-	// The Phase 4 normalization derivations (005-runtime-lifecycle.md), added 2026-09-29. These are
+	// The Phase 4 normalization derivations (005-runtime-lifecycle.md), added. These are
 	// not the workflow engine's -- they apply to every Machine in every Workspace, engine or not,
 	// which is why metadata.Explain answers for them and action.ExplainCast does not.
 	//
@@ -129,7 +129,7 @@ const (
 	// screens say the same thing in the menu and in their own heading, so writing it twice would be
 	// 001 #8, and writing `title:` only when it differs is the shape the declaration should take.
 	//
-	// **It lived in internal/rendering until 2026-10-02**, as a fallback inside titleByID, which made it
+	// **It lived in internal/rendering earlier**, as a fallback inside titleByID, which made it
 	// an inference happening at render time and visible to nothing. 001 #6's second clause names
 	// *rendering* explicitly -- "Hidden inference that cannot be explained is not an acceptable
 	// substitute for explicit configuration" -- and 005 Phase 4 requires the normalized result be

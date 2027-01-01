@@ -70,7 +70,7 @@ func TestValidate_computedFieldRefusesWhatItCannotEvaluate(t *testing.T) {
 	}
 }
 
-// TestValidate_computedValuesChainButNeverInARing (plan A1, 2026-10-18): a computed value may read another (an outstanding
+// TestValidate_computedValuesChainButNeverInARing: a computed value may read another (an outstanding
 // subtracts the paid), computed after it; two that read each other have no order and are refused, naming the ring.
 func TestValidate_computedValuesChainButNeverInARing(t *testing.T) {
 	src := waterMachine + `  - id: fld_double

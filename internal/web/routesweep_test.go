@@ -18,7 +18,7 @@ import (
 )
 
 // TestPerRecordGetRoutes sweeps the twelve authenticated GET routes that take a path parameter --
-// the half of the route table nothing exercised until 2026-09-28.
+// the half of the route table nothing exercised earlier.
 //
 // **It exists because of a 404 that ran on menata.app for a day** (fixed in 1ce43fc). Every /review
 // link from My Documents returned "not found": a derivation was handed nil, produced an empty Field
@@ -860,7 +860,7 @@ func TestAddingAStepIsRefusedToAnyoneButTheDocumentsSubmitter(t *testing.T) {
 }
 
 // A Document whose uploaded file is not a readable PDF answers the placement screen with a 422 that says so, like
-// /pdf-preview does for the same file, and not a 500 (gap plan P8a, 2026-10-15). The audit found it on a dev record
+// /pdf-preview does for the same file, and not a 500. The audit found it on a dev record
 // whose file was damaged: the page logged "internal error: open pdf" and sent a server error for a user's upload.
 func TestSignaturePlacementOfAnUnreadablePDFIsAnUnprocessableEntity(t *testing.T) {
 	h, cookie, ctx, store, files, ws, _ := routerSetupParts(t, "placement-unreadable-pdf")

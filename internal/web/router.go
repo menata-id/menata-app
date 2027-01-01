@@ -23,17 +23,14 @@ import (
 // route table this size stays reviewable.
 type Deps struct {
 	// UserMachine is mch_user, and it is deliberately the *only* Machine on Deps.
-	//
-	// Deps carried the whole process-wide Machine set here until 2026-09-27 (an id-keyed map plus
+	// Deps carried the whole process-wide Machine set here earlier (an id-keyed map plus
 	// a declaration-ordered list, unioned across every installed Workspace by cmd/server and
 	// deduped by id). That made "which Machine does id X mean" a process-level answer, when it is
 	// a per-Workspace one: two Workspaces could not hold different definitions under one id, the
 	// second silently getting the first's. A request's Machines now come from the Workspace
 	// already on its ctx -- machinesFor/installedMachines (machine.go) -- which is the same
 	// per-request discipline routeByID/labelByID already follow.
-	//
-	// mch_user survives as an explicit exception because it genuinely is cross-Workspace (owner,
-	// 2026-09-27: "hanya user aja yang bisa lintas workspace"): memberships point at user records,
+	// mch_user survives as an explicit exception because it genuinely is cross-Workspace (a user is the one thing that crosses Workspaces): memberships point at user records,
 	// so one identity has one of these in every Workspace it belongs to. The three handlers that
 	// need it cannot ask a ctx Workspace for it anyway -- /register and /accept-invite run before
 	// any session exists, and /create-workspace is making the Workspace whose record it is about
@@ -86,7 +83,7 @@ type Deps struct {
 	DefaultWorkspaceID string
 
 	// ReloadMetadata re-reads ONE Workspace's manifest from disk (named by slug) and swaps a rebuilt route
-	// table in atomically (K10). The other Workspaces are not re-read, so a hand-edit in one never decides
+	// table in atomically. The other Workspaces are not re-read, so a hand-edit in one never decides
 	// whether a publish into another succeeds. A manifest that does not load changes nothing: the previous
 	// version of that Workspace keeps serving and the error comes back naming its file.
 	//
@@ -135,7 +132,7 @@ const (
 	// inviteAcceptAttemptLimit/Window bound POST /accept-invite (address-only key -- see
 	// rateLimitByAddress; unlike /login, a valid invite token is a prerequisite to reach the
 	// existing-credential password check at all, so the exposure this defends is smaller, but the
-	// check itself is still a password guess worth slowing down, security audit 2026-09-19's H1
+	// check itself is still a password guess worth slowing down, security audit an earlier H1
 	// follow-up).
 	inviteAcceptAttemptLimit  = 10
 	inviteAcceptAttemptWindow = 5 * time.Minute
@@ -151,7 +148,7 @@ func Routes(d Deps) http.Handler {
 	r.Use(csrfProtect(d.Cfg))
 	proxies, err := parseTrustedProxies(d.Cfg.TrustedProxies)
 	if err != nil {
-		// Refuse to start rather than run with a limiter that silently trusts the wrong set (K03).
+		// Refuse to start rather than run with a limiter that silently trusts the wrong set.
 		panic("TRUSTED_PROXIES: " + err.Error())
 	}
 	loginLimiter := newLoginRateLimiter(loginAttemptLimit, loginAttemptWindow)
@@ -175,11 +172,11 @@ func Routes(d Deps) http.Handler {
 	r.Get("/.well-known/assetlinks.json", serveAssetLinks(d.Cfg))
 	// STATIC FILES, AND THE ONE PLACE THIS APP COMPRESSES.
 	//
-	// Measured 2026-09-22: htmx.min.js 51kB -> 16kB, app.css 30kB -> 6.5kB.
+	// Measured: htmx.min.js 51kB -> 16kB, app.css 30kB -> 6.5kB.
 	//
 	// **HTML is deliberately not compressed**, and the omission is the decision rather than an
-	// oversight (owner, 2026-09-22). Every page carries the CSRF token in its own markup
-	// (`hx-headers` on <body>, rendering's csrfHeadersAttr, from the 2026-09-19 security audit's
+	// oversight. Every page carries the CSRF token in its own markup
+	// (`hx-headers` on <body>, rendering's csrfHeadersAttr, from the security audit's
 	// L1), and a secret inside a compressed response alongside content an attacker can influence
 	// -- a record title someone else wrote, rendered on the page -- is the BREACH precondition.
 	// Compressing HTML is worth 2.6kB per page against that; the static assets above are ~99% of
@@ -234,7 +231,7 @@ func Routes(d Deps) http.Handler {
 	r.Group(func(pr chi.Router) {
 		// First in the group, ahead of requireAuth: the diagnostic can only count what happens
 		// after it installs the ReadLog on ctx, and requireAuth issues two queries of its own. It
-		// sat *below* all four of these until 2026-09-22, which is why the log under-reported
+		// sat *below* all four of these earlier, which is why the log under-reported
 		// every authenticated request by the whole cost of its own middleware.
 		pr.Use(queryDiagnostics)
 		pr.Use(requireAuth(d.Store, d.DefaultWorkspaceID, d.Cfg))
@@ -242,7 +239,7 @@ func Routes(d Deps) http.Handler {
 		// before the three below, all of which consume what it resolves rather than querying
 		// again. It is the one place this request's Workspace row, membership and Actor are read.
 		pr.Use(resolveIdentity(d.Store, d.Cfg))
-		// Member deactivation (Flow 2 canvas re-audit, ROADMAP.md, 2026-09-27) -- immediately
+		// Member deactivation (Flow 2 canvas re-audit, ROADMAP.md) -- immediately
 		// after resolveIdentity, for the same zero-extra-query reason blockWritesToArchivedWorkspace
 		// sits where it does, and before every route below so a deactivated member reaches none of
 		// them, reads included.
@@ -272,7 +269,7 @@ func Routes(d Deps) http.Handler {
 		pr.Put("/api/machines/{machineID}/records/{id}", updateRecord(d.Store, d.Files, d.Mailer, d.Cfg))
 		pr.Delete("/api/machines/{machineID}/records/{id}", deleteRecordAPI(d.Store, d.Cfg))
 
-		// The root is the Workspace's home. It was the Machine list from the first commit until 2026-10-15, so
+		// The root is the Workspace's home. It was the Machine list from the first commit earlier, so
 		// opening the bare address showed a developer's index of every Machine instead of the Workspace Home
 		// every sign-in already lands on (/home). The list is still there, at /machines.
 		pr.Get("/", func(w http.ResponseWriter, req *http.Request) { http.Redirect(w, req, "/home", http.StatusSeeOther) })
@@ -294,8 +291,7 @@ func Routes(d Deps) http.Handler {
 		pr.Post("/account-security/sign-out-other-devices", submitSignOutOtherDevices(d.Store, d.Cfg))
 		pr.Get("/account-delete", showDeleteAccount(d.Store, d.Cfg))
 		pr.Post("/account-delete", submitDeleteAccount(d.Store, d.Files, d.Workspaces, d.Cfg))
-		// Account menu's own "Workspaces" section (Flow 2 canvas re-audit -- ROADMAP.md,
-		// 2026-09-27), fetched lazily by accountMenu's own hx-get, not on every appShell render.
+		// Account menu's own "Workspaces" section (Flow 2 canvas re-audit -- ROADMAP.md), fetched lazily by accountMenu's own hx-get, not on every appShell render.
 		// Notifications (Flow 2 gap study Tahap 6) -- Workspace-level runtime routes, same category
 		// as /home and /account-profile: reachable by any authenticated member regardless of
 		// Application access, since a notification can concern any Application's own Machine.
@@ -316,7 +312,7 @@ func Routes(d Deps) http.Handler {
 		pr.Get("/api/nav-badge/{navID}", showNavBadge(d.Store, d.Cfg))
 		pr.Get("/documents/new", showDocumentSubmit(d.Store, d.Cfg))
 		pr.Get("/documents/new/approver-row", newApproverRow(d.Store))
-		// CAP-V28 (ROADMAP.md, 2026-09-27): the doc_type <select>'s own htmx fragment, loading that
+		// CAP-V28 (ROADMAP.md): the doc_type <select>'s own htmx fragment, loading that
 		// Document Type's saved default approval flow, if one exists.
 		pr.Get("/documents/new/approval-flow-template", showApprovalFlowTemplateRows(d.Store))
 		pr.Post("/documents", submitDocumentWizard(d.Store, d.Files, d.Cfg))
@@ -358,7 +354,7 @@ func Routes(d Deps) http.Handler {
 			// hub belongs to. Same admin gate as the Workspace page it narrows.
 			ar.Get("/settings/{navID}/members", showRuntimeRecordPage(d.Store, d.Cfg, "nav_application_members", "navID").ServeHTTP)
 			ar.Get("/workspace-members/{userRecordID}/edit", showRuntimeRecordPage(d.Store, d.Cfg, "nav_workspace_member", "userRecordID").ServeHTTP)
-			// Member deactivation (Flow 2 canvas re-audit, ROADMAP.md, 2026-09-27).
+			// Member deactivation (Flow 2 canvas re-audit, ROADMAP.md).
 
 			// Groups (the document-approval scenario Fase 4) -- membership administration, so the same requireWorkspaceAdmin
 			// gate as the member routes above.
@@ -366,7 +362,7 @@ func Routes(d Deps) http.Handler {
 			ar.Get("/workspace-groups/{groupID}", showRuntimeRecordPage(d.Store, d.Cfg, "nav_workspace_group", "groupID").ServeHTTP)
 
 			// AI Metadata Assistant (Flow 2 gap study Tahap 8) -- "Only workspace admins can add
-			// applications" (the mockup's own words, M03b-WorkspaceMenu.dc.html), same gate as
+			// applications" (the design's own words, the design), same gate as
 			// everything else in this group. Entry point itself is hidden from navigation when
 			// d.Cfg.GeminiAPIKey is unset (internal/rendering's own showNewApplicationEntry).
 			ar.Get("/new-application", showNewApplication(d.Store, d.AIClient, d.Cfg))
@@ -379,9 +375,9 @@ func Routes(d Deps) http.Handler {
 			ar.Post("/builder/{app}/plan", planBuilderOperations(d.Store, d.Cfg))
 			ar.Post("/builder/{app}/apply", applyBuilderOperations(d.Store, d.Cfg, d.ReloadMetadata))
 			// Workspace Home's own "draft Application" row, fetched lazily (Flow 2 canvas
-			// re-audit, ROADMAP.md, 2026-09-27) -- same admin gate as the section that triggers it.
+			// re-audit, ROADMAP.md) -- same admin gate as the section that triggers it.
 
-			// Installing a ready-made Application from the template library (2026-09-28) -- the
+			// Installing a ready-made Application from the template library -- the
 			// non-AI half of "add an application", and the first thing that can install
 			// metadata/applications/*.yaml at all. Same admin gate for the same stated reason:
 			// only workspace admins add applications. POST for the write, so the listing stays a
@@ -392,7 +388,7 @@ func Routes(d Deps) http.Handler {
 			ar.Get("/workspace-settings/files", showRuntimePage(d.Store, d.Cfg, "nav_workspace_files").ServeHTTP)
 			ar.Post("/workspace-settings/apply", submitApplyFiles(d.Store, d.Cfg, d.ReloadMetadata))
 
-			// What the runtime inferred (2026-09-29): 001 #6's second clause, "Inference must be
+			// What the runtime inferred: 001 #6's second clause, "Inference must be
 			// inspectable". Admin-gated for the same stated reason as the two lines above -- it
 			// describes how this Workspace is assembled. A GET with no path parameter, so
 			// TestNoGetRouteRepeatsAReadOrLeavesOneUnnamed sweeps it automatically; it issues no query

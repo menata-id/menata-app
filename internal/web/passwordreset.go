@@ -70,7 +70,7 @@ func submitResetPassword(store *data.Store, cfg config.Config) http.HandlerFunc 
 			http.Error(w, "invalid or expired reset link", http.StatusBadRequest)
 			return
 		}
-		// Single use (K04): the link is valid only against the password it was issued for. Checked before the
+		// Single use: the link is valid only against the password it was issued for. Checked before the
 		// length rule so a spent link is refused as spent, and enforced again inside the UPDATE below.
 		cred, err := store.GetCredential(req.Context(), email)
 		if err != nil || authorization.PasswordResetStamp(cred.PasswordHash) != stamp {

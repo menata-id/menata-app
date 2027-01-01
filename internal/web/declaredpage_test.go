@@ -1641,7 +1641,7 @@ func TestDeclaredPageHidesAnEmptyBucketAndCountsTheOthers(t *testing.T) {
 	if !strings.Contains(quiet, "Nothing is assigned to you.") {
 		t.Errorf("a viewer with no Tasks was not told so:\n%s", quiet)
 	}
-	// E-1 (2026-10-14): a layout's `empty:` is the whole page being quiet, so it draws the EmptyState card, not bare words.
+	// E-1: a layout's `empty:` is the whole page being quiet, so it draws the EmptyState card, not bare words.
 	if i := strings.Index(quiet, "Nothing is assigned to you."); i >= 0 {
 		open := strings.LastIndex(quiet[:i], "<")
 		if !strings.Contains(quiet[open:i], "border-dashed") {
@@ -2035,7 +2035,7 @@ func TestWorkspacePageIsDrawnForAnAdminAndRefusedForAMember(t *testing.T) {
 		t.Error("the overview's link to the Helpdesk's table did not resolve to its route")
 	}
 	// (The Workspace's name used to open a menu that listed its declared pages; it is a link to Home now, so a declared page is
-	// reached by its route and the shell offers none -- owner decision, 2026-10-22.)
+	// reached by its route and the shell offers none -- decision.)
 	// A plain member is refused the page.
 	wsID, _ := data.WorkspaceScope(ctx)
 	member, err := store.CreateRecord(ctx, "mch_user", map[string]any{"fld_email": "workspacepage_member@example.com"})

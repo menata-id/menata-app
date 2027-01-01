@@ -28,7 +28,7 @@ func (stdLogWriter) Write(p []byte) (int, error) {
 
 // DedupePanics wraps the writer behind http.Server.ErrorLog (ServerErrorLog uses it; a test gives it a buffer). net/http logs a panic in a handler as
 // one write: "http: panic serving <addr>: <message>" and then about forty lines of stack. One broken
-// route polled by an open tab did that 120 times in a day (2026-09-30) and those traces were a
+// route polled by an open tab did that 120 times in a day and those traces were a
 // quarter of every line that was not a request. The first panic with a given message is written in
 // full; the same message again inside panicRepeatWindow is one line saying how many times, which is
 // what a review needs once the cause is known. A write that is not a panic passes through untouched.

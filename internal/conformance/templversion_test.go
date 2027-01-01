@@ -14,7 +14,7 @@ import (
 // generated output cannot drift silently), and the header of every *_templ.go -- and a change to any one without the
 // others builds nothing: generated code calls runtime functions the other version does not have.
 //
-// What forced it (measured 2026-11-28, `gh run list` over 200 runs): three of the five failed Build runs were Dependabot
+// What forced it (measured, `gh run list` over 200 runs): three of the five failed Build runs were Dependabot
 // pull requests bumping only go.mod's templ (0.3.1100, 0.3.1118) while the generator stayed 0.3.1020; CI died with
 // "undefined: templ.ResolveAttributeValue" and nothing said why. This names the mismatch. A real upgrade moves all five
 // together; .github/dependabot.yml ignores templ version updates for the same reason (security updates still open).

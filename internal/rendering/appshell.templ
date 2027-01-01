@@ -36,7 +36,7 @@ templ headMeta(title string) {
 }
 
 // appShell is the chrome every Workspace-level screen shares, ported from
-// the retired the document-approval scenario-flow1 mockups's own boards (03 Workspace home, 04 Workspace members, 05 Edit member):
+// the retired the document-approval scenario-flow1 designs's own boards (03 Workspace home, 04 Workspace members, 05 Edit member):
 // a 9-dot application launcher, a "Workspace / Page" breadcrumb, and the viewer's avatar.
 //
 // It is the third shell, alongside authShell (no Workspace chosen yet) and pageShell (the
@@ -53,7 +53,7 @@ templ headMeta(title string) {
 // value belongs").
 //
 // Viewer groups the three identity fields the Account menu needs (Name, Email, Initials) --
-// added together (Account menu port, 2026-09-21) rather than as three more positional strings,
+// added together (Account menu port) rather than as three more positional strings,
 // since appShell's signature already carried six. internal/web.resolveChrome/shellChrome is
 // where all three are read, from the one mch_user record it already loads.
 type Viewer struct {
@@ -61,7 +61,7 @@ type Viewer struct {
 	Email    string
 	Initials string
 	// WorkspaceRole is the viewer's role in the Workspace they are looking at ("admin"/"member"),
-	// added 2026-09-24 with the Workspace menu (removed 2026-10-22; the launcher offers the same) -- which offers a requireWorkspaceAdmin-gated
+	// added with the Workspace menu (removed; the launcher offers the same) -- which offers a requireWorkspaceAdmin-gated
 	// destination and must not offer it to someone it would only ever 403.
 	//
 	// It sits on Viewer rather than arriving as a fourth appShell parameter because it is a fact
@@ -72,7 +72,7 @@ type Viewer struct {
 	// Applications is the installed Applications this viewer can open, in declaration order --
 	// internal/web.openableApplications, the same predicate requireApplicationAccess gates with. The
 	// launcher and the mobile "More" sheet list these rather than CurrentWorkspace(ctx).Applications,
-	// so neither offers an Application that would only answer 403 (S0.1, 2026-10-10). Presentation
+	// so neither offers an Application that would only answer 403. Presentation
 	// only, like WorkspaceRole: the middleware is the real gate.
 	Applications []domain.Application
 	// HiddenNav is the ids of the current Application's navigation items this viewer is not offered (`visible_to:`), left out of its menu and bottom bar.
@@ -80,7 +80,7 @@ type Viewer struct {
 	HiddenNav map[string]bool
 }
 //
-// TWO PARAMETERS WERE REMOVED ON 2026-09-21, both dead the moment the launcher stopped listing
+// TWO PARAMETERS WERE REMOVED ON, both dead the moment the launcher stopped listing
 // navigation items:
 //
 //   - activeNavID named the item this page *is*, so the launcher could mark it current. The
@@ -88,7 +88,7 @@ type Viewer struct {
 //   - hiddenNavIDs were the items this *viewer* must not be offered (rendering.membersHiddenFor,
 //     deleted with it). It existed because moving navigation into the launcher would otherwise
 //     have offered a plain member `nav_workspace_members`, a link that only ever 403s -- the
-//     code-review finding of 2026-09-19. The launcher offers the Workspace's administration
+//     code-review finding. The launcher offers the Workspace's administration
 //     screens to *nobody* now, so there is nothing left to filter, and a filter that filters
 //     nothing reads as protection without being it. The server-side gate (requireWorkspaceAdmin)
 //     was always the real one and is untouched; Workspace Home's own "Manage members" link keeps
@@ -99,11 +99,11 @@ type Viewer struct {
 // internal/web.viewerWorkspaceContext's second return value. "" exactly for the shared admin
 // credential's placeholder identity (no membership row, so no email a Workspace list could be
 // keyed on); every real identity gets the link regardless of how many Workspaces they actually
-// belong to, by owner request (2026-09-20) -- /switch-workspace is where an "add workspace" entry
+// belong to, by request -- /switch-workspace is where an "add workspace" entry
 // point is meant to land next, so it stays offered even to a single-Workspace identity.
 // pageColumnClasses is the one column the page and the top bar share: centred, at most 1180px wide, a gutter in from each side
 // (`px-4`, `sm:px-6`). The bar's background and rule run edge to edge, but what is in it -- the launcher, the breadcrumb, the
-// menu -- sits in this same column, so on a wide screen the bar's left edge is the page's left edge (owner, 2026-10-19: on a
+// menu -- sits in this same column, so on a wide screen the bar's left edge is the page's left edge (on a
 // 1900px screen the bar's content stood far out to the sides of a page that was centred).
 const pageColumnClasses = "mx-auto w-full max-w-[1180px] px-4 sm:px-6"
 
@@ -140,7 +140,7 @@ templ appShellOfWidth(width, title, workspaceName string, viewer Viewer, switchW
 			@themeStyle()
 			<script src={ assetURL("/vendor/htmx.min.js") } defer></script>
 			// htmx swaps nothing in for a 4xx/5xx, so a refused write (a 422 "signature required", a 403)
-			// looked exactly like a button that does nothing -- the Approve bug of 2026-10-05 was silent
+			// looked exactly like a button that does nothing -- the Approve bug was silent
 			// for that reason alone. One notice for every htmx request, instead of one per form.
 			// The notice's look, cloned by the script below: a class string written inside a script is one no reader moves.
 			<template id="htmx-error-template"><div role="alert" class={ htmxErrorToastClasses(ctx) }></div></template>
@@ -154,7 +154,7 @@ templ appShellOfWidth(width, title, workspaceName string, viewer Viewer, switchW
 			if CurrentWorkspaceArchived(ctx) {
 				<div class={ "border-b", toneEdgeClass(ctx, domain.ToneWarn), toneFillClass(ctx, domain.ToneWarn), "px-4 py-2 text-center", textClass(ctx, domain.RoleMeta), weightClass(ctx, domain.WeightEmphasis), toneInkClass(ctx, domain.ToneWarn) }>This workspace is archived and read-only.</div>
 			}
-			// The current Application's own menu (defaultAppMenu below) -- owner spec, the retired mockups
+			// The current Application's own menu (defaultAppMenu below) -- owner spec, the retired designs
 			// README.md's "Menu Navigasi": level 2 is "untuk desktop ada di atas" (a second row inside
 			// this same header, not a bar stacked above it) and "untuk mobile ada di bagian bawah
 			// berupa bottom bar". hasAppMenu is false for a Workspace-level screen (no Application, or
@@ -164,9 +164,9 @@ templ appShellOfWidth(width, title, workspaceName string, viewer Viewer, switchW
 			{{ path, rawQuery := CurrentPath(ctx) }}
 			{{ menu := defaultAppMenu(visibleNavigation(currentApp.AllNavigation, viewer.HiddenNav), path, rawQuery) }}
 			{{ hasAppMenu := inApp && len(menu) > 0 }}
-			// sticky, not static (owner request, 2026-09-24: "top bar dan bottom bar dibuat selalu
+			// sticky, not static (request: "top bar dan bottom bar dibuat selalu
 			// terlihat di screen"). The bottom bar was already `fixed`; this is the half that was
-			// missing, and on the Flow 2 mockup's own tallest boards it is not cosmetic -- M06
+			// missing, and on the design's own tallest boards it is not cosmetic -- M06
 			// (Permissions) is 1500px and M08 (Submit) 1560px, so scrolling either one used to take
 			// the launcher, the breadcrumb and the account menu off screen together, leaving a long
 			// form with no way out of it but the browser's own back button.
@@ -177,7 +177,7 @@ templ appShellOfWidth(width, title, workspaceName string, viewer Viewer, switchW
 			<header class={ "sticky top-0 z-40 flex flex-col border-b", borderClass(ctx, domain.BorderSurface), backgroundClass(ctx, domain.BackgroundRaised) }>
 				<div class={ "flex h-15 shrink-0 items-center", layoutGap(ctx, domain.GapTight), pageColumn(width) }>
 					@appLauncher(workspaceName, switchWorkspaceHref, viewer, hasAppMenu)
-					// Two breadcrumb shapes, because the Flow 2 mockup has two. Inside an Application
+					// Two breadcrumb shapes, because the design has two. Inside an Application
 					// (board 07 / M07) the Workspace name stands alone up here and the Application
 					// names itself on the row below -- except on a phone, which has no second row, so
 					// the Application's name becomes a second line here instead (M07's own stacked
@@ -196,7 +196,7 @@ templ appShellOfWidth(width, title, workspaceName string, viewer Viewer, switchW
 						// gap-1.5 rather than spaces inside the separator: both parts are flex items, and
 					// whitespace at a flex item's own edge collapses, so " / " rendered as "/Title".
 					<nav aria-label="Breadcrumb" class={ "flex min-w-0 items-center", layoutGap(ctx, domain.GapXtight), textClass(ctx, domain.RoleBody) + " " + inkClass(ctx, domain.InkSecondary) }>
-							// The Workspace's name is a link to its Home and nothing more (mockup boards 03 / M03): the menu this used to open
+							// The Workspace's name is a link to its Home and nothing more (design boards 03 / M03): the menu this used to open
 							// held a "Workspace settings" row and a "New application" row that Home itself carries, an "Overview" and a "My work"
 							// nobody asked for, and "Switch workspace", which the application launcher has as "All Workspaces".
 							<a href="/home" class={ "truncate", weightClass(ctx, domain.WeightEmphasis), inkClass(ctx, domain.InkStrong), inkHoverClass(ctx, domain.InkStrong) }>{ workspaceName }</a>
@@ -205,7 +205,7 @@ templ appShellOfWidth(width, title, workspaceName string, viewer Viewer, switchW
 							// breadcrumb is the Workspace name alone. It is named by its menu word (Label) and by the
 							// heading it calls itself (Title, "Applications"); the guard compared only the first, so
 							// once a screen's title and label differed it stopped matching and the breadcrumb said
-							// "Example Studio / Applications" over a page headed "Applications" (seen live 2026-10-22). Every other Workspace-level
+							// "Example Studio / Applications" over a page headed "Applications" (seen live). Every other Workspace-level
 							// screen still says which one it is.
 							if title != labelByID(ctx, "nav_home") && title != titleByID(ctx, "nav_home") {
 								<span class="shrink-0">/</span>
@@ -416,12 +416,10 @@ func tabParam(rawQuery string) string {
 	return ""
 }
 
-// bottomBarItems is appShell's mobile row: the menu's own first three entries (owner spec,
-// the retired mockup README.md: "dengan 3-4 icon"), in the same Priority order the desktop row already
+// bottomBarItems is appShell's mobile row: the menu's own first three entries (the old design: "dengan 3-4 icon"), in the same Priority order the desktop row already
 // uses -- not a separate declaration, so the two rows can never disagree about which items lead.
-//
-// THREE, not four, since 2026-09-24: the fourth column is always "More" (applicationBottomBar's
-// own sheet), which is the Flow 2 mockup's M07/M07b pair. That is a real trade and worth naming --
+// THREE, not four: the fourth column is always "More" (applicationBottomBar's
+// own sheet), which is the design's M07/M07b pair. That is a real trade and worth naming --
 // an Application declaring four or more navigation items now surfaces three of them here instead
 // of four. It is the right way round: the items past the third are reachable from the desktop row
 // and the launcher either way, while *leaving the Application* had no mobile affordance at all
@@ -438,7 +436,7 @@ func bottomBarOverflow(menu []navMenuItem) []navMenuItem {
 
 // appMenuTabLimit is how many of an Application's menu items applicationMenuRow draws as tabs
 // before the rest collapse behind a "More" dropdown -- the desktop twin of bottomBarItems' three.
-// Four because Project Management's mockup (the project-board scenario canvas, PM01..PM06) draws Board / My Tasks /
+// Four because Project Management's design (the project-board scenario canvas, PM01..PM06) draws Board / My Tasks /
 // Dashboard / Calendar and then "More"; Document Approval declares three items, so it never
 // overflows. A Go literal describing behaviour the metadata cannot express yet (no per-item
 // "overflow" declaration exists): 007 §12.2 is the target, and writing-guide.md's "What comes free
@@ -466,15 +464,12 @@ func anyActive(items []navMenuItem) bool {
 }
 
 // applicationMenuRow is appShell's header, second row: the current Application's own menu,
-// `hidden` below `sm` where applicationBottomBar takes over instead (owner spec,
-// the retired mockup README.md's "Menu Navigasi" -- see appShell's own doc comment above).
-//
+// `hidden` below `sm` where applicationBottomBar takes over instead (the old design's "Menu Navigasi" -- see appShell's own doc comment above).
 // It opens on the Application naming itself -- its own declared icon tile and name, then a rule --
-// which is the Flow 2 mockup's board 07 and is not decoration: with the Workspace name one row up
+// which is the design's board 07 and is not decoration: with the Workspace name one row up
 // and the page's own <h1> below, this row was the only place that ever said *which Application you
-// are in*, and before 2026-09-24 it said it nowhere.
-//
-// The mockup's right-hand "Settings" link is now drawn, the same call moreSheet makes for the
+// are in*, and before that it said it nowhere.
+// The design's right-hand "Settings" link is now drawn, the same call moreSheet makes for the
 // same reason it used to defer this: it is present exactly when app declares a SettingsHub item
 // (settingsHubItem) -- absent for an Application that declares none, rather than pointing at
 // /authorization-matrix (a Workspace-level admin screen) and calling it this Application's own,
@@ -614,7 +609,7 @@ templ navBadge(badge, navID, class string) {
 
 // applicationBottomBar is the mobile counterpart of applicationMenuRow -- owner spec's other half:
 // a fixed bar, icon over label, shown only below `sm` where the header's own second row is
-// `hidden`. The Flow 2 mockup's M07-Inbox board is the visual reference: 76px tall, evenly split
+// `hidden`. The design's M07-Inbox board is the visual reference: 76px tall, evenly split
 // columns, active in blue-600, the rest in slate-500, with a red count bubble on the tab whose
 // item declares a badge.
 //
@@ -642,10 +637,10 @@ templ applicationBottomBar(items []navMenuItem, more []navMenuItem, app domain.A
 }
 
 // moreSheet is the bottom bar's fourth column: a bottom sheet holding what the three tabs do not -- the rest of THIS Application's own
-// screens (the bar draws the first three; before 2026-10-22 the rest were not reachable on a phone at all) and its settings.
+// screens (the bar draws the first three; before that the rest were not reachable on a phone at all) and its settings.
 //
 // It holds nothing that leaves the Application. Home, the other Applications and the Workspace picker are the 9-dot launcher's, and the
-// account is the avatar's, so each of the three areas of the chrome answers one question (owner, 2026-10-22): the launcher is where to go,
+// account is the avatar's, so each of the three areas of the chrome answers one question: the launcher is where to go,
 // the avatar is who is signed in, the bottom bar is where you are inside this Application. The sheet used to repeat the launcher's three
 // groups, which is why a phone showed the Applications twice.
 //
@@ -653,7 +648,7 @@ templ applicationBottomBar(items []navMenuItem, more []navMenuItem, app domain.A
 // declaring none, never a link to nowhere. A tab with nothing behind it is not drawn: an Application of three screens and no settings
 // has a bar of three.
 //
-// THE POPOVER API, not <details> (2026-09-24): `popover` gives light dismiss (a click anywhere outside closes it) and Escape for free,
+// THE POPOVER API, not <details>: `popover` gives light dismiss (a click anywhere outside closes it) and Escape for free,
 // and paints in the top layer, so no z-index anywhere can trap it. The sheet itself -- the shade, the panel, the handle -- is sheetPanel,
 // shared with the launcher and the account menu.
 templ moreSheet(app domain.Application, more []navMenuItem) {
@@ -711,7 +706,7 @@ templ moreSheet(app domain.Application, more []navMenuItem) {
 // sheet on a phone -- a dark shade over everything except the bottom bar, and a rounded panel
 // pinned to the bottom -- and, for the two in the header, an anchored dropdown at `sm` and up.
 //
-// Extracted on 2026-09-24, at the third use rather than the second, which is what
+// Extracted, at the third use rather than the second, which is what
 // ui-composition-decomposition-criteria.md asks for. The second use is also
 // what created the bug that forced it: the More sheet was built with a shade and positioned above
 // the bar, the account menu was left as the bare panel it had always been, and the owner found the
@@ -720,11 +715,10 @@ templ moreSheet(app domain.Application, more []navMenuItem) {
 // the popover, which is exactly where light dismiss does not fire.
 //
 // aboveBar is appShell's own hasAppMenu: a Workspace-level screen has no bottom bar, so its shade
-// covers the whole viewport (mockup M11/M12, `inset: 0`), while inside an Application it stops at
+// covers the whole viewport (design, `inset: 0`), while inside an Application it stops at
 // the bar's top edge (M07b, `bottom: 76px`) and leaves the bar lit and legible.
 //
-// The shade is a <button popovertargetaction="hide">, not a styled ::backdrop and not a div: a real
-// ::backdrop covers the whole viewport including that bar, light dismiss does not fire inside a
+// The shade is a <button popovertargetaction="hide">, not a styled ::backdrop and not a div: a real::backdrop covers the whole viewport including that bar, light dismiss does not fire inside a
 // popover so the shade must dismiss it itself, and a button is keyboard-reachable where a div with
 // a click handler is not.
 //
@@ -787,20 +781,20 @@ func sheetPanelClasses(ctx context.Context, desktop string) string {
 	return "sm:static sm:max-h-none sm:overflow-visible sm:rounded-lg sm:border " + surfaceFromSm(ctx) + " sm:pb-2 sm:shadow-lg"
 }
 
-// accountMenu is the avatar's own menu (Account menu port, 2026-09-21, from
-// the retired mockup nav-chrome.js's accountHTML): identity, Profile, Security, Notifications, Sign out. Page-internal --
+// accountMenu is the avatar's own menu (Account menu port, from
+// the old design's accountHTML): identity, Profile, Security, Notifications, Sign out. Page-internal --
 // capabilities.md's own promotion rule ("earns a row here only once a second... Page needs the
 // identical shape") -- since appShell is its only caller; it does not yet get a "Shared rendering
 // components" row of its own.
 //
 // A `popover`, like appLauncher and moreSheet -- see moreSheet's own comment for why all three
-// left <details> on 2026-09-24. This is the menu the owner actually hit the old behaviour on:
+// left <details>. This is the menu the owner actually hit the old behaviour on:
 // with no light dismiss anywhere, the avatar was the only control that would close *anything*,
 // so it became the way to dismiss the More sheet too.
 //
 // Its panel is positioned bottom-sheet-style on mobile (pinned to the viewport bottom, rounded top
 // corners) and as a right-anchored dropdown at `sm` and up, via Tailwind classes alone -- ported
-// from the retired mockup nav-chrome.js's sheetPanelClasses(). `sm:top-17` rather than CSS anchor positioning:
+// from the old design's sheetPanelClasses(). `sm:top-17` rather than CSS anchor positioning:
 // the header is a fixed 60px and sticky at top-0, so the panel's own offset is knowable without a
 // feature that is still Chromium-only.
 //
@@ -812,7 +806,7 @@ func sheetPanelClasses(ctx context.Context, desktop string) string {
 // screens had no sign-out at all before this.
 //
 // Notifications (`/account-notifications`) is listed beside them: it is the same kind of route, and
-// it was reached only from the Application Settings hub's own row until S2.1 (2026-10-10) removed
+// it was reached only from the Application Settings hub's own row until S2.1 removed
 // that row -- a per-Application row linking to a personal page -- which would otherwise have left the
 // page with no link at all. A per-Application notification policy is S3.3.
 // notificationBell is the header's own entry point into /notifications (Flow 2 gap study Tahap 6)
@@ -880,8 +874,8 @@ templ accountMenu(viewer Viewer, aboveBar bool) {
 	</div>
 }
 
-// appLauncher is the 9-dot menu at the head of the bar (redesigned 2026-09-20, by owner request,
-// from a flat list of every declared item to the retired mockup nav-chrome.js's own card shape). Three
+// appLauncher is the 9-dot menu at the head of the bar (redesigned, by request,
+// from a flat list of every declared item to the old design's own card shape). Three
 // parts, top to bottom:
 //
 //  1. A header row -- "WORKSPACE" eyebrow + the Workspace's own name, linking to Workspace Home
@@ -894,7 +888,7 @@ templ accountMenu(viewer Viewer, aboveBar bool) {
 //     The launcher's whole job is to get you *into* an Application; its screens are that
 //     Application's own menu's problem.
 //
-//     Until 2026-09-21 an Application with ShowNav false (Document Approval) was the exception,
+//     Earlier an Application with ShowNav false (Document Approval) was the exception,
 //     listing every one of its screens flat, "because the launcher is deliberately the only place
 //     those screens stay reachable -- collapsing it to a card would orphan them". That premise is
 //     gone: Document Approval has its own menu now, the strip across the top of its screens, which
@@ -907,7 +901,7 @@ templ accountMenu(viewer Viewer, aboveBar bool) {
 // it names no declared navigation item at all, so the caller-supplied href stays a plain string
 // exactly like ChooseWorkspacePage's own pre-auth links.
 //
-// A `popover` since 2026-09-24 (it was <details> before) -- see moreSheet for the reasoning and
+// A `popover` (it was <details> before) -- see moreSheet for the reasoning and
 // for what the old mechanism cost. pageShell's own details.nav-group dropdown is untouched: that
 // stylesheet and that topbar are a separate system (capabilities.md, "Styling: two systems, on
 // purpose"), and changing it here would be a port nobody asked for.
@@ -929,11 +923,10 @@ templ appLauncher(workspaceName, switchWorkspaceHref string, viewer Viewer, abov
 			for _, app := range viewer.Applications {
 				@launcherAppCard(app)
 			}
-			// Administration (AppLauncher.dc.html, Flow 2 canvas re-audit -- ROADMAP.md,
-			// 2026-09-27): the same two rows the removed Workspace menu offered behind the Workspace
+			// Administration (AppLauncher.dc.html, Flow 2 canvas re-audit -- ROADMAP.md): the same two rows the removed Workspace menu offered behind the Workspace
 			// name, duplicated here because the board draws them in both dropdowns independently.
 			// Gated identically -- an admin-only destination offered to a plain member is exactly
-			// the code-review finding (2026-09-19) that emptied this launcher of Workspace-level
+			// the code-review finding that emptied this launcher of Workspace-level
 			// items in the first place; the fix here is additive, not a reversal of that gate.
 			if viewer.WorkspaceRole != domain.WorkspaceRoleMember {
 				<div class={ "my-1", dividerClasses(ctx) }></div>
@@ -989,7 +982,7 @@ templ launcherAppCard(app domain.Application) {
 	</a>
 }
 
-// launcherLink was deleted on 2026-09-21 with its last caller (launcherAppGroup). The launcher
+// launcherLink was deleted with its last caller (launcherAppGroup). The launcher
 // lists Applications now, not their screens, so there is no per-screen row left to render.
 //
 // It carried the pending-approval badge (hx-get /api/approval-inbox/pending-count) on the Approval
@@ -1003,8 +996,7 @@ templ launcherAppCard(app domain.Application) {
 // reviewdocument.templ's own reviewProgress is deliberately not approvalStepper even though both draw a
 // []StepApprover: Preflight ties chrome to content (capabilities.md, "Styling: two systems, on purpose"), so a
 // pageStyles class name (.activity-feed, .section-link) renders unstyled under appShell's app.css.
-// The count strip these once shared with `summaryCountTiles` is a `page:` grid of Metrics now (K15 D4,
-// 2026-10-11); the helper and its `SummaryItem` went with the last bespoke screen that called it.
+// The count strip these once shared with `summaryCountTiles` is a `page:` grid of Metrics now; the helper and its `SummaryItem` went with the last bespoke screen that called it.
 // activityFeedListRow is the activity feed as a `Collection` whose item slot holds one entry row. It and
 // `taskRowList` were structurally identical and are the two independent callers `Collection` arrived with.
 templ activityFeedListRow(entries []ActivityEntry) {
@@ -1038,7 +1030,7 @@ templ sectionHeaderRow(title, linkHref, linkLabel string) {
 	</div>
 }
 
-// **slaBadgePill was deleted on 2026-10-03 and its four callers now take a resolved badge.** It took an
+// **slaBadgePill was deleted and its four callers now take a resolved badge.** It took an
 // `any`, parsed `"2006-01-02"` out of it and called `experience.EvaluateSLA(due, time.Now())` -- a renderer
 // acquiring business data its contract does not represent (007 §12.3) and reading the clock, so identical
 // input did not produce identical output (§4.6, a MUST: the same record rendered "1 day left" and then

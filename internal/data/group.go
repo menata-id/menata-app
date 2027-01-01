@@ -226,7 +226,7 @@ func (s *Store) GroupIDsForMember(ctx context.Context, workspaceID, userRecordID
 // point of having both.** GroupsByMember answers "who is in what" for the entire Workspace, which
 // is right for the Members list and wrong for one person: it reads every Group and every group
 // membership in the Workspace to answer a question about one row. GetMembership was doing exactly
-// that on every authenticated request until 2026-09-22, which is what this method exists to stop.
+// that on every authenticated request earlier, which is what this method exists to stop.
 //
 // The grant comes back on the same row as the Group through a LEFT JOIN, so a Group holding no
 // grant at all still appears -- it still gates a CAP-F24 approver_group even when it grants no

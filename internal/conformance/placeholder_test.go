@@ -19,8 +19,8 @@ import (
 // So the entry is the *reason it is empty*, and the gate below makes an empty package a recorded decision
 // instead of an accident.
 var declaredPlaceholders = map[string]string{
-	// `ir` left this map on 2026-10-03, when UI IR landed. Its entry said "UI IR waits on a second render
-	// target", which was measured on 2026-09-30 -- before the Experience Plane's primitives existed -- and
+	// `ir` left this map, when UI IR landed. Its entry said "UI IR waits on a second render
+	// target", which was measured -- before the Experience Plane's primitives existed -- and
 	// expired on its own terms once the vocabulary was shared across screens and only the *composition* was
 	// still hardcoded. Recorded here rather than deleted silently, because a deferral that is removed without
 	// saying why reads like one that was never checked.
@@ -33,7 +33,7 @@ var declaredPlaceholders = map[string]string{
 //
 // A package that becomes empty without an entry is one somebody gutted. An entry for a package that now has
 // code is a stale excuse -- and worse, it is an excuse that would keep reading as a deferral after the
-// deferral ended, which is the failure this repo spent 2026-09-30 retracting in four places.
+// deferral ended, which is the failure this repo spent retracting in four places.
 func TestDeclaredPlaceholdersStayDeclared(t *testing.T) {
 	checked := 0
 	for _, parent := range []string{"internal", "cmd"} {

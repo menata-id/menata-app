@@ -14,7 +14,7 @@ const (
 	sunkenFillToken = "bg-slate-100"
 )
 
-// handWrittenWellFills freezes the literal `bg-slate-50` / `bg-slate-100` left after owner decision W1 (2026-10-12):
+// handWrittenWellFills freezes the literal `bg-slate-50` / `bg-slate-100` left after decision W1:
 // a well follows its colour, so a slate-50 well reads `backgroundClass(ctx, domain.BackgroundBase)` and a slate-100
 // one `BackgroundSunken`. 13 moved byte-identically (106 pages and component renders): table header bands, info wells,
 // a file card, an image frame, menu icon wells, and two progress tracks. What stays is the same grey doing another

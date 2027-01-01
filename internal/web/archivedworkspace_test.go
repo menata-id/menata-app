@@ -132,7 +132,7 @@ func TestRunArchiveWorkspace(t *testing.T) {
 }
 
 // TestSubmitArchiveWorkspace_authenticatedAdminStaysSignedIn is the regression case for the bug
-// found and diagnosed 2026-09-27 (ROADMAP.md): archiving the Workspace you're currently in used to
+// found and diagnosed (ROADMAP.md): archiving the Workspace you're currently in used to
 // redirect to /choose-workspace, a pre-session route that resolves identity purely from the
 // pending_email cookie -- one an already-authenticated admin never carries, so it bounced them to
 // /login, indistinguishable from being signed out. This proves the fix by reproducing exactly that

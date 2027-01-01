@@ -11,10 +11,10 @@ import (
 // unportedUpstreamDocs are documents the concept docs cite that are not part of this repository, with the
 // reason each is still cited and what closing it requires.
 //
-// **Measured 18 citations across 5 documents on 2026-09-30, by grep; this gate counts 7, and the gate is right** -- it counts only backticked citations, where grep also caught prose mentions. Re-measuring a carried number is the rule this repo keeps relearning, and every one was a
+// **Measured 18 citations across 5 documents, by grep; this gate counts 7, and the gate is right** -- it counts only backticked citations, where grep also caught prose mentions. Re-measuring a carried number is the rule this repo keeps relearning, and every one was a
 // pointer a reader of 001-007 could not follow -- the same class as the 141 dangling roadmap-phase citations fixed the same day, in the documents `CLAUDE.md` calls the normative target.
 //
-// `capability-lifecycle.md` was ported on 2026-10-02 (D1) and the architecture map the same day (D2); the
+// `capability-lifecycle.md` was ported (D1) and the architecture map the same day (D2); the
 // §40 rewrite removed every citation of `capability-registry.md` and `runtime-metadata-schema.md`, and 002's
 // see-also list stopped naming upstream own roadmap. **What is left is two mentions that are
 // already retractions**, and the entry exists so the count cannot creep back up.
@@ -57,7 +57,7 @@ func TestConceptDocsCiteDocumentsThatExist(t *testing.T) {
 		}
 		// Both citation forms. **Backticks alone were a blind spot**: 002 linked
 		// `architecture-benchmark.md` as a markdown link to a file this repo does not have, and the gate
-		// could not see it -- found by hand on 2026-10-02, the day the gate was written, which is why the
+		// could not see it -- found by hand, the day the gate was written, which is why the
 		// second pattern is here rather than waiting for the next reader to trip over it.
 		cites := regexp.MustCompile("`([0-9A-Za-z][0-9A-Za-z._-]*\\.md)`").FindAllStringSubmatch(string(body), -1)
 		cites = append(cites, regexp.MustCompile(`\]\(([0-9A-Za-z][0-9A-Za-z._-]*\.md)\)`).FindAllStringSubmatch(string(body), -1)...)

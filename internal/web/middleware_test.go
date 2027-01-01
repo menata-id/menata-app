@@ -42,7 +42,7 @@ func TestRequireAuth_acceptsCurrentGeneration(t *testing.T) {
 }
 
 // TestRequireAuth_rejectsGenerationMismatch is the core regression test for security audit
-// 2026-09-19's M2: once a subject's generation is bumped (logout, password reset), a cookie
+// an earlier M2: once a subject's generation is bumped (logout, password reset), a cookie
 // issued under the old generation must be rejected, not merely a cookie with a bad signature.
 func TestRequireAuth_rejectsGenerationMismatch(t *testing.T) {
 	pool := authTestPool(t)
@@ -115,7 +115,7 @@ func TestLogout_bumpsGenerationAndClearsCookie(t *testing.T) {
 	}
 }
 
-// TestRequireApplicationAccess is the owner's rule of 2026-09-21 at its chokepoint: *someone who
+// TestRequireApplicationAccess is the rule at its chokepoint: *someone who
 // is not a member of an application cannot do anything in it* -- not even look.
 //
 // It exercises the middleware's own pure decision through the real router-shaped chain
@@ -199,7 +199,7 @@ func TestRequireApplicationAccess(t *testing.T) {
 }
 
 // TestRequireActiveMembership_deactivatedMemberIsRedirected is the live-session half of member
-// deactivation (Flow 2 canvas re-audit, ROADMAP.md, 2026-09-27): the mockup's own guarantee is
+// deactivation (Flow 2 canvas re-audit, ROADMAP.md): the design's own guarantee is
 // "can no longer open [this workspace]", present tense, so a deactivated member's very next
 // request must be refused, not merely their next login.
 func TestRequireActiveMembership_deactivatedMemberIsRedirected(t *testing.T) {

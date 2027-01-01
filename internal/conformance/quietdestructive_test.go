@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// TestQuietDestructiveActionsShareOneLook is a zero-floor gate for owner decision T-D (2026-10-14). A text action that
+// TestQuietDestructiveActionsShareOneLook is a zero-floor gate for decision T-D. A text action that
 // destroys something but is rare and quiet (Delete this group, Discard this conversation, Revoke) rests in the
 // secondary ink and turns to the danger ink on hover, at the caption size. Before the decision four of them differed:
 // Delete this group rested red and underlined on hover, and Revoke was one size larger. A `<button>` therefore may not

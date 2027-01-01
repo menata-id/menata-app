@@ -48,15 +48,15 @@ type themeDebt struct {
 //     for a Theme key nobody has decided;
 //   - whether the *right* role was chosen. That a reader exists is what is checked, never that it is correct.
 //
-// **Since the gap plan's P5 (2026-10-14) the map holds only floors, 52 tokens in 18 files, each with its reason on its
-// line** (read the counts out of the map): a link look whose size owner decision T-L keeps literal, a glyph box whose size
+// **Since the gap plan's P5 the map holds only floors, 52 tokens in 18 files, each with its reason on its
+// line** (read the counts out of the map): a link look whose size decision T-L keeps literal, a glyph box whose size
 // is paired with a fixed circle (step numbers, initials, count badges), the 10px legends on a document marker, and one
 // monospace block. 392 tokens in 31 files moved to `textClass`/`weightClass` by meaning, mechanically and then checked:
 // `text-sm` is body, `text-xs` is meta, `text-2xs` is caption (label in a pill or an uppercase heading), `text-3xs` is
 // the eyebrow, `font-medium` is the emphasis weight. Computed style over 103 pages at 1280 and 360px: 0 differences.
 // **A role chosen by meaning is not checkable by a gate**, so the choice is recorded here; a different one is a decision.
 //
-// **Each remaining floor is a measurement of 2026-10-14, not a verdict.** The comment below is the 2026-10-11 original: They are what the tree held the day this was
+// **Each remaining floor is a measurement, not a verdict.** The comment below is the original: They are what the tree held the day this was
 // written, mostly pre-auth screens (no Workspace on ctx, so no theme can reach them) and sites that predate
 // every Theme role. Read the entries out of the map; lower them as screens are touched.
 var handWrittenThemeTokens = map[string]themeDebt{
@@ -181,9 +181,9 @@ func TestHandWrittenThemeTokensOnlyShrink(t *testing.T) {
 	}
 }
 
-// handWrittenOffLadderSizes freezes, per file, the `text-[Npx]` sizes (2026-10-12, rencana 0.1). They sat in the
+// handWrittenOffLadderSizes freezes, per file, the `text-[Npx]` sizes (rencana 0.1). They sat in the
 // `size` bucket until then, which told a reader to "read the Theme instead" when **no Theme role names them**: the
-// ladder went 14 (`body`) to 16 (`subheading`). Owner decision **DS-D13** (2026-10-12) added `item` (15px) for one
+// ladder went 14 (`body`) to 16 (`subheading`). decision **DS-D13** added `item` (15px) for one
 // item's title, and the ten authenticated titles moved to it.
 //
 // What stays has a different meaning: a **pre-auth** screen renders with no Workspace on ctx, so no role could reach

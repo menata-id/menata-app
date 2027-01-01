@@ -1,6 +1,6 @@
 package domain
 
-// PageWidthFull is a screen that takes the whole width of the window (`width: full` on a navigation item, or on a runtime page; 2026-12-09, the
+// PageWidthFull is a screen that takes the whole width of the window (`width: full` on a navigation item, or on a runtime page, the
 // builder route N4): the page and the top bar lose the 1180px column the shell centres every other screen in. Absent means the column, which is what
 // every screen was before the key existed. A closed set of one value beyond the default, so a typo fails the load instead of drawing a narrow page.
 const PageWidthFull = "full"
@@ -9,7 +9,7 @@ const PageWidthFull = "full"
 var KnownPageWidths = map[string]bool{PageWidthFull: true}
 
 // NavBadgeDatasetPrefix starts a navigation item's `badge:` that names a Dataset of the Application (`badge: ds_pending`): the item shows how many records
-// that Dataset selects for the viewer now (2026-10-28, Apps Builder Fase 8c), and nothing while there are none. Anything else is one of KnownNavigationBadges.
+// that Dataset selects for the viewer now (Apps Builder Fase 8c), and nothing while there are none. Anything else is one of KnownNavigationBadges.
 const NavBadgeDatasetPrefix = "ds_"
 
 // NavBadgeApprovalInboxPending is the one live count a navigation item may request: the
@@ -55,7 +55,7 @@ type NavigationItem struct {
 	Label string
 	Route string
 	// Group is the per-Application submenu this item belongs to (e.g. "Document Approval"),
-	// matching the retired mockup nav-metadata.js's own per-Application nav list. Empty means the item
+	// matching the old design's own per-Application nav list. Empty means the item
 	// renders flat at the top level (e.g. "Home"), not inside a dropdown.
 	Group string
 	// Priority orders items within their own Group (and orders ungrouped items among
@@ -76,16 +76,13 @@ type NavigationItem struct {
 	// Description the sentence under it. Both optional. **Title stays exactly as declared** -- the
 	// resolution lives in Heading below, because "did an author write this heading" is the question
 	// metadata.ExplainNavigation has to answer precisely. Historically a screen with no Title fell back
-	// to Label (rendering.titleByID), which is what every screen did unconditionally until
-	// 2026-09-24.
-	//
-	// They are separate from Label because they answer a different question, and the Flow 2 mockup
+	// to Label (rendering.titleByID), which is what every screen did unconditionally until.
+	// They are separate from Label because they answer a different question, and the design
 	// is where that stopped being theoretical: its Approval Inbox is labelled "Inbox" in the menu
 	// and headed "Pending my approval" on the page. A menu entry has to be short enough to sit in
 	// a tab strip and a 4-column bottom bar; a heading is the screen telling you what you are
 	// looking at, and the two are only the same string by coincidence. Forcing them to be one
 	// meant every screen's heading was constrained by how it had to read in a bottom bar.
-	//
 	// Description had no home at all before this -- every screen's own subtitle was a literal in
 	// its .templ (approvalinbox.templ carried two), which is the metadata-hardcoding violation
 	// CLAUDE.md's decision path describes, hiding in the one place the label gate could not see:
@@ -94,7 +91,7 @@ type NavigationItem struct {
 	// Heading is what a screen's own <h1> says: Title when an author declared one, Label otherwise.
 	//
 	// **A separate field rather than Title overwritten, and the difference is load-bearing.** The first
-	// attempt (2026-10-02) stamped Title = Label when Title was empty, which destroyed the one fact a
+	// attempt stamped Title = Label when Title was empty, which destroyed the one fact a
 	// reader needs: *whether an author wrote this heading*. metadata.ExplainNavigation then had to guess
 	// it from `Title == Label`, a heuristic that is simply wrong for a screen whose heading legitimately
 	// equals its menu label. It also doubled the population of
@@ -121,33 +118,33 @@ type NavigationItem struct {
 	// from Application.Roles by internal/composition/appsettings.go, so an Application emptying its
 	// roles cannot leave a dead-looking row behind.
 	SettingsHubMember bool
-	// VisibleTo (`visible_to: [role, ...]`, 2026-10-28, Apps Builder Fase 8b) limits who is offered this item and may open its address to the Application
+	// VisibleTo (`visible_to: [role, ...]`, Apps Builder Fase 8b) limits who is offered this item and may open its address to the Application
 	// roles it names (the Application's own `roles:`); empty is everyone who may open the Application. The menu leaves the item out and the
 	// route answers 403 for anyone else, both reading this one declaration; a Workspace admin is not held back (they could rewrite it).
 	VisibleTo []string
-	// Parent (`parent: nav_x`, 2026-10-28, Apps Builder Fase 8a) hangs this item under another item of the same Application, one level only: the menu
+	// Parent (`parent: nav_x`, Apps Builder Fase 8a) hangs this item under another item of the same Application, one level only: the menu
 	// draws it in its parent's own list and not in the row of top-level tabs, and the page it opens marks its parent as where you are. The parent is a
 	// top-level item of the same list (never itself, never an item that has a parent), which also rules out a cycle. Empty is a top-level item.
 	Parent string
-	// NotInMenu (`in_menu: false`, 2026-10-17) is a screen reached from another screen rather than from the menu: the
-	// "New contract" form a list's action opens (mockup K01b). It keeps its route and is resolved by id like any item
+	// NotInMenu (`in_menu: false`) is a screen reached from another screen rather than from the menu: the
+	// "New contract" form a list's action opens. It keeps its route and is resolved by id like any item
 	// (Application.AllNavigation); only the Application's menu leaves it out.
 	NotInMenu bool
-	// Width (`width: full`, 2026-12-09) says the screen is drawn the full width of the window; empty is the shell's centred column. See PageWidthFull.
+	// Width (`width: full`) says the screen is drawn the full width of the window; empty is the shell's centred column. See PageWidthFull.
 	Width string
-	// RecordOf (`record_of: mch_x`, 2026-10-17, plan B1) makes this page one record's page: it is opened at
+	// RecordOf (`record_of: mch_x`, plan B1) makes this page one record's page: it is opened at
 	// `/pages/<id>/<record id>`, reads the record as `$parameters.id`, draws its own heading, and is no menu entry. Every
 	// link to a record of that Machine opens it (Machine.RecordPage).
 	RecordOf string
-	// BackTo (`back_to: nav_contracts`, 2026-10-18, on a `record_of:` page) is the screen of the same Application a person
+	// BackTo (`back_to: nav_contracts`, on a `record_of:` page) is the screen of the same Application a person
 	// goes back to once the record this page is about is gone: deleting it from its own page lands there, not on a
 	// page that no longer has a record.
 	BackTo string
 	// Icon must be one of KnownIcons, the same convention as Application.Icon. It was a single
-	// literal character until 2026-09-24 -- see KnownIcons for why that convention ended and what
+	// literal character earlier -- see KnownIcons for why that convention ended and what
 	// a name buys over a glyph.
 	//
-	// Rendered by appShell's mobile bottom bar (owner spec, the retired mockup README.md's "Menu Navigasi":
+	// Rendered by appShell's mobile bottom bar (the old design's "Menu Navigasi":
 	// "untuk mobile ada di bagian bawah berupa bottom bar menu, dengan 3-4 icon") -- the desktop
 	// row stays plain text links, so an item with no Icon still renders fully there. Optional:
 	// only the items a bottom bar actually shows (appshell.templ's bottomBarItems) need one.

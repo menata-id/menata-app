@@ -23,7 +23,7 @@ fields:
   - { id: fld_due_date, name: Due date, type: date, required: true }
   - { id: fld_term_status, name: Status, type: status, default: Scheduled, options: [Scheduled, Invoiced, Overdue, Paid] }
   # How many payment plans name this instalment: what "No plan" and "Create plan" read.
-  # A rejected plan is not a plan (owner, 2026-10-18): every plan naming this instalment, less the rejected ones.
+  # A rejected plan is not a plan: every plan naming this instalment, less the rejected ones.
   - id: fld_plans
     name: Plans
     type: number
@@ -43,7 +43,7 @@ datasets:
     sort: [{ field: fld_due_date }]
     limit: 100
   # The instalment form's Dataset (it lists nothing; a create Form names the Machine through it).
-  # Every unpaid instalment, with three named views a chip chooses (K02a) and the plan each has.
+  # Every unpaid instalment, with three named views a chip chooses and the plan each has.
   - id: ds_terms_unpaid
     select: records
     where:

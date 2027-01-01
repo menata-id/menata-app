@@ -19,7 +19,7 @@ import templruntime "github.com/a-h/templ/runtime"
 // One <svg> element with the switch inside it, rather than one per case, so the shared attributes
 // -- the 24x24 box, the 1.8 stroke, round caps and joins -- are written once and cannot drift
 // between icons. That consistency *is* the icon set: it is the only thing making twelve separate
-// drawings read as one family (Flow 2 mockup, 2026-09-24).
+// drawings read as one family (design).
 //
 // class carries the size (size-4, size-5, ...) and nothing else. It is a caller-supplied literal
 // so Tailwind's scanner can see it in the .templ source -- a name assembled at runtime never

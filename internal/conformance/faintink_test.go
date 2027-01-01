@@ -12,17 +12,14 @@ import (
 // faintInkSites is every place `internal/rendering` draws text in a faint colour, keyed by `file:function`, with the
 // reason the text may be missed without loss. Faint is `inkClass(ctx, domain.InkFaint)` and the `muted` tone, which
 // draws the same slate-400 (domain.DefaultTheme). The Design System's own definition of `ink-faint` is "Hints,
-// placeholders, decoration only" at about 2.6:1 on white, which "FAILS WCAG AA for real content" (rencana 1.2b,
-// 2026-10-13).
-//
+// placeholders, decoration only" at about 2.6:1 on white, which "FAILS WCAG AA for real content" (rencana 1.2b).
 // Before this list, 98 sites drew faint text and most were content: emails, roles, SLA lines, document references,
 // timestamps, member counts, empty-state messages, field labels, section labels, a Metric's hint (which a page may
 // bind to a computed figure), a not-built setting's explanation, and nine controls (icon buttons and a text "Discard"
 // button, which need 3:1 and 4.5:1). Those read `secondary` now. What is left is below.
-//
 // Whether a piece of text may be missed is a judgement no pattern can make, so the gate holds counts to this map, both
 // ways. It is keyed by function, not file, so moving faint ink from one site to another in the same file fails too
-// (the 2026-10-13 review swapped a document reference and an id in one file, and a per-file count passed).
+// (the review swapped a document reference and an id in one file, and a per-file count passed).
 var faintInkSites = map[string]struct {
 	n      int
 	reason string
@@ -55,7 +52,7 @@ var (
 )
 
 // TestFaintInkSitesHaveAReason holds every faint text read in internal/rendering to faintInkSites, and closes the roads
-// around it the 2026-10-13 review drove through a token count: an `inkClass` role that is not a `domain.Ink…` constant
+// around it the review drove through a token count: an `inkClass` role that is not a `domain.Ink…` constant
 // (a variable, an alias in another file, `domain.InkRole("faint")`), and `domain.InkFaint` anywhere but as that
 // argument. Blind spots: a tone that arrives as data (composition's `toneFor`, or a `page:` prop that layout.templ
 // converts with `domain.BadgeTone(...)`) may be `muted`; that is a producer, held by TestEveryBadgeToneHasAProducer, not

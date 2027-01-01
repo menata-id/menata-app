@@ -220,7 +220,7 @@ func TestTonePairs_followTheThemeAtMigratedSites(t *testing.T) {
 	}
 }
 
-// S1 (owner decision, 2026-10-12): the urgent SLA pill reads the tones. Due today is now warn's ink (amber-800, was
+// S1: the urgent SLA pill reads the tones. Due today is now warn's ink (amber-800, was
 // a literal amber-700: the one visible change), overdue stays red, and both follow theme.tone.
 func TestSLAPill_readsTheBadAndWarnTones(t *testing.T) {
 	if got := resolveColourRoles(t, context.Background(), slaPillTone(context.Background(), false)); got != "bg-amber-50 text-amber-800" {
@@ -235,7 +235,7 @@ func TestSLAPill_readsTheBadAndWarnTones(t *testing.T) {
 	}
 }
 
-// The active filter chip is told to assistive technology, not by colour alone (gap-plan P3a, 2026-10-14); the others are not.
+// The active filter chip is told to assistive technology, not by colour alone; the others are not.
 func TestFilterChip_marksOnlyTheActiveOne(t *testing.T) {
 	render := func(f FilterChip) string {
 		var buf bytes.Buffer

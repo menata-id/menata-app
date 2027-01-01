@@ -123,8 +123,7 @@ type generatesDoc struct {
 	AmountFrom   string `yaml:"amount_from"`
 }
 
-// actionEffectDoc/fieldWriteDoc are the YAML serialization of a domain.ActionEffect (Stage B,
-// 2026-09-28).
+// actionEffectDoc/fieldWriteDoc are the YAML serialization of a domain.ActionEffect (Stage B).
 type actionEffectDoc struct {
 	Action string          `yaml:"action"`
 	Writes []fieldWriteDoc `yaml:"writes"`
@@ -147,7 +146,7 @@ type sequencingDoc struct {
 }
 
 // signaturePlacementDoc and signatureStoreDoc are the YAML serialization of a
-// domain.SignaturePlacement and domain.SignatureStore (Stage D, 2026-09-28).
+// domain.SignaturePlacement and domain.SignatureStore (Stage D).
 type signaturePlacementDoc struct {
 	ImageField string `yaml:"image_field"`
 	PageField  string `yaml:"page_field"`
@@ -162,7 +161,7 @@ type signatureStoreDoc struct {
 }
 
 // flowTemplateDoc and flowTemplateStepDoc are the YAML serialization of a domain.FlowTemplate and
-// domain.FlowTemplateStep (Stage E2, 2026-09-29).
+// domain.FlowTemplateStep.
 type flowTemplateDoc struct {
 	KeyField  string `yaml:"key_field"`
 	ModeField string `yaml:"mode_field"`
@@ -183,7 +182,7 @@ type datasetDoc struct {
 	ID        string       `yaml:"id"`
 	Dimension string       `yaml:"dimension"`
 	Measures  []measureDoc `yaml:"measures"`
-	// Select/Sort/Limit are the record-selection half (007 §7.7-§7.9), added 2026-09-29. A Dataset
+	// Select/Sort/Limit are the record-selection half (007 §7.7-§7.9), added. A Dataset
 	// declares either these or dimension/measures, never both -- validateDataset refuses the mix.
 	Select string `yaml:"select"`
 	// ViewerScoped is domain.Dataset.ViewerScoped: this Dataset lists the viewer's own records.

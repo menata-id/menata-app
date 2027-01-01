@@ -59,7 +59,7 @@ func TestSessionKeyProblem(t *testing.T) {
 }
 
 // TestAssistantTurnLimitsDefaultAndOverride: the assistant's hourly caps. The defaults come from the measured use
-// (2026-12-04: 26 person-hours, median 4 turns, p95 18, max 24), so no ordinary conversation meets them; an unset, zero
+// (26 person-hours, median 4 turns, p95 18, max 24), so no ordinary conversation meets them; an unset, zero
 // or negative value falls back, because a cap of nothing would refuse every turn.
 func TestAssistantTurnLimitsDefaultAndOverride(t *testing.T) {
 	var zero Config

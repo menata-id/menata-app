@@ -13,10 +13,10 @@ import (
 )
 
 // TestPostNewApplicationMessage_everyNamedGapIsRecordedAndLogged is roadmap stage 1, WG. The fixtures
-// are the four request kinds the 2026-10-15 conversation review found leaking (notification, a board
+// are the four request kinds the conversation review found leaking (notification, a board
 // view, multi-level approval, a per-branch percentage rollup). The reply carries a valid change
 // AND several gaps: before WG the second was impossible (one gap, and the prompt called it mutually
-// exclusive with a change), which is how the table stopped growing on 2026-09-30.
+// exclusive with a change), which is how the table stopped growing.
 func TestPostNewApplicationMessage_everyNamedGapIsRecordedAndLogged(t *testing.T) {
 	s := newAssistantRouteSetup(t, "Assistant Gaps", "assistant-gaps-workspace", "assistant_gaps@example.com")
 

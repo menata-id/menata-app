@@ -67,7 +67,7 @@ func IsNumber(value string) bool {
 // nothing: a record with no due date is not "before today", and treating "" as the smallest string would
 // say it was. When value is a number, actual must be one too -- a non-numeric actual satisfies nothing
 // rather than falling back to text, so "10" and "9" are never ordered as strings. Any other value orders
-// as text, which is the right order for ISO dates (2026-10-09 < 2026-10-10).
+// as text, which is the right order for ISO dates (<).
 func Ordered(op Op, actual, value string) bool {
 	if actual == "" {
 		return false

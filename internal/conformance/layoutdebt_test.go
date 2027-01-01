@@ -34,13 +34,12 @@ import (
 // wrong change. `grid` and `columns` have reached zero: `grid`'s key is *absent* rather than empty, because
 // an entry naming a kind with no sites fails too.
 //
-// Measured 2026-10-03 across every `.templ`, after two earlier measurements got the population wrong --
+// Measured across every `.templ`, after two earlier measurements got the population wrong --
 // the first counted frequency and not uniformity, the second counted uniformity and not parameterisability
 // (see `domain.LayoutKind`'s retraction). 45 sites in 20 files then; **read the current numbers out of the
-// map below**, which is what the 2026-10-07 slices (section 14 -> 8, columns 4 -> 0, row re-read) moved.
+// map below**, which is what the slices (section 14 -> 8, columns 4 -> 0, row re-read) moved.
 var handWrittenLayoutSites = map[string]map[string]int{
-	// `row`: horizontal flow that wraps. **24 of 33 sites migrated; the nine left are read one by one below
-	// (2026-10-07), and the earlier "eleven, two of them needing a capability" was a count of kinds, not of
+	// `row`: horizontal flow that wraps. **24 of 33 sites migrated; the nine left are read one by one below, and the earlier "eleven, two of them needing a capability" was a count of kinds, not of
 	// sites.** Re-read: four are not a `<div>`, but only **one** of those four is a bare element swap -- the
 	// others carry typography, an asymmetric gap or a form binding as well, so an element enum would fix one site
 	// of nine and be shape-before-need for the rest. None is debt:
@@ -63,17 +62,17 @@ var handWrittenLayoutSites = map[string]map[string]int{
 		"reviewdocument.templ": 2, "rolematrix.templ": 1,
 	},
 	// `split`: a main area beside a fixed-width aside. **§12.2 lists `split`, and an earlier measurement of
-	// mine claimed it had zero uses.** It had five, all migrated on 2026-10-03; what is left is the two
+	// mine claimed it had zero uses.** It had five, all migrated; what is left is the two
 	// one-offs named above, which is this kind's floor rather than debt.
 	"split": {
 		"rolematrix.templ": 1,
 	},
-	// `columns` has no entry: its last four sites left on 2026-10-07 and an entry naming a kind with no sites
+	// `columns` has no entry: its last four sites left and an entry naming a kind with no sites
 	// fails. Three were one divided-list row (`dividedRowClasses`, a class reader -- `border-b` and `px-4` are not
 	// layout, so a `columnsLayout` taking them would accept arbitrary classes, 007 §12.3), and one was a panel that
 	// becomes columns (`panelLayout{ columnsLayout }`). `TestNoHandWrittenDividedRow` holds the first shape at zero.
 	// `section`: a bordered, padded surface that is also a `<section>` (§12.2). **Built (`sectionLayout`,
-	// `panelLayout`) and migrated 2026-10-07: 14 -> 8**, and the 8 are a floor, in three kinds:
+	// `panelLayout`) and migrated: 14 -> 8**, and the 8 are a floor, in three kinds:
 	//   - `layout.templ` (2): the two renderers themselves, which the pattern points *at*.
 	//   - four **named regions** -- `calendar` (a day cell whose border swaps by state), `newapplication`'s
 	//     conversation pane (`min-h-96`), and two on `workspacehome` (a clipped link list; the add-application
@@ -86,7 +85,7 @@ var handWrittenLayoutSites = map[string]map[string]int{
 	//     wraps) and `workspacemembers`' Remove-from-workspace zone (a `border-red-200` edge -- red is the
 	//     tone palette's family, not the slate-shade ladder `border.*` roles climb; `workspacesettings`' own
 	//     Danger zone is the second case and, being a `<div>`, is outside this pattern).
-	// `sectionHeaderRow`'s five callers were counted here until 2026-10-07 and are not any more: it is the
+	// `sectionHeaderRow`'s five callers were counted here earlier and are not any more: it is the
 	// heading a section *holds*, not a layout, and every caller now sits inside `stackLayout`.
 	"section": {
 		"account.templ": 1, "layout.templ": 2, "newapplication.templ": 1,
@@ -99,7 +98,7 @@ var layoutSitePatterns = map[string]*regexp.Regexp{
 	"row":   regexp.MustCompile(`class="flex flex-wrap[^"]*"`),
 	"split": regexp.MustCompile(`class="grid[^"]*grid-cols-\[`),
 	"grid":  regexp.MustCompile(`class="grid[^"]*\bgrid-cols-\d`),
-	// **These two were missing until 2026-10-03, and their absence is the finding, not the fix.** This gate
+	// **These two were missing earlier, and their absence is the finding, not the fix.** This gate
 	// exists to point the next session at the remaining work, and it was reporting 13 sites while the real
 	// unmigrated population was 51 -- because its patterns were written with the same method that wrongly
 	// rejected `row` and `grid`: searching for a class string instead of for the meaning. `columns` was
@@ -130,7 +129,7 @@ func TestHandWrittenLayoutSitesOnlyShrink(t *testing.T) {
 		if e.Name() != "layout.templ" { // the primitives' own renderers are what the patterns point *at*
 			// String literals only: these patterns anchor at the start of the class value (`class="flex flex-wrap…`),
 			// and the radius rewrite in joinClassExpressions would put a corner in front of a site whose expression
-			// opens with radiusClass, hiding it (found by the 2026-10-12 independent review).
+			// opens with radiusClass, hiding it (found by the independent review).
 			s = joinClassLiterals(s)
 		}
 		splits := len(layoutSitePatterns["split"].FindAllString(s, -1))
@@ -335,8 +334,7 @@ func joinClassLiterals(src string) string {
 	})
 }
 
-// handWrittenHalfStepGaps freezes, per file, the `gap-1.5` literals left after `domain.GapXtight` arrived
-// (2026-10-11). Thirteen inline sites moved to `layoutGap(ctx, domain.GapXtight)` byte-identically; these nine stay,
+// handWrittenHalfStepGaps freezes, per file, the `gap-1.5` literals left after `domain.GapXtight` arrived. Thirteen inline sites moved to `layoutGap(ctx, domain.GapXtight)` byte-identically; these nine stay,
 // each for one reason. They are spacing **between** components (vertical `flex-col` stacks, and one Save/Cancel
 // button row), and the Design System artifact scopes `gap-xtight` to an icon or dot with its label inside a compact
 // component, "never the space between components". They are a measured floor, not debt to clear blindly.
@@ -384,7 +382,7 @@ func TestHandWrittenHalfStepGapsOnlyShrink(t *testing.T) {
 	}
 }
 
-// handWrittenRegionGaps freezes the `gap-6` literals left after `domain.GapRegion` arrived (2026-10-12), the
+// handWrittenRegionGaps freezes the `gap-6` literals left after `domain.GapRegion` arrived, the
 // Design System's `gap-region` (24px): the space between a screen's large regions. Its one measured site, the
 // pre-auth shell's brand block over its card, moved byte-identically. What is left is a **column gutter**, the
 // two-column header of the role matrix. It has the same 24px and a different meaning, and rule R2 of the governance
@@ -426,7 +424,7 @@ func TestHandWrittenRegionGapsOnlyShrink(t *testing.T) {
 	}
 }
 
-// handWrittenCompactHeights freezes the `h-8` literals left after `controlHeightCompact` arrived (2026-10-12), the Design
+// handWrittenCompactHeights freezes the `h-8` literals left after `controlHeightCompact` arrived, the Design
 // System's `control-height-compact`: 32px for a small control inside a row, **mouse only** (44px on touch). Its two
 // sites, review's View PDF and Download links, moved, and on a touch screen they grew from 32 to 44px, measured in
 // Chromium with touch emulation. What is left is the attachment kind tile: an aria-hidden label box, not a control.

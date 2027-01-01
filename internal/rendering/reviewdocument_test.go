@@ -17,8 +17,7 @@ import (
 func renderDecisionBar(t *testing.T, v ReviewView) string {
 	t.Helper()
 	var buf bytes.Buffer
-	// The decide form's target names the step Machine by the role its Application cast it in
-	// (2026-09-28), so this render needs a Workspace on ctx the way a real request has one.
+	// The decide form's target names the step Machine by the role its Application cast it in, so this render needs a Workspace on ctx the way a real request has one.
 	ctx := approvalWorkspaceCtx(stepMachineBound(&domain.Machine{ID: "mch_approval_step", Name: "Approval Step"}))
 	if err := reviewDecisionBar(v).Render(ctx, &buf); err != nil {
 		t.Fatalf("Render() error = %v", err)
@@ -78,7 +77,7 @@ func TestReviewDecisionBar_opensTheSignatureModalOnlyWithoutOneOnFile(t *testing
 // this asserts the link is what an Approval Step's detail page offers now.
 func TestRecordDetailView_noLongerCarriesTheDecisionBar(t *testing.T) {
 	// The workflow binding, not the id: action.IsStep asks which engine this Machine's Application
-	// declared and which role it gave this Machine (domain.Workflow, 2026-09-28), so a fixture
+	// declared and which role it gave this Machine (domain.Workflow), so a fixture
 	// naming only mch_approval_step is any Workspace's Machine of that name, not an approval step.
 	m := &domain.Machine{
 		ID:             "mch_approval_step",
@@ -175,7 +174,7 @@ func TestReviewDocumentPage_rendersEndToEnd(t *testing.T) {
 }
 
 // A signed marker with no captured image draws a check mark whose stroke is the marker's own ink (mark-good, emerald-600),
-// not a hex of another green (gap plan K-09, 2026-10-15: the audit found stroke="#16a34a", which no colour gate reads).
+// not a hex of another green (gap plan K-09: the audit found stroke="#16a34a", which no colour gate reads).
 func TestReviewSignatureBox_signedCheckMarkDrawsInMarkGood(t *testing.T) {
 	var buf bytes.Buffer
 	if err := reviewSignatureBox(ReviewSignatureBox{Index: 1, Label: "Rina Nur", Kind: "signed", X: 20, Y: 84, Width: 20}).Render(context.Background(), &buf); err != nil {

@@ -11,7 +11,7 @@ import (
 )
 
 // TestUnmappedLengthTokensMatchTheirLiterals closes the part of GS1 that read "unmapped, with a reason" and compared
-// nothing (gap-plan P3e, 2026-10-14). Three of the artifact's lengths have no Theme role because their code is a literal
+// nothing. Three of the artifact's lengths have no Theme role because their code is a literal
 // in one named function: control-height (`h-9` in buttonClasses and fieldClasses), pad-control-x (`px-4` in
 // buttonClasses) and pad-metric (`p-3` in metricTile). A reason is a record; this is the check. If the literal moves, the
 // artifact changes, or the function is renamed, it fails -- instead of the two quietly meaning different things.
@@ -160,7 +160,7 @@ func shadowSignature(t *testing.T, s string) string {
 }
 
 // TestUnmappedAlphaTokensMatchTheirReaders gives the two tokens whose code is a role at an opacity a comparison
-// (gap plan K-08, owner decision 2026-10-14: the artifact follows the code). `accent-ring` is the accent at 20% (the halo
+// (gap plan K-08, decision: the artifact follows the code). `accent-ring` is the accent at 20% (the halo
 // around the current step, `accentRingClass`) and `primary-hover` is the strong ink at 90% (`inkFillHoverClass`). Each is
 // the reader's own opacity applied to the role's colour in each mode, written the way the artifact writes it.
 func TestUnmappedAlphaTokensMatchTheirReaders(t *testing.T) {

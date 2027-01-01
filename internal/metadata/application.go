@@ -33,7 +33,7 @@ func ValidWorkspaceSlug(slug string) bool { return workspaceSlugPattern.MatchStr
 // App is a loaded Workspace manifest: the Workspace itself (including every Application declared
 // inside it) and every Machine it owns.
 //
-// Machines are workspace-level and unique by id across the whole Workspace (Fase 3, 2026-09-20),
+// Machines are workspace-level and unique by id across the whole Workspace,
 // which is why they live here rather than under one Application -- see domain.Workspace.
 type App struct {
 	Workspace domain.Workspace
@@ -43,7 +43,7 @@ type App struct {
 // workspaceDoc is one Workspace's installation manifest: which Workspace it is for, which Machines
 // exist there, and which Applications are installed.
 //
-// Flat rather than nested under a `workspace:` block, which is what it was until 2026-09-22: that
+// Flat rather than nested under a `workspace:` block, which is what it was earlier: that
 // block held the Workspace's own id and name, and neither belongs in a file any more (see
 // domain.Workspace.Slug). What is left is a single scalar naming the target, so a nesting level
 // that once carried four keys would now carry one.
@@ -203,7 +203,7 @@ func resolveTheme(doc *themeDoc) (domain.Theme, []string) {
 		}
 		// The page behind every surface (base) must differ from the surface (raised) and from the selected-row fill
 		// (sunken): base is also the hover wash (DS-D11), so base == raised draws no hover and no edge between page and
-		// panel, and base == sunken makes a hovered row look selected (2026-10-12 review of DS-D11).
+		// panel, and base == sunken makes a hovered row look selected (review of DS-D11).
 		// A colour value is measured rather than compared by name: two values that differ by a digit are the same
 		// surface to the eye (domain.SurfaceSeparationMin). Raised and sunken are kept apart as well: a lane or a
 		// selected row that equals its card disappears into it.
@@ -249,7 +249,7 @@ func resolveTheme(doc *themeDoc) (domain.Theme, []string) {
 // inkContrastIssues is DS-D15 stage 2's second condition: once a Theme moves any ink or background role, every ink
 // role -- a colour value or a closed shade -- is measured at load on the surfaces it is drawn on (domain.InkSurfaces)
 // and refused below WCAG 1.4.3's 4.5:1, with the ratio. A closed shade is measured too, because moving only the
-// background can make a default shade unreadable (the 2026-10-12 review: `base: light` put secondary at 4.35:1 with
+// background can make a default shade unreadable (the review: `base: light` put secondary at 4.35:1 with
 // nothing refusing it). A Theme that moves neither is the default, which TestThemeColourPairsMeetContrast holds.
 func inkContrastIssues(t domain.Theme) []string {
 	if len(t.Ink) == 0 && len(t.Background) == 0 {
@@ -279,7 +279,7 @@ func inkContrastIssues(t domain.Theme) []string {
 }
 
 // fillPairIssues measures the pairs 3.2d's reader forms put a colour role in, which inkContrastIssues does not see
-// (the 2026-10-13 review of 3.2d: `tone.bad: grey-faint` loaded and turned every count badge white on slate-400, 2.63:1):
+// (the review of 3.2d: `tone.bad: grey-faint` loaded and turned every count badge white on slate-400, 2.63:1):
 //   - each tone's ink (but `muted`, low by design) on raised and base: it is drawn alone as danger or warning text, and
 //     as a solid fill under raised text on a count badge -- the same pair, since contrast is symmetric;
 //   - the primary button's hover: raised text on `strong` at 90% over raised;
@@ -336,9 +336,9 @@ type workspaceDoc struct {
 	// id: an Application *selects* from this set by id rather than owning files, because several
 	// Applications genuinely share one (mch_user, mch_activity).
 	Machines []string `yaml:"machines"`
-	// Navigation is the Workspace's own items. It stopped being a menu on 2026-09-21 (a Workspace's menu is derived from
-	// the Applications it contains), and since 2026-10-16 it is where a Workspace declares pages no Application owns: an
-	// item with a `page:` is drawn at /pages/<id> for Workspace admins (and for members when it says `open_to: member`); the shell lists none since 2026-10-22, so a link from another page or its route reaches it. The runtime still
+	// Navigation is the Workspace's own items. It stopped being a menu (a Workspace's menu is derived from
+	// the Applications it contains), and it is where a Workspace declares pages no Application owns: an
+	// item with a `page:` is drawn at /pages/<id> for Workspace admins (and for members when it says `open_to: member`); the shell lists none, so a link from another page or its route reaches it. The runtime still
 	// reads it first when it resolves an id, so an installation that declares one wins.
 	Navigation []navItemDoc `yaml:"navigation"`
 	// Applications are file paths, resolved relative to this manifest. One file per Application:
@@ -382,7 +382,7 @@ type applicationDoc struct {
 	// Inactive -- see domain.Application.Inactive. Absent means active.
 	Inactive bool `yaml:"inactive"`
 	// ShowNav defaults to *true* when the key is absent, which is why it is a *bool here: an
-	// Application that says nothing about its menu keeps it (the retired mockup nav-metadata.js's own
+	// Application that says nothing about its menu keeps it (the old design's own
 	// convention -- Project Management has no showNav field and keeps both bars). A plain bool would default
 	// to false and silently suppress every Application's menu.
 	ShowNav    *bool        `yaml:"show_nav"`
@@ -448,7 +448,7 @@ type navItemDoc struct {
 // created through the UI, before anyone installs anything into it.
 type Workspaces map[string]*App
 
-// LoadWorkspaces reads every Workspace manifest in dir, keyed by slug (2026-09-22).
+// LoadWorkspaces reads every Workspace manifest in dir, keyed by slug.
 //
 // Scanning a directory, rather than reading an index file that lists the manifests, is what makes
 // installation a file operation: dropping <slug>.yaml in here installs its Applications into that
@@ -564,7 +564,7 @@ func LoadApplicationFile(path string) (*domain.Application, error) {
 // execution).
 //
 // The name is kept for its callers' sake; what it loads is a Workspace, of which an Application is
-// now one part (Fase 3, 2026-09-20).
+// now one part.
 func LoadApplication(path string) (*App, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -884,7 +884,7 @@ func loadApplicationFile(path, workspaceSlug string) (*domain.Application, error
 	// load, rather than by whoever renders it. Title itself is left exactly as declared, so "did an author
 	// write this heading" stays answerable (domain.NavigationItem.Heading explains why that matters).
 	//
-	// **This was a fallback inside rendering.titleByID until 2026-10-02.** As a render-time fallback it
+	// **This was a fallback inside rendering.titleByID earlier.** As a render-time fallback it
 	// was an inference that nothing could explain: 005 Phase 4 puts "expand authoring conveniences" in
 	// normalization and requires the result be "inspectable enough to explain important runtime
 	// decisions", and 001 #6's second clause names *rendering* among the things an unexplained inference
@@ -1018,7 +1018,7 @@ func validateWorkflowBinding(doc applicationDoc) []string {
 // needs a Dataset to select through, the id is named from Go, and nothing made the Machine cast in that
 // role declare it.
 //
-// Tahap A (2026-09-29) replaced three hand-written Document-to-Step index loops with one declared
+// Tahap A replaced three hand-written Document-to-Step index loops with one declared
 // Relation, `ds_documents_with_steps`, and added it to the template library plus `default`'s own copy.
 // An install *copies*, so that never reached `example-shop` or `example-studio`, both of which cast the
 // engine's roles -- and composition.selectRecords answers a missing Dataset with an error, so every
@@ -1257,7 +1257,7 @@ func validateCompositeTargets(machines []*domain.Machine) error {
 // would have to keep naming a Machine id alongside it -- which is precisely the hardcoding this
 // resolution exists to remove.
 //
-// Scope, decided 2026-09-20 while planning multi-Application support and **realized the same day**
+// Scope, decided while planning multi-Application support and **realized the same day**
 // when Fase 3 made `applications:` a list: that uniqueness is **workspace-wide, not
 // per-Application**. This validator and the three named below now genuinely receive the
 // Workspace's whole Machine set (LoadApplication), where before the distinction was invisible
@@ -1524,7 +1524,7 @@ type stage struct {
 // runStages runs every stage and returns one ValidationError holding what all of them found, or nil. A stage
 // that panics is reported as a failure of that stage rather than taking the process down: a validator reading
 // a Machine another stage already found malformed is exactly the input that tends to expose a nil it assumed
-// away, and "one broken Workspace must not stop the others" (K09) includes the load itself.
+// away, and "one broken Workspace must not stop the others" includes the load itself.
 func runStages(stages []stage) error {
 	var issues []string
 	for _, st := range stages {

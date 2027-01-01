@@ -469,7 +469,7 @@ func TestValidate_viewRequiresAName(t *testing.T) {
 }
 
 // The view switch is a SegmentedControl whose options are one per line, so a name with a line break would draw a
-// second, empty choice (independent review of SegmentedControl, 2026-10-14).
+// second, empty choice (independent review of SegmentedControl).
 func TestValidate_viewNameIsOneLine(t *testing.T) {
 	m := validMachine()
 	m.Views = []domain.View{{ID: "vw_task_table", Name: "Line1\nLine2", Type: domain.ViewTable}}
@@ -652,7 +652,7 @@ func TestValidate_permissionActorFieldIsARelationWithNoTarget(t *testing.T) {
 
 // TestValidate_permissionActorFieldIsAnUnnormalisedPerson is the branch that only a Machine built in Go
 // can reach: Normalize binds every person Field to mch_user, so through the loader this is impossible.
-// Two test fixtures were in exactly this state on 2026-09-29, and the old message blamed the type.
+// Two test fixtures were in exactly this state, and the old message blamed the type.
 func TestValidate_permissionActorFieldIsAnUnnormalisedPerson(t *testing.T) {
 	m := permissionMachine()
 	m.Fields = append(m.Fields, domain.Field{ID: "fld_owner", Name: "Owner", Type: domain.FieldTypePerson})

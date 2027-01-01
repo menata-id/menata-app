@@ -10,7 +10,7 @@ import (
 	"menata.app/internal/metadata"
 )
 
-// Package workspace_isolation_test.go holds the executable half of the owner's 2026-09-27
+// Package workspace_isolation_test.go holds the executable half of the owner's
 // decision that Workspaces are isolated: a *.yaml is a template, installing it into a Workspace
 // copies it, and each copy diverges on its own -- "perubahan aplikasi di masing masing workspace
 // tidak saling terkait." Only mch_user genuinely crosses Workspaces.
@@ -116,7 +116,7 @@ func checkInstalledAreCopies(t *testing.T, dir string) int {
 // give, asserted against the real loader rather than inferred from the file layout: two Workspaces
 // may each declare mch_document, meaning genuinely different things, and each gets its own.
 //
-// Before 2026-09-27 this was impossible twice over -- cmd/server unioned every Workspace's
+// before that this was impossible twice over -- cmd/server unioned every Workspace's
 // Machines into one id-keyed map and deduped by id, so the second Workspace silently got the
 // first's Machine; and both would have been written to one file anyway.
 func TestTwoWorkspacesCanHoldDifferentMachinesUnderOneID(t *testing.T) {
@@ -204,7 +204,7 @@ func machineIDAt(t *testing.T, path string) string {
 	return m.ID
 }
 
-// sortedKeys is generic over the value type, and it actually sorts -- it did neither until 2026-09-30,
+// sortedKeys is generic over the value type, and it actually sorts -- it did neither earlier,
 // when a second caller needed it over a non-bool map and reading it showed the `sort` the name promises
 // was never there. Harmless where it was used (a membership set fed to an error message), but a helper
 // whose name is a lie is one an unrelated test will trust.

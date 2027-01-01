@@ -31,7 +31,7 @@ func newUploadOwnedByRecord(t *testing.T, ctx context.Context, store *data.Store
 }
 
 // TestServeUpload_forcesAttachmentForNonSafeContent is the H2 regression test for serveUpload
-// itself (security audit 2026-09-19): even a file that somehow made it onto disk with HTML
+// itself (security audit): even a file that somehow made it onto disk with HTML
 // content (e.g. stored before rejectDangerousUpload existed) must be served as a download, never
 // rendered inline, regardless of what extension its stored key carries.
 func TestServeUpload_forcesAttachmentForNonSafeContent(t *testing.T) {

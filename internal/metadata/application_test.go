@@ -57,7 +57,7 @@ machines:
 }
 
 // TestLoadApplication_suggestedApplications is Workspace Home's own "Add an application" chips
-// (Flow 2 canvas re-audit, ROADMAP.md, 2026-09-27) -- declared per-Workspace, not a literal in
+// (Flow 2 canvas re-audit, ROADMAP.md) -- declared per-Workspace, not a literal in
 // internal/rendering, so this is a manifest-level concern like Applications itself.
 func TestLoadApplication_suggestedApplications(t *testing.T) {
 	dir := t.TempDir()
@@ -158,7 +158,7 @@ func TestLoadApplication_badWorkspaceSlug(t *testing.T) {
 id: mch_task
 name: Task
 `)
-	// "ws_default" was the *valid* form until 2026-09-22 and is now the invalid one: a manifest
+	// "ws_default" was the *valid* form earlier and is now the invalid one: a manifest
 	// names its Workspace by slug, and a slug carries no underscores.
 	writeFile(t, dir, "app.yaml", `
 workspace: ws_default
@@ -1290,7 +1290,7 @@ func workflowManifest(t *testing.T, workflow string) string {
 	t.Helper()
 	dir := t.TempDir()
 	// mch_surat carries ds_documents_with_steps because the engine *declares* that its `document` role
-	// must (registry.KnownWorkflowEngines.Datasets, 2026-09-30) -- and the Dataset id stays the library's
+	// must (registry.KnownWorkflowEngines.Datasets) -- and the Dataset id stays the library's
 	// while every Machine name is renamed, which is the property: a Dataset id is named from Go, so what
 	// the engine requires is one string in every Workspace. Without it this fixture would describe a cast
 	// the loader refuses, which is what two real Workspaces did while 500ing every approval screen.
@@ -1516,8 +1516,8 @@ func TestLoadApplication_optionalWorkflowRolesAreStillValidated(t *testing.T) {
 // TestDecodeStrict_rejectsAnUnknownKey closes this runtime's last validation hole, in the three
 // document kinds it has.
 //
-// The Machine case is the 2026-09-20 finding turned into a test: a copy of metadata/ whose mch_document
-// used the pre-2026-09-20 singular `view:` block loaded with no error at all and simply had zero Views.
+// The Machine case is the finding turned into a test: a copy of metadata/ whose mch_document
+// used the older singular `view:` block loaded with no error at all and simply had zero Views.
 // A retired or misspelled key was the one mistake that produced no error anywhere -- everything the
 // loader *knows* has been validated strictly for months, which is exactly what made this easy to miss.
 func TestDecodeStrict_rejectsAnUnknownKey(t *testing.T) {
@@ -1640,7 +1640,7 @@ func TestResolveTheme_ink(t *testing.T) {
 	}
 }
 
-// DS-D15 stage 2 (2026-10-12): an ink role may take a colour value, and the loader measures it against the
+// DS-D15 stage 2: an ink role may take a colour value, and the loader measures it against the
 // Workspace's own raised and base backgrounds. Condition 2 of the decision: a value that would make text unreadable
 // is a load error, with its ratio, never a silent fallback.
 func TestResolveTheme_inkColourValue(t *testing.T) {
@@ -1662,7 +1662,7 @@ func TestResolveTheme_inkColourValue(t *testing.T) {
 		// fail on a darker base.
 		{themeDoc{Ink: map[string]string{"secondary": "#717171"}, Background: map[string]string{"base": "light"}}, []string{"theme.ink.secondary: #717171 is", "on the base background"}},
 		{themeDoc{Ink: map[string]string{"faint": "#111111"}}, []string{"does not fit this role"}},
-		// Closed shades are measured too once a Theme moves background (the 2026-10-12 review): the default
+		// Closed shades are measured too once a Theme moves background (the review): the default
 		// secondary is 4.35:1 on a `light` base, and a mapping of secondary to `light` is 2.63:1 anywhere.
 		{themeDoc{Background: map[string]string{"base": "light", "sunken": "lighter"}}, []string{"theme.ink.secondary: medium is 4.35:1 on the base background"}},
 		{themeDoc{Ink: map[string]string{"secondary": "light"}}, []string{"theme.ink.secondary: light is 2.63:1 on the raised background"}},
@@ -1732,7 +1732,7 @@ func TestResolveTheme_backgroundColourValue(t *testing.T) {
 	}
 }
 
-// TestResolveTheme_fillPairs holds the pairs rencana 3.2d's reader forms created, each from the 2026-10-13 review: a
+// TestResolveTheme_fillPairs holds the pairs rencana 3.2d's reader forms created, each from the review: a
 // tone's ink drawn alone and as a filled badge, the primary button's hover, and an avatar's initials.
 func TestResolveTheme_fillPairs(t *testing.T) {
 	for _, tc := range []struct {

@@ -135,7 +135,7 @@ func TestPromptNamesEveryGapClass(t *testing.T) {
 	}
 }
 
-// The 2026-10-22 and 2026-10-25 logs: a person asked for "a menu to add a status" and the model said the runtime
+// The and logs: a person asked for "a menu to add a status" and the model said the runtime
 // could not, four times, though an update adds an option; and it recorded a gap for an answer it had given
 // correctly (install the ready-made application). The prompt must say both things in words, so a model reading it
 // cannot reach either conclusion from silence. This holds the sentences, not the model's behaviour (that is

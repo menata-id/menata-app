@@ -15,7 +15,7 @@ import (
 // so the per-subject model action.ExplainCast uses for the engine's roles does not transfer. The
 // earlier plan recorded this as a doubt; measuring it settled it.
 //
-// Three derivations, measured across the three installed Workspaces on 2026-09-29: 21 person
+// Three derivations, measured across the three installed Workspaces: 21 person
 // targets, 31 child collections over 13 Machines (18 have none), and 18 Machines falling back to the
 // default table View (13 declare their own). About 70 answers -- more than the engine cast's 65.
 //

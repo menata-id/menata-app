@@ -64,7 +64,7 @@ func soleAdminNames(ctx context.Context, q queryer, email string) ([]string, err
 	return names, rows.Err()
 }
 
-// AnonymizeIdentity is account deletion (Google Play's account-deletion policy; 2026-10-08, owner
+// AnonymizeIdentity is account deletion (Google Play's account-deletion policy, owner
 // decision "anonimkan"). It removes the login and everything that identifies the person, and keeps
 // the work: records they authored and the name snapshots stored on decisions stay, because an
 // approval history that vanishes with its approver is not a history. Their mch_user records stay

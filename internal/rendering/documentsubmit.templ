@@ -7,7 +7,7 @@ import (
 )
 
 // DocumentSubmitPage is the document-approval scenario's submission wizard, ported to
-// the retired mockup 08-submit-document.html (Fase 6c-2).
+// the old design (Fase 6c-2).
 //
 // EVERY OPTION LIST ON THIS SCREEN COMES FROM METADATA. `documentType` and `mode` are
 // mch_document's own Fields, passed in rather than retyped: fld_document_type was fixed when the
@@ -23,7 +23,7 @@ import (
 // deferral table carries what the third step would be for, and the finding behind it -- a
 // Document becomes in_review the moment this form is submitted, before any signature is placed.
 //
-// "Save this as the default approval flow for <Type>" -- CAP-V28, ROADMAP.md, 2026-09-27 -- is
+// "Save this as the default approval flow for <Type>" -- CAP-V28, ROADMAP.md -- is
 // rendered now (the checkbox below the approver rows). Picking a Document Type fetches that
 // type's own saved flow, if one exists (GET /documents/new/approval-flow-template, htmx-triggered
 // on the doc_type <select>'s change event) and replaces the approver rows and mode fieldset with
@@ -32,12 +32,12 @@ import (
 //
 // draft is the zero value on a fresh submission and the Draft's own stored values when this page
 // is reopened by "Continue" on My Documents (internal/web.showDocumentContinue, Flow 2 gap study
-// Tahap 4, 2026-09-25) -- see DraftPrefill's own doc comment for what each half of this page does
+// Tahap 4) -- see DraftPrefill's own doc comment for what each half of this page does
 // differently. Approver rows are never prefilled either way: a Draft is guaranteed to carry none
 // (see internal/web.continueDocumentWizard's own doc comment).
 templ DocumentSubmitPage(documentType, mode domain.Field, approvers RelationOptions, groups GroupOptions, fields StepFields, workspaceName string, viewer Viewer, switchWorkspaceHref string, draft DraftPrefill) {
 	// "New Document" is a literal for the same reason the button that opens this screen is -- see
-	// approvalinbox.templ's own comment: nav_new_approval was deleted on 2026-09-21 because a submit
+	// approvalinbox.templ's own comment: nav_new_approval was deleted because a submit
 	// form is not a menu destination, and no Page-level title/action primitive exists yet (007
 	// §12.3 ActionBar). activeNavID is "" -- this screen is a sub-page of the Approval Inbox, the
 	// same way Edit member is one of Workspace Members.
@@ -125,7 +125,7 @@ templ DocumentSubmitPage(documentType, mode domain.Field, approvers RelationOpti
 }
 
 // DraftPrefill is DocumentSubmitPage's own "which mode is this render" switch (Flow 2 gap study
-// Tahap 4, 2026-09-25). The zero value (ID == "") is a fresh submission: no prefill, both the
+// Tahap 4). The zero value (ID == "") is a fresh submission: no prefill, both the
 // "Save as draft" button and the file input's `required` are live, and the form posts to
 // POST /documents. A non-empty ID is "Continue" reopening an existing Draft
 // (internal/web.showDocumentContinue): the four fields already on this form are prefilled from it,
@@ -163,8 +163,7 @@ func modeChecked(draftMode, opt string, i int) bool {
 	return i == 0
 }
 
-// modeFieldset is DocumentSubmitPage's own Mode picker, extracted (CAP-V28, ROADMAP.md,
-// 2026-09-27) so ApprovalFlowTemplateRows below can re-render it out-of-band when a saved
+// modeFieldset is DocumentSubmitPage's own Mode picker, extracted (CAP-V28, ROADMAP.md) so ApprovalFlowTemplateRows below can re-render it out-of-band when a saved
 // template's own mode should replace whatever the wizard currently shows. selected is either a
 // Draft's own stored fld_mode (the page's initial render) or a saved template's (the fragment's
 // own re-render); "" means neither -- modeChecked's existing fallback to the Field's first option
@@ -204,7 +203,7 @@ templ modeFieldsetContent(mode domain.Field, selected string) {
 // wizardField is one labelled control on this page. Not authField (authshell.templ): that one is
 // the pre-auth kit's, owns its own <input> and its own sizing, and its doc comment says so. This
 // wraps whatever control it is given, because this form has four different ones.
-// **`wizardField` became `field` on 2026-10-03** -- `registry.Components`' fifth member and §12.3's own
+// **`wizardField` became `field`** -- `registry.Components`' fifth member and §12.3's own
 // `Field`. The markup is unchanged: this was already a label plus a slotted control, which is exactly the
 // contract, so registering it was naming what was here rather than building anything.
 //
@@ -263,7 +262,7 @@ func firstOption(f domain.Field) string {
 }
 
 // StepPrefill is one saved Approval Flow Template step's own values, rendered back into an
-// ApproverRow (CAP-V28, ROADMAP.md, 2026-09-27) the same way DraftPrefill renders a Draft's own
+// ApproverRow (CAP-V28, ROADMAP.md) the same way DraftPrefill renders a Draft's own
 // stored Document Fields back into this page. The zero value renders ApproverRow's original blank
 // row unchanged -- every existing caller (DocumentSubmitPage's initial row, newApproverRow's own
 // "+ Add approver" fragment) passes it.
@@ -276,7 +275,7 @@ func firstOption(f domain.Field) string {
 // always read req.Form[f.ActorType] and friends, while these three attributes were
 // action.FieldStep* constants -- so the two ends of one form agreed by coincidence rather than by
 // reading one declaration. A comment in internal/web claimed otherwise, including after an edit on
-// 2026-09-29 that strengthened it to "**Every** input name comes from the step Machine's own
+// that strengthened it to "**Every** input name comes from the step Machine's own
 // declarations". That was false until this struct existed.
 type StepFields struct {
 	ApproverType  string
@@ -362,8 +361,7 @@ func approverGroupClass(ctx context.Context) string {
 	return "approver-group hidden group-has-[option[value=Group]:checked]:block min-w-44 grow " + fieldClasses(ctx)
 }
 
-// ApprovalFlowTemplateRows is the doc_type <select>'s own htmx fragment (CAP-V28, ROADMAP.md,
-// 2026-09-27, showApprovalFlowTemplateRows in internal/web/document.go): one ApproverRow per saved
+// ApprovalFlowTemplateRows is the doc_type <select>'s own htmx fragment (CAP-V28, ROADMAP.md, showApprovalFlowTemplateRows in internal/web/document.go): one ApproverRow per saved
 // step (or one blank row when steps is empty, matching a fresh wizard's own starting state) inside
 // #approver-rows' own innerHTML, plus modeFieldsetOOB updating the Mode picker independently --
 // the response is two sibling fragments, not one, because the hx-target/hx-swap on the doc_type

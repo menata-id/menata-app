@@ -71,7 +71,7 @@ func TestCanDelete(t *testing.T) {
 
 	// The reason this takes a Machine at all: a Workspace may legitimately hold its own Machine named
 	// mch_approval_step, bound to nothing, and this engine's delete rule must not reach its records.
-	// Before 2026-09-28 CanDelete switched on the bare id and did exactly that -- and the decided-step
+	// before that CanDelete switched on the bare id and did exactly that -- and the decided-step
 	// rule refuses a delete, so the leak *blocked* real deletions rather than allowing them.
 	unbound := &domain.Machine{ID: StepMachineID}
 	if ok, reason := CanDelete(unbound, map[string]any{FieldStepDecision: DecisionApproved}, nil); !ok {

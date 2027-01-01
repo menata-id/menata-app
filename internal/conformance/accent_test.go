@@ -12,10 +12,10 @@ import (
 const accentInkToken = "text-blue-600"
 
 // accentHoverToken is the accent's hover default. A literal one beside a read accent hovers blue under any theme, a
-// shape the 2026-10-12 review spliced in unseen while the gate counted only the ink.
+// shape the review spliced in unseen while the gate counted only the ink.
 const accentHoverToken = "hover:text-blue-700"
 
-// handWrittenAccentInks freezes, per file, the literal `text-blue-600` left after owner decision DS-D10 (2026-10-12)
+// handWrittenAccentInks freezes, per file, the literal `text-blue-600` left after decision DS-D10
 // gave links and accent text the `ink.accent` role. 42 sites moved, and they read `inkClass(ctx, domain.InkAccent)`
 // and `accentHoverClass(ctx)`. The diff over 106 pages was identical except `&` → `&amp;` inside one arbitrary-variant
 // class on two pages, which is the same DOM. Counted in every string literal, so a Go helper's class is seen.

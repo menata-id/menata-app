@@ -9,7 +9,7 @@ import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
 // AcceptInvitePage is the screen an invited person lands on from their emailed link, and since
-// 2026-09-22 it is where a membership actually begins: an invitation is not a membership, so
+// it is where a membership actually begins: an invitation is not a membership, so
 // nothing exists in the Workspace for this person until this form is submitted.
 //
 // It has two shapes, decided by needsName -- whether this email already holds a credential:

@@ -1,4 +1,4 @@
-# Installed from metadata/comment.yaml on 2026-10-07.
+# Installed from metadata/comment.yaml.
 # This is this Workspace's own copy: editing it changes nothing anywhere else, and the
 # template it came from is unchanged (internal/installer).
 
@@ -11,7 +11,7 @@
 # comment is created and ignore anything a request says about it, so a comment cannot be written in someone
 # else's name. It is also what the feed reads to say who wrote it.
 #
-# append_only: the mockup draws no edit or delete on a comment, and a record of what was said is the same
+# append_only: the design draws no edit or delete on a comment, and a record of what was said is the same
 # integrity property mch_activity declares. Delete it here, and Permissions or a Workspace's own copy are
 # where an owner would say otherwise.
 id: mch_comment

@@ -59,7 +59,7 @@ type Loader struct {
 	// truncated rides with `selected`: a memoised selection has to carry whether it was cut short, or
 	// the second consumer in a request sees a complete-looking set.
 	truncated map[string]bool
-	// record memoizes single-record reads by (Machine, id). Added 2026-09-28 when the per-record
+	// record memoizes single-record reads by (Machine, id). Added when the per-record
 	// route sweep measured one Document read three times in one request: the detail page, the
 	// signature-placement embed and the PDF page count each fetched it through *store* rather than
 	// through this type, so there was nothing to memoize with.
@@ -178,7 +178,7 @@ type Selection struct {
 	// 500 of 700 Documents with no indication is indistinguishable from a Workspace that has 500 --
 	// and at 13 Documents that is invisible, which is exactly how it would have shipped.
 	//
-	// **Rendered since 2026-09-30, but only by the lists a bound would lie to** -- see Limit below.
+	// **Rendered, but only by the lists a bound would lie to** -- see Limit below.
 	Truncated bool
 	// Limit is the bound that produced Truncated, carried so a screen can name it ("the first 500")
 	// without looking the Dataset up a second time (001 #8).
@@ -187,7 +187,7 @@ type Selection struct {
 	// plan for this slice had missed.** `limit:` means two different things in the four Datasets that
 	// declare it. For `ds_documents_with_steps` (500) and a bucket's 200 it is a *safety cap* on a
 	// list that means to show everything, so a bound that bites makes the screen lie. For
-	// the Dashboard's activity tail and the Activity feed (`ds_recent_activity` at 10 and `ds_activity_feed` at 50, both removed 2026-10-05) it was the list's *meaning* -- "recent" is
+	// the Dashboard's activity tail and the Activity feed (`ds_recent_activity` at 10 and `ds_activity_feed` at 50, both removed) it was the list's *meaning* -- "recent" is
 	// defined by the bound -- and mch_activity holds 30 records today, so a naive pass of this slice
 	// would have shipped a "results were truncated" warning onto the Dashboard's activity tail, where it
 	// is simply false.
@@ -226,7 +226,7 @@ func (l *Loader) SelectDataset(ctx context.Context, datasetID string, where expr
 		return nil, err
 	}
 	// **This drops Selection.Truncated, and that is why a screen that calls this wrapper cannot render the
-	// truncation notice (2026-09-30).** A safety cap like ds_documents_with_steps' 500 gives its screen a claim to
+	// truncation notice.** A safety cap like ds_documents_with_steps' 500 gives its screen a claim to
 	// make, and the wrapper throws the signal away at the boundary (a declared page claims it through
 	// SelectRelated instead, `complete: true`). **A wrapper that discards a
 	// diagnostic is how the diagnostic stays unread**, which is the shape TestPoolInstallsQueryTracer
@@ -552,7 +552,7 @@ func (l *Loader) Record(ctx context.Context, machineID, id string) (*data.Record
 
 // PersonNames maps every mch_user record id in this request's Workspace to the display name of
 // the identity behind it. It is the Loader's single answer to "who is this person", and the only
-// one there is: a name stopped being a Field on mch_user on 2026-09-22 (metadata/user.yaml,
+// one there is: a name stopped being a Field on mch_user (metadata/user.yaml,
 // migration 010), so nothing can read one off a record any more.
 //
 // Memoized like every other read here -- the Approval Inbox, the activity feed and the approver
@@ -1005,7 +1005,7 @@ func DisplayString(v any) string {
 // decide a step -- those holding a role the step Machine's own `decide` Permission requires
 // (upstream's CAP-F05, "a query-time filter, no new metadata concept").
 //
-// It exists because the roles decision of 2026-09-21 gave the unfiltered picker a way to fail
+// It exists because the roles decision gave the unfiltered picker a way to fail
 // silently: a submitter could name anyone in the Workspace, so they could build a chain whose
 // steps are assigned to a real person who holds no `approver` role -- or no role in Document
 // Approval at all, and therefore cannot even open its screens. The step is created, looks normal,

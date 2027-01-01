@@ -29,7 +29,7 @@ func tableApp() *GeneratedApplication {
 	return app
 }
 
-// TestD2_aTableIsWrittenAsDatasetsAndATablePageThatTheLoaderAccepts: plan 2026-10-25, D2 family 1. What is read
+// TestD2_aTableIsWrittenAsDatasetsAndATablePageThatTheLoaderAccepts: plan, D2 family 1. What is read
 // back is what a person would meet: the Dataset's predicates, the chips' own Dataset, and the page's controls.
 func TestD2_aTableIsWrittenAsDatasetsAndATablePageThatTheLoaderAccepts(t *testing.T) {
 	manifest := w2Workspace(t)

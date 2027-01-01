@@ -9,13 +9,13 @@ import (
 	"testing"
 )
 
-// colourRoleClass is a class drawn through a colour role's custom property (DS-D15 stage 2, 2026-10-12):
+// colourRoleClass is a class drawn through a colour role's custom property (DS-D15 stage 2):
 // `text-ink-body`, `text-accent`, `hover:text-accent-hover`, and the same names on a fill or an edge. Bounded only
 // by "not part of a longer name", so any variant prefix (`group-hover/card:`, `[&>a]:`, `aria-[current=page]:`), an
 // opacity (`/80`) and an important mark (`!`, either end) are all still the class -- the first version stopped at
-// whitespace and quotes, and the 2026-10-12 review passed all five of those shapes through it. The utility family is
+// whitespace and quotes, and the review passed all five of those shapes through it. The utility family is
 // any word, not a list: Tailwind v4 makes a colour utility of every family from a `--color-*` property
-// (`border-t-`, `caret-`, `shadow-`, `from-`, `ring-offset-`), and the 2026-10-13 review passed seven of those through a
+// (`border-t-`, `caret-`, `shadow-`, `from-`, `ring-offset-`), and the review passed seven of those through a
 // listed set.
 var colourRoleClass = regexp.MustCompile(`(?:^|[^a-z0-9-])((?:[^\s"'{}` + "`" + `]*:)?!?[a-z]+(?:-[a-z]+)*?-(?:ink-[a-z]+|accent-hover|accent|bg-(?:raised|base|sunken)|border-(?:surface|control|divider)|hover-wash|tone-[a-z]+-(?:bg|ink|border)|tag-[a-z]+|app-[a-z]+-(?:bg|ink)|file-[a-z]+-(?:bg|ink)|draft-(?:edge|ink)|scrim))(?:[^a-z0-9-]|$)`)
 
@@ -118,8 +118,8 @@ func withoutFuncBody(src, name string) (string, bool) {
 var paletteColourToken = regexp.MustCompile(`(?:^|[^\w-])((?:[\w\[\]&=/.-]+:)*!?(?:text|bg|border|divide|ring|outline|accent|fill|stroke|from|to|via|shadow|decoration|caret|placeholder)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black)(?:-\d+)?(?:/\d+)?)(?:[^\w-]|$)`)
 
 // handWrittenColours is every palette colour still written in `internal/rendering`, per file, with the reason it is
-// not a role (rencana 3.2d, closed 2026-10-13). Everything else draws through a colour role, so a later dark mode moves
-// it. Owner decisions CP4 (focus ring and scrim are right in both modes) and CP5 (the PDF paper layer stays light; the
+// not a role (rencana 3.2d, closed). Everything else draws through a colour role, so a later dark mode moves
+// it. Decisions CP4 (focus ring and scrim are right in both modes) and CP5 (the PDF paper layer stays light; the
 // categorical palettes wait for dark mode) are the reasons below.
 var handWrittenColours = map[string]struct {
 	n   int
@@ -209,7 +209,7 @@ func countPaletteColours(src string) int {
 	return n
 }
 
-// TestNoRolePropertyRedefinedOutsideItsReader closes a hole the 2026-10-14 review found in the role-class gate above: it
+// TestNoRolePropertyRedefinedOutsideItsReader closes a hole the review found in the role-class gate above: it
 // matches role *classes*, not an arbitrary-property class that redefines a role's *property* for a subtree
 // (`[--color-ink-secondary:var(--color-ink-body)]`), so any site could move a role without a gate noticing. One site does
 // it on purpose, the current section's fill (`sectionFillClass`, where `secondary` measures 4.38:1 on the info fill); it is

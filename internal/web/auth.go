@@ -14,7 +14,7 @@ import (
 )
 
 // setSessionCookieFor signs subject in, fetching its current session generation first (security
-// audit 2026-09-19, M2) so the cookie always carries whatever generation is current at the moment
+// audit, M2) so the cookie always carries whatever generation is current at the moment
 // of issue -- shared by every SetSessionCookie call site below instead of repeating the
 // fetch-then-set pair at each one.
 func setSessionCookieFor(ctx context.Context, store *data.Store, w http.ResponseWriter, cfg config.Config, subject string) error {
@@ -27,7 +27,7 @@ func setSessionCookieFor(ctx context.Context, store *data.Store, w http.Response
 }
 
 // invalidateSessionsFor bumps the session generation of every mch_user record email holds
-// membership under (security audit 2026-09-19, M2's "password reset doesn't invalidate a session
+// membership under (security audit, M2's "password reset doesn't invalidate a session
 // already issued") -- a session cookie is scoped to one Workspace's mch_user record, and a real
 // per-user credential is shared identity across every Workspace that email belongs to
 // (migrations/003_credentials.sql's own reasoning), so a credential change has to reach every
@@ -98,7 +98,7 @@ const (
 // authenticateMember verifies email/password against a real per-user credential.
 //
 // An invited email has a membership row but no credential yet --
-// until security audit 2026-09-19's H1 fix, the first successful "login" attempt activated the
+// until security audit an earlier H1 fix, the first successful "login" attempt activated the
 // account by setting whatever password was POSTed as its real credential, which let anyone who
 // knew or guessed the invited email claim it before the real invitee ever logged in. A credential
 // can now only be created via a verified, workspace-bound invite token (submitAcceptInvite,
@@ -136,7 +136,7 @@ func authenticateMember(ctx context.Context, store *data.Store, email, password 
 // just became read-only, with no visible way to reach Choose Workspace's own Restore. Falling
 // through to the default branch instead renders it as if there were several -- zero live rows,
 // plus (for an admin) the archived section with Restore, or (for anyone else) an honest empty
-// list, neither of which the mockup itself anticipates but both of which are the honest result of
+// list, neither of which the design itself anticipates but both of which are the honest result of
 // "the Workspace you're a member of happens to be archived", not a case this file is guessing at.
 func completeLogin(w http.ResponseWriter, req *http.Request, cfg config.Config, store *data.Store, email string) error {
 	memberships, err := store.ListMemberships(req.Context(), email)
@@ -221,7 +221,7 @@ func submitChooseWorkspace(store *data.Store, cfg config.Config) http.HandlerFun
 // credential's placeholder identity) since that's this handler being reached by a stale link, not
 // a real failure.
 //
-// Renders ChooseWorkspacePage even for a single-choice list (owner request, 2026-09-20): this
+// Renders ChooseWorkspacePage even for a single-choice list: this
 // screen used to redirect straight home whenever there was only one Workspace to switch to,
 // reasoning the link was pointless otherwise -- but the launcher now offers "All Workspaces"
 // unconditionally to any real identity precisely because this is where an "add workspace" entry
@@ -323,7 +323,7 @@ func resolveWorkspaceMembership(ctx context.Context, store *data.Store, email, w
 		return "", false, err
 	}
 	for _, m := range memberships {
-		// Deactivated (Flow 2 canvas re-audit, ROADMAP.md, 2026-09-27) fails exactly like "no
+		// Deactivated (Flow 2 canvas re-audit, ROADMAP.md) fails exactly like "no
 		// membership at all" here: picking a Workspace this identity has been deactivated in is
 		// refused the identical "not a member of that workspace" 403 a real non-member already
 		// gets, not a special case of its own.
@@ -340,13 +340,13 @@ func loadWorkspaceChoices(ctx context.Context, store *data.Store, email string) 
 		return nil, err
 	}
 	// The name rides along on ListMemberships' own join. This loop used to call GetWorkspace once
-	// per membership, which is the one true N+1 the 2026-09-22 query audit found -- invisible in
+	// per membership, which is the one true N+1 the query audit found -- invisible in
 	// the diagnostics because the identity it was measured with belonged to a single Workspace.
 	choices := make([]rendering.WorkspaceChoice, 0, len(memberships))
 	for _, m := range memberships {
 		// A deactivated membership is dropped entirely, not listed as read-only-and-yours the way
 		// an archived Workspace still is: deactivated means "not yours here anymore" (Flow 2
-		// canvas re-audit, ROADMAP.md, 2026-09-27), so there is nothing to choose or switch into.
+		// canvas re-audit, ROADMAP.md), so there is nothing to choose or switch into.
 		if m.Deactivated {
 			continue
 		}
@@ -362,7 +362,7 @@ func loadWorkspaceChoices(ctx context.Context, store *data.Store, email string) 
 // restoreWorkspaceIfAdmin un-archives workspaceID on email's behalf (Flow 2 gap study Tahap 7),
 // refusing unless email holds an admin membership in THAT Workspace specifically -- not the
 // ambient ctx-scoped one, since Restore is reached from *outside* the Workspace being restored
-// (the mockup's own archived row has no "open" link, only Restore -- WorkspaceArchived.dc.html).
+// (the design's own archived row has no "open" link, only Restore -- WorkspaceArchived.dc.html).
 // "no such membership" and "found but not admin" collapse to the same ok=false, the same shape
 // resolveWorkspaceMembership already uses for "not a member of that workspace" -- a caller 403s
 // identically either way.
@@ -373,7 +373,7 @@ func restoreWorkspaceIfAdmin(ctx context.Context, store *data.Store, email, work
 	}
 	for _, m := range memberships {
 		// !m.Deactivated for the same reason resolveWorkspaceMembership checks it (Flow 2 canvas
-		// re-audit, ROADMAP.md, 2026-09-27): a deactivated admin may act on nothing in this
+		// re-audit, ROADMAP.md): a deactivated admin may act on nothing in this
 		// Workspace, restoring it included.
 		if m.WorkspaceID == workspaceID && m.WorkspaceRole == "admin" && !m.Deactivated {
 			return true, store.RestoreWorkspace(ctx, workspaceID)
@@ -431,8 +431,7 @@ func submitRestoreWorkspaceFromSwitch(store *data.Store, cfg config.Config) http
 	}
 }
 
-// logout bumps the current session's generation before clearing its cookie (security audit
-// 2026-09-19, M2) -- a signed-out cookie that leaked or was copied before logout must not remain
+// logout bumps the current session's generation before clearing its cookie (security audit, M2) -- a signed-out cookie that leaked or was copied before logout must not remain
 // usable just because its own HMAC signature is still valid; requireAuth rejects it on its next
 // use once the stored generation no longer matches. The bump is best-effort (logged, not fatal):
 // the cookie still gets cleared either way, the same posture sendVerificationEmail's own failure

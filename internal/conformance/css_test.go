@@ -24,7 +24,7 @@ import (
 // `layout.templ`'s `flex-col` -- each explaining the shape its own code renders). What fails is a token
 // that is **both** an emitted class in app.css **and** absent from every live `class` attribute.
 //
-// Measured 2026-10-03 over all 38 `.templ` files: 4 comment-borne class tokens, of which **2** were dead.
+// Measured over all 38 `.templ` files: 4 comment-borne class tokens, of which **2** were dead.
 // The second was found by this gate on its first run and is the better illustration, because no one was
 // citing a class at all: `activity.templ` described the Dashboard's feed as "a flat top-10 list", and
 // Tailwind emitted `.top-10`. Intent is invisible to the scanner, so the cost is the same. Describe the

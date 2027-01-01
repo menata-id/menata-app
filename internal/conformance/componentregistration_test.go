@@ -14,7 +14,7 @@ import (
 	"menata.app/internal/registry"
 )
 
-// Gate G3 (2026-10-13): a registered
+// Gate G3: a registered
 // Component is complete only when four things agree about it -- its contract's Status, the installed manifests, the
 // capabilities.md row that says what it is, and the writing-guide table that tells an author how far to rely on it.
 // Each gate below holds one pair; none of them judges whether a status is *wise*, only whether it is *true*.
@@ -47,7 +47,7 @@ func installedComponentUse(t *testing.T) (written, lowered map[string]int, pages
 		}
 		// A layout's `empty:` lowers to an EmptyState only on a day everything it holds is hidden, and the load-time
 		// placeholder record means that day never occurs while lowering (the blind spot stated on the test below). The
-		// page still depends on the contract, so the declaration counts as a lowered use (owner decision E-1).
+		// page still depends on the contract, so the declaration counts as a lowered use.
 		if n.Kind == "layout" && n.Props["empty"] != "" {
 			lowered[string(domain.ComponentEmptyState)]++
 		}

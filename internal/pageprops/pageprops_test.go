@@ -10,7 +10,7 @@ import (
 )
 
 // The builder's property panel reads what a node of a kind may carry from the same lists that decide what a page may write (route N4, P1c;
-// owner 2026-12-09: Settings refers to the capability, so the code and the capability cannot differ). So every closed vocabulary here is a
+// owner: Settings refers to the capability, so the code and the capability cannot differ). So every closed vocabulary here is a
 // test of the panel against the runtime, and none is a second copy of it.
 
 type nodeType struct{ kind, typ string }

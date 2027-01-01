@@ -10,7 +10,7 @@ import (
 )
 
 // handWrittenTonePairs freezes, per file, the string literals in `internal/rendering` that write a tone hue's tint and
-// the same hue's ink by hand (2026-10-12, rencana 0.2c). A semantic tone reads `toneClass`/`toneFillClass`/
+// the same hue's ink by hand (rencana 0.2c). A semantic tone reads `toneClass`/`toneFillClass`/
 // `toneInkClass`, so a Workspace's `theme.tone` moves it. Seven sites moved byte-identically:
 // - three of the approver chip's states;
 // - the pending nav badge;
@@ -29,7 +29,7 @@ var handWrittenTonePairs = map[string]struct {
 	n   int
 	why string
 }{
-	// Empty since dark mode (2026-10-13): the error toast reads the bad tone through a <template>, and the PDF badge and
+	// Empty since dark mode: the error toast reads the bad tone through a <template>, and the PDF badge and
 	// the Application icons became categorical properties (DK8). An empty ratchet stays declared.
 }
 
@@ -105,7 +105,7 @@ func TestHandWrittenTonePairsOnlyShrink(t *testing.T) {
 // one if the pair is only split across its literals (`"bg-red-50 p-3", "text-red-700"`, or two `templ.KV`s). Every
 // other string literal, such as a Go helper's return, counts on its own. It also returns each class expression that
 // pairs a tone reader with a literal tint or ink, which is a half migration. Splits and half migrations were
-// surviving mutations in the 2026-10-12 independent review.
+// surviving mutations in the independent review.
 func countTonePairs(src string) (int, []string) {
 	n := 0
 	var half []string
@@ -164,8 +164,10 @@ func holdsTonePair(s string) bool {
 	return false
 }
 
-// handWrittenToneEdges freezes the literal tone edges (`border-<hue>-200`) left after owner decision DS-D16
-// (2026-10-12) made the edge part of the tone palette: `toneEdgeClass(ctx, domain.Tone*)`. Six edges moved
+// handWrittenToneEdges freezes the literal tone edges (`border-<hue>-200`) left after decision DS-D16
+//
+//	made the edge part of the tone palette: `toneEdgeClass(ctx, domain.Tone*)`. Six edges moved
+//
 // byte-identically (the archived banner, the truncation notice, the leave guard's warning, the overdue approval card,
 // two danger zones). Counted in every string literal outside layout.templ.
 var handWrittenToneEdges = map[string]struct {

@@ -21,7 +21,7 @@ import (
 	"menata.app/internal/rendering"
 )
 
-// These reproduce 2026-09-30 exactly: a Workspace created through the UI had a `workspaces` row and
+// These reproduce exactly: a Workspace created through the UI had a `workspaces` row and
 // no manifest, its requests carried the zero Workspace, and the first publish into it aimed at
 // metadata/workspaces/.yaml.
 

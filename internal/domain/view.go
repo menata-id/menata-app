@@ -106,7 +106,7 @@ func SafeInAppPath(s string) bool {
 
 // TagColor is one entry of the closed palette a tag may be drawn in. A Workspace picks a name, never a
 // colour value: the palette is shared so a tag reads the same on every board and stays legible on a
-// small card (the Board Settings mockup states the rule in those words), and the Tailwind mapping lives
+// small card (the Board Settings design states the rule in those words), and the Tailwind mapping lives
 // only in internal/rendering (007 §15.2).
 type TagColor string
 

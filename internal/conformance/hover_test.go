@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// handWrittenHoverWashes freezes the literal hover fills left after owner decision DS-D11 (2026-10-12): hover lives in
+// handWrittenHoverWashes freezes the literal hover fills left after decision DS-D11: hover lives in
 // recipes. A row, menu row or secondary button reads `hoverWashClass(ctx)`, the Design System's `hover-wash`, an
 // alias of `bg-base`, so it follows `background.base`. A danger control reads `toneHoverFillClass(ctx, domain.ToneBad)`.
 // 38 hovers moved byte-identically (35 washes and 3 danger fills; 106 pages). `hover:bg-slate-100` is a darker hover with another job and is not

@@ -17,9 +17,9 @@ import (
 // makes re-checking those pointers part of closing a phase. A pointer that does not resolve turns that
 // convention into decoration.
 //
-// **Measured 2026-09-30: 148 code comments cited a roadmap phase, and 141 named a phase the roadmap does
+// **Measured: 148 code comments cited a roadmap phase, and 141 named a phase the roadmap does
 // not contain.** Every one named a phase that had moved out of the roadmap -- nothing
-// was lost, the pointers simply named the wrong place. Phases moved on 2026-09-19 and again on 2026-09-30; both
+// was lost, the pointers simply named the wrong place. Phases moved and again; both
 // times the pointers kept compiling, so nothing said so.
 //
 // The gate is cheap because the failure is cheap: an anchor is a string, and either the roadmap contains
@@ -64,7 +64,7 @@ func TestCitedRoadmapAnchorsResolve(t *testing.T) {
 			}
 		}
 	}
-	// Since 2026-10-15 ROADMAP.md is the public roadmap and names no phase at all, so the tree holds no citation
+	// ROADMAP.md is the public roadmap and names no phase at all, so the tree holds no citation
 	// of one and zero is the expected count; a new citation fails above unless the public file names it. The guard
 	// that used to fail on zero now checks the pattern itself, so a regex that silently stopped matching is still
 	// caught.

@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// TestNoHandWrittenDisclosure is a zero-floor gate beside `Disclosure` (rencana T-A, first step, 2026-10-14): a panel
+// TestNoHandWrittenDisclosure is a zero-floor gate beside `Disclosure` (rencana T-A, first step): a panel
 // that opens on a click -- a `<details>` drawn as a surface -- is `@disclosure(summary) { ... }`, so its surface,
 // summary size, weight and ink follow one contract. It reads each `<details ...>` opening tag in internal/rendering
 // (comments stripped, a `>` inside a quoted attribute or a templ expression not closing the tag, as `scanTagEnd` reads

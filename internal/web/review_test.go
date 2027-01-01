@@ -15,7 +15,7 @@ import (
 )
 
 // TestShowReviewDocument_opensOnAStepWhenGivenADocument is the regression test for a live 404 that
-// ran in production for a day (2026-09-28), and it exists because nothing covered this route at all.
+// ran in production for a day, and it exists because nothing covered this route at all.
 //
 // The Review screen accepts either a Step id or a *Document* id -- My Documents lists Documents, and
 // the viewer there is the submitter, who has no step of their own to point at, so
@@ -67,7 +67,7 @@ func TestShowReviewDocument_documentWithNoStepsIs404(t *testing.T) {
 }
 
 // TestShowReviewDocument_opensOnTheViewersOwnDecidedStep is the regression test for
-// composition.ReviewStepForDocument's step 0 (2026-09-29): an approver who already decided their
+// composition.ReviewStepForDocument's step 0: an approver who already decided their
 // own step, then reopens the Document from a link (My Documents, an activity entry, a bookmark --
 // anything handing the screen a Document id rather than their own Step id), must see *their own*
 // decision reflected, not the sibling step the Document is now waiting on instead.
@@ -100,7 +100,7 @@ func TestShowReviewDocument_opensOnTheViewersOwnDecidedStep(t *testing.T) {
 }
 
 // TestShowReviewDocument_signatureGateFollowsTheViewerNotTheURLsMachine is the regression test for
-// an Approve button that did nothing (2026-10-05, a bug dating from 2026-09-24).
+// an Approve button that did nothing (a bug dating ).
 //
 // The Review screen is reachable by a Document id as well as a Step id, and the render-time gate
 // asking "does this viewer already have a saved signature" used to be handed the *URL's* Machine.

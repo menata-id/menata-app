@@ -138,7 +138,7 @@ type Membership struct {
 	Archived   bool
 	ArchivedAt *time.Time
 	// Deactivated/DeactivatedAt are this membership's own lifecycle (Flow 2 canvas re-audit,
-	// ROADMAP.md, 2026-09-27, migrations/016_member_deactivation.sql) -- the same shape
+	// ROADMAP.md, migrations/016_member_deactivation.sql) -- the same shape
 	// Archived/ArchivedAt already establish for a Workspace, one level down: a deactivated member
 	// keeps their row (their own mch_user record, and everything it authored, is untouched -- only
 	// their ability to open this Workspace is gated), DeactivatedAt cleared on reactivate rather
@@ -149,7 +149,7 @@ type Membership struct {
 	DeactivatedAt *time.Time
 	// WorkspaceSlug and MemberCount ride the same join as WorkspaceName/Archived -- filled by
 	// ListMemberships only, for Choose Workspace's own second line under a Workspace's name
-	// ("example-studio · 24 members", ROADMAP.md, Flow 2 canvas re-audit gap, closed 2026-09-27).
+	// ("example-studio · 24 members", ROADMAP.md, Flow 2 canvas re-audit gap, closed).
 	// MemberCount excludes deactivated members (the same "not yours here anymore" reasoning
 	// loadWorkspaceChoices already applies when dropping a deactivated membership from the list
 	// entirely) via a correlated subquery -- one member count per row, still one query total, the
@@ -236,7 +236,7 @@ func (s *Store) SetMemberAppRole(ctx context.Context, workspaceID, userRecordID,
 }
 
 // WorkspaceBySlug finds a Workspace by the slug a metadata manifest names it with
-// (metadata/workspaces/<slug>.yaml, 2026-09-22). The slug is what a person can write down; the
+// (metadata/workspaces/<slug>.yaml). The slug is what a person can write down; the
 // `ws_...` id is generated when the Workspace is created and is not.
 func (s *Store) WorkspaceBySlug(ctx context.Context, slug string) (*Workspace, error) {
 	ws := &Workspace{Slug: slug}
@@ -310,7 +310,7 @@ func (s *Store) GetMembership(ctx context.Context, workspaceID, userRecordID str
 // WorkspaceName comes back on the join rather than being fetched per row, and that is the whole
 // point of the join being here. Choose Workspace needs a name per membership, and
 // loadWorkspaceChoices used to get it by calling GetWorkspace once per membership -- **the only
-// true N+1 the 2026-09-22 query audit found**. It measured as a single repeated read because the
+// true N+1 the query audit found**. It measured as a single repeated read because the
 // identity it was measured with belonged to one Workspace; someone in five paid for six queries.
 // A count that only looks wrong on data nobody has yet is exactly the kind this app cannot wait
 // to be told about, so it is closed by shape rather than by threshold.
@@ -418,7 +418,7 @@ func (s *Store) UpdateMemberRole(ctx context.Context, workspaceID, userRecordID,
 }
 
 // DeactivateMember gates one identity out of one Workspace without touching anything they authored
-// (Flow 2 canvas re-audit, ROADMAP.md, 2026-09-27) -- their own mch_user record, and every Document/
+// (Flow 2 canvas re-audit, ROADMAP.md) -- their own mch_user record, and every Document/
 // Approval Step/Activity row naming it, is untouched; only this join row's own deactivated_at is
 // set. The caller (submitDeactivateMember) is responsible for checking
 // composition.BlockingReasonsForMemberRemoval first -- this method has no knowledge of any other

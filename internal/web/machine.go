@@ -28,11 +28,11 @@ func showMachineList(store *data.Store, cfg config.Config) http.HandlerFunc {
 }
 
 // installedMachines is this request's own Machines, in the order its Workspace's manifest names
-// them (2026-09-22). A Workspace with no manifest gets an empty list, which is the point -- before
+// them. A Workspace with no manifest gets an empty list, which is the point -- before
 // that it got every Machine in the process, which made a freshly created Workspace look like it
 // already had an application's worth of data model in it.
 //
-// It read the process-wide list and filtered it by ws.HasMachine until 2026-09-27. There is no
+// It read the process-wide list and filtered it by ws.HasMachine earlier. There is no
 // process-wide list any more: the Workspace carries its own loaded Machines
 // (domain.Workspace.Machines), so filtering a union is exactly the step that disappeared.
 func installedMachines(ctx context.Context) []*domain.Machine {
@@ -56,7 +56,7 @@ func machinesFor(ctx context.Context) map[string]*domain.Machine {
 }
 
 // approvalMachine is how a handler asks for one of the approval engine's Machines: by the role its
-// Application cast it in, never by its id (2026-09-28).
+// Application cast it in, never by its id.
 //
 // `machines[action.StepMachineID]` was the old form, and it is wrong for a reason no test could see
 // until the binding existed: it asks for a *name*. A Workspace that installs Document Approval
@@ -321,7 +321,7 @@ func resolveView(w http.ResponseWriter, machine *domain.Machine, req *http.Reque
 // this request's own Workspace, so a Workspace that never installed it gets "unknown machine"
 // rather than one of somebody else's.
 //
-// It took the process-wide map and paired it with a separate ws.HasMachine gate until 2026-09-27
+// It took the process-wide map and paired it with a separate ws.HasMachine gate earlier
 // (the map alone said only that *some* Workspace had declared the id). The Workspace's own
 // Machines answer both halves at once, so the gate is the lookup now.
 func resolveMachine(w http.ResponseWriter, req *http.Request) (*domain.Machine, bool) {

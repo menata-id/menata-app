@@ -151,7 +151,7 @@ func TestBuilderViewTabKeepsAndOrdersTheColumnsOfAListThatCarriesItsOwnCondition
 	}
 }
 
-// The View tab's list form stages its edit in the admin's draft like every other builder form, and Publish writes it (the mockup's "Diterapkan ke draf. Pengguna lain
+// The View tab's list form stages its edit in the admin's draft like every other builder form, and Publish writes it (the design's "Diterapkan ke draf. Pengguna lain
 // belum melihatnya sampai diterbitkan"): saving writes nothing, the draft bar says in words what the list would become, Discard drops it, a refused wish is not staged, and
 // Publish writes the Workspace's own file in place, once, behind a snapshot. A draft goes stale when the files it would edit changed under it, even when the Application's
 // model is the same (a hand edit of the list's Dataset does not change the model), and a draft that holds a model change and a list edit writes both.

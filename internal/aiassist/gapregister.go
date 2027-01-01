@@ -15,7 +15,7 @@ const (
 )
 
 // KnownGap is one capability the assistant has recorded as missing, under the key every later record of the
-// same need must reuse. The register is the shared vocabulary of the gap log (plan 2026-10-25, A2): the
+// same need must reuse. The register is the shared vocabulary of the gap log: the
 // prompt shows the model every open key so a need is named once, and the report counts by key.
 //
 // It holds no refusal logic and no count -- counts are read from the log -- only the name, the ideal
@@ -30,7 +30,7 @@ type KnownGap struct {
 	Capability string
 }
 
-// KnownGaps is seeded from the AI-GAP lines of 2026-10-22 (six rows, three needs). A new need arrives here
+// KnownGaps is seeded from the AI-GAP lines (six rows, three needs). A new need arrives here
 // when triage (plan phase D1) names it; the model proposes keys, a developer admits them.
 var KnownGaps = []KnownGap{
 	{

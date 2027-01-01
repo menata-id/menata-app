@@ -218,7 +218,7 @@ func TestAListEditNamesTheOtherScreensThatReadItsDataset(t *testing.T) {
 	}
 }
 
-// The case the owner met (2026-12-05): the Helpdesk's All tickets list reads the Dataset the Workspace overview's table reads, in the worked-example Workspace. Editing one is
+// The case the owner met: the Helpdesk's All tickets list reads the Dataset the Workspace overview's table reads, in the worked-example Workspace. Editing one is
 // said to change the other.
 func TestEditingTheHelpdeskTicketsListNamesTheWorkspacesOverview(t *testing.T) {
 	loaded, err := metadata.LoadApplication("../../metadata/workspaces/default.yaml")

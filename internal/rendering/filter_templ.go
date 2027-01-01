@@ -39,7 +39,7 @@ func parseFilterChips(s string) []chipOfFilter {
 }
 
 // filterChips is the registered renderer for `domain.ComponentFilterChips`: a row of pill links, each a choice of one
-// query parameter with the count of records it lists (mockup K01b), the chosen one filled with the strong ink and marked
+// query parameter with the count of records it lists, the chosen one filled with the strong ink and marked
 // aria-current. Each address is relative ("?kind=crew&q=casey"), built by lowering, so the page's route is never written
 // here and the request's other filters ride along.
 func filterChips(label, chips string) templ.Component {

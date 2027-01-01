@@ -12,8 +12,7 @@ import (
 	"menata.app/internal/domain"
 )
 
-// TestRecordRow_deleteRespectsBusinessState is the regression test for a code-review finding
-// (2026-09-19): RecordRow's Delete button used to check only authorization.AllowsAction, never
+// TestRecordRow_deleteRespectsBusinessState is the regression test for a code-review finding: RecordRow's Delete button used to check only authorization.AllowsAction, never
 // action.CanDelete's own business-state rule (an already-decided Approval Step, an approved
 // Document) -- detail.templ's canDeleteInView already enforced both, so a decided step reached
 // via the generic list/board (or a Document's own child-collection view, which reuses RecordRow)
@@ -22,7 +21,7 @@ import (
 // installed Workspace whose Machines are stamped with the approval engine's roles, exactly as the
 // loader stamps them from an Application's own workflow: block.
 //
-// Rendering tests need it since 2026-09-28, because a Page asks which Machine plays a role rather
+// Rendering tests need it, because a Page asks which Machine plays a role rather
 // than naming one (approvalMachineID) -- on a bare context.Background() every such href resolves to
 // "", which is correct for "no approval Application installed here" and useless as a fixture.
 func approvalWorkspaceCtx(machines ...*domain.Machine) context.Context {
@@ -55,7 +54,7 @@ func TestRecordRow_deleteRespectsBusinessState(t *testing.T) {
 		},
 		// No declared Permission -- AllowsAction(ActionDelete) is unconditionally true, isolating
 		// this test to action.CanDelete's own business-state check. The workflow binding above is
-		// what makes CanDelete recognise it as an approval step at all (2026-09-28): without it this
+		// what makes CanDelete recognise it as an approval step at all: without it this
 		// is just some Workspace's Machine named mch_approval_step, which this engine has no rule
 		// about -- and that distinction is the bug the binding fixed.
 	}
@@ -108,7 +107,7 @@ func TestMachineBody_cardsViewRendersProjectedFields(t *testing.T) {
 	}
 	got := buf.String()
 	// Asserts on the link every card carries, not on a class name: the class it used to check
-	// ("summary-card-list") belonged to the hand-written stylesheet deleted on 2026-09-24, and a
+	// ("summary-card-list") belonged to the hand-written stylesheet deleted, and a
 	// test pinned to a class name passes or fails on restyling rather than on rendering.
 	if !strings.Contains(got, `href="/machines/mch_document/records/doc_1"`) {
 		t.Error("cards view rendered no card linking to its record")

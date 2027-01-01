@@ -2,18 +2,18 @@
    (check-generated verifies it isn't stale) so `go build ./cmd/server` needs neither Node nor the
    Tailwind binary -- the same posture the generated *_templ.go files already have.
 
-   Scope (updated 2026-10-14): every page, pre-auth and authenticated, renders from this stylesheet. The Fase 1
+   Scope (updated): every page, pre-auth and authenticated, renders from this stylesheet. The Fase 1
    note that only the pre-auth pages did, with the authenticated screens on a hand-written pageStyles block,
    described a transition that finished when those screens were ported. The colour properties below hold the
    Design System's tokens in both modes; see CLAUDE.md "The design system has three homes". */
 
 /* source(none) turns OFF Tailwind's automatic content detection, so the only inputs are the
    @source lines below. This is load-bearing, not tidiness: auto-detection walks the whole repo,
-   which here means it also read every retired mockup -- thousands of Tailwind utility
+   which here means it also read every retired design -- thousands of Tailwind utility
    classes belonging to design references that are explicitly "never current-code intent"
    (router.go). That made app.css both bloated and *non-deterministic*: the first CI run of this
    pipeline failed because a local build had scanned another session's uncommitted edits to four
-   of those mockups, producing a different stylesheet than CI built from the committed ones. */
+   of those designs, producing a different stylesheet than CI built from the committed ones. */
 @import "tailwindcss" source(none);
 
 /* The .templ files are the real source of class names -- the generated *_templ.go duplicates
@@ -104,7 +104,7 @@
 	--color-rose-800: oklch(45.5% 0.188 13.697);
 
 	/* The brand mark's own blue (the rounded "M" lockup). Deliberately not a Tailwind scale
-	   value -- the retired mockups' boards use #2f80ff here and blue-600 for links, and
+	   value -- the retired designs' boards use #2f80ff here and blue-600 for links, and
 	   they are genuinely different colors. */
 	--color-brand: #2f80ff;
 
@@ -121,7 +121,7 @@
 	--text-2xs--line-height: 1.5;
 	--text-3xs--line-height: 1.5;
 
-	/* Text-colour roles (owner decision DS-D15 stage 2, 2026-10-12), named as the Design System names them. Each holds
+	/* Text-colour roles (decision DS-D15), named as the Design System names them. Each holds
 	   its default shade; a Workspace that moves one overrides the property in its page's <head> (rendering.themeStyle),
 	   so a page with no Workspace -- every pre-auth screen -- still draws these. Read through rendering.inkClass and
 	   accentHoverClass, never written by hand. Not `@theme inline`: the utility must reference the property, or an
@@ -162,7 +162,7 @@
 	--color-tone-muted-ink: var(--color-slate-400);
 	--color-tone-muted-border: var(--color-slate-100);
 
-	/* Categorical colours (owner decision DK8, 2026-10-13): a Tag's hue, an Application icon's pair, the file-type tile and
+	/* Categorical colours (decision DK8): a Tag's hue, an Application icon's pair, the file-type tile and
 	   the draft tile. They are an author's choice, not a role, so no Workspace key moves them; they are properties only so
 	   that dark mode can give each hue its own step. A Tag draws its hue as ink, at 10% as fill and at 20% as edge. Read
 	   through tagClasses, appIconClasses and the tile readers, never written by hand. */
@@ -186,18 +186,18 @@
 	--color-draft-edge: var(--color-indigo-200);
 	--color-draft-ink: var(--color-indigo-600);
 
-	/* The dialog scrim (owner decision DK10, 2026-10-13, partly reversing CP4): slate-900 at 40% dims a light page and
+	/* The dialog scrim (decision DK10, partly reversing CP4): slate-900 at 40% dims a light page and
 	   barely touches a dark one, so dark mode gives it its own value. Read through scrimClass. */
 	--color-scrim: color-mix(in oklab, var(--color-slate-900) 40%, transparent);
 
-	/* 15px for an item's title (owner decision DS-D13, 2026-10-12; the Design System's `item` style), with the
-	   mockups' 22px line height. Read through textClass(ctx, domain.RoleItem), never written by hand. */
+	/* 15px for an item's title (decision DS-D13; the Design System's `item` style), with the
+	   designs' 22px line height. Read through textClass(ctx, domain.RoleItem), never written by hand. */
 	--text-item: 0.9375rem; /* 15px */
 	--text-item--line-height: calc(1.375 / 0.9375); /* 22px */
 }
 
 /* ---------------------------------------------------------------------------------------------
-   Dark mode (rencana 3.3, owner decisions DK1–DK11, 2026-10-13). One role, two values: every colour property above is
+   Dark mode (rencana 3.3, decisions DK1–DK11). One role, two values: every colour property above is
    redefined here, and no site writes a `dark:` class. It follows the device's setting (DK11), pre-auth screens
    included. The order of the surfaces is the light one (DK1): the card is lightest, the page canvas below it, a lane or
    a selected row darkest. A Workspace's hue choices (accent, tone remaps) carry into dark through rendering.themeCSS;
@@ -332,7 +332,7 @@
    All three are the native Popover API (`popover` + `popovertarget`), not `<details>` and not a
    JavaScript menu library. That choice is what gives them light dismiss -- a click anywhere
    outside closes them -- and Escape, from the browser, with no script at all. It replaced
-   `<details>` on 2026-09-24, whose panels could only be closed by re-clicking the control that
+   `<details>`, whose panels could only be closed by re-clicking the control that
    opened them; the owner met that as "behaviour bottom sheet juga masih belum bisa tertutup".
 
    Two rules Tailwind utilities cannot express, so they live here rather than as an arbitrary
@@ -343,7 +343,7 @@
       later and styled only with Tailwind would inherit a 1px black frame -- a trap worth removing
       once, centrally, rather than rediscovering per menu.
    2. "My sibling popover is open" has no Tailwind variant. The bottom bar's More tab must turn
-      blue while its own sheet is showing (Flow 2 mockup, M07b), which is exactly that selector.
+      blue while its own sheet is showing (design, M07b), which is exactly that selector.
    --------------------------------------------------------------------------------------------- */
 [popover] {
 	border: 0;
@@ -356,12 +356,12 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
-   Keyboard focus (owner decision DS-D14, 2026-10-12): one rule, as the mockups have it. Every link, button and
+   Keyboard focus (decision DS-D14): one rule, as the designs have it. Every link, button and
    summary shows the Design System's `focus-ring` (blue-300, the value fields already use) when it takes focus from
    the keyboard; a mouse click shows nothing. Before this, those elements drew the browser's own ring, which differs
    per browser and ignores the token. A class on each site would have been the same rule repeated hundreds of times.
    Fields keep their own `focus:` utilities (fieldClasses), which win over this base rule; checkboxes, radios and file
-   inputs, which have none, take it here (they drew the browser's 1px ring until the 2026-10-12 review measured it).
+   inputs, which have none, take it here (they drew the browser's 1px ring until the review measured it).
    An input hidden with sr-only cannot show a ring itself, so the element that stands in for it draws one:
    `peer-focus-visible:` on the notification toggle's track, `has-focus-visible:` on the attachment button.
    `TestKeyboardFocusRuleCoversInteractiveElements` holds the selector and the colour.
@@ -374,7 +374,7 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
-   Print (2026-10-18, mockup K02e's "a declared page, shaped for printing"): a page that is printed is its content, not the
+   Print (design's "a declared page, shaped for printing"): a page that is printed is its content, not the
    application's chrome -- the header, the application menu and the bottom bar are left off the paper, and the background is
    paper-white, and so is every button (Print, Close, Edit: a control is not part of the document). One rule for every page,
    since what is printed is whatever page the person is on.
@@ -396,7 +396,7 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
-   Sheet (2026-11-12, mockup K01h, `layout: sheet`): a printed document, drawn in the paper layer. Everything here is fixed ink
+   Sheet (design, `layout: sheet`): a printed document, drawn in the paper layer. Everything here is fixed ink
    on white and a form's own scale -- never a Theme role, never a dark-mode step -- because a Time Card is handed to someone
    who reads it on paper. The rules read the page's ordinary elements, so what is declared inside a sheet is the usual
    vocabulary: a table, a caption, a paragraph, a panel with `data-frame`. The page's own heading and the application's

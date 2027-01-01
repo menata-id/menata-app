@@ -112,7 +112,7 @@ func TestCreateForm_marksRequiredFieldsAndStartsAStatusAtItsDefault(t *testing.T
 }
 
 // A link may read in the page's strong ink instead of the accent's (`variant: plain`): what a list of records is read for, the way the
-// mockups draw a Table's first column; it takes the accent on hover so it still says it is a link.
+// designs draw a Table's first column; it takes the accent on hover so it still says it is a link.
 func TestUINode_aPlainLinkReadsInTheStrongInk(t *testing.T) {
 	var b bytes.Buffer
 	n := ir.UINode{Kind: ir.NodeStatic, Type: string(domain.StaticLink), Props: map[string]string{"href": "/x", "text": "Task", "variant": string(domain.LinkPlain)}}
@@ -163,7 +163,7 @@ func TestPanelLayout_aCompactPanelIsTheBoardsCard(t *testing.T) {
 }
 
 // A row may keep its children on one line (`wrap: nowrap`): a circle beside a title that wraps within its own column instead of the title dropping
-// under the circle -- a calendar card, as the mockup draws it. A row wraps unless it says so.
+// under the circle -- a calendar card, as the design draws it. A row wraps unless it says so.
 func TestRowLayout_noWrapKeepsTheCircleBesideItsTitle(t *testing.T) {
 	row := ir.UINode{Kind: ir.NodeLayout, Type: string(domain.LayoutRow), Props: map[string]string{"wrap": string(domain.RowNoWrap)},
 		Children: []ir.UINode{{Kind: ir.NodeStatic, Type: string(domain.StaticParagraph), Props: map[string]string{"text": "x"}}}}

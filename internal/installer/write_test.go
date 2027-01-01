@@ -2,7 +2,7 @@ package installer
 
 import "testing"
 
-// These two moved here with AppendBlockListItem itself on 2026-09-28 (from internal/aiassist, whose
+// These two moved here with AppendBlockListItem itself (from internal/aiassist, whose
 // generated-Application publish was its only caller until a template install needed the same edit).
 
 func TestAppendBlockListItem_missingKey(t *testing.T) {

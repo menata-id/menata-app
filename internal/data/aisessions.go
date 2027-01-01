@@ -99,7 +99,7 @@ func (s *Store) AppendAISessionTurn(ctx context.Context, sessionID, role, conten
 
 // UpdateAISessionStatus moves a session to a new status (see the AISessionStatus* constants) and
 // touches updated_at.
-// **workspaceID is in the WHERE, not just in the caller.** Until 2026-09-29 this was `WHERE id = $1`,
+// **workspaceID is in the WHERE, not just in the caller.** Earlier this was `WHERE id = $1`,
 // and discardNewApplication passed the id straight from its URL with no GetAISession first -- so a
 // Workspace admin could discard another Workspace's draft Application by id. Its four sibling handlers
 // all resolved a scoped session first and were unaffected, which is exactly why the store is the right

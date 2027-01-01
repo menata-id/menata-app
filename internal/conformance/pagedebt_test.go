@@ -24,8 +24,8 @@ import (
 // is meant to absorb. It is built **after** the plan and **before** the primitive on purpose -- it tests no
 // failure class that does not exist yet, only that the inventory of what the primitive replaces stays true.
 //
-// **Method, stated beside the claim (2026-10-07):** `grep -E '^templ [A-Z][A-Za-z]*Page\('` over
-// `internal/rendering/*.templ` -- the functions the map below lists (the count was 34 on 2026-10-07 and is read from the map now). Counting what is *present* by syntax is sound; the
+// **Method, stated beside the claim:** `grep -E '^templ [A-Z][A-Za-z]*Page\('` over
+// `internal/rendering/*.templ` -- the functions the map below lists (the count was 34 and is read from the map now). Counting what is *present* by syntax is sound; the
 // *categories* are a reading of each screen and the owning route, not a measurement, and `candidate` is a
 // hypothesis the plan's Tahap 0.2 tests by reading the screen (an Application screen whose figures are not
 // Dataset measures cannot migrate without an aggregate Dataset -- plan §2.2). Do not read an `outside`
@@ -61,7 +61,7 @@ var bespokeScreens = map[string]struct{ category, reason string }{
 	"RecordDetailPage": {"generic", "one renderer over any record's declared fields"},
 
 	// orchestration: Document Approval's multi-step engine screens (the case list the document-approval scenario). Page, Slot and the
-	// record write binding have all shipped since this was written (2026-10-07..10); re-read 2026-10-15, what each
+	// record write binding have all shipped since this was written; re-read, what each
 	// still needs is named per entry.
 	"ApprovalInboxPage":      {"orchestration", "the document-approval scenario: three declared nav items over one handler; Collection and the write binding exist, but who sees a Document (its approvers, its submitter) is decided in Go, not by a Dataset"},
 	"DocumentSubmitPage":     {"orchestration", "the document-approval scenario: submit wizard; re-read 2026-10-15: a declared Form creates one record, and this writes a Document, its file upload and its Approval Steps in one submit (T4: uploads and child records in a declared form)"},
@@ -150,10 +150,10 @@ func TestBespokeScreensOnlyShrink(t *testing.T) {
 // §40 are required to describe the key. CLAUDE.md records a metadata key shipped without those documents
 // once already (Theme), found only because the owner asked where it was written. Note what the gate does
 // *not* hold: `internal/installer`'s check-doc mirror carries navigation as `[]any`, so a new nav key
-// cannot break it -- measured by probe on 2026-10-07 (a tolerated `page` key failed nothing but the
+// cannot break it -- measured by probe (a tolerated `page` key failed nothing but the
 // route-registration gate), not assumed.
 //
-// **Cleared 2026-10-07**, when `navItemDoc` gained `page` and `/pages/{navID}` gained its consumers. The
+// **Cleared**, when `navItemDoc` gained `page` and `/pages/{navID}` gained its consumers. The
 // entry it held said a Metric in YAML "could only hold a hand-typed figure"; `binding:` (a Dataset, a Measure
 // and `rows: dimension`) is what ended that. The map stays declared, like any emptied ratchet, so the
 // next capability that is declared-but-deferred has a place to say so.

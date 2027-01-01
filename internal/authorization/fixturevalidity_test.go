@@ -22,7 +22,7 @@ import (
 // which is the order metadata.Parse itself ends on. Asking a fixture to hand-write what the runtime
 // infers would invert 001 Principle #6.
 //
-// It found real incoherence in five packages on its first run (2026-09-29). A fixture that is
+// It found real incoherence in five packages on its first run. A fixture that is
 // *deliberately* invalid belongs excluded by name with its reason, never by loosening this.
 func TestMachineFixturesPassProductionValidation(t *testing.T) {
 	fixtures := map[string]*domain.Machine{

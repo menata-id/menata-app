@@ -82,7 +82,7 @@ func TestTable_escapesAHeaderAndNeverPanicsOnShortProps(t *testing.T) {
 }
 
 // TestTableSaysWhatACutListWasCutFrom: a Table whose Dataset's bound cut it says so under the rows, with the count it was
-// cut from (owner decision K2), and says nothing when the bound did not bite.
+// cut from, and says nothing when the bound did not bite.
 func TestTableSaysWhatACutListWasCutFrom(t *testing.T) {
 	var b strings.Builder
 	cell := templ.Raw("<span>a</span>")

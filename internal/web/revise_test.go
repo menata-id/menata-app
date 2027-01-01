@@ -15,7 +15,7 @@ import (
 	"menata.app/internal/rendering"
 )
 
-// reviseDocument had no test at all until 2026-09-29, and that is why these exist.
+// reviseDocument had no test at all earlier, and that is why these exist.
 //
 // It is a declared-Action write path -- action.ApplyEffect over mch_document's own `actions:` block
 // (Stage B) -- gated by a declared Permission and a business-state guard. And it was edited by
@@ -81,7 +81,7 @@ func TestReviseDocument_refusesADocumentThatIsNotRejected(t *testing.T) {
 }
 
 // TestReviseDocument_refusesAnActorThePermissionDoesNotAllow holds prm_revise_document's own roles:
-// arm. A reviewer may look at a Document and nothing else (owner decision, 2026-09-21), so the
+// arm. A reviewer may look at a Document and nothing else, so the
 // interesting caller is one holding a real Application role that is not on the list.
 func TestReviseDocument_refusesAnActorThePermissionDoesNotAllow(t *testing.T) {
 	s := newDecideStepTestSetup(t, "revise_wrong_role")

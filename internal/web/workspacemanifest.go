@@ -18,7 +18,7 @@ import (
 //
 // The slug comes from the `workspaces` row, never from rendering.CurrentWorkspace. A Workspace with
 // no manifest resolves to the zero Workspace there, whose slug is empty, and building a path from it
-// aimed the first publish into every new Workspace at metadata/workspaces/.yaml (2026-09-30).
+// aimed the first publish into every new Workspace at metadata/workspaces/.yaml.
 //
 // A missing manifest is written here rather than refused: Workspaces created before creation began
 // writing one have none, and this is where they heal, on their first write.

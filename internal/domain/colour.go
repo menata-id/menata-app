@@ -8,8 +8,8 @@ import (
 	"strings"
 )
 
-// A **colour value** is what a Theme may give a colour role instead of choosing one of its closed shades (owner
-// decision DS-D15 stage 2, 2026-10-12): a Workspace's brand colour. It is a value, not a Tailwind class, so 007
+// A **colour value** is what a Theme may give a colour role instead of choosing one of its closed shades (
+// decision DS-D15 stage 2): a Workspace's brand colour. It is a value, not a Tailwind class, so 007
 // §15.2 still holds: the logical plane carries `#e11d48`, and only `internal/rendering` knows how a role reaches CSS
 // (a custom property, `--color-ink-body`, overridden in the page's `<head>`).
 //
@@ -153,7 +153,7 @@ func InkSurfaces(role InkRole) []BackgroundRole {
 // role may already take (`light`, slate-100). WCAG contrast depends on luminance alone, so every fixed colour drawn on
 // a surface -- a hand-written `text-slate-900`, a tone's ink alone, a field's `bg-white` box, mark-good -- reads at
 // least as well on any accepted value as it does on that shade, which the gates measure. A value may tint a surface; it
-// may not darken one. Dark surfaces are dark mode's job (rencana 3.3), with their own inks. The 2026-10-13 review of
+// may not darken one. Dark surfaces are dark mode's job (rencana 3.3), with their own inks. The review of
 // 3.2c loaded a navy theme with white inks, and every field's typed text became white on white.
 func SurfaceLuminanceFloor() float64 { return BackgroundShadeColour(BackgroundShadeLight).Luminance() }
 

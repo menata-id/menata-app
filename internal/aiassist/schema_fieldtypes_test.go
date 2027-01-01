@@ -8,7 +8,7 @@ import (
 )
 
 // TestFieldTypeEnumIsTheCatalogue asserts the schema a generated Field is constrained by offers exactly the
-// field types the prompt names, in the same order. The two were separate lists until 2026-10-10 (K02): the
+// field types the prompt names, in the same order. The two were separate lists earlier: the
 // prompt said "long text" and the Enum, a literal, made long_text impossible to return.
 func TestFieldTypeEnumIsTheCatalogue(t *testing.T) {
 	got := generatedFieldSchema.Properties["type"].Enum
@@ -24,7 +24,7 @@ func TestFieldTypeEnumIsTheCatalogue(t *testing.T) {
 	}
 }
 
-// TestSchemaEnumsAreTheCatalogues holds every enum the schema offers to the registry it restricts (K16): the
+// TestSchemaEnumsAreTheCatalogues holds every enum the schema offers to the registry it restricts: the
 // colours to domain.KnownApplicationColors, and the Permission actions to a subset of domain.KnownActions --
 // a subset on purpose (the prompt explains why `decide` and `revise` are not generable), so the test asserts
 // membership rather than equality and names the excluded ones.

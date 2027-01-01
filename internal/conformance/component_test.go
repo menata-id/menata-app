@@ -51,7 +51,7 @@ func TestComponentRegistryAndRenderersAgree(t *testing.T) {
 	// And the tone vocabulary, held at both ends -- which are no longer the same two ends they were.
 	//
 	// A tone used to be drawn by a `.templ` switch naming it, so "some .templ names this tone" meant "the
-	// renderer can draw it". Since 2026-10-05 a tone resolves through the Workspace's Theme to a *palette*,
+	// renderer can draw it". a tone resolves through the Workspace's Theme to a *palette*,
 	// and it is the palette the renderer draws, so the renderer's half of the check moves to the palettes. A
 	// palette no arm draws renders as the fallback colour, and a palette nothing draws is a class in the
 	// bundle for nothing.

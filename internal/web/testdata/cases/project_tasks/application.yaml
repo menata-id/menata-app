@@ -1,4 +1,4 @@
-# the project-board scenario -- Project Management's task Table, mockup PM08. What the case
+# the project-board scenario -- Project Management's task Table, design. What the case
 # measures is the screen: the same tasks as the board, in one flat list, each row a completion circle, the task, the list it
 # sits in, its labels, its due date and who it is assigned to -- drawn by a `page:` over the Machine's own declarations,
 # with no Field, route or class named by the page.
@@ -18,7 +18,7 @@ icon: board
 color: emerald
 summary_machine: mch_task
 view_groups:
-  # The Board, Table and Calendar are three arrangements of the same tasks and share one header (domain.ViewGroup; mockups PM01, PM05,
+  # The Board, Table and Calendar are three arrangements of the same tasks and share one header (domain.ViewGroup; designs,
   # PM08): the project's name with Switch project beside it, a summary made of counts, and the switch between the three. The scope
   # parameter is `project`; a request with none shows every project's tasks, so tasks that name no project stay visible. Every
   # Dataset a screen of the group reads over mch_task carries the same optional comparison (the loader checks), and the Board
@@ -134,7 +134,7 @@ navigation:
                 size: compact
                 presence: present
                 from: { initials: "person:initials", label: person }
-  # The Calendar, declared (K15 Calendar, stages 1-5, then slice 4 of the the project-board scenario alignment to mockup PM05): a week (`?week=N`) or a month (`?month=N`),
+  # The Calendar, declared (K15 Calendar, stages 1-5, then slice 4 of the the project-board scenario alignment to design): a week (`?week=N`) or a month (`?month=N`),
   # chosen with `?range=week|month`, one section per day through `group: date`, today set apart. The date controls sit on the left because they belong
   # to this arrangement (the right of the header is the view group's). A task is a card -- its labels, a circle and its title, who holds it -- and a
   # card can be moved to another day (`moves: true`: a drop writes the task's own date through the generic patch route). A finished task keeps its day

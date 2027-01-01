@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// CSRFCookieName carries a double-submit CSRF token (security audit 2026-09-19, L1) -- an
+// CSRFCookieName carries a double-submit CSRF token (security audit, L1) -- an
 // explicit layer on top of SameSite=Lax (session.go), which already blocks most cross-site
 // state-changing requests in a compliant browser but isn't defense-in-depth on its own.
 const CSRFCookieName = "menata_csrf"

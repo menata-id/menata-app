@@ -95,8 +95,7 @@ func VerifyPasswordResetToken(keys []string, token string) (email, stamp string,
 	return rest[:idx], rest[idx+1:], true
 }
 
-// NewInviteToken builds a 7-day link token for a Workspace member invitation (security audit
-// 2026-09-19, H1) -- longer-lived than the other two tokens since an invite commonly sits unread
+// NewInviteToken builds a 7-day link token for a Workspace member invitation (security audit, H1) -- longer-lived than the other two tokens since an invite commonly sits unread
 // over a weekend. workspaceID is bound into the signed value alongside email, not just carried
 // separately, so a token minted for one Workspace's invite can't be replayed against a different
 // membership row of the same email (e.g. a second, unrelated Workspace inviting the same address

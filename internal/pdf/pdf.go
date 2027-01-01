@@ -16,7 +16,7 @@ import (
 
 // ErrUnreadable marks a file the rasterizer cannot open as a PDF (damaged, truncated, not a PDF at all). A caller that
 // can say so to a person tests for it with errors.Is instead of answering a server error for a file that was simply
-// uploaded wrong (gap plan P8a, 2026-10-15: the signature placement screen answered 500 for such a Document).
+// uploaded wrong (gap plan P8a: the signature placement screen answered 500 for such a Document).
 var ErrUnreadable = errors.New("the PDF could not be opened")
 
 // PageCount returns the number of pages in the PDF held by data.

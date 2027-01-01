@@ -76,7 +76,7 @@ func CompositeSignatures(docBytes []byte, stamps []Stamp) ([]byte, error) {
 	return current, nil
 }
 
-// Approval-status banner geometry constants (owner request, 2026-09-19): black Courier ("computer
+// Approval-status banner geometry constants: black Courier ("computer
 // font") text on a light-purple translucent band, full page width, top-aligned, page 1 only,
 // sized to fit exactly the wrapped status text -- no more, no less.
 const (

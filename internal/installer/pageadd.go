@@ -15,7 +15,7 @@ import (
 	"menata.app/internal/domain"
 )
 
-// PageAdd is a new screen of an Application: a navigation item whose page is one placeholder paragraph (route N5, mockup U05). Everything but the App is optional
+// PageAdd is a new screen of an Application: a navigation item whose page is one placeholder paragraph (route N5, design). Everything but the App is optional
 // and is a key of the navigation item the loader already reads: Label is the name in the menu, Title the heading when it is not the name, Description the sentence
 // under it, Icon one of domain.DeclarableIcons, VisibleTo the roles the Application declares, NotInMenu keeps it out of the menu (`in_menu: false`).
 type PageAdd struct {

@@ -1,4 +1,4 @@
-// Command tokens exports a Workspace's Theme as W3C DTCG 2025.10 design tokens (rencana 3.4), for mockups and design
+// Command tokens exports a Workspace's Theme as W3C DTCG 2025.10 design tokens (rencana 3.4), for designs and design
 // tools: four files, a resolver document and the three token documents it names (see rendering.ExportDesignTokens).
 //
 //	go run ./cmd/tokens -out internal/rendering/testdata/designsystem/dtcg/default              # the default Theme (make tokens)

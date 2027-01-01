@@ -16,7 +16,7 @@ import (
 // WriteSet remembers what a write touched so a failure can leave the tree exactly as it found it:
 // which paths it created (remove them) and what the ones it edited held before (put it back).
 //
-// Lived in internal/aiassist until 2026-09-28, when installing a *template* needed the identical
+// Lived in internal/aiassist earlier, when installing a *template* needed the identical
 // discipline -- see this package's own doc comment for why it moved rather than being copied.
 //
 // Note must be called for every path before it is written. A path noted twice keeps its *first*
@@ -75,7 +75,7 @@ func (w *WriteSet) Rollback() {
 //
 // A generated Machine's filename is derived from its id alone (mch_document -> document.yaml) into
 // one flat metadata/ directory -- there is no per-Workspace or per-Application subdirectory, so
-// "different Workspace" and "different Application" do not make a different path. On 2026-09-27 a
+// "different Workspace" and "different Application" do not make a different path. a
 // generated Application for the empty "Example Studio" Workspace named its own Machine mch_document
 // and this function did not exist: WriteFileStrict renamed straight over metadata/document.yaml,
 // the real Document Approval Machine installed in the "default" Workspace, replacing 266 lines of
@@ -192,11 +192,11 @@ type WorkspaceManifestCheckDoc struct {
 	Applications []string `yaml:"applications"`
 	// SuggestedApplications was the *second* instance of the drift TestCheckDocsMirrorMetadatasOwnKeys
 	// now gates, found by that gate the moment it was written: the key landed on metadata's own
-	// workspaceDoc on 2026-09-27, and metadata/workspaces/default.yaml declares it -- so any install or
+	// workspaceDoc, and metadata/workspaces/default.yaml declares it -- so any install or
 	// generated publish into that Workspace would have failed its own strict re-parse and rolled back,
 	// with an error about a key the loader is perfectly happy with.
 	SuggestedApplications []any `yaml:"suggested_applications"`
-	// Theme is the **third** instance of the same drift, and the gate caught it again on 2026-10-04 within
+	// Theme is the **third** instance of the same drift, and the gate caught it again within
 	// minutes of the key landing on metadata's own workspaceDoc. The plan for this slice had predicted it by
 	// name, which is the useful part: a mirror that has broken twice is a mirror to check *before* the gate
 	// does, not after.
@@ -219,40 +219,39 @@ type FullMachineCheckDoc struct {
 	Name        string `yaml:"name"`
 	Fields      []any  `yaml:"fields"`
 	Constraints []any  `yaml:"constraints"`
-	// Ensure is the aggregate bounds block (domain.AggregateBound, 2026-10-16), added the moment the mirror gate asked.
+	// Ensure is the aggregate bounds block (domain.AggregateBound), added the moment the mirror gate asked.
 	Ensure []any `yaml:"ensure"`
-	// FrozenWhen is the freeze block (domain.FrozenWhen, 2026-10-16).
+	// FrozenWhen is the freeze block (domain.FrozenWhen).
 	FrozenWhen any `yaml:"frozen_when"`
-	// DeletableUnless is the delete guard block (domain.DeleteGuard, 2026-10-17), added in the same change.
+	// DeletableUnless is the delete guard block (domain.DeleteGuard), added in the same change.
 	DeletableUnless []any `yaml:"deletable_unless"`
 	Events          []any `yaml:"events"`
 	Permissions     []any `yaml:"permissions"`
 	Transitions     []any `yaml:"transitions"`
 	Datasets        []any `yaml:"datasets"`
 	Sequencing      any   `yaml:"sequencing"`
-	// Actions is Stage B's own block (domain.ActionEffect, 2026-09-28) -- added here in the same change
+	// Actions is Stage B's own block (domain.ActionEffect) -- added here in the same change
 	// that introduced it, because TestCheckDocsMirrorMetadatasOwnKeys failed the moment it did not
 	// exist. That is the gate working: without it, installing Document Approval would have failed its
 	// own strict re-parse on a key the loader accepts.
 	Actions []any `yaml:"actions"`
-	// MemberRemovalBlocks was missing until 2026-09-28, and the first template install found it: the
-	// key landed on metadata's own machineDoc on 2026-09-27 (mch_approval_step's blk_step_pending) and
+	// MemberRemovalBlocks was missing earlier, and the first template install found it: the
+	// key landed on metadata's own machineDoc (mch_approval_step's blk_step_pending) and
 	// this mirror was not updated, so copying that Machine verbatim failed its own strict re-parse.
 	// TestCheckDocsMirrorMetadatasOwnKeys is what turns "two lists that drift" into a build failure.
 	MemberRemovalBlocks []any `yaml:"blocks_member_removal"`
-	// SignaturePlacement/SignatureStore are Stage D's own blocks (domain.SignaturePlacement,
-	// 2026-09-28), added here in the same change for the same reason Actions above was.
+	// SignaturePlacement/SignatureStore are Stage D's own blocks (domain.SignaturePlacement), added here in the same change for the same reason Actions above was.
 	SignaturePlacement any `yaml:"signature_placement"`
 	SignatureStore     any `yaml:"signature_store"`
-	// FlowTemplate/FlowTemplateStep are Stage E2's own blocks (domain.FlowTemplate, 2026-09-29) --
+	// FlowTemplate/FlowTemplateStep are Stage E2's own blocks (domain.FlowTemplate) --
 	// added here in the same change for the fourth time this gate has asked for it.
 	FlowTemplate     any    `yaml:"flow_template"`
 	FlowTemplateStep any    `yaml:"flow_template_step"`
 	SLAField         string `yaml:"sla_field"`
 	Completion       any    `yaml:"completion"`
-	// Plural is domain.Machine.Plural (2026-10-19), added in the same change.
+	// Plural is domain.Machine.Plural, added in the same change.
 	Plural string `yaml:"plural"`
-	// StatusCategories is K-15's block (domain.StatusCategories, 2026-10-15), added in the same change.
+	// StatusCategories is K-15's block (domain.StatusCategories), added in the same change.
 	StatusCategories any   `yaml:"status_categories"`
 	CardTags         any   `yaml:"card_tags"`
 	CardFields       []any `yaml:"card_fields"`
@@ -275,9 +274,9 @@ type FullApplicationCheckDoc struct {
 	Inactive       bool     `yaml:"inactive"`
 	ShowNav        *bool    `yaml:"show_nav"`
 	Navigation     []any    `yaml:"navigation"`
-	// ViewGroups -- the header the Board, Table and Calendar of one Machine share (domain.ViewGroup, 2026-10-19).
+	// ViewGroups -- the header the Board, Table and Calendar of one Machine share (domain.ViewGroup).
 	ViewGroups []any `yaml:"view_groups"`
-	// Workflow -- the binding an Application declares (domain.Workflow, 2026-09-28).
+	// Workflow -- the binding an Application declares (domain.Workflow).
 	Workflow any `yaml:"workflow"`
 }
 
@@ -286,7 +285,7 @@ type FullApplicationCheckDoc struct {
 // *before* the file is renamed into place. Writes to a temp file in the same directory and renames,
 // so a crash mid-write can never leave a half-written file for the next reload to trip over.
 //
-// This was the only strict decoding in the repo until 2026-09-28, when internal/metadata's own loader
+// This was the only strict decoding in the repo earlier, when internal/metadata's own loader
 // became strict too (decodeStrict). It is not
 // redundant now -- it fails earlier, on this package's own output, rather than on the reload that
 // follows -- and TestCheckDocsMirrorMetadatasOwnKeys keeps the mirror types below in step with the

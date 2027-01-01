@@ -480,7 +480,7 @@ func sourceRecordRoles(ctx context.Context, l *Loader, viewer domain.Actor, sour
 
 // suggestionsProvider is the `application_suggestions` source: the Workspace's own example prompts for the assistant, in the order
 // its manifest lists them, each opening a conversation that starts from that prompt. The Workspace declares them, not the runtime
-// (owner instruction, 2026-09-27): a Workspace whose business the mockup's three examples do not fit declares its own, or none.
+// (instruction): a Workspace whose business the design's three examples do not fit declares its own, or none.
 func suggestionsProvider(ctx context.Context, _ *Loader, _ domain.Actor) ([]*data.Record, error) {
 	workspaceID, _ := data.WorkspaceScope(ctx)
 	var out []*data.Record

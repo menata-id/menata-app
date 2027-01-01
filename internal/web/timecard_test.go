@@ -8,7 +8,7 @@ import (
 	"menata.app/internal/execution"
 )
 
-// TestTimeCardListsEveryInstalmentOfOneContractWithItsPaymentState is the red case drawn from mockup K01h (Time Card): one
+// TestTimeCardListsEveryInstalmentOfOneContractWithItsPaymentState is the red case drawn from design (Time Card): one
 // contract of five instalments, two of them paid (each by a plan with a payment date), one invoiced (a plan still awaiting
 // proof) and two still scheduled. The page `/pages/nav_timecard?contract=<id>` must show the contract's identity and all
 // five instalments, the payment date of the paid ones and the number of the plan of the one in billing, and nothing of

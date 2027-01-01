@@ -1,12 +1,12 @@
-# Contract -- one agreement with one party: a cast member, a crew member, or a vendor's item (canvas K01d/K01g). One
+# Contract -- one agreement with one party: a cast member, a crew member, or a vendor's item. One
 # Machine for all three: fld_contract_kind is closed so required_when can make Position mandatory for crew and Item
-# description for an item. The party is typed here; there is no address book (owner's decision). There is no
+# description for an item. The party is typed here; there is no address book. There is no
 # Production Machine either: one Workspace is one film.
 id: mch_contract
 name: Contract
 fields:
   # The number is the contract's identity on paper: written by the runtime when the contract is created (plan A4) -- CTR/C/026,
-  # CTR/K/031, CTR/I/041, a counter per kind -- and never changed (owner decision K1).
+  # CTR/K/031, CTR/I/041, a counter per kind -- and never changed.
   - id: fld_contract_no
     name: Contract no.
     type: text
@@ -76,7 +76,7 @@ constraints:
       related_field: fld_contract
       condition: { field: fld_term_status, op: not_equals, value: Paid }
 
-# Deleting a contract is admin only (owner decision); one with instalments cannot be deleted at all (its instalments'
+# Deleting a contract is admin only; one with instalments cannot be deleted at all (its instalments'
 # on_parent_delete: restrict, contract_term.yaml).
 permissions:
   - { id: prm_contract_delete, action: delete, roles: [admin] }
@@ -106,7 +106,7 @@ datasets:
       - { id: msr_category_outstanding, aggregate: sum, field: fld_outstanding, where: { field: fld_status, op: not_equals, value: Cancelled } }
       - { id: msr_category_terms, aggregate: sum, field: fld_terms, where: { field: fld_status, op: not_equals, value: Cancelled } }
       - { id: msr_category_terms_paid, aggregate: sum, field: fld_terms_paid, where: { field: fld_status, op: not_equals, value: Cancelled } }
-  # The contract list's total row (K01b).
+  # The contract list's total row.
   - id: ds_contract_totals
     measures:
       - { id: msr_total_count, aggregate: count }
@@ -127,8 +127,8 @@ datasets:
     where: { field: fld_status, op: equals, value: Cancelled }
     sort: [{ field: fld_contract_no, direction: asc }]
     limit: 100
-  # The contract list (K01b): its chips, the category drop-down and the search box are optional request parameters,
-  # so an unset one lists every contract. A window of 100 (owner decision K2), said on the page when it bites.
+  # The contract list: its chips, the category drop-down and the search box are optional request parameters,
+  # so an unset one lists every contract. A window of 100, said on the page when it bites.
   - id: ds_contracts
     select: records
     where:

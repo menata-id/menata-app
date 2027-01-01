@@ -8,9 +8,9 @@ import (
 	"testing"
 )
 
-// TestKeyboardFocusRuleCoversInteractiveElements holds owner decision DS-D14 (2026-10-12). One base rule in
+// TestKeyboardFocusRuleCoversInteractiveElements holds decision DS-D14. One base rule in
 // static/css/input.css gives every link, button, summary and focusable element the Design System's `focus-ring`
-// (blue-300) under :focus-visible, as the mockups do. A per-site class would be the same rule repeated hundreds of
+// (blue-300) under :focus-visible, as the designs do. A per-site class would be the same rule repeated hundreds of
 // times. The gate reads the source and the compiled CSS, so a rule that compiled away fails too.
 func TestKeyboardFocusRuleCoversInteractiveElements(t *testing.T) {
 	root := repoRoot()
@@ -44,7 +44,7 @@ func TestKeyboardFocusRuleCoversInteractiveElements(t *testing.T) {
 	}
 }
 
-// TestNoOutlineNoneBesideAFocusRing is a zero-floor gate (2026-10-12). Under Tailwind v4, `outline-none` and
+// TestNoOutlineNoneBesideAFocusRing is a zero-floor gate. Under Tailwind v4, `outline-none` and
 // `outline-hidden` set `--tw-outline-style: none`, and `focus:outline-2` reuses that variable. So a field written
 // `outline-none focus:outline-2 ...` never draws its ring. That was every field in the app until DS-D14 measured it.
 // A focus ring declares its style with `focus:outline-solid` instead.
@@ -71,7 +71,7 @@ func TestNoOutlineNoneBesideAFocusRing(t *testing.T) {
 		//   - a class attribute with its literals joined (a kill and a ring split across two literals);
 		//   - every `[]string{...}` with its literals joined (fieldClasses-style recipes built with strings.Join);
 		//   - every other string literal (a Go helper's whole class string).
-		// The first version read single literals only; the 2026-10-12 review split the kill from the ring and passed.
+		// The first version read single literals only; the review split the kill from the ring and passed.
 		var sets []string
 		for _, m := range classAttr.FindAllStringSubmatch(joinClassLiterals(src), -1) {
 			sets = append(sets, m[1])

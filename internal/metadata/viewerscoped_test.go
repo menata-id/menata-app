@@ -26,7 +26,7 @@ func mineWhere(field string, op expression.Op, value string) *expression.Predica
 }
 
 // TestViewerScoped_theLoaderMakesTheClaimTrue: a Dataset that says it lists the viewer's own records must carry
-// a top-level `equals $current_user` on a person field, or it does not load. W5-0, 2026-10-15.
+// a top-level `equals $current_user` on a person field, or it does not load. W5-0.
 func TestViewerScoped_theLoaderMakesTheClaimTrue(t *testing.T) {
 	cases := map[string]struct {
 		ds   domain.Dataset

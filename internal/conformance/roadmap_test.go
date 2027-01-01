@@ -14,7 +14,7 @@ import (
 //
 // **Why a gate over a Markdown file.** ROADMAP is "short, feature/release-level, forward-looking" and public; phases, forcing
 // conditions, design rationale and verification steps do not belong in it. Prose asking for that split existed and it still
-// failed: measured 2026-09-30, `ROADMAP.md` had grown to 4,599 lines, of which `## In progress` and `## Planned` were
+// failed: measured, `ROADMAP.md` had grown to 4,599 lines, of which `## In progress` and `## Planned` were
 // ~4,480 lines of history. Only the file grew.
 //
 // **The numbers below are the post-migration ones, and that ordering was deliberate.** Freezing first
@@ -38,7 +38,7 @@ import (
 // carries eight and every one is correct -- so matching dates would have punished the section that is
 // already right.
 //
-// Audited when written (2026-09-30, before the migration): 78 hits over 76 lines, every one genuine, and
+// Audited when written (before the migration): 78 hits over 76 lines, every one genuine, and
 // 18 of those lines survive the migration. The hex arm produced **zero** false positives despite English
 // words built from a-f, because the 7-character floor excludes them. If it ever starts matching prose,
 // tighten the floor rather than dropping the ratchet.
@@ -68,25 +68,25 @@ var roadmapDiaryLines = map[string]int{
 //
 // **Frozen exactly, with the cost stated rather than discovered: every addition to ROADMAP.md fails
 // until something moves out of it.** That is the strict form, chosen by the owner
-// on 2026-09-30 over a ceiling with slack. When it feels obstructive, the answer is to move a paragraph
+// over a ceiling with slack. When it feels obstructive, the answer is to move a paragraph
 // to where it belongs -- which is the gate working, not the gate misfiring.
 //
-// `In progress` fell 1,056 -> 404 and `Planned` 150 -> 68 on 2026-10-05, when the per-paragraph split the
+// `In progress` fell 1,056 -> 404 and `Planned` 150 -> 68, when the per-paragraph split the
 // first migration left undone was done: shipped narratives and audit restatements moved out of
 // the file, leaving a feature-level
 // line and a pointer. What remains in `In progress` is the the document-approval scenario port with its deferral table, which
 // code comments cite by row name and which is still the working backlog. `Shipped` **rose** 130 -> 138
 // on purpose: four bullets for features that had been shipped but only narrated under `In progress`.
-// `Planned` fell 60 -> 55 (and its diary lines 2 -> 0) on 2026-10-10, when it became the prioritised
+// `Planned` fell 60 -> 55 (and its diary lines 2 -> 0), when it became the prioritised
 // work list K01-K21 . Later that day
-// `Planned` **rose** 54 -> 62, at the owner's request, to schedule the mockup canvas's work plan as
-// feature-level lines (the "Mockup canvas" group), and `In progress` fell 399 -> 393 as its canvas
-// bullet gave its list to that group -- a raise the owner asked for, not one this gate excuses. `Planned` fell 62 -> 55 on 2026-10-10 when K02-K05, K08 and K09 shipped and left the list, and 55 -> 54 with K20, 54 -> 53 with K19, 53 -> 52 with K18, 51 -> 50 with K21, 50 -> 48 with K10, 48 -> 47 with K14, 47 -> 46 with K13, 46 -> 45 with K11, 45 -> 44 with K17, 44 -> 43 with K06, 43 -> 42 with K07, and 45 -> 44 on 2026-10-15 when permissions per status transition shipped, and 44 -> 43 the same day with conditional required fields.
+// `Planned` **rose** 54 -> 62, at the request, to schedule the design canvas's work plan as
+// feature-level lines (the "Design canvas" group), and `In progress` fell 399 -> 393 as its canvas
+// bullet gave its list to that group -- a raise the owner asked for, not one this gate excuses. `Planned` fell 62 -> 55 when K02-K05, K08 and K09 shipped and left the list, and 55 -> 54 with K20, 54 -> 53 with K19, 53 -> 52 with K18, 51 -> 50 with K21, 50 -> 48 with K10, 48 -> 47 with K14, 47 -> 46 with K13, 46 -> 45 with K11, 45 -> 44 with K17, 44 -> 43 with K06, 43 -> 42 with K07, and 45 -> 44 when permissions per status transition shipped, and 44 -> 43 the same day with conditional required fields.
 //
-// **2026-10-15, owner: ROADMAP.md is the public roadmap.**
+// **, owner: ROADMAP.md is the public roadmap.**
 // The file was rewritten at feature level and everything it held moved out of it verbatim: `In progress` 393 -> 4, `Planned` 42 -> 44 (the stages of the top-level roadmap), and
 // `Shipped` 138 -> 40, which now covers the two weeks the old list never reached (declared screens, the design system).
-// `Planned` 44 -> 45 the same day, at the owner's request to align the roadmap with the capability-strategy review: one
+// `Planned` 44 -> 45 the same day, at the request to align the roadmap with the capability-strategy review: one
 // line for the reference-case corpus that will order the business-rule stage.
 var roadmapSectionLines = map[string]int{
 	"Shipped":     40,

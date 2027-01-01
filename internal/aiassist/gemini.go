@@ -15,10 +15,10 @@ import (
 // geminiModel is the specific Gemini model this package calls. Named once here rather than
 // scattered as a literal, so upgrading it is a one-line change.
 //
-// gemini-2.5-flash-lite was tried first (owner choice, 2026-09-27, the cheapest tier in the 2.5
+// gemini-2.5-flash-lite was tried first (the cheapest tier in the 2.5
 // generation) and lasted under an hour in production: Google's own API refused it outright --
 // "This model models/gemini-2.5-flash-lite is no longer available to new users" (404, logged
-// 2026-09-27 15:06:31, /var/log/menata-app/app.log) -- and named this model as the replacement in
+// 15:06:31, /var/log/menata-app/app.log) -- and named this model as the replacement in
 // the same error message. Not a retirement date guess; a live API response.
 const geminiModel = "gemini-3.5-flash-lite"
 
@@ -45,8 +45,7 @@ type Reply struct {
 	// a database), per the kajian's "the model names the gap, the code decides nothing about what
 	// counts as one".
 	CapabilityGaps []CapabilityGap `json:"capability_gaps,omitempty"`
-	// LegacyCapabilityGap is the single gap older replies stored under "capability_gap", before WG
-	// (2026-10-15). It is read back only so a stored conversation still decodes; nothing writes it.
+	// LegacyCapabilityGap is the single gap older replies stored under "capability_gap", before WG. It is read back only so a stored conversation still decodes; nothing writes it.
 	LegacyCapabilityGap *CapabilityGap `json:"capability_gap,omitempty"`
 }
 
@@ -74,7 +73,7 @@ const (
 var GapClasses = []string{ClassUIComponent, ClassWorkflowLogic, ClassDataModel, ClassConfiguration, ClassIntegration}
 
 // CapabilityGap is one thing the assistant told a user it cannot do yet, written as a specification for the
-// people who will build it (plan 2026-10-25, A1): IdealCapability is what the runtime ideally should be able
+// people who will build it: IdealCapability is what the runtime ideally should be able
 // to do, in general terms, and is required by the response schema; the rest is context when the model knows
 // it. The assistant never records a stand-in here -- to the person, what cannot be built is declined.
 type CapabilityGap struct {

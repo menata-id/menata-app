@@ -15,7 +15,7 @@ import (
 // sessionCookieValueForTest returns the raw cookie value authorization.SetSessionCookie would
 // hand a real ResponseWriter, so a test can attach it to a *http.Request without going through a
 // real login round trip. generation lets a test construct a cookie issued under a specific
-// session generation (security audit 2026-09-19, M2) -- middleware_test.go's own revocation tests
+// session generation (security audit, M2) -- middleware_test.go's own revocation tests
 // use a non-zero value for that; every other caller here just wants a working cookie and passes 0.
 func sessionCookieValueForTest(t *testing.T, cfg config.Config, subject string, generation int) string {
 	t.Helper()

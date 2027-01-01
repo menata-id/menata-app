@@ -164,7 +164,7 @@ func notificationMachineFixture() *domain.Machine {
 	}
 }
 
-// TestRunCreateEvents_notificationCarriesItsDeclaredDefaults is K01 of the 2026-10-10 audit: a
+// TestRunCreateEvents_notificationCarriesItsDeclaredDefaults is K01 of the audit: a
 // notification written by an Event must carry the Field defaults its Machine declares, exactly as one
 // written through a create route does. Before the fix every Event-written notification lacked fld_read,
 // so the unread count (fld_read == "unread") never counted it.

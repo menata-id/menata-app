@@ -56,7 +56,7 @@ type SMTPMailer struct {
 
 // validateNoCRLF rejects a value that could inject an extra header line into the raw RFC 5322
 // message this package builds by hand (CWE-93, email/header injection -- a CodeQL go/email-
-// injection finding caught this after the 2026-09-19 security audit's own "mail header injection
+// injection finding caught this after the security audit's own "mail header injection
 // diblokir oleh validasi net/smtp stdlib" claim turned out to only be true for the SendMail path
 // below, not sendImplicitTLS, which calls client.Mail/client.Rcpt directly with no validation of
 // its own). Checked here, once, for to/subject/from before msg is built or either path is chosen,

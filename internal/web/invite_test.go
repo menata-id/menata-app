@@ -14,7 +14,7 @@ import (
 )
 
 // inviteTestUserMachine is what admitInvitedMember needs to create the Workspace's own mch_user
-// record on acceptance. It declares no name or email Field, which is the point: since 2026-09-22
+// record on acceptance. It declares no name or email Field, which is the point:
 // those live on the identity, and a record created for a new member carries only what is
 // Workspace-scoped.
 func inviteTestUserMachine() *domain.Machine {
@@ -58,7 +58,7 @@ func postAcceptInvite(store *data.Store, cfg config.Config, body string) *httpte
 // of TestAuthenticateMember_invitedEmailWithNoCredentialIsRejected: the only place a credential may
 // be created for an invited email is through a valid, workspace-bound invite token.
 //
-// Since 2026-09-22 it also asserts the other half of the owner's model: accepting is what *creates*
+// it also asserts the other half of the owner's model: accepting is what *creates*
 // the membership, and the full name the invitee typed lands on their identity rather than on the
 // Workspace record.
 func TestSubmitAcceptInvite_validTokenCreatesIdentityAndMembership(t *testing.T) {

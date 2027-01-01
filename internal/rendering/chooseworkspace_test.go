@@ -67,11 +67,11 @@ func TestChooseWorkspacePage_archivedSectionOnlyForAdmin(t *testing.T) {
 	}
 }
 
-// TestChooseWorkspacePage_chooseWorkspaceMockupGaps covers the four Choose Workspace gaps closed
-// 2026-09-27 (ROADMAP.md, Flow 2 canvas re-audit): a live row's slug/member-count line, the
+// TestChooseWorkspacePage_chooseWorkspaceDesignGaps covers the four Choose Workspace gaps closed
+// (ROADMAP.md, Flow 2 canvas re-audit): a live row's slug/member-count line, the
 // capitalized role badge, the footer's "Signed in as ..." identity line, and the archived
 // section's disclosure chevron.
-func TestChooseWorkspacePage_chooseWorkspaceMockupGaps(t *testing.T) {
+func TestChooseWorkspacePage_chooseWorkspaceDesignGaps(t *testing.T) {
 	choices := []WorkspaceChoice{
 		{ID: "ws_live", Name: "Example Studio", Slug: "example-studio", MemberCount: 24, Role: "admin"},
 		{ID: "ws_old", Name: "Old Co", Role: "admin", Archived: true, ArchivedAt: "12 Jul 2026"},

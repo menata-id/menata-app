@@ -8,7 +8,7 @@ import (
 )
 
 // TestGeneratedApplicationSchema_iconIsAnEnumOfDeclarableIcons is the regression test for a real
-// conversation (2026-09-27) that invented "Palette", "Sparkles" then "FileText" across three
+// conversation that invented "Palette", "Sparkles" then "FileText" across three
 // straight turns -- icon's own schema field described the set as closed in prose ("One of the
 // known icon names named in the system prompt") without the prompt ever naming them, so Gemini had
 // nothing to go on but guessing. An Enum is a structural guarantee instead: the API is

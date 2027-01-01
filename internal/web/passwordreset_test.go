@@ -248,7 +248,7 @@ func TestSubmitResetPassword_shortPassword_rerendersFormWithoutChanging(t *testi
 }
 
 // TestSubmitResetPassword_invalidatesExistingSessions is the regression test for security audit
-// 2026-09-19's M2: a session cookie issued before a password reset must stop being trusted once
+// an earlier M2: a session cookie issued before a password reset must stop being trusted once
 // the reset completes, even though its own signature is still perfectly valid -- the whole point
 // of tracking a server-side generation instead of relying on the cookie alone.
 func TestSubmitResetPassword_invalidatesExistingSessions(t *testing.T) {

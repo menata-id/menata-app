@@ -12,9 +12,9 @@ import (
 	"menata.app/internal/domain"
 )
 
-// requireWorkspaceAdmin had no test of its own until 2026-09-22, which is uncomfortable for a gate
+// requireWorkspaceAdmin had no test of its own earlier, which is uncomfortable for a gate
 // whose own doc comment records that it **used to fail open** -- an absent membership row was let
-// through, so the gate passed whenever its own lookup found nothing (2026-09-21 authorization
+// through, so the gate passed whenever its own lookup found nothing (authorization
 // review). It was corrected then, and covered by nothing.
 //
 // It got one when the gate was edited for an unrelated reason: it stopped calling

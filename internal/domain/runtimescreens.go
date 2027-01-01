@@ -3,7 +3,7 @@ package domain
 // RuntimeScreens are the screens the *runtime* owns, as opposed to the ones an Application
 // describes: Workspace Home, Workspace Members, Groups, Workspace settings.
 //
-// They were `workspace.navigation:` in metadata/app.yaml until 2026-09-21, when the owner removed
+// They were `workspace.navigation:` in metadata/app.yaml earlier, when the owner removed
 // that block: a Workspace's menu should be *derived* (the Applications it contains, plus "All
 // Workspaces"), not hand-listed. Deleting the declarations alone would have left four live screens
 // with no source for their own route and title -- routeByID/labelByID panic on an unknown id -- so
@@ -24,8 +24,8 @@ package domain
 // a row nothing reads would just be the hand-maintained list this change removed.
 var RuntimeScreens = []NavigationItem{
 	// Title/Description rather than Label alone, the same split an Application's own navigation
-	// items gained on 2026-09-24: "Home" is what a menu and a breadcrumb call this screen, and
-	// "Applications" is what the screen calls itself (Flow 2 mockup, board 03). The description
+	// items gained: "Home" is what a menu and a breadcrumb call this screen, and
+	// "Applications" is what the screen calls itself (design, board 03). The description
 	// deliberately does not name the Workspace the way the board does -- a static string cannot,
 	// and the Workspace's name is one row up in the chrome anyway.
 	{
@@ -38,7 +38,7 @@ var RuntimeScreens = []NavigationItem{
 		SettingsSection: NavSectionWorkspaceSettings, SettingsGroup: "Workspace", Priority: 2,
 	},
 	// The Workspace settings sections, the rows of its NavList (sidebar and hub). General, Authentication and Audit log
-	// have no screen: they are listed as not built, which is what the mockup shows, and link nowhere.
+	// have no screen: they are listed as not built, which is what the design shows, and link nowhere.
 	{
 		ID: "nav_workspace_general", Label: "General", Description: "Name, logo, time zone and language.",
 		SettingsSection: NavSectionWorkspaceSettings, SettingsGroup: "Workspace", Priority: 1, Placeholder: true,
@@ -98,13 +98,13 @@ var RuntimeScreens = []NavigationItem{
 		ID: "nav_workspace_danger", Label: "Danger zone", Route: "/workspace-settings#danger-zone",
 		SettingsSection: NavSectionWorkspaceSettings, SettingsGroup: "Security", Priority: 3, SidebarOnly: true,
 	},
-	// nav_new_application (2026-10-17): the assistant's conversation, where an Application is described and generated as a draft.
+	// nav_new_application: the assistant's conversation, where an Application is described and generated as a draft.
 	// A runtime screen for the reason the rest are: it exists identically in a Workspace with ten Applications or none.
 	{
 		ID: "nav_new_application", Label: "New application", Route: "/new-application", Title: "New application",
 		Description: "Tell Menata what your team needs. It asks a few questions, shows what it will build, then generates a draft only you can see.",
 	},
-	// nav_notifications (2026-10-17): the viewer's own notifications, across Applications. A runtime screen for the
+	// nav_notifications: the viewer's own notifications, across Applications. A runtime screen for the
 	// reason the rest are: it exists identically in a Workspace with any number of Applications. Its body is a runtime
 	// page (metadata/runtimepages), and its Dataset sits on mch_notification, which every Workspace shares.
 	{
@@ -114,20 +114,18 @@ var RuntimeScreens = []NavigationItem{
 		Title:       "Notifications",
 		Description: "Approval requests and decisions that concern you.",
 	},
-	// nav_role_matrix ("Authorization Matrix", /authorization-matrix) lived here until 2026-09-27,
+	// nav_role_matrix ("Authorization Matrix", /authorization-matrix) lived here earlier,
 	// when it was deleted rather than merely left unlinked: Q1 of the Flow 2 canvas re-audit
 	// (ROADMAP.md) confirmed board-06-new (the plain-language Permissions page,
 	// internal/web/appsettings.go) supersedes board-06-old (this screen), so an unreachable second
 	// implementation of the same fact was dead weight, not a kept exception. Its shared rendering
 	// (RoleMatrixApp/roleMatrixApp, internal/composition.RoleMatrixForApplication) lives on --
 	// appsettings.go's Permissions view is its one real caller now.
-	//
-	// nav_workspace_settings: Flow 2 gap study Tahap 5, 2026-09-25 (M04a-Settings.dc.html) --
-	// the Workspace-level counterpart of an Application's own Settings hub
+	// nav_workspace_settings: the Workspace-level counterpart of an Application's own Settings hub
 	// (nav_app_settings, metadata/applications/*.yaml). A runtime screen like the two above it,
 	// not an Application concept, for the identical reason: it exists in a Workspace with any
 	// number of Applications or none.
-	// nav_install_application (2026-09-28): the template library, and the one screen that turns
+	// nav_install_application: the template library, and the one screen that turns
 	// metadata/applications/*.yaml from a directory nothing could reach into something a person can
 	// install. A runtime screen by the same test the four above pass -- it exists identically in a
 	// Workspace with zero Applications or ten, and what it lists is the library, not this Workspace.
@@ -145,7 +143,7 @@ var RuntimeScreens = []NavigationItem{
 		Title:       "Workspace settings",
 		Description: "Applies to everyone in this workspace. Only workspace admins can see it.",
 	},
-	// nav_workspace_files (2026-10-11): the screen for replacing one of the Workspace's own YAML files -- pick, edit,
+	// nav_workspace_files: the screen for replacing one of the Workspace's own YAML files -- pick, edit,
 	// review the loader's verdict and the diff, apply. A runtime screen for the reason nav_workspace_settings is: it
 	// exists identically in a Workspace with any number of Applications, and what it edits is the Workspace's
 	// installation rather than an Application. It draws /workspace-settings/validate and /apply; those routes are
@@ -157,7 +155,7 @@ var RuntimeScreens = []NavigationItem{
 		Title:       "Replace a file",
 		Description: "Paste the new content of a file this workspace already has. You see what the loader says and what would change before anything is written.",
 	},
-	// nav_inference (2026-09-29): the diagnostics surface 001 Principle #6's second clause requires --
+	// nav_inference: the diagnostics surface 001 Principle #6's second clause requires --
 	// "**Inference must be inspectable.** … the runtime should be able to expose the resolved result
 	// through diagnostics or equivalent tooling", restated by 004 §Inference and 005 Phase 4.
 	//
@@ -197,7 +195,7 @@ func IsRuntimeScreenID(id string) bool {
 
 // RuntimeScreenRoute is one runtime screen's route by id, or "" for an unknown id.
 //
-// The handler-side counterpart of rendering.routeByID, added 2026-09-29 so a Go-side message can point
+// The handler-side counterpart of rendering.routeByID, added so a Go-side message can point
 // at a runtime screen without retyping its route. /workspace-members happens to sit in
 // internal/conformance's runtimeLevelRoutes exemption, so a literal would have passed the gate -- but
 // the exemption exists for router.go's own registrations, and a message body is not one of those.
@@ -212,7 +210,7 @@ func RuntimeScreenRoute(id string) string {
 
 // RuntimeScreens are declared in Go, so they never pass through metadata.LoadApplication and would carry
 // no resolved Heading -- which surfaced as an empty <h1> on every Workspace-level screen the moment
-// titleByID stopped falling back at render time (2026-10-02).
+// titleByID stopped falling back at render time.
 //
 // Resolved here through the same function the loader calls, rather than by writing Heading into each
 // literal above: one implementation of the inference, which is the whole point of

@@ -1,5 +1,5 @@
-# Purchase Order -- one per vendor contract (canvas K02e). Reached from the Instalments page, not the menu. The printed
-# PO the mockup draws is a page per contract, which waits on a record page (plan direction B1) and print/PDF (B5,
+# Purchase Order -- one per vendor contract. Reached from the Instalments page, not the menu. The printed
+# PO the design draws is a page per contract, which waits on a record page (plan direction B1) and print/PDF (B5,
 # K-5); until then fld_po_file holds a document made elsewhere.
 id: mch_po
 name: Purchase Order
@@ -7,7 +7,7 @@ fields:
   # Written by the runtime when the PO is created: PO/2026/0087, a counter per year (plan A4).
   - { id: fld_po_no, name: PO no., type: text, required: true, numbering: { pattern: "PO/{year}/{seq:4}" } }
   - { id: fld_contract, name: Contract, type: relation, machine: mch_contract, required: true }
-  # What the PO says of its contract (K02e), kept on it by the runtime so the printed page reads one record: the contract's number,
+  # What the PO says of its contract, kept on it by the runtime so the printed page reads one record: the contract's number,
   # party, category, item, value and payment status (inherited fields).
   - { id: fld_po_contract_no, name: Contract no., type: text, compute: { parent: fld_contract.fld_contract_no } }
   - { id: fld_po_party, name: Contracted party, type: text, compute: { parent: fld_contract.fld_party_name } }

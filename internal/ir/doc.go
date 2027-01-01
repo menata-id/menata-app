@@ -1,12 +1,12 @@
 // Package ir holds the runtime's intermediate representations (007 §15, §16; 005 Phase 5).
 //
-// **It holds UI IR as of 2026-10-03** (`ui.go`: `UINode`, and `Validate` implementing 007 §15.3's five
+// **It holds UI IR** (`ui.go`: `UINode`, and `Validate` implementing 007 §15.3's five
 // mandatory rejections). Domain IR and Data IR are still elsewhere or still absent, for the reasons below --
 // which are now a *partial* record rather than an explanation of emptiness.
 //
 // # What it used to claim
 //
-// Until 2026-09-30 this file said the package "holds the normalized intermediate representations that
+// Earlier this file said the package "holds the normalized intermediate representations that
 // normalized metadata compiles into: Domain IR, Data IR, and UI IR". It holds nothing, and nothing imports
 // it. That was a doc asserting a capability the tree does not have -- the same class as 007 §40's
 // "CEL expression evaluation -- PROVEN" (this runtime has no CEL) and the AI prompt's "notifications ... no
@@ -22,7 +22,7 @@
 //
 // So a second `ir.Machine` type would be two types for one concept, which 001 #8 (Reference over
 // Duplication) rules out at the type level as much as in metadata. **This was investigated as a refactor
-// on 2026-09-30 and rejected on the documents' own terms**, not on taste -- see the audit note below.
+// and rejected on the documents' own terms**, not on taste -- see the audit note below.
 //
 // # Why Data IR and UI IR are not here
 //
@@ -36,7 +36,7 @@
 //   - **UI IR** (007 §15) was deferred here with the trigger "a second render target -- one target means the
 //     templ functions already are the tree". **That deferral expired on its own terms and UI IR is now
 //     built**; the retraction is worth keeping rather than deleting, because the shape of the mistake
-//     recurs. The reasoning was sound when it was written (2026-09-30) and false three days later: it rested
+//     recurs. The reasoning was sound when it was written and false three days later: it rested
 //     on "the templ functions *are* the tree", which holds only while nothing else could express one. After
 //     Stages 1 and 2 there were five Layout primitives with 45 call sites and two registered Components with
 //     13 -- the vocabulary was shared across screens, and the only thing still hardcoded was the
@@ -66,7 +66,7 @@
 //   - the other ~31 references are test fixtures, and about a dozen build a `domain.Machine{}` literal
 //     without normalising because they are **narrow unit fixtures that are not standing in for a live
 //     Machine**. Forcing those through the loader is the same population, with the same ~50% irrelevance,
-//     that got the static fixture-discovery gate deleted on 2026-09-29.
+//     that got the static fixture-discovery gate deleted.
 //
 // Cost measured: 379 `*domain.Machine` sites across 11 packages, to enforce in the type system a rule
 // already held by gates, against violations confined to tests. **If that trade is ever worth making, the

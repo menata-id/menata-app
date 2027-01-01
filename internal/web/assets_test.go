@@ -15,7 +15,7 @@ import (
 // TestFingerprintedAssetCachePolicy gates a failure that is invisible from inside the app: a
 // browser serving a stylesheet from before the deploy. The page renders, every test passes, and
 // the only symptom is a person reporting that the UI "still looks the old way" -- which is what
-// happened twice on 2026-09-24, and cost a round of debugging the rendering rather than the cache.
+// happened twice, and cost a round of debugging the rendering rather than the cache.
 //
 // Both halves are asserted because each is dangerous without the other. A fingerprint with no
 // long max-age buys nothing; a long max-age with no fingerprint is the setting that *causes* the

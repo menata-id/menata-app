@@ -388,9 +388,9 @@ func ProfilePage(name, email, workspaceName string, viewer Viewer, switchWorkspa
 }
 
 // AccountNotificationsPage is the signed-in identity's own email-notification preferences (Flow 2
-// gap study Tahap 6, ports the retired mockup account-notifications.html) -- identity-level, like Profile,
-// not per-Workspace. The mockup's own "step overdue" row is the third one here now (the Flow 2
-// canvas re-audit's SLA-breach reminder, 2026-09-27, domain.Event's schedule shape); its separate
+// gap study Tahap 6, ports the old design) -- identity-level, like Profile,
+// not per-Workspace. The design's own "step overdue" row is the third one here now (the Flow 2
+// canvas re-audit's SLA-breach reminder, domain.Event's schedule shape); its separate
 // Workspace-level rows (weekly summary, new member) are a different, still-unbuilt trigger
 // entirely -- dropped rather than rendered disabled, since a disabled toggle here would
 // misrepresent a capability this pass names as explicitly out of scope as if it were a state of
@@ -789,9 +789,9 @@ func notificationToggle(name, label string, checked bool) templ.Component {
 // every session but this one. It deliberately does not show a per-device "active sessions" list --
 // internal/authorization's session model is one signed cookie plus a generation counter per
 // mch_user record (internal/authorization/session.go), with no per-device/browser/location
-// tracking at all, so a fabricated single "This device" row would be exactly the "mockup draws
+// tracking at all, so a fabricated single "This device" row would be exactly the "design draws
 // data the app doesn't have" pattern to avoid. Two-factor authentication stays marked "(planned)", matching
-// the retired mockup nav-chrome.js's own convention for a menu item with no primitive behind it yet.
+// the old design's own convention for a menu item with no primitive behind it yet.
 func SecurityPage(workspaceName string, viewer Viewer, switchWorkspaceHref, passwordErr, passwordOK, signOutOK string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context

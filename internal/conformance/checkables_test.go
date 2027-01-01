@@ -25,7 +25,7 @@ var typeExpressionExempt = map[string]struct {
 	n   int
 	why string
 }{
-	// authField's `kind` is "text", "email" or "password" at all eleven call sites (read from the callers, 2026-10-14).
+	// authField's `kind` is "text", "email" or "password" at all eleven call sites (read from the callers).
 	"authshell.templ": {1, "authField: kind is text, email or password at every caller"},
 }
 
@@ -36,7 +36,7 @@ var (
 	classAttr      = regexp.MustCompile(`(?s)\sclass\s*=\s*(\{[^}]*\}|"[^"]*"|'[^']*')`)
 )
 
-// TestEveryNativeCheckableReadsTheAccent is a zero-floor gate beside `controlAccentClass` (rencana 2.3b, 2026-10-14).
+// TestEveryNativeCheckableReadsTheAccent is a zero-floor gate beside `controlAccentClass` (rencana 2.3b).
 // The plan said "`accent-blue-500` with no control role"; measured, the literal was already gone (CP2 moved it to the
 // reader), and what was left was two checkboxes that never had one and drew the browser's own blue. Nothing is
 // registered: the boolean control is `FormInput`/`Field`'s `boolean` kind already, drawn at the same two sites.

@@ -11,7 +11,7 @@ import (
 // or red. The colour mapping lives in `internal/rendering` for the same reason the Layout primitives' class
 // strings do -- §15.2 forbids a logical representation embedding framework classes.
 //
-// This moved out of `internal/rendering` on 2026-10-03 (it was `rendering.PillTone`) because it is a closed
+// This moved out of `internal/rendering` (it was `rendering.PillTone`) because it is a closed
 // set whose value is a bare string: vocabulary, which `conformance.TestDomainHoldsVocabularyAndRegistryHoldsDispatch`
 // places here rather than in `internal/registry`. The *contract* that uses it is a dispatch seam and lives
 // there.
@@ -63,9 +63,7 @@ const (
 	// it, so it carries no accessible name of its own (the contract says so, as Avatar's says the opposite).
 	ComponentIconTile ComponentType = "IconTile"
 	// ComponentMetric is §12.3's own `Metric`: one headline number with its label.
-	//
-	// **Registered by building its case rather than by waiting for one** (owner, 2026-10-03: *"buatkan case
-	// agar case nya jadi ada. ini kan umum ada di aplikasi bukan?"*). The second-case rule governs invented
+	// **Registered by building its case rather than by waiting for one**. The second-case rule governs invented
 	// *semantics*; a metric tile is structural vocabulary §12.3 closes by name and every application has, so
 	// the question is not whether it recurs but whether this runtime can compose one. It now can, and four
 	// screens do.
@@ -121,7 +119,7 @@ const (
 	// **It already existed unregistered, twice.** The Dashboard's "Open cards per person" (`personLoadRow`) and the
 	// approval card's progress (`approvalProgress`) each drew a `role="progressbar"` filled to value/max with the
 	// same words beside it. Registering it is what lets a `page:` draw one per Dimension value, the Dashboard's
-	// bars being the first (K15). Both numbers arrive resolved; the Component computes only the fill.
+	// bars being the first. Both numbers arrive resolved; the Component computes only the fill.
 	ComponentProgress ComponentType = "Progress"
 	// ComponentCallout is one message about what just happened or what needs attention, drawn as a tinted box:
 	// "Password updated.", "Wrong password.".
@@ -139,7 +137,7 @@ const (
 	// **It already existed unregistered, five times in two files, byte for byte**: the Approval Inbox's `inboxEmpty`
 	// (called five times) and a hand-written copy of its class set on the Groups screen. It is the *card*, not every
 	// way a screen says "nothing": a declared `Collection`'s `empty:` draws a plain `static: message`, and
-	// whether it should draw this card instead is a visible change and the owner's decision
+	// whether it should draw this card instead is a visible change and the decision
 	// (design-system-decisions.md, "Tombol, rencana 2.3a" was the last such note; this one is "Keadaan kosong").
 	ComponentEmptyState ComponentType = "EmptyState"
 
@@ -157,8 +155,8 @@ const (
 	// record list's "Board / List / Calendar" switch (`viewSwitcher`), which every Machine with two or more Views draws.
 	//
 	// **It is the navigation shape only.** Each unselected option is a link to the page's own route with one query
-	// parameter changed, and the selected one carries `aria-current`. The Builder mockup's `role="radiogroup"` control
-	// looks like it but is another job: a choice held in the page, switched by a script. The 2026-10-11 kajian counted
+	// parameter changed, and the selected one carries `aria-current`. The Builder design's `role="radiogroup"` control
+	// looks like it but is another job: a choice held in the page, switched by a script. The kajian counted
 	// the two as one "second case"; they share a track and a knob, and differ in element, semantics and behaviour
 	// (the second needs 007 §12.3's `actions`). The radiogroup is not registered here.
 	ComponentSegmentedControl ComponentType = "SegmentedControl"
@@ -167,8 +165,8 @@ const (
 	// the record page's "..." card-actions menu and the board header's "New <machine>" form. It is a native `<details>`
 	// positioned under its trigger, so opening and closing needs no script (the same `toggle` Disclosure declares).
 	//
-	// **It was registered when an Application screen first needed one** (gap plan K-04, 2026-10-15). T-A had closed on
-	// "register a popover when an Application screen, not the shell, needs a menu", and the 2026-10-14 audit found two
+	// **It was registered when an Application screen first needed one**. T-A had closed on
+	// "register a popover when an Application screen, not the shell, needs a menu", and the audit found two
 	// already hand-drawn there: they differ in their trigger's look, the side the panel opens to, its padding, and a few
 	// pixels of margin, so those four are the contract's closed inputs. The app shell's own menus are a different thing
 	// (`sheetPanel`, the native Popover API with a bottom-sheet form on a phone) and stay outside. The board card's
@@ -204,29 +202,29 @@ const (
 	ComponentDiff ComponentType = "Diff"
 
 	// ComponentFilterChips is a row of filter chips over one query parameter, each counting the records it would list
-	// (mockup K01b: "All 9 · Cast 3 · Crew 3 · Item 3"). The chips and their counts are a Dimension's rows of an aggregate
+	// (design: "All 9 · Cast 3 · Crew 3 · Item 3"). The chips and their counts are a Dimension's rows of an aggregate
 	// Dataset (`binding: {dataset, measure, rows: dimension}`), so a chip exists for what the data holds and the count is
 	// the database's; `options:` may name a subset in its own order, and `all:` adds the chip that clears the parameter.
 	// Each chip is a link that keeps the request's other parameters (a search, another filter), and the selected one is
 	// marked with aria-current. It narrows nothing itself: the list's Dataset reads the parameter (`optional: true`).
 	ComponentFilterChips ComponentType = "FilterChips"
 
-	// ComponentFilterSelect is the same choice as a drop-down, for a Dimension with too many values to be chips (mockup
+	// ComponentFilterSelect is the same choice as a drop-down, for a Dimension with too many values to be chips (design
 	// K01b's "All categories"): a GET form with one <select> over the Dimension's rows -- a relation's records named by
 	// their titles -- and an `all:` choice that clears it. It keeps the request's other parameters as hidden inputs, and
 	// submits on change, with a button for a browser without script.
 	ComponentFilterSelect ComponentType = "FilterSelect"
 
 	// ComponentActionBar is a page's primary actions (007 §12.3 `ActionBar`): "+ New contract" beside the heading of
-	// mockup K01b. It holds links and Buttons; at the root of a page it is drawn in the page's header row, opposite the
+	// design. It holds links and Buttons; at the root of a page it is drawn in the page's header row, opposite the
 	// heading, which is where a person looks for what they can do on the screen. Anywhere else it is a row of actions.
 	ComponentActionBar ComponentType = "ActionBar"
 
-	// ComponentStepper is where a record stands in its lifecycle (mockup K01d: Draft — Active — Closed): a status Field's
+	// ComponentStepper is where a record stands in its lifecycle (design: Draft — Active — Closed): a status Field's
 	// options in order, the ones passed done, the current one marked, the rest to come. The steps are derived from the
 	// Field's options and `status_categories:` (`from: {steps: "steps:fld_status"}`), never written.
 	ComponentStepper ComponentType = "Stepper"
-	// ComponentToggle is a record's completion circle (mockup PM01/PM08): one round control that is open (a ring) or finished (a
+	// ComponentToggle is a record's completion circle: one round control that is open (a ring) or finished (a
 	// filled circle with a check) and writes the Machine's own `completion:` Field the other way when pressed. It is a Component of
 	// its own rather than a Button because what it says is a *state* (aria-pressed), not an action's name; the Field it writes and
 	// the value are the Machine's, derived by lowering, never typed.
@@ -253,7 +251,7 @@ var KnownLinkVariants = map[ButtonVariant]bool{ButtonPrimary: true, ButtonSecond
 const LinkQuiet ButtonVariant = "quiet"
 
 // LinkPlain is the other link variant that is not a button's: the link reads in the strong ink instead of the accent's (and takes the accent on hover),
-// for the words a list of records is read for -- a Table's first column in the mockups -- where a column of blue would read as a column of actions.
+// for the words a list of records is read for -- a Table's first column in the designs -- where a column of blue would read as a column of actions.
 const LinkPlain ButtonVariant = "plain"
 
 // LinkRow is the link that is a whole row: its words read in the strong ink as `plain` does, and the link's hit area is the row around it
@@ -330,7 +328,7 @@ const (
 	// for a file's content.
 	InputCode InputKind = "code"
 	// InputFile is a file chosen from the device and sent with the form (multipart): a proof of payment uploaded as the
-	// plan is marked paid (plan B2, mockup K02d).
+	// plan is marked paid.
 	InputFile InputKind = "file"
 )
 
@@ -376,7 +374,7 @@ var KnownButtonVariants = map[ButtonVariant]bool{
 }
 
 // TileSize is how large an icon tile is, as a closed set named for the place it sits and not for a measurement, as AvatarSize is.
-// Four steps, the four sizes the hand-written tiles drew when they migrated (2026-10-22); folding two of them would change what
+// Four steps, the four sizes the hand-written tiles drew when they migrated; folding two of them would change what
 // a screen draws, which is a decision with its own measurement and not part of making them one Component.
 type TileSize string
 
@@ -453,7 +451,7 @@ var KnownAvatarPresences = map[AvatarPresence]bool{
 }
 
 // BadgeSize is how much room a `StatusBadge` takes around its label, as a closed set for the reason
-// `AvatarSize` is one. Measured over the 15 hand-written grey chips that migrate to it (2026-10-05): six sit in
+// `AvatarSize` is one. Measured over the 15 hand-written grey chips that migrate to it: six sit in
 // a dense row beside other text (`px-2 py-0.5`) and the other nine are the main thing on their line
 // (`px-2.5 py-1`), which is two steps, not a count to declare.
 //
@@ -474,7 +472,7 @@ var KnownBadgeSizes = map[BadgeSize]bool{
 	BadgeCompact: true,
 }
 
-// ComponentStatus says how far an author may rely on a Component's contract (rencana 2.0, 2026-10-13). Closed
+// ComponentStatus says how far an author may rely on a Component's contract (rencana 2.0). Closed
 // vocabulary: it is a word an author reads in `writing-guide.md` §12.1a and a gate compares, not a feature flag.
 //
 // **The three words are tied to a measurement, not to opinion.** `stable` means an installed Workspace's manifest

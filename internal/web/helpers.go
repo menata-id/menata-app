@@ -50,7 +50,7 @@ func recordError(w http.ResponseWriter, err error) {
 //
 // A cancelled context is logged differently and deliberately: it means the client went away
 // mid-request (a browser navigating on from a page still loading), which is not a fault of this
-// server and has no recipient left to receive a 500. The log review on 2026-09-22 found these
+// server and has no recipient left to receive a 500. The log review found these
 // filed as `internal error: context canceled` among real faults -- two lines out of six hours,
 // so this is about keeping the error channel meaningful rather than about volume. It is the same
 // reasoning render's own doc comment already gives for its twin case, applied to the half that
@@ -120,7 +120,7 @@ func logActivity(ctx context.Context, store *data.Store, machineID, recordID, ac
 // entirely then (execution.RunEvents), not pass a nil map through: MatchedEvents can't tell "no Events
 // declared" apart from "old value unknown," and comparing against a nil map would make almost any
 // new value look like a change, firing a bogus Event off a transient read error (code-review
-// finding, 2026-09-19) instead of the intended "isn't logged, never a reason to fail the edit."
+// finding) instead of the intended "isn't logged, never a reason to fail the edit."
 func eventOldValues(req *http.Request, store *data.Store, machine *domain.Machine, id string) (values map[string]any, ok bool) {
 	if len(machine.Events) == 0 {
 		return nil, true

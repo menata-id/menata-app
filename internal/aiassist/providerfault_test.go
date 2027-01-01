@@ -28,10 +28,10 @@ func (timeoutErr) Timeout() bool   { return true }
 func (timeoutErr) Temporary() bool { return true }
 
 // TestProviderFailuresAreToldApart holds what the person at the screen is told for each way the provider can fail.
-// The failure that forced it (2026-10-25): credits depleted, answered 402, and shown as "try sending your message
+// The failure that forced it: credits depleted, answered 402, and shown as "try sending your message
 // again" -- five times for one request. Real Gemini clients, answered by a fake transport, so the whole path from the
 // provider's status to the words is exercised and nothing is called.
-// Mutation-proved 2026-11-19.
+// Mutation-proved.
 func TestProviderFailuresAreToldApart(t *testing.T) {
 	cases := []struct {
 		name   string

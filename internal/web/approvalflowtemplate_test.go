@@ -82,7 +82,7 @@ func postWizard(t *testing.T, machines map[string]*domain.Machine, store *data.S
 }
 
 // TestSubmitDocumentWizard_savesDefaultApprovalFlowWhenChecked is CAP-V28's own "save" half
-// (ROADMAP.md, 2026-09-27): checking the box writes one Approval Flow Template plus one step per
+// (ROADMAP.md): checking the box writes one Approval Flow Template plus one step per
 // approver row, with the same Document Type/Mode/rows the real submission used.
 func TestSubmitDocumentWizard_savesDefaultApprovalFlowWhenChecked(t *testing.T) {
 	store, wsCtx, machines, cfg, submitter, group := approvalFlowTemplateTestFixture(t, "Save Default Flow", "save-default-flow-workspace", "save_default_flow@example.com")
@@ -284,19 +284,17 @@ func TestShowApprovalFlowTemplateRows_blankWhenNoTemplateSaved(t *testing.T) {
 	if strings.Count(html, "approver-row") == 0 {
 		t.Errorf("body has no blank approver row: %s", html)
 	}
-	// The leak is asserted on the group id rather than on a step name: fld_step_name was deleted on
-	// 2026-09-29, and "no saved step came back" is what the blank row above already establishes. A
+	// The leak is asserted on the group id rather than on a step name: fld_step_name was deleted on, and "no saved step came back" is what the blank row above already establishes. A
 	// selected group would be the leak.
 	// A fresh row means the User arm is the default and nothing was restored. Asserted on that rather
-	// than on a step name: fld_step_name was deleted 2026-09-29, and this test saves no template at all,
+	// than on a step name: fld_step_name was deleted, and this test saves no template at all,
 	// so there was never anything to "leak" -- what it really checks is the starting state.
 	if strings.Contains(html, `value="Group" selected`) {
 		t.Errorf("a Document Type with no saved template returned a Group-held step: %s", html)
 	}
 }
 
-// TestApprovalFlowTemplate_overMachinesThatNameTheirFieldsDifferently is Stage E2's own property
-// (2026-09-29), and it is the assertion the stage exists to make possible: a saved approval flow works
+// TestApprovalFlowTemplate_overMachinesThatNameTheirFieldsDifferently is Stage E2's own property, and it is the assertion the stage exists to make possible: a saved approval flow works
 // over template Machines whose Fields are called anything, because both halves read the Machines' own
 // flow_template:/flow_template_step: declarations.
 //

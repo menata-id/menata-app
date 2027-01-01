@@ -9,7 +9,7 @@ import (
 	"menata.app/internal/domain"
 )
 
-// TestRecomputeAllBringsStoredRecordsToTheirFormulas (owner decision K3): a formula declared or changed after records
+// TestRecomputeAllBringsStoredRecordsToTheirFormulas: a formula declared or changed after records
 // were stored reaches them -- a child's own value and the parent's aggregate over its children -- and a record that
 // already holds its values is not written again.
 func TestRecomputeAllBringsStoredRecordsToTheirFormulas(t *testing.T) {

@@ -15,7 +15,7 @@ import (
 // genuinely different and a combined `Explain(machines, applications)` would make every existing caller
 // pass something it does not have.
 //
-// **Why this exists at all**: until 2026-10-02 the title→label fallback lived inside
+// **Why this exists at all**: earlier the title→label fallback lived inside
 // rendering.titleByID, which made it an inference happening at render time, visible to nothing. 001 #6's
 // second clause names *rendering* among the things an unexplained inference must not silently affect, and
 // 005 Phase 4 requires the normalized result be "inspectable enough to explain important runtime

@@ -17,7 +17,7 @@ machines:
   - mch_contract
   - mch_contract_term
 navigation:
-  # Overview (K01a): four figures, overdue instalments, value by category, and every contract.
+  # Overview: four figures, overdue instalments, value by category, and every contract.
   - id: nav_contracts_overview
     label: Overview
     title: Overview
@@ -106,7 +106,7 @@ navigation:
             - { header: Contract value, from: money, align: end }
             - { header: Payment, from: status }
           binding: { dataset: ds_contracts_table, rows: records }
-  # Contracts (K01b): chips by type with their counts and an Overdue chip, a search over number and party, a category
+  # Contracts: chips by type with their counts and an Overdue chip, a search over number and party, a category
   # drop-down, and the contracts by the columns the board draws. A contract opens on its own page, with its instalments.
   - id: nav_contracts
     label: Contracts
@@ -173,7 +173,7 @@ navigation:
             - { header: Status, field: fld_status }
             - { header: Payment, field: fld_payment_status }
           binding: { dataset: ds_contracts, rows: records }
-          # Row actions (owner decision K1): Edit opens the contract's form in place; Delete is offered only where it
+          # Row actions: Edit opens the contract's form in place; Delete is offered only where it
           # would be taken (admin only, and never for a contract with instalments).
           children:
             - component: Popover
@@ -257,7 +257,7 @@ navigation:
                 via: fld_contract
                 fields: [fld_term_label, fld_due_date, fld_gross, fld_has_vat, fld_wht_rate]
           binding: { dataset: ds_contracts, write: create }
-  # One contract's page (K01d): its number and three badges (type, lifecycle, payment), the lifecycle as a Stepper, the
+  # One contract's page: its number and three badges (type, lifecycle, payment), the lifecycle as a Stepper, the
   # moves this viewer may take, its Fields, and its instalments -- added from here, already naming the contract.
   - id: nav_contract
     label: Contract
@@ -448,7 +448,7 @@ navigation:
                       text: Document
                     - static: link
                       from: { text: "file:fld_doc", href: "filehref:fld_doc" }
-                # Status (K01d): where the contract stands and where its payment stands, and -- while a move is held back --
+                # Status: where the contract stands and where its payment stands, and -- while a move is held back --
                 # why, in the Constraint's own words. Nothing is drawn for a move nothing holds back.
                 - layout: stack
                   gap: tight
@@ -490,7 +490,7 @@ navigation:
                       text: + Add instalment
                       variant: secondary
                       pass: { contract: "record:id" }
-                    # Into Instalments & Payments (K01d): drawn only where that Application is installed and this viewer may
+                    # Into Instalments & Payments: drawn only where that Application is installed and this viewer may
                     # open it; the plan form asks which instalment is being paid.
                     - static: link
                       to: nav_new_plan
@@ -528,7 +528,7 @@ navigation:
               variant: danger
               confirm: Delete this instalment?
               binding: { write: delete }
-  # One contract's Time Card (K01h): a printed sheet (`layout: sheet`, A4) -- who is contracted, every instalment of the contract with
+  # One contract's Time Card: a printed sheet (`layout: sheet`, A4) -- who is contracted, every instalment of the contract with
   # its payment state (paid with its date, invoiced, still ahead), what each state adds up to, and the signature lines. Read from the
   # contract and its instalments, none of it retyped, so it cannot differ from them. The contract comes in the request
   # (`?contract=`), passed by the link on the contract's page and on each payment plan. What the Vendor will hold (address, NPWP, KTP,
@@ -902,7 +902,7 @@ navigation:
             - { header: Gross, field: fld_gross, align: end }
             - { header: Status, field: fld_term_status }
           binding: { dataset: ds_terms_of_contract, rows: records }
-  # Every instalment as the runtime's own Machine screen. Not in the menu (owner, 2026-10-18; mockup K01 has Overview,
+  # Every instalment as the runtime's own Machine screen. Not in the menu (design has Overview,
   # Contracts, Settings): an instalment is added from its contract's page, and the unpaid ones are worked in
   # Instalments & Payments.
   - id: nav_contract_instalments
@@ -913,7 +913,7 @@ navigation:
     priority: 3
     icon: calendar
     in_menu: false
-  # Settings (K01e): the runtime's own hub; Categories is master data, so it sits here rather than in the menu.
+  # Settings: the runtime's own hub; Categories is master data, so it sits here rather than in the menu.
   - id: nav_contracts_settings
     label: Settings
     title: Production Contracts settings

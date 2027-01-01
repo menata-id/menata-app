@@ -60,19 +60,19 @@ func customThemeColours() string {
 // The reasons group into four kinds, which is the reading worth keeping: a token the Design System names and code has
 // no role for (`primary`, `scrim`, `accent-ring`, `radius-sheet`; GS1's dsUnmapped); a tone colour at a step the tone
 // does not use; a fill or edge that is geometry or state (a track, a drag handle, a knock-out ring); and a half-step or
-// two-axis gap. Measured 2026-10-12: 126 tokens, 48 values. Read the numbers out of the map.
+// two-axis gap. Measured: 126 tokens, 48 values. Read the numbers out of the map.
 //
 // Blind spots, as in the impl ratchets:
 //   - a variant-prefixed token (`hover:`, `sm:`);
 //   - a class in a Go string rather than a class attribute: a helper's `return`, a `strings.Join` recipe, a script
-//     string. That is large: 74 family tokens on 2026-10-12, the primary button recipe among them;
+//     string. That is large: 74 family tokens, the primary button recipe among them;
 //   - a backtick string in a class expression, and a `}` inside one (the shared `classExpression` stops at it).
 var unnamedDesignValues = map[string]struct {
 	n   int
 	why string
 }{
 	// ink
-	"text-white": {2, "the brand glyph on bg-brand, and a signature marker's number on the PDF paper layer (owner decision CP5: paper stays light); every other on-fill ink reads onFillClass since CP1 (D3 holds background.accent)"},
+	"text-white": {2, "the brand glyph on bg-brand, and a signature marker's number on the PDF paper layer (decision CP5: paper stays light); every other on-fill ink reads onFillClass since CP1 (D3 holds background.accent)"},
 
 	"text-emerald-600": {2, "the signed marker's ink beside markGoodBorder, and the colour its check mark draws in (stroke is currentColor): mark-good is a mark, not an ink, and the paper layer is fixed in both modes (DK9)"},
 	// weight
@@ -101,7 +101,7 @@ var unnamedDesignValues = map[string]struct {
 	// corner
 	"rounded-[10px]": {1, "the pre-auth brand mark: DS `radius-brand-mark` (GS1 dsUnmapped); no Theme reaches it"},
 	"rounded-r-md":   {1, "pre-auth password reveal button; no Theme reaches it"},
-	"rounded-t-2xl":  {1, "DS `radius-sheet` (GS1 dsUnmapped): the mobile sheet's top corners, kept literal by owner decision DS-D17 (c)"},
+	"rounded-t-2xl":  {1, "DS `radius-sheet` (GS1 dsUnmapped): the mobile sheet's top corners, kept literal by decision DS-D17 (c)"},
 	"rounded-tl-sm":  {1, "the signature marker's resize handle"},
 }
 
@@ -193,8 +193,8 @@ func designFamily(tok string) string {
 
 // loneToneHalves freezes, per token, a tone's default fill or ink written without its partner. The tone-pair ratchet
 // counts a pair and cannot see a half, and the token is a role's default, so it is not a design value either: before
-// 2026-10-12's review of this bucket, nothing counted these. They read toneInkClass/toneFillClass when the meaning is
-// the tone's. Measured 2026-10-12; read the numbers out of the map.
+// an earlier review of this bucket, nothing counted these. They read toneInkClass/toneFillClass when the meaning is
+// the tone's. Measured; read the numbers out of the map.
 var loneToneHalves = map[string]struct {
 	n   int
 	why string

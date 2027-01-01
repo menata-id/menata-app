@@ -1,4 +1,4 @@
-// Approval-status banner (owner request, 2026-09-19): a growing, one-line-per-step record of
+// Approval-status banner: a growing, one-line-per-step record of
 // every approval decided so far, stamped at the top of the Document's own PDF (page 1 only) --
 // visible progress on the document itself, not just inside the app. Pure text-building only; the
 // actual PDF stamping (fonts, color, layout math) is composite.go's job, matching this package's

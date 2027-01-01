@@ -25,12 +25,9 @@ import (
 
 // wizardForm builds the multipart body the submission wizard posts: one Document plus N approver
 // rows, each row contributing one value to each of the four parallel field slices.
-//
 // It writes every row's every field, exactly as the rendered form does -- which is the property
 // under test. A helper that skipped empty values would hide the bug it exists to catch.
-//
-// saveDefault mirrors the "Save this as the default approval flow" checkbox (CAP-V28, ROADMAP.md,
-// 2026-09-27) -- unset (false) reproduces every call site this helper had before that checkbox
+// saveDefault mirrors the "Save this as the default approval flow" checkbox (CAP-V28, ROADMAP.md) -- unset (false) reproduces every call site this helper had before that checkbox
 // existed, since an unchecked box simply submits no field at all, not a "false" value.
 func wizardForm(t *testing.T, title, docType, mode string, pdf []byte, rows []stepInput, saveDefault bool) (string, *bytes.Buffer) {
 	t.Helper()
@@ -127,7 +124,7 @@ func TestSubmitDocumentWizard_writesBothApproverKinds(t *testing.T) {
 	// all (authorization.AllowsAction: "an unidentified caller is not an actor"). In the running
 	// app this route is inside requireAuth so a session is always present; mounting the handler
 	// directly is what let the test post without one.
-	// Submitting is now a role-gated action (owner decision, 2026-09-21: a reviewer may only
+	// Submitting is now a role-gated action (decision: a reviewer may only
 	// look), so the identity posting this has to hold one that grants it.
 	if err := store.SetMemberAppRole(wsCtx, ws.ID, rina.ID, "app_document_approval", "submitter"); err != nil {
 		t.Fatalf("SetMemberAppRole: %v", err)

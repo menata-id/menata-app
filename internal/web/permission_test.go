@@ -138,8 +138,8 @@ func TestDeleteRecord_allowsAssigneeDelete(t *testing.T) {
 // this Document's own anything may still edit it.
 //
 // **Its name and comment used to say "unrestricted Machine ... declaring no edit Permission", and that
-// stopped being true on 2026-09-21** when prm_edit_document_not_reviewer landed -- the *fixture* was
-// what still said so, by declaring no Permissions at all. Corrected 2026-09-29 when
+// stopped being true** when prm_edit_document_not_reviewer landed -- the *fixture* was
+// what still said so, by declaring no Permissions at all. Corrected when
 // documentTestMachine was made to mirror the real Machine. What the test demonstrates now is the role
 // arm passing (assignee2 holds approver) with no actor arm to satisfy, which is the real rule.
 func TestUpdateRecordForm_recordScopedPermissionDoesNotGateAnotherMachine(t *testing.T) {

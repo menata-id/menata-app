@@ -22,7 +22,7 @@ import (
 // primitive and its first consumers exist -- build, migrate, then gate -- so each tests a failure class that
 // can now happen.
 //
-// **Probe, not prediction (2026-10-07).** With `validatePages` disabled at its one call in
+// **Probe, not prediction.** With `validatePages` disabled at its one call in
 // `metadata.LoadApplication`, the suites for `metadata`, `conformance`, `composition` and `ir` were run: exactly
 // one test failed, `metadata.TestPage_faultsAreRefusedAtLoad`, a unit test over a fixture. No gate over the
 // *installed* manifests noticed, so a Workspace could have shipped a `page:` the loader no longer checked and
@@ -151,7 +151,7 @@ func TestDeclaredPagePipelineHasNoPerScreenBranch(t *testing.T) {
 // TestInstalledPageDatasetsExistInTheLibraryTemplate holds the half of "installing copies" that the load
 // error cannot: that error fires for a Workspace whose own copy lacks a bound Dataset, and says nothing
 // about the *template* the next Workspace will be copied from. A page's Dataset reached the two Sample
-// Workspaces' copies on 2026-10-07 while `metadata/document.yaml` had lost it (dfbc09c removed it with the
+// Workspaces' copies while `metadata/document.yaml` had lost it (dfbc09c removed it with the
 // Dashboard that was its last Go reader), so anyone installing Document Approval afresh would have been
 // handed a template that could not carry the page its siblings run.
 //
@@ -214,7 +214,7 @@ func TestInstalledPageDatasetsExistInTheLibraryTemplate(t *testing.T) {
 // isCopyOf says whether the Workspace's Machine of that id is an installed copy of the library one, not a different Machine that happens
 // to share its id (an assistant-generated one: "mch_task" with its own fld_task_* Fields). A copy declares nothing the library Machine does
 // not -- installing is a byte-identical copy unless an id collides, and then the id is renamed -- so a Field the library lacks means it is not.
-// Without this the gate read a generated Machine as the library's and demanded Datasets of it that only the generated one has (2026-10-25).
+// Without this the gate read a generated Machine as the library's and demanded Datasets of it that only the generated one has.
 func isCopyOf(ws domain.Workspace, id string, lib *domain.Machine) bool {
 	have := map[string]bool{}
 	for _, f := range lib.Fields {
@@ -245,7 +245,7 @@ func pageBindings(n domain.PageNode) []domain.PageBinding {
 }
 
 // recordsBindingProblems re-checks every `rows: records` Binding of a page against the Machine that owns its
-// Dataset, **without calling `metadata`'s own check**: the probe of 2026-10-08 disabled that call and only a
+// Dataset, **without calling `metadata`'s own check**: the probe disabled that call and only a
 // unit test over a fixture failed, so a Workspace shipping a list the loader no longer vetted would have stayed
 // green until a visitor got a 500 or a blank cell.
 //
@@ -272,7 +272,7 @@ func recordsBindingProblems(page domain.PageNode, owner map[string]*domain.Machi
 				out = append(out, groupProblems(n.Binding.Group, ds, m, len(n.Children))...)
 				out = append(out, eachProblems(n.Children, m)...)
 				for _, role := range fromRolesUnder(n.Children) {
-					// A Field read by id (`field:`, `tone:`, `steps:`, 2026-10-17): a Field of the Machine, never a group or
+					// A Field read by id (`field:`, `tone:`, `steps:`): a Field of the Machine, never a group or
 					// a file; a reference among them is read bounded, by the ids the listed records name.
 					if id, byField := domain.PageFieldOfRole(role); byField {
 						// A file Field is read only through file:/filehref: (its name with its size, its address), which in turn
@@ -693,7 +693,7 @@ func TestEveryInstalledFormNamesNoRouteOrField(t *testing.T) {
 							t.Errorf("%s: machine %s has no Field an edit form can ask for", where, item.ID)
 						}
 					case n.Binding != nil && n.Binding.Write == domain.PageWriteTransition:
-						// A Form that takes a declared edge with what the edge asks (2026-10-17, plan B2): inside a record
+						// A Form that takes a declared edge with what the edge asks: inside a record
 						// template, naming an edit edge of that record's Machine, no dataset.
 						found := false
 						if item != nil {
@@ -748,7 +748,7 @@ func TestEveryInstalledFormNamesNoRouteOrField(t *testing.T) {
 }
 
 // TestEveryInstalledButtonIsADeclaredRecordWrite holds T3b's and T5's rule against the real manifests: an
-// installed `Button` on a page is a record write -- `binding: {write: delete}`, `{write: move}` or (K13, 2026-10-10)
+// installed `Button` on a page is a record write -- `binding: {write: delete}`, `{write: move}` or
 // `{write: transition}`, which names `becomes:` -- an option of the Machine's status Field or `$done`/`$reopen` read from
 // its `completion:` -- and asks nothing -- inside a
 // records Collection, of a Machine that is not append-only, and nothing else that names a request: no `action`,
@@ -781,7 +781,7 @@ func TestEveryInstalledButtonIsADeclaredRecordWrite(t *testing.T) {
 			var walk func(n domain.PageNode, where string, item *source)
 			walk = func(n domain.PageNode, where string, item *source) {
 				if n.Kind == "component" && n.Type == string(domain.ComponentToggle) {
-					// The completion circle (2026-10-19): a transition write that names no status -- the Machine's `completion:` is
+					// The completion circle: a transition write that names no status -- the Machine's `completion:` is
 					// the whole of it, written the other way from where the record stands. Re-derived here from the Machine.
 					toggles++
 					switch {
@@ -836,7 +836,7 @@ func TestEveryInstalledButtonIsADeclaredRecordWrite(t *testing.T) {
 					}
 					switch {
 					case write == domain.PageWritePrint:
-						// Prints the page: no record, no Dataset, no question (a page's own Print button, 2026-10-18).
+						// Prints the page: no record, no Dataset, no question (a page's own Print button).
 						prints++
 						if n.Binding.Dataset != "" || n.Binding.Rows != "" || n.Binding.Measure != "" || n.Props["confirm"] != "" {
 							t.Errorf("%s: write: %s prints the page and names no dataset, rows, measure or confirm", where, write)
@@ -972,7 +972,7 @@ func TestEveryInstalledButtonIsADeclaredRecordWrite(t *testing.T) {
 	}
 }
 
-// TestEveryInstalledTotalNamesAMeasureItsDatasetDeclares is the `rows: total` Binding's gate (2026-10-10, Stage 1
+// TestEveryInstalledTotalNamesAMeasureItsDatasetDeclares is the `rows: total` Binding's gate (Stage 1
 // of the Dashboard's move to `page:`), installed after its one consumer exists. It re-checks every installed
 // total against the Machine that owns its Dataset, **without calling `metadata`'s own check**, for the reason
 // `recordsBindingProblems` states: a loader that stopped vetting would otherwise leave a tile that answers 500.
@@ -1030,7 +1030,7 @@ func totalBindingProblems(n domain.PageNode, datasets map[string]domain.Dataset,
 		case ds.Select != "":
 			out = append(out, "total over "+ds.ID+", which selects records and so has no Measure to total")
 		default:
-			// A FilterChips over named views (2026-10-18) totals one Measure per chip, named in counts:.
+			// A FilterChips over named views totals one Measure per chip, named in counts:.
 			measures := []string{b.Measure}
 			if n.Type == string(domain.ComponentFilterChips) {
 				measures = nil
@@ -1155,7 +1155,7 @@ func TestEveryPercentageNamesTwoCountedMeasures(t *testing.T) {
 // TestEveryLibraryApplicationInstallsIntoAnEmptyWorkspace takes each Application in the template library
 // through the real installer (PlanInstall, then Install, which load-verifies through metadata.LoadApplication)
 // into a scratch Workspace. It exists because nothing else ever loaded a library Application's `page:`: the
-// installed copies are swept, the library files are not, and a break-read of K15 D4 (2026-10-11) set a library
+// installed copies are swept, the library files are not, and a break-read of K15 D4 set a library
 // `nav_dashboard` route back to a retired path and bound a page to a Dataset that did not exist -- neither
 // failed a single test, and either would have surfaced only when someone installed the template. Installing is
 // the one check that runs the loader's own page validation over the library's files exactly as an admin's
@@ -1266,7 +1266,7 @@ func TestWeekDatasetIsTheLibrarysAndEveryCopysAlike(t *testing.T) {
 		t.Errorf("the library's nav_calendar binds %q with empty %q, want %q and some words", pageDataset, pageEmpty, lib.ID)
 	}
 
-	// 2026-10-08 is a Thursday; ?week=1 puts the window on 2026-10-12..2026-10-18.
+	// is a Thursday; ?week=1 puts the window..2026-10-18.
 	ctx := expression.Context{Today: "2026-10-08", Parameters: map[string]string{"week": "1"}}
 	var lo, hi string
 	for _, c := range lib.Where.Comparisons() {

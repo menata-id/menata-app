@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// TestNoTwoKVKeysFromOneThemeReader is a zero-floor gate (2026-10-12): in one class expression, a `templ.KV` key
+// TestNoTwoKVKeysFromOneThemeReader is a zero-floor gate: in one class expression, a `templ.KV` key
 // may not be able to equal another class part under **any** Theme.
 //
 // **Why.** templ keys its class map on the whole string, and a later `false` disables an earlier `true`. A Theme can
@@ -22,7 +22,7 @@ import (
 // **How, precisely.** Each part's possible outputs are computed from the readers' own literal `return`s (every
 // arm, not only the default), concatenated through `+`. A pair is a finding when at least one is a KV and their sets
 // intersect. Two plain parts are not a finding, since both are always on. This replaced a first version (same reader
-// name twice) that the 2026-10-12 independent review broke four ways:
+// name twice) that the independent review broke four ways:
 //   - a plain part beside a KV from the same reader;
 //   - two readers that share an output (`inkClass(InkFaint)` and `toneInkClass(ToneMuted)` were both `text-slate-400`
 //     under the default theme, until DS-D15 stage 2 gave each ink role its own class);

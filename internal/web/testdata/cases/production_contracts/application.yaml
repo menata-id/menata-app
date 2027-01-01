@@ -16,7 +16,7 @@ icon: file-text
 color: blue
 summary_machine: mch_contract
 navigation:
-  # The contract list as mockup K01b draws it: columns chosen by Field, a relation shown by its label, money grouped,
+  # The contract list as design draws it: columns chosen by Field, a relation shown by its label, money grouped,
   # the payment status in the tone its category gives it.
   - id: nav_contracts
     label: Contracts
@@ -63,7 +63,7 @@ navigation:
             - { header: Category, field: fld_category }
             - { header: Contract value, field: fld_value, align: end }
             - { header: Payment, field: fld_payment_status }
-          # Row actions (owner decision K1): what each row offers is what its own rules allow -- a contract with
+          # Row actions: what each row offers is what its own rules allow -- a contract with
           # instalments offers no Delete.
           children:
             - component: Button
@@ -135,7 +135,7 @@ navigation:
           columns:
             - { header: Contract no., field: fld_contract_no }
           binding: { dataset: ds_contracts_first, rows: records }
-  # One contract's page (mockup K01d): its lifecycle as a Stepper, the moves its edges allow this viewer, "Add instalment"
+  # One contract's page: its lifecycle as a Stepper, the moves its edges allow this viewer, "Add instalment"
   # carrying the contract, and its instalments.
   - id: nav_contract
     label: Contract
@@ -222,7 +222,7 @@ navigation:
           submit: Save instalment
           values: { fld_contract: $parameters.contract }
           binding: { dataset: ds_terms_new, write: create }
-  # One plan's page (mockup K02d): finance confirms the payment with its proof in one submit.
+  # One plan's page: finance confirms the payment with its proof in one submit.
   - id: nav_plan
     label: Payment plan
     route: /pages/nav_plan
@@ -238,12 +238,12 @@ navigation:
               children:
                 - static: heading
                   from: { text: "field:fld_plan_no" }
-                # Opens the browser's print dialog; the page, not the chrome, is what is printed (K02e).
+                # Opens the browser's print dialog; the page, not the chrome, is what is printed.
                 - component: Button
                   label: Print
                   variant: secondary
                   binding: { write: print }
-                # The same page as a file (K02e): drawn only where the host can print.
+                # The same page as a file: drawn only where the host can print.
                 - component: Button
                   label: Download PDF
                   variant: secondary
@@ -261,7 +261,7 @@ navigation:
             - { header: Planned net, related: "rel_plans.fld_plan_amount" }
             - { header: Paid on, related: "rel_plans.fld_paid_date" }
           binding: { dataset: ds_term_of_plan, rows: records }
-  # Confirm payment (K02d): the plans awaiting proof above, the one picked below -- master and detail on one page.
+  # Confirm payment: the plans awaiting proof above, the one picked below -- master and detail on one page.
   - id: nav_confirm
     label: Confirm payment
     route: /pages/nav_confirm
@@ -291,7 +291,7 @@ navigation:
                 - component: Form
                   submit: Mark as paid
                   binding: { write: transition, transition: trn_plan_settle }
-  # Step 4 (K01a, K01b, K02a): a Table of a Dimension's rows with a total row, a fraction with its bar, the plan each
+  # Step 4: a Table of a Dimension's rows with a total row, a fraction with its bar, the plan each
   # instalment has, and chips over named views.
   - id: nav_by_category
     label: By category

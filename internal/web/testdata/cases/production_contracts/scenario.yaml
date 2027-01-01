@@ -4,7 +4,7 @@ actors:
   - { name: sample, role: production_manager }
   - { name: fina, role: finance }
   - { name: ana, role: production_manager }
-# What the document reader answers for every document in this case (K01c): the contract and its three instalments, one value
+# What the document reader answers for every document in this case: the contract and its three instalments, one value
 # inferred (the type) and one that is not an option of the Field (the category is spelled as the category record is).
 reading:
   values:
@@ -100,7 +100,7 @@ steps:
       shows: ["Showing the first 1 of 2"]
     expect: ok
 
-  # Search, chips and the category drop-down (K01b): each narrows by an optional parameter, keeps the others, and an
+  # Search, chips and the category drop-down: each narrows by an optional parameter, keeps the others, and an
   # unset one lists everything.
   - id: chips-count-and-all-lists-everything
     as: sample
@@ -181,7 +181,7 @@ steps:
       hides: [">New contract<"]
     expect: ok
 
-  # The contract list (K01b): the columns the page names by Field, the category by its label and not its id, money
+  # The contract list: the columns the page names by Field, the category by its label and not its id, money
   # grouped, and Overdue in the attention tone status_categories gives it -- the same tone the generic list draws.
   - id: contract-list-columns
     as: sample
@@ -395,7 +395,7 @@ steps:
     expect: ok
     record: { fld_payment_status: In progress, fld_paid: "54000", fld_terms_paid: "1" }
 
-  # Step 4 (K01a, K01b): a Table of a Dimension's rows -- its related record's type, a fraction with a bar, a total row --
+  # Step 4: a Table of a Dimension's rows -- its related record's type, a fraction with a bar, a total row --
   # and a records Table whose total row reads an aggregate.
   - id: contracts-by-category
     as: sample
@@ -421,7 +421,7 @@ steps:
       shows: [">Casey Example — Wrap<", ">Create plan<", 'aria-current="true"']
       hides: [">Casey Example — First shooting day<", ">PP-0150<"]
     expect: ok
-  # A rejected plan is not a plan (owner, 2026-10-18): the instalment stays in No plan, with Create plan, and the
+  # A rejected plan is not a plan: the instalment stays in No plan, with Create plan, and the
   # Payment plan column does not name the rejected one.
   - id: a-plan-for-wrap
     as: sample
@@ -516,7 +516,7 @@ steps:
       shows: ['text-tone-info-ink">In progress<']
     expect: ok
 
-  # Edit and delete rules (owner decision K1), each enforced by the write routes and read by every button.
+  # Edit and delete rules, each enforced by the write routes and read by every button.
   - id: a-contract-with-instalments-cannot-be-deleted
     as: sample
     delete: { ref: contract }
@@ -758,7 +758,7 @@ steps:
     delete: { ref: wardrobe, from: /pages/nav_categories }
     expect: ok
 
-  # Create plan (K02c): the instalment's net amount travels with the link, so the form opens with it already filled and the
+  # Create plan: the instalment's net amount travels with the link, so the form opens with it already filled and the
   # instalment fixed; what is left to the person is the date.
   - id: create-plan-carries-the-instalments-net
     as: sample

@@ -11,7 +11,7 @@ import (
 	"menata.app/internal/rendering"
 )
 
-// SignaturePlacement composes board 09 (the retired mockup 09-signature-positions.html,
+// SignaturePlacement composes board 09 (the old design,
 // Fase 6c-3): one Document's page, and every Approval Step's signature marker on it.
 //
 // Same split as ReviewDocument (review.go): this does the reads, buildPlacement does the
@@ -99,7 +99,7 @@ func PlacementPreviewHref(docMachineID, documentID string, page int) string {
 // Board 09 is `STEP 2 OF 3` of the submit wizard: the person laying the boxes out is the one
 // submitting the Document, and internal/web.submitDocumentWizard redirects them straight here. But
 // mch_approval_step's edit Permission says only a step's *own approver* may change it -- which is
-// right for every other screen and wrong for this one. Until 2026-09-21 the two were the same
+// right for every other screen and wrong for this one. Earlier the two were the same
 // check, so the wizard sent a submitter to a screen on which they could move nothing: every marker
 // rendered static, and the PUT behind it would have been refused anyway. It became total when
 // `edit` gained its approver-role arm; before that a submitter who happened to also be a step's

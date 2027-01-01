@@ -141,8 +141,8 @@ Application's persistent menu chrome without making any of its routes unreachabl
 reachable from the launcher and from in-page links), and `home_card: true` on **at most one**
 navigation item names where this Application's Workspace Home card links to.
 
-**This section described a single inline `application:` block until 2026-09-21** — the shape that
-existed before Applications became a list (2026-09-20). Writing that older shape today fails at
+**This section described a single inline `application:` block earlier** — the shape that
+existed before Applications became a list. Writing that older shape today fails at
 startup with "at least one machine is required / at least one application is required", which
 names neither key that actually moved; if you hit that error, this is why.
 
@@ -169,7 +169,7 @@ the actual failure mode this convention exists to prevent: the two strings are t
 **A generic Machine's own page is always reachable at `/machines/{id}`** even with no navigation
 entry at all — navigation is a convenience menu, not what makes a Machine's CRUD screens exist.
 
-**What that generic page draws (2026-10-17).** The Machine's heading, then its **records** in the selected View, and
+**What that generic page draws.** The Machine's heading, then its **records** in the selected View, and
 below them, for a Workspace admin only, the Machine id and the Fields schema table (plumbing a member does not need).
 A `status` cell is a badge, toned from the Machine's `status_categories:` when it declares them (`start`/`active` info,
 `attention` warn, `done` good, `stopped` bad) and neutral when it does not, so declaring categories improves every
@@ -177,7 +177,7 @@ generic list at no cost. It is still a fallback: an Application whose people wor
 (section 12.1a) and keep the Machine list as a secondary navigation item. Helpdesk, Accounting, Maintenance and Lending
 in Workspace `default` are written that way.
 
-**A create Form does not ask for a governed status that has a default (2026-10-17).** If any `transitions:` edge names the
+**A create Form does not ask for a governed status that has a default.** If any `transitions:` edge names the
 status Field and the Field declares `default:`, a new record starts at that default and leaves it only along the edges, so
 the Form omits the select (a borrower cannot apply for a loan that is already `disbursed`). Without a `default:` the
 select stays, since nothing else would give the record a status.
@@ -240,7 +240,7 @@ once the whole Application loads, a `relation`/`person` field whose target Machi
 actually exist in the manifest's own `machines:` list also fails (a single Machine file can't check
 this on its own — it's checked once every file is loaded).
 
-### 3.0. A limit on a total: `ensure:` (2026-10-16)
+### 3.0. A limit on a total: `ensure:`
 
 A Machine may bound the total of a number Field over its own records, per group:
 
@@ -259,9 +259,9 @@ every bound. `per` is a text, status, person or relation Field (never the summed
 bound is required and `at_least` may not exceed `at_most`. A Machine the runtime writes itself or a workflow engine's screens
 write is refused, since they would skip the check. A `constraints:` block relates two Machines; this is the one-Machine total
 it cannot say. **Atomic:** the check and the write run in one transaction holding a lock on each group the write touches, so two simultaneous
-writes to one group queue and the second reads what the first committed (2026-10-16). The assistant writes new limits and cannot change or remove one.
+writes to one group queue and the second reads what the first committed. The assistant writes new limits and cannot change or remove one.
 
-### 3.0c. An edge that creates a schedule of records: `generates:` (2026-10-16)
+### 3.0c. An edge that creates a schedule of records: `generates:`
 
 ```yaml
 transitions:
@@ -287,12 +287,12 @@ Permission is not asked: the edge is the authority. Everything that could make t
 before anything is written (a count that is not a whole number, an amount that is not a number, a row the target Machine would
 refuse), and an edge never generates twice for one record (409). The loader checks both Machines: the link must be a relation
 back to this one, the due Field a date, the amount a number, and the target may declare no other required Field without a
-default (the runtime could not fill it). Only an `action: edit` edge may declare it. The assistant writes it too (2026-10-16): on a new machine or added to
+default (the runtime could not fill it). Only an `action: edit` edge may declare it. The assistant writes it too: on a new machine or added to
 an installed one, never changed, and a rule naming another machine is checked against the machines of the change and the ones
-already installed before anything is published. The move and its rows are one transaction (2026-10-16): a row that cannot be written
+already installed before anything is published. The move and its rows are one transaction: a row that cannot be written
 takes the move down with it, and two writers cannot both find no schedule and write one. The rows' create Events run after the commit.
 
-### 3.0d. An edge that waits until its lines add up: `balanced:` (2026-10-16)
+### 3.0d. An edge that waits until its lines add up: `balanced:`
 
 ```yaml
 transitions:
@@ -318,11 +318,11 @@ sits with the other write guards, so the form, single-field and JSON routes all 
 edge reads anything. The loader checks the edge is an `action: edit` one, the target Machine is a Workspace Machine written
 by the generic screens, `via` is a relation back to this Machine, and the two totals are different number Fields.
 Pair it with `frozen_when:` on the lines (`via` the entry, `equals` the posted status) and a posted entry stays as it was
-balanced. The assistant writes it too (2026-10-16), checked the same way, never changed once written. The posting and any write to its lines
-(add, change, remove) take the same lock inside a transaction (2026-10-16), so a line added at that very moment waits for the
+balanced. The assistant writes it too, checked the same way, never changed once written. The posting and any write to its lines
+(add, change, remove) take the same lock inside a transaction, so a line added at that very moment waits for the
 posting or is read by it. Stated limit: the lock is per entry and per process database, not a row lock on the lines themselves.
 
-### 3.0c. Computed values: one closed expression (2026-10-18, plan A1)
+### 3.0c. Computed values: one closed expression
 
 `compute:` takes either the flat `{op, fields}` (an operation over Fields of the record) or **one operation as the key**
 with its operands as a list, nested as deep as the value needs:
@@ -358,11 +358,11 @@ at, which must not be computed itself), or another operation. A computed value m
 record (it is computed after it); two that read each other are refused, naming the ring. **An aggregate over children is
 stored on the parent and recomputed in the same transaction as every write of a child** -- create, edit, delete, a rollup or a
 scheduled `set_field` -- so a contract's paid figure never disagrees with its instalments. **When a formula changes, every
-stored record is recomputed when the Workspace's metadata loads** (start, reload, publish; owner decision K3), and only a
+stored record is recomputed when the Workspace's metadata loads** (start, reload, publish; decision K3), and only a
 record whose values change is written. `ensure:` may take its bound from the parent too: `at_most: {parent:
 fld_contract.fld_value}` (through the relation it groups by, `per:`).
 
-**An inherited Field (2026-10-18)** is `compute: {parent: fld_contract.fld_category}` and nothing else: the Field takes the
+**An inherited Field** is `compute: {parent: fld_contract.fld_category}` and nothing else: the Field takes the
 related record's value *as it is*, of whatever type, so it is declared as the Field it takes (the same `type:`, the same
 `machine:` for a relation, the same `options:` for a status). It exists so a list of instalments or payment plans can show,
 search and filter by what belongs to its contract -- the contract's party, number and category -- with the ordinary
@@ -394,7 +394,7 @@ its own records. Every load recomputes every stored record of a Machine with a c
 change. The assistant writes the flat shape only (`round`, `sum_children`, `count_children` and `parent:` are written by
 hand); an update leaves a tree-shaped compute and a parent bound as they are written.
 
-### 3.0b. A date from a date, and a Field an edge writes from the clock (2026-10-16)
+### 3.0b. A date from a date, and a Field an edge writes from the clock
 
 `compute:` gained a second operation. `op: add_days` is a **date** Field computed as a date Field plus a number Field of days:
 
@@ -419,7 +419,7 @@ with `action: edit` may declare it. The write overrides whatever the form carrie
 edge, so an edit that leaves the status alone cannot rewrite the date. It runs before computed Fields are derived, which is why
 the example above gives the next due date from today. The assistant writes both.
 
-### 3.0a. A record frozen by its parent: `frozen_when:` (2026-10-16)
+### 3.0a. A record frozen by its parent: `frozen_when:`
 
 ```yaml
 frozen_when:
@@ -435,10 +435,10 @@ delete routes, so a Machine a workflow engine or the runtime writes itself is re
 related status Field's own options (a value it can never hold would freeze nothing). The assistant adds it to a new Machine
 and to an existing one without it, and never changes or removes one.
 
-### 3.0b. What may change and what may be deleted: `locked_when`, `set_once`, `on_parent_delete`, `deletable_unless` (2026-10-17)
+### 3.0b. What may change and what may be deleted: `locked_when`, `set_once`, `on_parent_delete`, `deletable_unless`
 
 Some data should be easy to edit and delete row by row; some should rarely change, should not change, or must not be
-deleted while something holds (owner decision K1). Four declarations say which, and the write routes enforce them:
+deleted while something holds. Four declarations say which, and the write routes enforce them:
 
 ```yaml
 fields:
@@ -454,7 +454,7 @@ deletable_unless:
 - `set_once` and `locked_when` (a status Field of the same Machine and one of its options) are judged against the record **as
   stored**: an update that changes the Field is refused (422) with the reason; one that sends it back unchanged is not. Every
   edit form shows a locked Field as text instead of an input. Not on a computed or stamped Field.
-- `editable_by: [role, ...]` (2026-10-28, the builder's "who may change") names the roles of the Machine's Application that may change
+- `editable_by: [role, ...]` (the builder's "who may change") names the roles of the Machine's Application that may change
   the Field after it is written; for anyone else the update routes keep the stored value (a change is refused 422 with who may), the
   edit forms show it as text, a Workspace admin is not held back, and a Field that names no one stays open. It is judged against **who
   is asking**, which the other two are not. A role the Application does not declare is a load error; clearing it again through a
@@ -475,7 +475,7 @@ deletable_unless:
   `frozen_when:`) for the listed records, in one statement per related Machine, so a contract with instalments shows no
   Delete. The routes check again regardless.
 
-### 3.1. Required only under a condition, and a date derived from a status (2026-10-15)
+### 3.1. Required only under a condition, and a date derived from a status
 
 ```yaml
   - id: fld_format
@@ -589,7 +589,7 @@ other type rather than ignored — a declaration the runtime silently drops read
 working. `cards` requires its Machine to declare `card_fields` (§7.1), since a cards view over no
 projection would render empty cards forever.
 
-**What a `board` View draws (2026-10-05, mockup PM01).** Not the generic Machine page: a heading, a
+**What a `board` View draws.** Not the generic Machine page: a heading, a
 "N cards · grouped by <Field name>" summary computed from the records and `group_by`, the View switcher,
 a "New <machine name>" button, and one column per group with a count, a card per record and an "Add a
 card" composer that pre-fills the column's group. A record with no group lands in an automatic "Other"
@@ -599,7 +599,7 @@ rename the screen in the Application's `navigation:`, not in Go. A card shows wh
 to get the avatar. A Machine that declares `type: table` beside the board gets the segmented Board/Table
 switcher; the switcher's look changed for **every** Machine with more than one View.
 
-**A board speaks of its records by the Machine's own name (2026-10-19, slice 3, mockup PM01).** "3 tasks", "Add task", "Task title" and "Tasks with
+**A board speaks of its records by the Machine's own name.** "3 tasks", "Add task", "Task title" and "Tasks with
 no list land here." are the Machine's `name:` lower-cased with an s -- nothing is typed; a name that does not take an s says "entrys", so give the Machine
 one that does. The column for records with no list is drawn as the board's leftover: dashed, on the page's ground, with no composer and no menu. Columns
 are 162px wide, so seven fit a 1180px page. A board that is one screen of a **view group** makes a task started from "New task" or from a column's
@@ -630,7 +630,7 @@ The loader refuses `column_actions`/`add_column` on a board whose `group_by` is 
 a navigation item of the Application. **The AI assistant has no slot for either key** (`registry.Capabilities` says why: a generated board groups by a status
 Field's options, which are not records).
 
-**A calendar of weeks and months (2026-10-19, mockup PM05).** The window is `$week`..`$week+6` or, new, `$month`..`$month_end` (the first and last
+**A calendar of weeks and months.** The window is `$week`..`$week+6` or, new, `$month`..`$month_end` (the first and last
 day of the month `?month=N` selects, N whole months from the one holding today; no offsets, a month's length is not a number of days); `?range=week|month`
 chooses the grain and a request that sends neither, or nonsense, is the week. A page tests it with `when: {parameter: range, is: month}` (also `week` and
 `month` as whole numbers), steps it with `step: {parameter: month, by: 1}` and, so a step or a "This month" link stays a month, `set: {range: month}` on the
@@ -639,14 +639,14 @@ request's; the other parameters, the project among them, stay in each link). A g
 whole Monday-to-Sunday weeks around the window (the added days are quiet, show their date alone -- they were not asked what is due -- take no drop, and are not drawn on a phone) and `moves: true` to make each card the viewer may
 edit draggable to another day -- a drop, or Space then the arrows then Space on its title, writes the record's own date Field through the generic patch
 route (a named script exception, below; after a keyboard move the page reloads and the moved card has focus again). A date Field holds a day, `YYYY-MM-DD`: the Data Plane refuses any other value on a create, an update or a drag (an update judges only a date it *changes*: a record that already holds a value from before the rule can still have its other Fields edited, and the date cleared or corrected), and a record whose stored date is no day of the window (a value from before that check) is left out of the days and counted in one notice under the grid, which also says when the Dataset's `limit:` cut the window and from which day cards may be missing. Its heading template reads `bucket:label`, or the parts `bucket:day` ("Mon"), `bucket:date` ("05 Oct"),
-`bucket:number` ("5"). A `static: link` may be `variant: quiet` (the secondary ink, picked for a finished record with `when:`), `variant: plain` (2026-10-20: the strong ink, the accent only on hover -- what a list of records is read for, a Table's first column or a calendar card's title; a column of blue links reads as a column of actions), `variant: chip` (2026-10-22: the bordered pill of a filter chip, for suggestions that each start something; best inside a Collection with `inline: true`), `icon:` with no `variant:` (the mark -- `settings` today, plus the two chevrons -- before the link's words, as the gear of "Workspace settings"; with a button variant the mark still replaces the words), `variant: row` (2026-10-22: `plain`'s ink, and the link's hit area is the whole row around it -- the nearest positioned ancestor, which a divided Collection's item is -- so a list of things that each open is one target a row and what else the row holds is not a second one; Workspace Home's Applications), a `layout: row` may declare `tracks:` (2026-10-22: one word for each child, in order -- `fill` takes what is left and may shrink, `fit` is as wide as what it holds, `field` is a fixed column for one short labelled value, `badge` a fixed column whose content sits at its end; the two fixed ones are fixed from `sm` up; on a phone declare `wrap: nowrap` -- the row stays one line and the badge keeps its own width; `columns` takes `tracks:` too, so a name and its `field` set in `columns` sit side by side from `sm` up and stack on a phone, the role under the name -- so the rows of a list share their columns; a child a `when:` hides still holds its column, so the next one does not slide left, and a count that is not the children's is a load error) and `mark: chevron` (the disclosure chevron after its last child: the row opens something), and may be `wrap: nowrap` (its children stay on one line, so a circle keeps its place beside a title that wraps within its own column -- the calendar card), a `layout: panel` may be `density: compact` (the small 10px-by-8px card a calendar day and a board column hold, the meta size for its words; the board's own card reads the same recipe) or, as a button, carry
+`bucket:number` ("5"). A `static: link` may be `variant: quiet` (the secondary ink, picked for a finished record with `when:`), `variant: plain` (the strong ink, the accent only on hover -- what a list of records is read for, a Table's first column or a calendar card's title; a column of blue links reads as a column of actions), `variant: chip` (the bordered pill of a filter chip, for suggestions that each start something; best inside a Collection with `inline: true`), `icon:` with no `variant:` (the mark -- `settings` today, plus the two chevrons -- before the link's words, as the gear of "Workspace settings"; with a button variant the mark still replaces the words), `variant: row` (`plain`'s ink, and the link's hit area is the whole row around it -- the nearest positioned ancestor, which a divided Collection's item is -- so a list of things that each open is one target a row and what else the row holds is not a second one; Workspace Home's Applications), a `layout: row` may declare `tracks:` (one word for each child, in order -- `fill` takes what is left and may shrink, `fit` is as wide as what it holds, `field` is a fixed column for one short labelled value, `badge` a fixed column whose content sits at its end; the two fixed ones are fixed from `sm` up; on a phone declare `wrap: nowrap` -- the row stays one line and the badge keeps its own width; `columns` takes `tracks:` too, so a name and its `field` set in `columns` sit side by side from `sm` up and stack on a phone, the role under the name -- so the rows of a list share their columns; a child a `when:` hides still holds its column, so the next one does not slide left, and a count that is not the children's is a load error) and `mark: chevron` (the disclosure chevron after its last child: the row opens something), and may be `wrap: nowrap` (its children stay on one line, so a circle keeps its place beside a title that wraps within its own column -- the calendar card), a `layout: panel` may be `density: compact` (the small 10px-by-8px card a calendar day and a board column hold, the meta size for its words; the board's own card reads the same recipe) or, as a button, carry
 `icon: chevron-left|chevron-right` in place of its words (the words stay its accessible name). The properties lowering alone produces -- a section's
 `outside`, `dropField`, `dropValue` and a stack's `move` -- are never written.
 
-**Moving a card from the keyboard (2026-10-19, mockup PM01b):** Space on a focused card lifts it, the arrow keys choose the list and the place, Space drops it and
+**Moving a card from the keyboard:** Space on a focused card lifts it, the arrow keys choose the list and the place, Space drops it and
 Esc puts it back; the board's status line says where it is going. It ends in the very PATCH a drop sends, so there is one contract. It is part of the board's
 drag script in `machine.templ` (see "Script is the exception").
-**A mouse drag is drawn as PM01b shows it (2026-10-19):** the card under the pointer is a tilted copy with a shadow (the browser draws a picture of the
+**A mouse drag is drawn as PM01b shows it:** the card under the pointer is a tilted copy with a shadow (the browser draws a picture of the
 element, so the script hands it a copy that has both), the place it came from collapses to a dashed "moving…" gap, the list it is over shows its count going
 up ("4 → 5"), is ringed, and gets the green bar where the card will land, and the board's status line says "Moving “…” from A to B, as the first card.
 Release to drop, Esc cancels." -- the same line the keyboard move writes. Nothing is moved in the page until the PATCH answers.
@@ -766,8 +766,8 @@ hold.
 
 Of those four, **only `decide` is bound to specific Machines**; `create`, `edit` and `delete`
 gate the generic create/update/delete routes and work on any Machine (see "What a Permission
-*can* do today" below). This paragraph read "exactly one Action" until 2026-09-21 — wrong since
-`edit`/`delete` were generalized on 2026-09-19, and contradicted three paragraphs further down in
+*can* do today" below). This paragraph read "exactly one Action" earlier — wrong since
+`edit`/`delete` were generalized, and contradicted three paragraphs further down in
 this same section. `create` was added later the same day: it had been left out because a
 record-scoped rule needs a record and creation has none, which stopped being the whole story once
 a Permission could gate on a role, and had meanwhile left creation as the one write path in this
@@ -782,7 +782,7 @@ Declaring `permissions: - action: decide` on your own new Machine does not give 
 workflow — it declares a Permission the runtime cannot actually invoke for that Machine.
 
 **Naming your own Machine `mch_approval_step` does not borrow that engine either**, and since
-2026-09-27 it does not break anything by trying: the handler asks `action.IsStep`, which checks
+it does not break anything by trying: the handler asks `action.IsStep`, which checks
 which *Application* claims the Machine (`domain.Machine.ApplicationID`) as well as its id, so
 another Workspace's own Machine of the same name is simply not Document Approval's. It used to
 compare the bare id, which was sound only while ids were unique across the whole process — see
@@ -791,7 +791,7 @@ CLAUDE.md's "One manifest per Workspace" and
 
 **What a Permission *can* do today:** gate `decide` (still one real Machine pair only), or gate
 `edit`/`delete` on the generic update/delete routes — **for any Machine, not just
-`mch_approval_step`** (generalized 2026-09-19, once `edit`/`delete` proved they needed the exact
+`mch_approval_step`** (generalized, once `edit`/`delete` proved they needed the exact
 same record-scoped shape `decide` already had) — record-scoped to a `person`/`relation` field on
 that same record:
 
@@ -816,7 +816,7 @@ themselves when `authorization.AllowsAction` would refuse them, the same way `de
 Approve/Reject buttons already did) — declaring the Permission is enough; no handler code is
 needed for a new Machine the way `decide` still requires.
 
-**A Permission can also gate on an Application role** (`roles:`, added 2026-09-21). The acting
+**A Permission can also gate on an Application role** (`roles:`, added). The acting
 person must hold at least one of the named roles in the Application that claims this Machine:
 
 ```yaml
@@ -862,7 +862,7 @@ record being created in somebody else's name. Before it existed, any member coul
 signature record naming anyone as owner — and `fld_owner` is what selects whose signature gets
 composited onto an approved PDF.
 
-**`parent_actor` is the arm that reads a record this one points at** (K21). "Only this Document's submitter
+**`parent_actor` is the arm that reads a record this one points at**. "Only this Document's submitter
 may add a step to it" is a rule about the *parent*, declared on the child:
 
 ```yaml
@@ -895,7 +895,7 @@ permissions:
 
 `admin` is the only value (`member` would be a rule every member passes and every admin fails).
 It is a separate key rather than a word inside `roles:` because the two namespaces genuinely
-overlap: an Application may declare `admin` in its own vocabulary — the retired member-role-detail mockups.
+overlap: an Application may declare `admin` in its own vocabulary — the retired member-role-detail designs.
 html` shows exactly that for HR — and a single list would make `roles: [admin, approver]` read as
 one alternation across two different meanings.
 
@@ -944,7 +944,7 @@ role nobody can hold, which is a rule that reads as a grant and denies everyone 
 runtime refuses at load elsewhere. Declaring `append_only` alongside an `edit` or `delete`
 Permission is therefore a load-time error: one of the two can never fire.
 
-`mch_activity` is the whole of it today. Until 2026-09-21 it declared nothing, which in this
+`mch_activity` is the whole of it today. Earlier it declared nothing, which in this
 runtime means unrestricted — so any member could edit the summary of an approval they did not
 make, or delete the row recording it, through the ordinary CRUD screens.
 
@@ -984,7 +984,7 @@ above is why an Approval Step's decision cannot be changed through the generic e
 edit route realizes `edit`, and this edge is reserved for `decide`. Before transitions existed
 this was one hand-written Go rule naming this exact Machine and Field.
 
-**Who may take an edge: `roles:` and `actor_field:` (2026-10-15).** An edge performed by `edit` may say who takes it,
+**Who may take an edge: `roles:` and `actor_field:`.** An edge performed by `edit` may say who takes it,
 using the same two arms a Permission has:
 
 ```yaml
@@ -1051,7 +1051,7 @@ condition can only identify related records through a real reverse link, never a
 
 An Event fires a runtime Service after a field's value changes on a successful update —
 `006-runtime-model.md`'s Behavioral Model chain, `Event → Action → Permission/Constraint →
-Service/Data operation → State change`, realized for the first time 2026-09-19 (until then this
+Service/Data operation → State change`, realized for the first time (until then this
 shape only existed as hand-written Go, repeated at every call site that needed it). Real shipped
 example, `metadata/task.yaml` — log an Activity row whenever a Task's own status changes:
 
@@ -1140,16 +1140,16 @@ today); `guard_field`/`guard_equals` are optional but must be set together, and 
 still in_review" is declarative, not a special case for one Machine. This closed the shape's own
 long-standing note that it was "the one deferred shape, waiting on their own second real case"
 (the SLA-breach reminder, replacing `internal/composition`'s own read-triggered
-`logSLABreaches`, 2026-09-27).
+`logSLABreaches`).
 
-**A second guard, `unless:` (2026-11-05).** `schedule: { ..., unless: { field: fld_x, equals: v } }` skips the
+**A second guard, `unless:`.** `schedule: { ..., unless: { field: fld_x, equals: v } }` skips the
 record while Field `fld_x` holds `v`. Point it at an inherited Field (`compute: {parent: fld_via.fld_y}`) and it is a
 condition on the record's parent: an instalment is flagged overdue unless its contract is cancelled
 (`mch_contract_term`: `fld_contract_status` inherits the contract's status; the three overdue Events say
 `unless: {field: fld_contract_status, equals: Cancelled}`). `field` must be a Field of the Machine and `equals` one of
 its options. It has no assistant slot yet: the assistant writes `guard_field` guards only.
 
-**The other polarity, and writing a Field on a schedule (2026-10-16).** `guard_not_equals` is the guard
+**The other polarity, and writing a Field on a schedule.** `guard_not_equals` is the guard
 turned round ("overdue and NOT resolved"); declare one of `guard_equals`/`guard_not_equals`. The
 `set_field` Service writes one option into a status Field of the record when a schedule fires —
 escalation:
@@ -1189,7 +1189,7 @@ load time, not silently at runtime.
 
 ## 12. The complete grammar surface
 
-**A key that is not in these tables is refused at load, since 2026-09-28.** A misspelled or retired one
+**A key that is not in these tables is refused at load.** A misspelled or retired one
 (`view:` where `views:` is meant, `sla_filed:` for `sla_field:`) used to load without complaint and the
 capability simply never appeared -- the one failure shape that looked exactly like success. Now it fails
 with the key, the kind of document, and the line number. So these tables are the vocabulary, not a
@@ -1209,19 +1209,19 @@ resolved and checked at load time, not at first use.
 
 **`metadata/workspaces/<slug>.yaml` — a Workspace's installation manifest**
 
-Since 2026-09-22 there is one per Workspace, named by slug, discovered by scanning the directory:
+there is one per Workspace, named by slug, discovered by scanning the directory:
 dropping a file in *installs* its Applications into that Workspace. `applications: []` is valid.
 Creating a Workspace through the UI writes this file for you, with the three shared Machines and
-`applications: []` (2026-09-30); a Workspace missing one is given it on its first install or publish.
+`applications: []`; a Workspace missing one is given it on its first install or publish.
 
 | Key | Value | Notes |
 |---|---|---|
-| `workspace` | slug string | Which Workspace this manifest installs into. A slug, not an id: the `ws_...` id is generated when the Workspace is created through the UI. The nested `workspace:` block this key replaced (carrying `id`/`name`/`machines`/`navigation`) stopped loading on 2026-09-22 |
+| `workspace` | slug string | Which Workspace this manifest installs into. A slug, not an id: the `ws_...` id is generated when the Workspace is created through the UI. The nested `workspace:` block this key replaced (carrying `id`/`name`/`machines`/`navigation`) stopped loading |
 | `machines[]` | file paths | Load order; each file is one Machine, and this Workspace's own. A path under `<slug>/` is its own copy; a path outside is one of the three runtime-level Machines every Workspace shares |
 | `navigation[]` | list of items | Destinations belonging to no single Application (Home, All Machines, Members, Groups) |
 | `applications[]` | file paths | One file per Application; declaration order is launcher/Workspace Home order |
-| `suggested_applications[]` | list of `{label, prompt}` | Workspace Home's "Add an application" chips (2026-09-27); both required. Display text and a conversation-starter prompt for `/new-application?idea=`, not an identifier anything else references — a Workspace with none declared simply shows no chips |
-| `number_format` | `international` \| `indonesian` | How **every** screen of this Workspace writes a figure (2026-10-18): the mark between thousands and the mark before the decimals. `international` is `1,234.50` and is what a manifest that says nothing uses; `indonesian` is `1.234,50`. One choice for the whole Workspace, not per Application or per Field: a figure reads the same wherever it is met. Applies to money in tables, totals, metrics, a record's page, a printed PDF, the money control of a form, and the figures a document reader proposes. An unknown name is refused when the manifest loads. A plain `number` Field is not affected (it is written as stored). Not writable by the AI assistant yet |
+| `suggested_applications[]` | list of `{label, prompt}` | Workspace Home's "Add an application" chips; both required. Display text and a conversation-starter prompt for `/new-application?idea=`, not an identifier anything else references — a Workspace with none declared simply shows no chips |
+| `number_format` | `international` \| `indonesian` | How **every** screen of this Workspace writes a figure: the mark between thousands and the mark before the decimals. `international` is `1,234.50` and is what a manifest that says nothing uses; `indonesian` is `1.234,50`. One choice for the whole Workspace, not per Application or per Field: a figure reads the same wherever it is met. Applies to money in tables, totals, metrics, a record's page, a printed PDF, the money control of a form, and the figures a document reader proposes. An unknown name is refused when the manifest loads. A plain `number` Field is not affected (it is written as stored). Not writable by the AI assistant yet |
 
 **One Application file** (`applications/<name>.yaml`)
 
@@ -1236,10 +1236,10 @@ Creating a Workspace through the UI writes this file for you, with the three sha
 | `machines[]` | `mch_*` ids | Selected from the Workspace's set, never file paths. At most one Application may claim a given Machine |
 | `roles[]` | strings | This Application's own role vocabulary; optional. Captions the Members list — not yet an authorization input |
 | `navigation[]` | list of items | This Application's own menu |
-| `view_groups[]` | list | Optional (2026-10-19). Screens that are **arrangements of one Machine's records** and share one header -- see **View groups** below |
-| `workflow` | `{engine, roles{}}` | Optional — which runtime workflow engine this Application runs on, and which of its own Machines plays each role in it (2026-09-28). See below |
+| `view_groups[]` | list | Optional. Screens that are **arrangements of one Machine's records** and share one header -- see **View groups** below |
+| `workflow` | `{engine, roles{}}` | Optional — which runtime workflow engine this Application runs on, and which of its own Machines plays each role in it. See below |
 
-**Installing one of these instead of writing it** (2026-09-28): `metadata/applications/*.yaml` is a
+**Installing one of these instead of writing it**: `metadata/applications/*.yaml` is a
 template library, and `/install-application` (workspace admins only) copies one into a Workspace. A
 Machine id or Application id the Workspace already uses is **renamed** on the way in
 (`mch_document` → `mch_document_approval`); a navigation id, a route or a Dataset id that collides is
@@ -1266,7 +1266,7 @@ Application claims in its own `machines:` above. One Machine may hold only one r
 those is a load-time error.
 
 What the binding buys you: the engine engages because you *declared* it, not because anything is
-named a particular way. Before 2026-09-28 `internal/action` matched the literals
+named a particular way. before that `internal/action` matched the literals
 `app_document_approval` + `mch_document` / `mch_approval_step`, so an approval Application had to
 carry those exact three ids or the engine silently never woke — the screens rendered and nothing
 approved. With the binding, `app_persetujuan` over `mch_surat`/`mch_langkah` works identically
@@ -1280,7 +1280,7 @@ approver draws a one-time signature per decision, and no default flow is offered
 `flow_template_step` are optional *together*; casting one without the other fails at load, since a
 template with no steps stores nothing.
 
-What the binding does **not** buy you, as of 2026-09-28: an Action now declares what it *writes*
+What the binding does **not** buy you: an Action now declares what it *writes*
 (`actions:`, §12.6c below), so a bound Machine may name those Fields anything — but the engine still
 *reads* several by id (`fld_decision` when it decides which steps are approved for the signed PDF,
 `fld_sequence`, `fld_assignee`). So a Machine you bind should still carry that vocabulary for the
@@ -1295,7 +1295,7 @@ tells them which Application they belong to, and they answer 404 rather than gue
 (Home's pending count and the navigation badge sum across every approval Application installed).
 
 There is no `application:` singular block and no `hidden_nav_groups:` any more — the first became
-`applications:`, the second became per-Application `show_nav:` (2026-09-20).
+`applications:`, the second became per-Application `show_nav:`.
 
 Navigation item keys:
 
@@ -1308,18 +1308,18 @@ Navigation item keys:
 | `route` | path | Must have a real handler in `internal/web/router.go` (gated by `TestNavigationRoutesAreRegistered`) |
 | `group` | string | Presentational label. First group declared stays inline; later ones collapse into a dropdown |
 | `priority` | int | Orders the menu. The first four (`rendering.appMenuTabLimit`) are tabs on desktop; the rest collapse behind a "More" dropdown (hardcoded count -- no per-item overflow declaration exists yet, 007 §12.2). An Application with four or fewer items never shows it |
-| `badge` | closed set, or a Dataset id | `approval_inbox_pending`, or (2026-10-28, Fase 8c) `ds_x`: a Dataset of the Application's Machines that lists records (`select: records`); the menu shows how many it selects for the viewer now (`$current_user`, `$today` as on a page), nothing while there are none, and the count is asked of `/api/nav-badge/<nav id>`, which answers 404 for an Application or item the viewer is not offered. A Dataset that names no Machine of the Application, or that needs a `$parameters.x` no menu can supply, is a load error; the count ignores the Dataset's `limit` |
+| `badge` | closed set, or a Dataset id | `approval_inbox_pending`, or (Fase 8c) `ds_x`: a Dataset of the Application's Machines that lists records (`select: records`); the menu shows how many it selects for the viewer now (`$current_user`, `$today` as on a page), nothing while there are none, and the count is asked of `/api/nav-badge/<nav id>`, which answers 404 for an Application or item the viewer is not offered. A Dataset that names no Machine of the Application, or that needs a `$parameters.x` no menu can supply, is a load error; the count ignores the Dataset's `limit` |
 | `home_card` | bool | Marks the Workspace Home card's destination (`Application.HomeRoute`) |
 | `icon` | closed set | Drawn on the mobile bottom bar. Same vocabulary as an Application's own `icon` — see below |
-| `page` | node tree | Optional (2026-10-07): declares the screen's **body**, so no Go renders it. The `route` must then be `/pages/<this id>`. See **`page:` — declaring a screen's body** below |
-| `back_to` | navigation item id | Optional (2026-10-18), on a `record_of` page only: the screen of the same Application a person lands on when they delete the record from its own page (a `write: delete` Button). Without it they land on the Machine's own list. A delete from any other screen stays on it |
-| `record_of` | Machine id | Optional (2026-10-17). Makes the page **one record's page**: it opens at `/pages/<id>/<record id>`, reads the record as `$parameters.id`, draws its own heading, is no menu entry, and every link to a record of that Machine (a Table's `href: record`) opens it. See **One record's page** below |
-| `visible_to` | `[role]` | Optional (2026-10-28, Apps Builder Fase 8b). Roles of the Application that are offered the item and may open its address (and, for a list, its record pages); anyone else finds it missing from the menu and bottom bar and gets 403 at the **screen**: the item's address (with its `?tab=`), its record pages, and -- for an item whose route opens a Machine -- that Machine's own pages (a GET of `/machines/<id>/...`). It judges **screens, not data**: writes and the JSON twins are the Machine's Permissions' to judge, so a form on a page you may open still posts. `visible_to` hides **entries**: an address several items name is refused only to someone offered none of them (so add a second open entry for a screen and its restriction is void); a child (`parent:`) is offered only where its parent is. The menu and the route read this one declaration. A Workspace admin is not held back. A role the Application does not declare is a load error. Empty is everyone who may open the Application |
-| `parent` | `nav_*` | Optional (2026-10-28, Apps Builder Fase 8a). Hangs the item under another item of the same Application, **one level only**: the menu draws it in its parent's own list (a chevron beside the parent opens it) and not in the row of tabs; on a phone a child is a row of the More sheet reading "Parent › Child"; the page a child opens marks its parent as where you are. The parent must be a top-level item (so no cycle, no third level) and not a settings hub or its member; the loader says which rule an item breaks |
-| `width` | `full` | Optional (2026-12-09), default the shell's centred 1180px column. `full` draws the screen the whole width of the window, the top bar with it; the Application Builder's own screen is the first to ask, so its tree, preview and inspector have room. A runtime page takes it beside `open_to:` |
-| `in_menu` | bool | Optional (2026-10-17), default `true`. `false` keeps the item out of the Application's menu while its route stays valid and `to:` still resolves it: a screen another screen opens, such as the "New contract" form behind a list's action |
-| `view_group` | `view_groups[].id` | Optional (2026-10-19). Makes the screen one arrangement of that group: it draws the group's header (title, summary, the Board / Table / Calendar switch, the scope control) **instead of its own heading**, and keeps the group's scope choice on its links to the group's other screens. Items of a group are listed in the switch in the order they are declared |
-| `summary` | `counts` | Optional (2026-10-19), only beside `view_group`. Words the group's header with its counts ("11 tasks · grouped by List · 2 complete") instead of the item's own `description`, for the arrangements that show every record |
+| `page` | node tree | Optional: declares the screen's **body**, so no Go renders it. The `route` must then be `/pages/<this id>`. See **`page:` — declaring a screen's body** below |
+| `back_to` | navigation item id | Optional, on a `record_of` page only: the screen of the same Application a person lands on when they delete the record from its own page (a `write: delete` Button). Without it they land on the Machine's own list. A delete from any other screen stays on it |
+| `record_of` | Machine id | Optional. Makes the page **one record's page**: it opens at `/pages/<id>/<record id>`, reads the record as `$parameters.id`, draws its own heading, is no menu entry, and every link to a record of that Machine (a Table's `href: record`) opens it. See **One record's page** below |
+| `visible_to` | `[role]` | Optional (Apps Builder Fase 8b). Roles of the Application that are offered the item and may open its address (and, for a list, its record pages); anyone else finds it missing from the menu and bottom bar and gets 403 at the **screen**: the item's address (with its `?tab=`), its record pages, and -- for an item whose route opens a Machine -- that Machine's own pages (a GET of `/machines/<id>/...`). It judges **screens, not data**: writes and the JSON twins are the Machine's Permissions' to judge, so a form on a page you may open still posts. `visible_to` hides **entries**: an address several items name is refused only to someone offered none of them (so add a second open entry for a screen and its restriction is void); a child (`parent:`) is offered only where its parent is. The menu and the route read this one declaration. A Workspace admin is not held back. A role the Application does not declare is a load error. Empty is everyone who may open the Application |
+| `parent` | `nav_*` | Optional (Apps Builder Fase 8a). Hangs the item under another item of the same Application, **one level only**: the menu draws it in its parent's own list (a chevron beside the parent opens it) and not in the row of tabs; on a phone a child is a row of the More sheet reading "Parent › Child"; the page a child opens marks its parent as where you are. The parent must be a top-level item (so no cycle, no third level) and not a settings hub or its member; the loader says which rule an item breaks |
+| `width` | `full` | Optional, default the shell's centred 1180px column. `full` draws the screen the whole width of the window, the top bar with it; the Application Builder's own screen is the first to ask, so its tree, preview and inspector have room. A runtime page takes it beside `open_to:` |
+| `in_menu` | bool | Optional, default `true`. `false` keeps the item out of the Application's menu while its route stays valid and `to:` still resolves it: a screen another screen opens, such as the "New contract" form behind a list's action |
+| `view_group` | `view_groups[].id` | Optional. Makes the screen one arrangement of that group: it draws the group's header (title, summary, the Board / Table / Calendar switch, the scope control) **instead of its own heading**, and keeps the group's scope choice on its links to the group's other screens. Items of a group are listed in the switch in the order they are declared |
+| `summary` | `counts` | Optional, only beside `view_group`. Words the group's header with its counts ("11 tasks · grouped by List · 2 complete") instead of the item's own `description`, for the arrangements that show every record |
 
 **Icon names** (`domain.KnownIcons`, drawn by `internal/rendering/icons.templ`). A name, never a
 glyph or a path: metadata says *which* icon, the runtime says how it is drawn, so the whole set is
@@ -1337,12 +1337,12 @@ runtime's own chrome (`appShell`) and no manifest names them. Adding an icon mea
 `icons.templ` *and* a name to `KnownIcons` — `TestKnownIconsAreAllDrawn` fails if only one of
 the two happens.
 
-This replaced `icon: "▣"`, a single literal character, on 2026-09-24. A character could never
+This replaced `icon: "▣"`, a single literal character. A character could never
 carry a consistent stroke weight across a set, because it belongs to whichever font happened to
 have that codepoint — which is why the convention's own declaration comment had always called
 it a placeholder.
 
-**View groups (`view_groups:`, 2026-10-19, mockups PM01/PM05/PM08).** A Board, a Table and a Calendar of the same tasks are three
+**View groups (`view_groups:`, designs).** A Board, a Table and a Calendar of the same tasks are three
 screens, not three Views of one page: the Board is the Machine's `board` View, the others are `page:` blocks. What they share is a
 **header**, and that is declared once on the Application and named by each screen's `view_group:`:
 
@@ -1365,20 +1365,20 @@ view_groups:
       chosen: "one of {n} projects in this workspace"
       chosen_one: "the only project in this workspace"   # optional: said for a count of one; absent, `chosen` serves one too
       overall: "{n} projects in this workspace"   # required, not drawn either
-      overall_one: "{n} project in this workspace"       # optional, likewise (2026-10-20: "1 projects" was the review's finding)
+      overall_one: "{n} project in this workspace"       # optional, likewise ("1 projects" was the review's finding)
       more: "Showing the first {n} projects"   # optional: said under a menu cut at the Dataset's `limit:`
-      new: New project                         # optional: the form that makes one more (2026-10-19), for a viewer who may create the scope Machine
+      new: New project                         # optional: the form that makes one more, for a viewer who may create the scope Machine
 navigation:
   - { id: nav_board, route: /machines/mch_task, view_group: vg_tasks, summary: counts, ... }
   - { id: nav_task_table, view_group: vg_tasks, summary: counts, in_menu: false, page: ... }
 ```
 
-**`scope.new:` (2026-10-19)** puts a "New project" form under the choices in the menu: every Field the scope Machine can be given, posted to
+**`scope.new:`** puts a "New project" form under the choices in the menu: every Field the scope Machine can be given, posted to
 its own create route, which answers a form sent from another screen with a refresh, so the new project is then one of the choices. It is drawn only for a
 viewer who may create the Machine, and a Workspace with **no project yet** shows it alone (otherwise nothing on these screens could make the
-first). The mockups draw only "Switch project"; making one was asked for by the owner (2026-10-20). The same shape for a settings page is a **Popover over a
+first). The designs draw only "Switch project"; making one was asked for by the owner. The same shape for a settings page is a **Popover over a
 `Form`** (`component: Popover` with `density: regular`, its child `component: Form` with `fields:` and `binding: {dataset, write: create}`): Board settings
-has "New list" and "New label" beside their headings, as mockup PM06 draws "+ New list" and "+ New label".
+has "New list" and "New label" beside their headings, as design draws "+ New list" and "+ New label".
 
 The header reads the runtime's own numbers -- the figures come from the aggregate Dataset (the whole set, so a list's `limit:` never
 understates them), the project count from the scope's Dataset -- and no screen writes a count or a name. **A screen of a scoped group is always about one record of the scope.** With none chosen it draws the heading and the
@@ -1446,7 +1446,7 @@ stores either. `TestSettingsHubNamesNoApplication` keeps the files that draw it 
 
 A navigation item may carry a `page:` block. The runtime then renders `/pages/<nav id>` with one generic
 handler: **no Go function, no `.templ`, no per-screen route** (007 §12.4, §15.1). The header (`<h1>`,
-subtitle; no eyebrow since 2026-10-18 -- the application bar already names the Application) is **not written in `page:`**; it comes from the item's own `title:`/`description:`
+subtitle; no eyebrow -- the application bar already names the Application) is **not written in `page:`**; it comes from the item's own `title:`/`description:`
 (`label:` when there is no title), so a heading is never stated twice (001 #8).
 
 A node is a mapping with **exactly one** of three discriminators, whose value is the type:
@@ -1454,18 +1454,18 @@ A node is a mapping with **exactly one** of three discriminators, whose value is
 | Key | Value | Meaning |
 |---|---|---|
 | `layout:` | `columns`, `grid`, `panel`, `row`, `section`, `sheet`, `split`, `stack` | Arranges `children:`; a property's value must be one of its closed set (an unknown `columns: 9` or `gap: huge` is a load error, not a silent default). Properties: `columns` `align`, `gap`, `tracks`; `grid` `columns`, `gap`, `mobile`; `panel` `density`, `frame`; `row` `align`, `gap`, `justify`, `mark`, `tracks`, `wrap`; `section` `anchor`, `current`, `dropField`, `dropValue`, `gap`, `outside`; `sheet` none; `split` `aside`, `gap`, `side`; `stack` `anchor`, `gap`, `move` |
-| `static:` | `eyebrow`, `heading`, `paragraph`, `subheading`, `overline`, `panel-heading`, `caption`, `message`, `note`, `code`, `divider` | Text that is the same for everyone (`code` keeps its line breaks and spacing: a verdict or a file's content). Property: `text`. Each kind is a text role the Theme can restyle (`theme.text.*`), so a section title is `subheading`, not a `heading` made smaller. The tenth, `link`, takes `to: <navigation item id>` instead of text-and-route: see the next paragraph. `divider` (2026-10-22) is a thin rule that sets one region off from the next: it has **no text and no properties** (words on it are a load error), only a `when:` if the region it separates is not drawn for everyone |
+| `static:` | `eyebrow`, `heading`, `paragraph`, `subheading`, `overline`, `panel-heading`, `caption`, `message`, `note`, `code`, `divider` | Text that is the same for everyone (`code` keeps its line breaks and spacing: a verdict or a file's content). Property: `text`. Each kind is a text role the Theme can restyle (`theme.text.*`), so a section title is `subheading`, not a `heading` made smaller. The tenth, `link`, takes `to: <navigation item id>` instead of text-and-route: see the next paragraph. `divider` is a thin rule that sets one region off from the next: it has **no text and no properties** (words on it are a load error), only a `when:` if the region it separates is not drawn for everyone |
 | `component:` | a registered Component (`Metric`, `StatusBadge`, `Avatar`, `Button`, `Tag`, `Callout`, `EmptyState`, ...) | Drawn from its contract; properties are that Component's declared inputs |
 
 `columns` puts different content side by side from the small breakpoint up and stacks it on a phone (`align`: `start`, `center` or `end`, the cross axis); `section` is a bordered surface that stacks its children with a `gap`. A `StatusBadge` may carry `size: compact` for a dense row. The Layout row above is checked against `ir.PermittedProps` by `conformance.TestGuideLayoutTableIsTheAllowedPropsList`, so it cannot fall behind the list that decides what loads. Worked example: `nav_dashboard`' two open-card groups, a `columns` of two `section`s.
 
-**A Workspace's own pages (2026-10-16).** A page does not have to belong to an Application. The Workspace manifest's own
+**A Workspace's own pages.** A page does not have to belong to an Application. The Workspace manifest's own
 `navigation:` takes items with a `page:` exactly as an Application's does: the route is still `/pages/<id>`, the heading
 still comes from `title:`/`description:`, and the bindings may read any Dataset of the Workspace, so one page can put
 figures from three Applications side by side (`default.yaml`'s Overview). Two things differ. A `to:` link on it resolves
 against the whole Workspace (its own pages, the runtime's screens and every installed Application's menu), where an
-Application's page resolves against its own menu. And **who opens it is the item's `open_to:`** (2026-10-17): absent, or
-`admin`, is Workspace admins only, as before; `member` admits any member of the Workspace. **The shell no longer offers a Workspace page (2026-10-22):** the Workspace's name is a link to Home and the menu it used to open is gone, so a Workspace page is reached by a `to:` link from another page or by its route; nothing lists it. A person with no membership in the Workspace is refused either way (403, the answer a
+Application's page resolves against its own menu. And **who opens it is the item's `open_to:`**: absent, or
+`admin`, is Workspace admins only, as before; `member` admits any member of the Workspace. **The shell no longer offers a Workspace page:** the Workspace's name is a link to Home and the menu it used to open is gone, so a Workspace page is reached by a `to:` link from another page or by its route; nothing lists it. A person with no membership in the Workspace is refused either way (403, the answer a
 Workspace screen gives), and so is an unknown page id for anyone who is not an admin. No Application role gates a Workspace page,
 so `open_to: member` is the author's statement that what the page reads is for every member: bind it to a Dataset that is the
 viewer's own (`viewer_scoped: true`, as `default.yaml`'s My work does) or to figures you are content for every member to see; who
@@ -1530,7 +1530,7 @@ building on. `conformance.TestWritingGuideShowsEachComponentsStatus` holds this 
 | `ActionBar` | stable | Declared by installed pages (Example Studio's Contracts: "+ New contract") |
 | `FilterChips` | stable | Declared by installed pages (Example Studio's Contracts, Instalments and Payment plans) |
 | `FilterSelect` | stable | Declared by installed pages (Example Studio's Contracts, Instalments and Payment plans) |
-| `Popover` | stable | `trigger: pill` (2026-10-19) is its words in a small outlined pill with a chevron after them (the shared header's "Switch project"); `trigger: link` (2026-10-27) is its words as a small accent link with no outline, for an action that belongs to a section or a row ("+ New list", a row's "Rename"); `trigger: quiet` (2026-10-19) is a three-dot mark with no outline, for the menu of a thing that is already a surface (a board column's "List actions"; it names the menu with `title:`). Declared by installed pages (Example Studio's Contracts: a row's Edit opens the contract's form in place); the record page's "..." menu and the board header's "New <machine>" form draw it in Go. **The panel is `position: fixed` (2026-10-19)** so the scrolling box of a table (a row's Edit) cannot cut it; it sits where it would have been, under the trigger and flush with the side `align:` names, and below `sm` (a phone) it gets offsets of its own: a gutter in from each side, above the bottom bar, scrolling inside when it is tall. It does not follow the trigger if the page is scrolled while it is open. **Two shapes by `density` (2026-10-19):** `compact` (a menu of actions) is a small panel under its trigger; `regular` (a form to fill in: an Edit, a "New ...") is a **dialog** -- a centred card with the page dimmed behind it from `sm` up, a sheet above the bottom bar on a phone, a title and a close mark on top, a scrolling body, and the Form's own **Cancel and submit pinned under it** so they are always in sight. It closes only on purpose (Cancel, the close mark, Escape) and never by a tap outside it, which would throw a half-filled form away. **Only one is open at a time (2026-10-25):** opening a Popover closes the others, except the menu it was opened from; you declare nothing for it, and it needs a current browser (Chrome 120 / Safari 17.2, no fallback) |
+| `Popover` | stable | `trigger: pill` is its words in a small outlined pill with a chevron after them (the shared header's "Switch project"); `trigger: link` is its words as a small accent link with no outline, for an action that belongs to a section or a row ("+ New list", a row's "Rename"); `trigger: quiet` is a three-dot mark with no outline, for the menu of a thing that is already a surface (a board column's "List actions"; it names the menu with `title:`). Declared by installed pages (Example Studio's Contracts: a row's Edit opens the contract's form in place); the record page's "..." menu and the board header's "New <machine>" form draw it in Go. **The panel is `position: fixed`** so the scrolling box of a table (a row's Edit) cannot cut it; it sits where it would have been, under the trigger and flush with the side `align:` names, and below `sm` (a phone) it gets offsets of its own: a gutter in from each side, above the bottom bar, scrolling inside when it is tall. It does not follow the trigger if the page is scrolled while it is open. **Two shapes by `density`:** `compact` (a menu of actions) is a small panel under its trigger; `regular` (a form to fill in: an Edit, a "New ...") is a **dialog** -- a centred card with the page dimmed behind it from `sm` up, a sheet above the bottom bar on a phone, a title and a close mark on top, a scrolling body, and the Form's own **Cancel and submit pinned under it** so they are always in sight. It closes only on purpose (Cancel, the close mark, Escape) and never by a tap outside it, which would throw a half-filled form away. **Only one is open at a time:** opening a Popover closes the others, except the menu it was opened from; you declare nothing for it, and it needs a current browser (Chrome 120 / Safari 17.2, no fallback) |
 | `EmptyState` | stable | A layout's `empty:` lowers to it (My Tasks in two Workspaces); the Approval Inbox and Groups screens draw it in Go, and a `Collection`'s `empty:` stays a plain message |
 
 **`binding:` — the only way a number gets into a page.** A `component: Metric` may carry
@@ -1559,7 +1559,7 @@ that Dataset's Dimension**: `label` is the value, `value` is the Measure. Rules,
 Only `Metric` (`rows: dimension` or `rows: total`) and `Collection` (`rows: records` or `rows: dimension`) are
 bindable (`domain.BindableComponents`). Cost: one query per distinct Dataset, however many nodes bind it.
 
-**A Collection over a Dimension's values (2026-10-11).** When each value needs more than one figure -- a bar of
+**A Collection over a Dimension's values.** When each value needs more than one figure -- a bar of
 open cards out of everything assigned -- bind a `Collection` with `{dataset: ds_x, rows: dimension}` and **no
 measure**. Its one child is cloned per value, and `from:` reads the row: `row:label` is the value's display (an
 option, or a related record's title for a reference Dimension), and `measure:<id>` is any Measure the Dataset
@@ -1613,7 +1613,7 @@ four figures of the Task Machine (`nav_dashboard`):
   binding: { dataset: ds_task_figures, measure: msr_overdue, rows: total }
 ```
 
-**Two derived figures (2026-10-11): `count_distinct` and `percentage`.** `aggregate: count_distinct` with a
+**Two derived figures: `count_distinct` and `percentage`.** `aggregate: count_distinct` with a
 `field:` counts the distinct non-empty values that Field holds (how many Projects the cards sit in). `aggregate:
 percentage` with `numerator:` and `denominator:` names two other Measures of the same Dataset -- neither itself a
 percentage -- and is the first as a whole percentage of the second, rounded down, and `0` when the denominator is
@@ -1639,7 +1639,7 @@ is accepted only as `equals`/`not_equals` against the completion Field itself, a
 refuses it at load. `$current_user` and `$parameters.<name>` are refused in a Measure: an aggregate has no viewer
 and no request, so they would be compared as literal text and count nothing.
 
-**`any:` and `is_empty` — "one of these", and "has no value" (K15, 2026-10-10).** A `where:` (a records Dataset's or a
+**`any:` and `is_empty` — "one of these", and "has no value".** A `where:` (a records Dataset's or a
 Measure's) may carry an `any:` list beside `all:`: the record is listed when **every** `all:` comparison holds **and**,
 when `any:` is declared, **at least one** `any:` comparison does. It is one OR-group and not a boolean tree -- there is
 no nesting, no `not`, and `any:` alone is valid. `op: is_empty` holds when the Field was never set or holds nothing, and
@@ -1649,7 +1649,7 @@ an empty Field, so "overdue" needs no `is_empty` guard, and "later" -- undated, 
 `any: [{field: fld_due_date, op: is_empty}, {field: fld_due_date, op: gt, value: $today+7}]` beside the `all:` that
 names whose and whether open (the four `ds_my_tasks_*` Datasets in `task.yaml`).
 
-**`contains` and `optional: true` — a list people search and filter (2026-10-17).** `op: contains` holds when a text Field
+**`contains` and `optional: true` — a list people search and filter.** `op: contains` holds when a text Field
 holds the words, ignoring case (`casey` finds "Casey Example"); it is for `text`/`long_text` Fields, and a `%` or `_` in the
 words is matched as itself, never as a pattern. A comparison on a records Dataset whose value is a `$parameters.<name>` may
 say **`optional: true`**: when the request does not send the parameter, or sends it empty, the comparison is left out --
@@ -1671,7 +1671,7 @@ so the "All" chip and an empty search box list everything. Without `optional`, a
 
 `optional` on a Measure, or on a value that is not a `$parameters.<name>`, is a load error.
 
-**A condition of your own on a list (2026-12-05).** A `where:` entry with neither `optional:` nor `if_param:` is yours, not the screen's (the screen's are the filter chips' and the search box's). The builder's View tab edits a list that carries one: the condition, `limit:`, `sort:` and the Table's `columns:` (kept, dropped or moved with everything the column carries, such as `align:` and a `cell:` template). Like every builder change it waits in the draft until Publish, and Publish edits the file in place: every other line of the file and every comment stays as written, and the file must still load or nothing is written. If the file is changed by hand between the form and Publish, Publish refuses the draft rather than write over it. While a list carries a condition of your own the assistant does not rewrite it (it answers that it is not a list it can change), so its rewrite cannot drop your condition; take your condition away (the form's "No condition of my own") and the assistant reads the list again. Entries with `optional:` or `if_param:` are kept as they stand. The same form (and the assistant) gives a list the page's own "see all" link: a `static: link` with `list_of:` the list's Dataset and its words, written as three lines right after the Table, and taken away again without leaving a trace. A link of your own that is not right after the Table is left as it is and the edit says so. The same form (and the assistant) puts a button on each row of the Table: one for an edge of the Machine, which runs it, or Delete, which asks first, written under the Table's `children:` and taken away again the same way. A list may also be shown on another screen of its Application, as a small Table of its newest records with a link to the whole list: it is given a list of its own (the same Machine, the list's own conditions, newest first, five long unless you say otherwise), so what the first screen reads does not change and the place can be changed on its own. A list may also give a figure to another screen: how many records it holds, or the total of a number Field, as a Metric over a list of its own that keeps the list's conditions (a figure has no viewer, so a list that asks who is looking cannot give one). You name the buttons, not who sees them: who is shown a button, and on which records, is what the Machine says for that edge (its `roles:`, the status it leaves from, and whether the viewer may edit), the rule the route enforces, so a button never offers a move the route would refuse. An edge that asks for a Field first is a form, not a button, and is written by hand. A condition is said as a person would and read against its Field: `me` for a person Field (`$current_user`), `today`, `today + 3` or a date for a date Field (`$today+3`), one of a status Field's options or `done` (`$done`, where the Machine declares `completion:`), a number for a number; `is empty` takes no value; before, after, at least and at most are for dates and numbers and `contains` is for text. A Dataset belongs to its Machine, so every screen of the Workspace that names it reads the same list: changing it changes them all, and the builder's draft bar and review say which others read it (a screen of another Application, or the Workspace's own overview). The assistant makes the same change: ask it in the list's Ask AI tab ("only the ones not Closed, twenty rows, Note first"); it proposes one list at a time, the review shows the files' diff, and Publish writes it the way the form's Publish does. **A list drawn as cards (2026-12-06).** A screen whose list is a `Collection` (and no Table) is edited the same way where the edit does not need columns: the condition, `limit:`, `sort:`, the link to the whole list and a figure of it on another screen. Columns, the buttons on a row and the small Table on another screen are refused in words that say the list is cards, and a screen with two lists of cards is not guessed at (the code view changes it). A Table keeps its place as the list wherever a screen draws both over one Dataset. **Filter chips and a search box on a list (2026-12-06).** The View tab, the assistant (`controls`: `filter_by`, `search_in`) and the code give a list, Table or cards, a row of chips over one status Field and a search box over up to four text Fields, right before it. They are written as the assistant's own lists write them: an `optional: true` comparison over `$parameters.filter` (`equals`, in `all:`) and `$parameters.q` (`contains`, in `any:`) on the list's Dataset, a Dataset `<list>_filter` that counts by the Field under the list's own conditions and the scope the screen gives it (a view group's), and a `layout: row` of `FilterChips` and `SearchBox`. What is asked is the state wanted: what a wish leaves out stays, and taking both away gives back the files byte for byte. Refused in words: a list or screen that already has a filter or search of its own over those parameters, a search beside the list's own any-of condition (it would widen), a list about the viewer, a condition that needs a value from the record's page, and a condition written as one bare `where:` (use the code view).
+**A condition of your own on a list.** A `where:` entry with neither `optional:` nor `if_param:` is yours, not the screen's (the screen's are the filter chips' and the search box's). The builder's View tab edits a list that carries one: the condition, `limit:`, `sort:` and the Table's `columns:` (kept, dropped or moved with everything the column carries, such as `align:` and a `cell:` template). Like every builder change it waits in the draft until Publish, and Publish edits the file in place: every other line of the file and every comment stays as written, and the file must still load or nothing is written. If the file is changed by hand between the form and Publish, Publish refuses the draft rather than write over it. While a list carries a condition of your own the assistant does not rewrite it (it answers that it is not a list it can change), so its rewrite cannot drop your condition; take your condition away (the form's "No condition of my own") and the assistant reads the list again. Entries with `optional:` or `if_param:` are kept as they stand. The same form (and the assistant) gives a list the page's own "see all" link: a `static: link` with `list_of:` the list's Dataset and its words, written as three lines right after the Table, and taken away again without leaving a trace. A link of your own that is not right after the Table is left as it is and the edit says so. The same form (and the assistant) puts a button on each row of the Table: one for an edge of the Machine, which runs it, or Delete, which asks first, written under the Table's `children:` and taken away again the same way. A list may also be shown on another screen of its Application, as a small Table of its newest records with a link to the whole list: it is given a list of its own (the same Machine, the list's own conditions, newest first, five long unless you say otherwise), so what the first screen reads does not change and the place can be changed on its own. A list may also give a figure to another screen: how many records it holds, or the total of a number Field, as a Metric over a list of its own that keeps the list's conditions (a figure has no viewer, so a list that asks who is looking cannot give one). You name the buttons, not who sees them: who is shown a button, and on which records, is what the Machine says for that edge (its `roles:`, the status it leaves from, and whether the viewer may edit), the rule the route enforces, so a button never offers a move the route would refuse. An edge that asks for a Field first is a form, not a button, and is written by hand. A condition is said as a person would and read against its Field: `me` for a person Field (`$current_user`), `today`, `today + 3` or a date for a date Field (`$today+3`), one of a status Field's options or `done` (`$done`, where the Machine declares `completion:`), a number for a number; `is empty` takes no value; before, after, at least and at most are for dates and numbers and `contains` is for text. A Dataset belongs to its Machine, so every screen of the Workspace that names it reads the same list: changing it changes them all, and the builder's draft bar and review say which others read it (a screen of another Application, or the Workspace's own overview). The assistant makes the same change: ask it in the list's Ask AI tab ("only the ones not Closed, twenty rows, Note first"); it proposes one list at a time, the review shows the files' diff, and Publish writes it the way the form's Publish does. **A list drawn as cards.** A screen whose list is a `Collection` (and no Table) is edited the same way where the edit does not need columns: the condition, `limit:`, `sort:`, the link to the whole list and a figure of it on another screen. Columns, the buttons on a row and the small Table on another screen are refused in words that say the list is cards, and a screen with two lists of cards is not guessed at (the code view changes it). A Table keeps its place as the list wherever a screen draws both over one Dataset. **Filter chips and a search box on a list.** The View tab, the assistant (`controls`: `filter_by`, `search_in`) and the code give a list, Table or cards, a row of chips over one status Field and a search box over up to four text Fields, right before it. They are written as the assistant's own lists write them: an `optional: true` comparison over `$parameters.filter` (`equals`, in `all:`) and `$parameters.q` (`contains`, in `any:`) on the list's Dataset, a Dataset `<list>_filter` that counts by the Field under the list's own conditions and the scope the screen gives it (a view group's), and a `layout: row` of `FilterChips` and `SearchBox`. What is asked is the state wanted: what a wish leaves out stays, and taking both away gives back the files byte for byte. Refused in words: a list or screen that already has a filter or search of its own over those parameters, a search beside the list's own any-of condition (it would widen), a list about the viewer, a condition that needs a value from the record's page, and a condition written as one bare `where:` (use the code view).
 
 **`rows: records` — a list of a Machine's records.** A `component: Collection` may carry
 `binding: {dataset: ds_x, rows: records}` and **exactly one child**, the item template. The template is cloned once
@@ -1683,7 +1683,7 @@ Machine already said about its shape. Rules, all checked at load:
 - the Dataset must be `select: records` (so it already carries the `limit:` 007 §7.9 requires -- **the limit is
   the list's meaning, "the latest five", and no truncation notice is drawn unless the page writes `complete: true`**), and may filter on `$current_user`
   and on `$parameters.<name>`. **A list of the viewer's own records declares it: `viewer_scoped: true` on the Dataset**
-  (2026-10-15), and the loader then refuses the Dataset unless `where:` carries a top-level `equals $current_user` on a
+, and the loader then refuses the Dataset unless `where:` carries a top-level `equals $current_user` on a
   person field -- so deleting the predicate stops being silent. It says what the list shows; it does not hide the
   records elsewhere (the Machine's own page lists them all, and a read permission per role does not exist yet).
   A page's request parameters are its **query string**, and a page declares none of
@@ -1728,7 +1728,7 @@ Dataset's `limit:` is a safety cap in one Dataset and a window ("the latest five
 which, and a "showing the first N" line over a window is false. A page that knows its list is a cap opts in with
 `complete: true` (below).
 
-**A section that is hidden when it is empty, with a heading and a count (K15, 2026-10-10).** A records-bound
+**A section that is hidden when it is empty, with a heading and a count.** A records-bound
 Collection may carry `heading: <words>` (drawn as a panel heading, then a small badge with the number of rows
 under it) and `hint: <words>` (a note after the count; a `hint:` without a `heading:` is a load error). Add
 `hide_empty: true` and a Collection whose Dataset lists nothing is **not drawn at all** -- no heading over an empty
@@ -1740,7 +1740,7 @@ real content. A layout with no children cannot carry it. The count is the rows d
 `limit:` says so through `complete: true`, not here. A layout whose children are **all** `hide_empty` Collections must write `empty:` (a load error otherwise -- load lowers with one placeholder record, where nothing is empty, so the bare case would first fail on a viewer's quiet day). `hide_empty` and the count read the rows the Dataset returned; a `when:` that hides every item of a non-empty list still leaves the heading with its count. The worked page is `nav_my_tasks` (Overdue / Next 7 days /
 Later / Completed) in Project Management.
 
-**A list grouped by day (K15 Calendar stage 2, 2026-10-11).** A records Collection whose binding adds `group: date`
+**A list grouped by day (K15 Calendar stage 2).** A records Collection whose binding adds `group: date`
 draws one **section per day** of the Dataset's own window -- a `Mon 05 Oct` heading, then that day's records --
 and draws a day with nothing in it too, with the Collection's `empty:` words. The sections are siblings in
 the parent, so the layout around the Collection is yours (`layout: grid` with `columns: 7` and `mobile: 1` is a week;
@@ -1757,7 +1757,7 @@ purpose, and a window is complete by construction, so **when the Dataset's `limi
 itself**, once, above the first day. The heading template may not carry a record link, `count:`, `each:` or `when:`. Worked page: `nav_calendar` in Project Management.
 The section holding the request's own date (today, from the same `$today` the Dataset resolves) is set apart without anything being written: it is announced as `aria-current="date"` and takes the `info` tone's fill instead of the raised background, so a `theme: tones:` declaration moves it. A page cannot write `current:` itself -- it cannot know which day it is read on.
 
-**Week links (K15 Calendar stage 4, 2026-10-11).** Three keys let a page step through weeks without a route of its own, all for the one parameter the runtime names -- `week`, the `?week=N` that `$week` reads (a closed set of one):
+**Week links (K15 Calendar stage 4).** Three keys let a page step through weeks without a route of its own, all for the one parameter the runtime names -- `week`, the `?week=N` that `$week` reads (a closed set of one):
 
 ```yaml
 - static: link
@@ -1864,7 +1864,7 @@ record's sub-screen (`/review`, `/edit`), which would need a second reserved wor
             binding: {dataset: ds_document_by_status, measure: msr_total, rows: dimension}
 ```
 
-**`component: Tag`** (2026-10-08) draws a name as a pill with a colour dot: `label` is required, `color` is
+**`component: Tag`** draws a name as a pill with a colour dot: `label` is required, `color` is
 optional and, when written, must be one of the palette (`blue`, `purple`, `amber`, `slate`, `emerald`, `cyan`,
 `rose`). A colour outside it is a load error; there is no hex value and no class. The dot is decoration, so the
 label is always what names the tag. It takes written text, or -- inside a records-bound `Collection` -- a
@@ -1877,7 +1877,7 @@ Machines.
   color: amber
 ```
 
-**`component: Callout`** (2026-10-12) draws one message in a box tinted by its tone: `text` and `tone` are both
+**`component: Callout`** draws one message in a box tinted by its tone: `text` and `tone` are both
 required, and `tone` is one of `info`, `good`, `bad`, `warn`. `neutral` and `muted` are label tones, not message
 tones, so they are load errors. The tone also decides the live-region role: `bad` is `role="alert"`, and the other
 three are `role="status"`. A page never chooses the role, and never writes a class or a title. The fill, ink, corner
@@ -1890,11 +1890,11 @@ No installed page declares one yet, because no declared screen shows a message t
   tone: info
 ```
 
-**`component: EmptyState`** (2026-10-13) draws what a list says when it holds nothing: one message in a dashed box. `text`
+**`component: EmptyState`** draws what a list says when it holds nothing: one message in a dashed box. `text`
 is its only input, it is required, and a blank one is a load error (a dashed box with no words says nothing). A page never
 writes a class, an icon, a title or an action. The corner, edge, fill, size and ink follow the Workspace's `theme:`
 (`radius.surface`, `border.control`, `background.raised`, `text.body`, `ink.secondary`). The Approval Inbox and Groups
-screens use it in Go. **It is `stable` since owner decision E-1 (2026-10-14): a layout's `empty:` (what a page says when
+screens use it in Go. **It is `stable` since decision E-1: a layout's `empty:` (what a page says when
 everything it holds was hidden, My Tasks) lowers to this card**, because that is a whole region of the page. **A `Collection`'s
 `empty:` is not what draws it** (E-2, rule: no): it stays a plain `static: message`, since Calendar uses `empty: "—"` as a per-day-cell
 marker where a card would be wrong. A page cannot show an EmptyState *only when a list is empty*: it draws whenever it is
@@ -1906,7 +1906,7 @@ Declare a `component: EmptyState` yourself only for a message that is always tru
   text: Reports build overnight, so there is nothing to show before the first run.
 ```
 
-**`component: Disclosure`** (2026-10-14) is a panel that opens on a click to show what is under its `summary`. `summary` is
+**`component: Disclosure`** is a panel that opens on a click to show what is under its `summary`. `summary` is
 required and a blank one is a load error; the `body` slot holds the children, which may be any node (a `Form`, text, a
 list). It is a native `<details>`, so it opens and closes with no script and no request, and a page writes no `open`,
 `class`, `id` or `hx-*`. The surface, the summary's size, weight and ink follow the Workspace's `theme:`. **It is
@@ -1952,7 +1952,7 @@ label is a load error, and so is any property that is not one of the four. The c
   presence: present
 ```
 
-**`component: Popover`** (2026-10-15) is a floating panel that opens under a trigger and holds a short form or a short list of actions.
+**`component: Popover`** is a floating panel that opens under a trigger and holds a short form or a short list of actions.
 `label` is the trigger's words and is required; a trigger that is a glyph ("…") needs a `title`, its accessible name. Three closed
 inputs choose what the hand-drawn ones differed in: `trigger` (`secondary`, an outlined button, or `filled`, the strong ink as a fill),
 `align` (`start` opens toward the right from the trigger's left edge, `end` toward the left from its right edge) and `density`
@@ -1972,7 +1972,7 @@ or a modal dialog.
       text: Nothing to do here yet.
 ```
 
-**`component: Table`** (2026-10-16) is a records table: a header row from the columns you declare and one row per record.
+**`component: Table`** is a records table: a header row from the columns you declare and one row per record.
 
 ```yaml
 - component: Table
@@ -1987,7 +1987,7 @@ or a modal dialog.
 
 Each column shows exactly one of two things. `from:` is a role the bound Dataset's Machine projects with `card_fields:` (`title`,
 `status`, `date`, `person`, ...) or a derived role (`created:label`, `date:label`, `group:label`); the loader refuses a role the
-Machine does not declare or cannot derive, the way it does for a Collection's item. **`field:` (2026-10-17) names one Field of the
+Machine does not declare or cannot derive, the way it does for a Collection's item. **`field:` names one Field of the
 Machine by id**, so a list shows as many columns as the screen needs (a contract's number, party, category and value side by side):
 
 ```yaml
@@ -1998,7 +1998,7 @@ Machine by id**, so a list shows as many columns as the screen needs (a contract
     - { header: Payment, field: fld_payment_status }       # a status: a badge toned from status_categories
 ```
 
-**A Table that reads like the mockups (2026-10-18, plan U-02/A2).**
+**A Table that reads like the designs.**
 
 ```yaml
 - component: Table                       # a Dimension's rows: one per category
@@ -2027,7 +2027,7 @@ Machine by id**, so a list shows as many columns as the screen needs (a contract
   Dataset's bound cut has no total row.
 - **`related: rel_x`** shows the first record a Dataset's Relation found for the row (named by its title, else its first
   Field of its own words, never an id) and its status in its tone.
-- **`cell:`** (2026-10-19, mockup PM08) makes a column's cell a **template drawn once per record**, the way a Collection's item is,
+- **`cell:`** makes a column's cell a **template drawn once per record**, the way a Collection's item is,
   instead of one value the column names. Anything a record template may hold goes in it -- a Tag per label with `each: tags`, an
   Avatar, a StatusBadge toned by a derived role, the completion `Toggle` -- under the same grammar (`from:`, `each:`, `when:`), so
   there is no second vocabulary for cells. A column shows exactly one of `from:`, `field:`, `related:` or `cell:`.
@@ -2067,13 +2067,13 @@ Machine by id**, so a list shows as many columns as the screen needs (a contract
   these are written by hand until the assistant grows page vocabulary.
 - **`person:initials`** is a derived role (beside `date:label`, `group:label`): the initials of the record's `person`, empty when
   nobody is named, and a node that reads an empty derived role is not drawn -- so an unassigned task draws no circle of "?".
-- **A paragraph may take a tone** (2026-10-19): `static: paragraph` with `from: {text: "date:label", tone: "date:tone"}` is the date's words in
+- **A paragraph may take a tone**: `static: paragraph` with `from: {text: "date:label", tone: "date:tone"}` is the date's words in
   that tone's ink with no badge around them (the Table's Due: an open task past its day in red, a finished one in green). A tone that
   is none of the known ones is the neutral ink, as a badge's is.
-- **A Dataset may sort by the related record's column** (2026-10-19): `sort: [{field: fld_list, by: sort_order}]` orders the tasks by their
+- **A Dataset may sort by the related record's column**: `sort: [{field: fld_list, by: sort_order}]` orders the tasks by their
   List's own position, which no id order can say (the Table lists in the board's order); `field:` must be a reference Field and `by:` one of the
   record columns a plain sort may name (`sort_order`, `created_at`, `updated_at`). Add `{field: fld_list, by: created_at}` after it so lists
-  with the same position keep the order they were made in, as the board's columns do. A record whose reference names nothing -- or names a record of another Workspace -- sorts last, ascending or descending (`NULLS LAST`). **Every declared `sort:` ends on the record's id** (2026-10-20), so rows that tie on every key come back in one order and a `limit:` cuts in the same place each time.
+  with the same position keep the order they were made in, as the board's columns do. A record whose reference names nothing -- or names a record of another Workspace -- sorts last, ascending or descending (`NULLS LAST`). **Every declared `sort:` ends on the record's id**, so rows that tie on every key come back in one order and a `limit:` cuts in the same place each time.
 - **`under: fld_x`** beside `field:` draws a second line in the cell, smaller: another Field of the same record
   (`{header: Instalment, field: fld_term_title, under: fld_contract_ref}` -- K02a's "Dimas Prayoga — Week 2" over
   "CTR/K/031"). Nothing in it leaves the cell as it was. **`from: "row:number"`** shows the row's place, 1 first (K01d's
@@ -2090,7 +2090,7 @@ sits in `all:`, compares a literal or a `$today` day, and never the viewer, a re
 turn a scope off when the view is not chosen); it does not count as a `viewer_scoped:` scope. A Measure that counts a view is
 written beside it by hand: keep the two the same.
 
-**A Table's `children:` are its row actions** (2026-10-17): a template drawn once per record in a last, unnamed column --
+**A Table's `children:` are its row actions**: a template drawn once per record in a last, unnamed column --
 an Edit (`Popover` holding a `Form` with `binding: {write: update}`), a Delete (`Button` with `binding: {write: delete}`),
 a transition -- each drawn only where that record's own rules let this viewer, exactly as inside a Collection's item:
 
@@ -2120,13 +2120,13 @@ record's own page draw; `from: {label: status, tone: "status:tone"}` gives a Col
 cell may take and makes it a link to the record's own page. There are up to twelve columns. The cells are produced for you, so a Table's cells are produced from its columns
 (its `children:` are its row actions, below), and `headers` and `aligns` are never written. A Table is bound with `rows: records`
 only: a table of several Measures per Dimension (the Dashboard's shape) is not built and is refused by name. It reads `limit:` as a
-window and claims nothing about completeness -- unless it says **`complete: true`** (2026-10-17, as a Collection may): then a list
+window and claims nothing about completeness -- unless it says **`complete: true`** (as a Collection may): then a list
 the bound cut says so under its rows, with the count it was cut from ("Showing the first 100 of 340"), which costs one count only
-when the bound bit. **`framed: true`** draws the table on a surface, the bordered card the mockups put a list in. **`density: compact|regular|roomy`** (2026-10-28, Apps Builder Fase 9) sets how close the rows sit; **`group_by: fld_x`** folds the rows into groups by the Field's value, in the order values first appear, each group a fold open to begin with and headed by its name and how many rows it holds (the Dataset's Machine must project the Field, as for a column); **`row_tone: date:tone|status:tone`** gives each row the wash of the tone its record already has (a task whose day has passed is red) -- a rule of colour is the Machine's own meaning, not a second one on the page, so the Machine needs the card_fields role it is derived from. The page never writes `groups` or `rowtones`; lowering does. **`stable`**: the
+when the bound bit. **`framed: true`** draws the table on a surface, the bordered card the designs put a list in. **`density: compact|regular|roomy`** (Apps Builder Fase 9) sets how close the rows sit; **`group_by: fld_x`** folds the rows into groups by the Field's value, in the order values first appear, each group a fold open to begin with and headed by its name and how many rows it holds (the Dataset's Machine must project the Field, as for a column); **`row_tone: date:tone|status:tone`** gives each row the wash of the tone its record already has (a task whose day has passed is red) -- a rule of colour is the Machine's own meaning, not a second one on the page, so the Machine needs the card_fields role it is derived from. The page never writes `groups` or `rowtones`; lowering does. **`stable`**: the
 Helpdesk's All tickets page declares one.
 
-**One record's page (`record_of:`, 2026-10-17, plan B1).** A navigation item with `record_of: mch_contract` and a `page:`
-is a contract's own page (mockup K01d). The record is `$parameters.id`, which a Dataset selects with the record's own id,
+**One record's page (`record_of:`, plan B1).** A navigation item with `record_of: mch_contract` and a `page:`
+is a contract's own page. The record is `$parameters.id`, which a Dataset selects with the record's own id,
 and its children by their relation:
 
 ```yaml
@@ -2149,14 +2149,14 @@ A Collection over the first draws the record; inside its item template:
 - a Button with `binding: {write: transition, transition: trn_contract_activate}` **takes that declared edge** on its own
   Field, drawn only where the record stands at the edge's `from` and the viewer's roles allow it; its label defaults to the
   edge's name;
-- **A move that cannot be taken back asks first.** `confirm: Cancel this contract? A cancelled contract cannot be reopened.` on a transition Button is the sentence a person reads before the request is sent. It is for an edge nothing leads out of (Cancelled, Closed); one that its opposite undoes (Activate) asks nothing, and the loader's gate refuses a question there. Name such an edge for what it does -- **Cancel contract**, never **Cancel**, which a dialog's own Cancel (dismiss) would be mistaken for (a contract was cancelled that way, 2026-10-19).
+- **A move that cannot be taken back asks first.** `confirm: Cancel this contract? A cancelled contract cannot be reopened.` on a transition Button is the sentence a person reads before the request is sent. It is for an edge nothing leads out of (Cancelled, Closed); one that its opposite undoes (Activate) asks nothing, and the loader's gate refuses a question there. Name such an edge for what it does -- **Cancel contract**, never **Cancel**, which a dialog's own Cancel (dismiss) would be mistaken for (a contract was cancelled that way).
 - a **Form** with `binding: {write: transition, transition: trn_plan_settle}` takes the edge **with what it asks**: the
   Fields its `to` makes required (`required_when:`), a `file` among them as a file input, in one submit (K02d: proof, then
   Paid);
 - a `static: link` with **`pass: {contract: "record:id"}`** carries the record to another page's request
   (`?contract=<id>`): "+ Add instalment".
 
-**Why an edge is not offered (2026-10-18, K01d's Status panel).** A Constraint may say **`reason:`** -- "A contract cannot be closed
+**Why an edge is not offered (K01d's Status panel).** A Constraint may say **`reason:`** -- "A contract cannot be closed
 while any instalment is not yet Paid." -- and a record template reads it as the derived role **`blocked:trn_contract_close`**:
 the reason while a Constraint holds that edge back for this record (it stands at the edge's `from`, the viewer's roles allow
 it), and nothing otherwise, so a `Callout` reading it (`from: {text: "blocked:trn_contract_close"}`) is drawn only while there is
@@ -2168,13 +2168,13 @@ and no declared Constraint refuses it ("Close" is not drawn while an instalment 
 Field required is a **Form**'s, never a Button's (refused at load), and the Form does not ask again for what the record
 already holds (a proof uploaded with the plan). The record id in `where: {field: id}` comes from a request parameter only.
 
-**Master and detail on one page (K02d).** A list whose row action is a link back to *its own page* with
+**Master and detail on one page.** A list whose row action is a link back to *its own page* with
 `pass: {selected: "record:id"}`, and a Collection under it over a Dataset `where: {field: id, op: equals, value:
 $parameters.selected}` (`limit: 1`): the list alone shows no detail, and picking a row opens that record's panel below -- its
 fields and its edge Form ("Mark as paid", the proof uploaded in the same submit) -- while a pick that is no record opens
 nothing. No new key: the pattern is the row action, `pass:` and the request-parameter Dataset.
 
-**A record page's own values (`$parameters.record.<field>`, 2026-10-18, K02e).** On a `record_of:` page the runtime sets the record's
+**A record page's own values (`$parameters.record.<field>`, K02e).** On a `record_of:` page the runtime sets the record's
 scalar Fields as request parameters named `record.<field id>` (a file or group Field is left out), and a `select: records` Dataset
 reads them like any parameter: `where: {field: fld_contract, op: equals, value: $parameters.record.fld_contract}` is "the records of
 this PO's contract" -- the instalments a purchase order lists. The runtime owns the `record.` names: a query string never supplies one
@@ -2191,7 +2191,7 @@ button are left off the paper (`@media print` in `static/css/input.css`), so a p
 content. A status Field with no value yet has a neutral `tone:`, so a template reading it is drawn. A link drawn as a button (a row's Edit,
 "Copy") is a control too and stays off the paper.
 
-**A page as a PDF file (`write: pdf`, 2026-10-18).** `{component: Button, label: Download PDF, variant: secondary, binding: {write: pdf}}`
+**A page as a PDF file (`write: pdf`).** `{component: Button, label: Download PDF, variant: secondary, binding: {write: pdf}}`
 downloads the page it is on as a PDF: the runtime draws the same page again for the same viewer -- the same address with `/pdf`
 added (`/pages/<nav>/pdf`, `/pages/<nav>/<id>/pdf`), the same query string, so a filtered list prints filtered -- and prints it with a
 headless browser (`internal/pdf.Printer`), with the same `@media print` rules as the Print button and an A4 `@page`. Who may open the
@@ -2202,7 +2202,7 @@ with no browser draws no button and answers 404 on the route**: set `PDF_BROWSER
 Two prints run at a time, each limited to 30 seconds. This is any page's output, not the purchase order's: the second render target
 007 §12 and the audit's B5 call for, fed by the page the viewer already has.
 
-**A printed document: `layout: sheet` (2026-11-12, a contract's Time Card, mockup K01h).** A page whose root is `{layout: sheet, children: [...]}` is
+**A printed document: `layout: sheet` (a contract's Time Card, design).** A page whose root is `{layout: sheet, children: [...]}` is
 drawn as a sheet of A4 paper: white, fixed black ink, a form's own small type, none of it a Theme role (a document is printed, so a
 Workspace's colours and dark mode do not reach it). It takes no property. What goes inside is the usual vocabulary, which the sheet
 dresses as a form: a `Table` gets ruled cells and a dark header row, a `static: caption` beside its value (a `layout: row` with
@@ -2215,7 +2215,7 @@ and the sheet takes the whole A4 page. Print it with the ordinary `write: print`
 leave the paper. **Not yet:** a Table column cannot name its width, a money column keeps its Field's `currency:` symbol and two
 decimals, and there is no image node for a scanned card. An installed example: `nav_timecard` of Production Contracts.
 
-**A form filled from a document (`extract:`, 2026-10-18, K01c).** A create Form can be filled from a PDF or an image that an AI
+**A form filled from a document (`extract:`, K01c).** A create Form can be filled from a PDF or an image that an AI
 reads, a person checks, and only then is anything written. It is the same declaration whatever the document is -- a contract, an
 invoice, a receipt -- because the questions come from the Fields of the Machine:
 
@@ -2259,7 +2259,7 @@ A due date that a document gives only as a period can be asked for as the period
 the related records (up to 150 of them; a longer list is not sent, and the answer is matched to a record by its label afterwards).
 A Workspace may send 60 documents an hour (`MAX_READINGS_PER_HOUR`; a failed attempt counts); the next is refused with 429.
 
-**A link into another Application (`in:, 2026-10-18, K01d's "Create payment plan").** `{static: link, to: nav_new_plan,
+**A link into another Application (`in:, K01d's "Create payment plan").** `{static: link, to: nav_new_plan,
 in: app_instalments_payments, text: Create payment plan}` points at a screen of *another* Application of the same Workspace.
 Applications install and remove on their own, so the link is drawn only while that Application is installed here and this viewer
 may open it -- otherwise it is simply not there, never a 403. The loader refuses `in:` naming the page's own Application, and,
@@ -2269,7 +2269,7 @@ about a link (`text:`, `variant:`) is as for an own link; `pass:`/`step:`/`list_
 
 A create Form may take **`values: {fld_contract: $parameters.contract}`**: a Field the request names starts as that value
 and is drawn as its words in a hidden input, not offered again. **`then: record`** (a create Form only) opens the record it made
-(its record page when it has one). **`starts: {fld_party_name: $parameters.fld_party_name}`** (2026-10-18) begins a Field with
+(its record page when it has one). **`starts: {fld_party_name: $parameters.fld_party_name}`** begins a Field with
 the request's value but leaves it a control the person may change; with a link's **`pass:`** reading the record's stored value
 (**`value:fld_x`**: a relation's record id, a money Field's bare number -- where `field:` is the words a person reads) it is
 **Copy**:
@@ -2283,7 +2283,7 @@ the request's value but leaves it a control the person may change; with a link's
 starts: { fld_party_name: $parameters.fld_party_name, fld_category: $parameters.fld_category, fld_value: $parameters.fld_value }
 ```
 
-**Which controls a create Form asks for: `fields:` (2026-10-18).** Without it a Form asks for every Field its Machine allows a form to
+**Which controls a create Form asks for: `fields:`.** Without it a Form asks for every Field its Machine allows a form to
 ask for -- not a computed, stamped, numbered, file or group Field, not a governed status that has a default, and **not a Field a
 transition writes when it is taken** (`sets:`: an approval date, a payment date -- the runtime's, never typed). `fields: [fld_term,
 fld_plan_amount, fld_plan_date]` on the Form narrows that to the named controls, **in that order**. The loader refuses a Field the
@@ -2291,7 +2291,7 @@ form would not ask for anyway, one listed twice, a required Field with no defaul
 submitted), a `values:`/`starts:` naming a Field that is not listed, and an `extract:` proposing one. An ordinary Form that says
 nothing is unchanged.
 
-**The same key narrows an edit Form** (`write: update` inside a records template, 2026-10-19): `fields: [fld_party_name, fld_value]` is
+**The same key narrows an edit Form** (`write: update` inside a records template): `fields: [fld_party_name, fld_value]` is
 what a person may edit there, in that order. An edit form already leaves out computed, stamped, numbered, file, group, boolean,
 reference and governed-status Fields; `fields:` also leaves out one a *rollup* writes (a contract's payment status, which the
 instalments keep) or one a person should not touch. A Field it leaves out needs no default -- the record holds its value. The loader refuses
@@ -2299,12 +2299,12 @@ an unknown Field and one listed twice. Example Studio's two "Edit contract" form
 
 A Field is fixed (`values:`) or started (`starts:`), not both. A file Field is read through **`file:fld_doc`** (its name with its
 size, "ctr-c-026.pdf · 1.4 MB") and **`filehref:fld_doc`** (the address that serves it), the only roles of a file Field:
-`{static: link, from: {text: "file:fld_doc", href: "filehref:fld_doc"}}` draws the Document of mockup K01d, and nothing when
+`{static: link, from: {text: "file:fld_doc", href: "filehref:fld_doc"}}` draws the Document of design, and nothing when
 the record holds no file. `carries` and `multipart` are lowered and never written. A record page answers 404 for an id that is not a record of its Machine in this Workspace, and the
 Application's roles gate it as they gate the list. A status Field may declare **`categories:`** (the same five as
 `status_categories:`) when it is not the Machine's lifecycle Field, so a second status (a contract's payment) has tones too.
 
-**`component: ActionBar`** (2026-10-17) is a page's primary actions, named as a group. Put it at the root of the page and it
+**`component: ActionBar`** is a page's primary actions, named as a group. Put it at the root of the page and it
 is drawn in the header row, opposite the heading; its links may take `variant: primary` (or `secondary`) to look like a
 button while staying a link:
 
@@ -2318,7 +2318,7 @@ button while staying a link:
       variant: primary
 ```
 
-**`component: FilterChips`** and **`component: FilterSelect`** (2026-10-17) are a list's filters: chips that count what
+**`component: FilterChips`** and **`component: FilterSelect`** are a list's filters: chips that count what
 each would list ("All 9 · Cast 3 · Crew 3"), and a drop-down for a Dimension with too many values to be chips ("All
 categories"). Both are bound to an aggregate Dataset's Dimension, so a choice exists for what the data holds and its count
 is the database's; both set one query parameter, which the list's Dataset reads with `optional: true` (above):
@@ -2353,14 +2353,14 @@ parameters, so choosing "Crew" keeps the words in the search box and a search ke
 named by the related records' titles and sends the id. `chips`, `choices`, `selected` and `keep` are produced from the
 binding and the request and are never written.
 
-**`component: SegmentedControl`** (2026-10-14) is a short row of mutually exclusive choices of the page itself, the selected one
+**`component: SegmentedControl`** is a short row of mutually exclusive choices of the page itself, the selected one
 marked. `label` names the group for assistive technology, `query` is the query parameter the choice travels in,
 `options` lists `value=Label` pairs (two or more, values unique, no spaces or URL punctuation in a value). **Which one is
-showing is the request's, never written** (2026-10-19): the choice the request carried under `query` is the selected one (the first
+showing is the request's, never written**: the choice the request carried under `query` is the selected one (the first
 option when it carried none, or something that is no option), and the request's other parameters stay in every link, so choosing
 Month leaves the project and the window as they were. A choice is a link to the page's own route with `?query=value`, so you
 never type a route. **`stable`**: the Calendar declares one. It is the navigation shape only; a choice held in the page and
-switched by script (the Builder mockup's `radiogroup`) needs `actions` and is not covered.
+switched by script (the Builder design's `radiogroup`) needs `actions` and is not covered.
 
 ```yaml
 - component: SegmentedControl
@@ -2371,7 +2371,7 @@ switched by script (the Builder mockup's `radiogroup`) needs `actions` and is no
     month=Month
 ```
 
-**A Tag taken from each record (3c-2, 2026-10-08).** As the one template child of a `Collection` bound with
+**A Tag taken from each record.** As the one template child of a `Collection` bound with
 `rows: records`, a Tag takes both inputs from the Machine's `card_fields`: `from: {label: title, color: color}`.
 The `color` role is a `status` Field whose options are the palette, so it is the one role a Tag's `color:` may
 come from -- `from: {color: title}` is a load error (a title is not a palette entry), and `from: {label: color}`
@@ -2388,7 +2388,7 @@ not in the palette (data written before the Field was a `status`) still draws, i
       from: {label: title, color: color}
 ```
 
-**A numbered list (3c-3, 2026-10-09).** A `Collection` takes `ordered: true` (or `false`; anything else is a
+**A numbered list.** A `Collection` takes `ordered: true` (or `false`; anything else is a
 load error). It draws an `<ol>` and a position number before each item -- `1`, `2`, `3` -- counted by the
 renderer in the order the Dataset lists its records, so the page writes no number and the numbers can never
 disagree with the order. Use it when position is the content, as with a board's columns; a plain list stays a
@@ -2405,7 +2405,7 @@ disagree with the order. Use it when position is the content, as with a board's 
       from: {text: title, href: record}
 ```
 
-**A list the viewer reorders (2026-10-27).** An ordered, divided Collection may say `reorder: true`: the position numbers become
+**A list the viewer reorders.** An ordered, divided Collection may say `reorder: true`: the position numbers become
 small badges and each row the viewer may edit gets a grip before them. Dragging the grip onto another row -- or Up and Down
 while the grip has focus -- moves that record to the place of the row it was dropped on, through the record's generic move route
 (`POST .../move?to=<place>`, the same route `write: move` buttons use with `?direction=`), and the page that comes back is the
@@ -2414,7 +2414,7 @@ installed pages), the Collection must be `ordered: true` and `divided: true`, an
 `reorder` is consumed by lowering, which writes the per-row routes (`move_routes`, never written by a page). Board Settings' Lists
 use it; the grip's script is on the "Script is the exception" list.
 
-**A form that creates a record (T1, 2026-10-09; 007 §11.3 write side).** A `Form` with
+**A form that creates a record (T1; 007 §11.3 write side).** A `Form` with
 `binding: {dataset: <id>, write: create}` asks for one new record of the Machine that Dataset reads, and submits it
 through the runtime's own generic create route (`POST /machines/<id>/records`) -- the same route a Machine's list
 page uses, so defaults, computed Fields, stamps, the `create` Permission, validation and `on_create` events all run
@@ -2439,7 +2439,7 @@ shell's shared error notice says so and the form keeps what was typed; a success
 record appears in the list beside it. Not built: reference Fields (T4).
 **Installing copies**, so add the Form to your Workspace's own copy of the Application.
 
-**A form that edits the record beside it (T3a, 2026-10-09).** Inside the item template of a records `Collection`,
+**A form that edits the record beside it.** Inside the item template of a records `Collection`,
 a `Form` with `binding: {write: update}` and **no dataset** edits *that item's* record: it starts as the record's
 own values and PATCHes the runtime's generic route (`PATCH /machines/<id>/records/<rid>`), so the state model, write
 guards, `edit` Permission and events run exactly as on the record's own page. The page names neither the route nor a
@@ -2464,11 +2464,11 @@ edit form leaves out, and why:** computed, stamped, file, group and reference Fi
 names** (it moves only along those edges, through the Action that names one), and **checkboxes** --
 an unticked box sends nothing, and the route reads "nothing" as `false`, so a form that did not mean to touch a
 checkbox would clear it. A status **no** Transition names is an ordinary choice and is asked for as a select of its
-options -- a Label's colour is the worked example (since 2026-10-11). The route changes only the Fields the request names. **Who sees it** is decided per record
+options -- a Label's colour is the worked example. The route changes only the Fields the request names. **Who sees it** is decided per record
 (`edit` Permission evaluated against that record's values; an append-only Machine is never offered one), the route
 still enforces.
 
-**A button that deletes the record beside it (T3b, 2026-10-09).** In the same place, a `Button` with
+**A button that deletes the record beside it.** In the same place, a `Button` with
 `binding: {write: delete}` and a written `confirm:` sends `DELETE /machines/<id>/records/<rid>` for *that item's*
 record, after the browser has asked the `confirm` sentence. State what will happen in it: a delete with no
 consequence named is a load error.
@@ -2489,7 +2489,7 @@ route would refuse gets no button); the route still enforces, and a refusal show
 A successful delete refreshes the page, so the list is re-read without the record. It is the same route the record's own
 page uses, so whatever deleting does to related records happens here too; word `confirm` for that.
 
-**A button that moves the record beside it (T5, 2026-10-10).** A `Button` with `binding: {write: move}` and
+**A button that moves the record beside it.** A `Button` with `binding: {write: move}` and
 `direction: up` or `direction: down` sends `POST /machines/<id>/records/<rid>/move?direction=<d>` for *that item's*
 record. The route finds the neighbour itself, so the page names a direction and nothing else; it asks nothing (a
 move is undone by its opposite), so `confirm` is refused.
@@ -2511,7 +2511,7 @@ Down on the last** -- a button that cannot do anything is not drawn (when `limit
 shown record keeps Down). A successful move refreshes the page; whatever else reads the Machine's order (a board's
 columns) follows.
 
-**A button that moves the record's status (K13, 2026-10-10).** A `Button` with `binding: {write: transition}` and
+**A button that moves the record's status.** A `Button` with `binding: {write: transition}` and
 `becomes: <target>` sends `PATCH /machines/<id>/records/<rid>` for *that item's* record, writing the Machine's
 **status Field** (its `card_fields` entry with role `status`) with `<target>`. `becomes` is an option of that Field,
 or `$done` / `$reopen`, which read the Machine's own `completion:` (the finished value, and the Field's default or
@@ -2550,7 +2550,7 @@ the value the record already holds, not where the Machine's declared edges refus
 Permission does not reach that record. (A Machine with no `transitions:` edges would offer "Reopen" on every status
 but the reopen value; say when a node is visible with `when:`, next.)
 
-**A node that is drawn only for some records (K11, 2026-10-10).** Any node inside a records Collection's item template
+**A node that is drawn only for some records.** Any node inside a records Collection's item template
 may carry `when: {role: <card_fields role>, is: <value>}` or `is_not: <value>` -- exactly one of the two. The node, and
 everything under it, is drawn for the records the test holds for and not for the others. The operand is a literal or
 `$done` / `$reopen`, the same two words a transition's `becomes:` takes, read from the Machine's `completion:`.
@@ -2569,25 +2569,25 @@ literal that is not an option of the role's Field (when it has options), `$done`
 role and one comparison -- no `and`/`or`, no comparing two roles. It hides a node; it is not a permission --
 a Button's own rule (Permission, `transitions:`) still decides whether it is drawn for that viewer.
 
-**A page the runtime owns (2026-10-17).** The screens in `domain.RuntimeScreens` (Home, Members, Groups, Notifications...) exist in every Workspace and belong to the runtime, so no manifest lists them. A screen can still have its body declared: a file in `internal/metadata/runtimepages/<nav id>.yaml` names the screen and gives `open_to:` and `page:` (nothing else: its route, label and heading are the screen's, declared once in Go). It is written exactly like any other page, and a Workspace gets it when it declares every Dataset the page binds (the shared notification Machine brings `ds_my_notifications`; a manifest without it has no such page and the route is 404). You do not write one for an Application. Three things it uses that any page may:
+**A page the runtime owns.** The screens in `domain.RuntimeScreens` (Home, Members, Groups, Notifications...) exist in every Workspace and belong to the runtime, so no manifest lists them. A screen can still have its body declared: a file in `internal/metadata/runtimepages/<nav id>.yaml` names the screen and gives `open_to:` and `page:` (nothing else: its route, label and heading are the screen's, declared once in Go). It is written exactly like any other page, and a Workspace gets it when it declares every Dataset the page binds (the shared notification Machine brings `ds_my_notifications`; a manifest without it has no such page and the route is 404). You do not write one for an Application. Three things it uses that any page may:
 
 - **`from: {href: link}`** on a link in a records template takes the destination from the Machine's `card_fields` role `link` (a text Field holding a route). The runtime hands over only a route inside the app; anything else (`https://...`, `//host`) makes the link plain words.
 - **`from: {text: "created:label"}`** is when the record was created, for any Machine.
 - **`binding: {dataset: ds_x, write: transition, all: true}`** on a `Button` with `becomes: <option>` moves every record of the Dataset the viewer may move, outside any template. It is drawn only while something would move, and the route applies the same rules as moving each record alone.
 
-**A runtime page may also perform the runtime's own operations and draw its settings navigation (W3, 2026-10-17).** Three more things only the runtime's own pages use, or that exist for them:
+**A runtime page may also perform the runtime's own operations and draw its settings navigation.** Three more things only the runtime's own pages use, or that exist for them:
 
 - **`binding: {write: action, action: create_group}`** on a `Form` (it asks what the action asks) or on a `Button` inside a Collection over a runtime source's Machine (`action: delete_group`, with a `confirm:` sentence). Nothing else about the request is written; the closed set of actions is `registry.RuntimeActions`. A Workspace's or an Application's page that names one is a load error.
 - **`component: NavList`** with `section: workspace_settings` and `variant: sidebar|page`: the grouped list of the settings screens, one marked as where the viewer is. You write neither the rows nor the label: they come from the runtime screens that declare themselves part of the section. Put the sidebar in `layout: split` with `side: start` and `aside: compact` (220px from `sm` up, not drawn on a phone).
-- **`component: Tree`** with `label`, `query`, optional `empty`, `binding: {dataset: ..., rows: records}` and one item template: the records listed under the folders their `title` names (`applications/doc.yaml` sits in `applications`), each folder folding on its own and open to begin with. `query` names the request parameter whose value is the selected record's id (`?path=...`), and that row is marked; the item template reads `from: {text: "title:leaf"}` for the last segment. You write no depth and no selection (lowering derives the outline). **Moving rows (2026-12-10):** a record that holds the card roles `move` (a text Field with the in-app route a drag of the row is posted to; a value outside the app is cut to empty, like `link`) and `onto` (a text Field naming what a drop on the row means, such as `item:<id>` or `group:<name>`) makes the row draggable and a place to drop; the drop posts `onto` and `place` (`before`, `after`, `into`) to the picked-up row's route, whose runner decides (the Application Builder's menu arrangement is the one reader). Sort the Dataset by the field the title comes from so a folder's rows come together.
+- **`component: Tree`** with `label`, `query`, optional `empty`, `binding: {dataset: ..., rows: records}` and one item template: the records listed under the folders their `title` names (`applications/doc.yaml` sits in `applications`), each folder folding on its own and open to begin with. `query` names the request parameter whose value is the selected record's id (`?path=...`), and that row is marked; the item template reads `from: {text: "title:leaf"}` for the last segment. You write no depth and no selection (lowering derives the outline). **Moving rows:** a record that holds the card roles `move` (a text Field with the in-app route a drag of the row is posted to; a value outside the app is cut to empty, like `link`) and `onto` (a text Field naming what a drop on the row means, such as `item:<id>` or `group:<name>`) makes the row draggable and a place to drop; the drop posts `onto` and `place` (`before`, `after`, `into`) to the picked-up row's route, whose runner decides (the Application Builder's menu arrangement is the one reader). Sort the Dataset by the field the title comes from so a folder's rows come together.
 - **`component: Frame`** with `label`, `src` (a path on this host) and `query`: another page of this host in an `<iframe>`, for a screen that shows the thing it is about. Used by the builder, whose preview is asked for in builder mode (`?builder=1`, admins only) so each part of the page names itself with `data-node-path` and a click reports the part to the frame's page (the builder preview's click report and the Frame's listener are the fourth and fifth named script exceptions).
 - **`anchor: <word>`** on a `layout: stack` or `section` makes it the target of a `#fragment` link (drawn as one wrapping element holding the id); the word is lowercase letters, digits and hyphens, starting with a letter.
 - **`component: SearchBox`** with `label`, `query` (the key; `q` for the members and invitations) and `placeholder`: a GET form that sends its words back to the page; the runtime source the page reads narrows from the key, and the box keeps the words the request carried. It never narrows by itself. With `to: <navigation item id>` it sends its words to that screen instead (a typed `action` is refused), and `submit: <label>` adds a button (a box with a button takes the width that is left; a box alone keeps its fixed width): Home's "Describe the application you need" box is one, sending `idea` to the new-application screen.
 - **`from: {text: subtitle}`, `from: {text: detail}` and `from: {text: summary}`**: two plain lines and a longer sentence a Machine's `card_fields` may give a record under its title.
 
-**A runtime page for one record (W4, 2026-10-17).** A runtime screen that is one record's page names its `RecordSource` in `domain.RuntimeScreens` and is served at a route carrying the record's id; the page reads it as `$parameters.id` in a Dataset (`where: { field: fld_id, op: equals, value: $parameters.id }, limit: 1`), and an id the source does not hold is a 404. Put the whole body in a `Collection` with `block: true` (each item one full-width column, not a run of inline parts), and a record action (`delete_group`) or a record Form (`set_group_members`, `set_group_roles`) inside it is about that record. An action's input of kind `members` or `app_roles` is a checklist or a role select per Application that the runtime fills for that record; the page writes neither. An input of kind `record_line` or `record_flag` is a line of text or a tick that starts as one field of the record holds (`Field:`), so the builder's Edit form (`edit_field`) starts as the Field it edits; `record_lines` is the same as a box of lines, one thing per line (a Field's choices). Inputs of kind `field_type` (a select of the types a person can add), `lines` (an empty box of lines) and `flag` (an unticked box) are for a Form that makes something new (`add_field`); `part_roles` is the roles the Application of a builder part declares, ticked as the part now holds them (`set_permission_roles`).
+**A runtime page for one record.** A runtime screen that is one record's page names its `RecordSource` in `domain.RuntimeScreens` and is served at a route carrying the record's id; the page reads it as `$parameters.id` in a Dataset (`where: { field: fld_id, op: equals, value: $parameters.id }, limit: 1`), and an id the source does not hold is a 404. Put the whole body in a `Collection` with `block: true` (each item one full-width column, not a run of inline parts), and a record action (`delete_group`) or a record Form (`set_group_members`, `set_group_roles`) inside it is about that record. An action's input of kind `members` or `app_roles` is a checklist or a role select per Application that the runtime fills for that record; the page writes neither. An input of kind `record_line` or `record_flag` is a line of text or a tick that starts as one field of the record holds (`Field:`), so the builder's Edit form (`edit_field`) starts as the Field it edits; `record_lines` is the same as a box of lines, one thing per line (a Field's choices). Inputs of kind `field_type` (a select of the types a person can add), `lines` (an empty box of lines) and `flag` (an unticked box) are for a Form that makes something new (`add_field`); `part_roles` is the roles the Application of a builder part declares, ticked as the part now holds them (`set_permission_roles`).
 
-**A node drawn only for some viewers (P-b, 2026-10-16).** A node anywhere on a page, not only inside a template, may carry
+**A node drawn only for some viewers (P-b).** A node anywhere on a page, not only inside a template, may carry
 `when: {viewer: workspace_role, is: admin}` (or `is: member`): it, and everything under it, is drawn for a viewer whose
 Workspace role is that one. Three rules, all checked at load. It takes `is:` and **never `is_not:`**: a viewer the runtime
 cannot place (no membership row) holds no role, so a negation would show them what only a role should see; the condition
@@ -2603,7 +2603,7 @@ Used by the Helpdesk's All tickets page, which links to the Workspace overview f
           when: { viewer: workspace_role, is: admin }
 ```
 
-**A node drawn only while the Workspace holds no Application (N03, 2026-10-27).** A node anywhere on a page may carry
+**A node drawn only while the Workspace holds no Application.** A node anywhere on a page may carry
 `when: {workspace: applications, is: none}` (or `is_not: none`, or `is: some`): it, and everything under it, is drawn only while the Workspace
 holds -- or lacks -- an Application that is switched on. The one fact is `applications` and the values are `none` and `some`; a Workspace whose every Application
 is `inactive: true` has, to whoever looks, none. Unlike the viewer's, this fact is always answerable, so `is_not:` is allowed. Like the others it decides what is drawn,
@@ -2620,7 +2620,7 @@ not what may be opened, and a node it hides is not lowered, so the Datasets it b
 
 An Application's page may link (`to:`) to its own menu and to the Workspace's own pages, never into another Application.
 
-**One node per tag of the record (`each: tags`, K15, 2026-10-10).** Inside a records Collection's item template,
+**One node per tag of the record (`each: tags`, K15).** Inside a records Collection's item template,
 a node may carry `each: tags` and is then drawn once for every tag the current record owns -- the Machine's
 `card_tags:` (the join Machine's Labels) -- or not at all when it has none. The node takes `from:` as usual, but the
 roles are the **tag's**, not the record's: `title` (the Label's name) and `color`.
@@ -2642,7 +2642,7 @@ Refused at load: `each:` outside a records template, a value other than `tags`, 
 identically), one that also carries `binding:`, and one inside another `each:`. A node under `each:` holds no write of its own, so a
 Button there cannot act on the parent record. The tags of every listed record are read in two statements, however many records.
 
-**A date pill from the record's date (K15, 2026-10-10).** Inside a records Collection's item template, a `StatusBadge`
+**A date pill from the record's date.** Inside a records Collection's item template, a `StatusBadge`
 may read two **derived** roles, `"date:label"` and `"date:tone"`, instead of projecting a Field: the short date ("2 Jan",
 with the year when it is not this year's) and the tone the runtime works out from it -- `bad` once an open record is past due,
 `good` once the record is finished (the Machine's `completion:`), `neutral` otherwise. The page writes none of that rule.
@@ -2660,7 +2660,7 @@ empty value leaves the node out; an empty `title` or `container` still draws its
 on is the request's, not the renderer's clock (007 §4.6). Not built: a pill for a different Field than the `date` role,
 and any wording such as "3 days left" (the pill shows the date only).
 
-**The list a record sits in (`"group:label"`, K15, 2026-10-10).** The third derived role is the name of the group the
+**The list a record sits in (`"group:label"`, K15).** The third derived role is the name of the group the
 record falls under in its Machine's *default View* (`views:`, first entry, `group_by:`): the title of the record a
 relation points at (the List a Task is in), or the stored option itself when the Field is not a reference. It is read the
 same way as the date roles, and like them a record with no group leaves the node undrawn.
@@ -2675,7 +2675,7 @@ same way as the date roles, and like them a record with no group leaves the node
 Refused at load when the Machine's default View groups by nothing. The titles are read in one statement per related
 Machine, however many records are listed.
 
-**A count with plural text (3c-4, 2026-10-09).** A `static` node inside a records Collection's item template
+**A count with plural text.** A `static` node inside a records Collection's item template
 may take `count:` instead of `text:`: the number of children a Relation (007 §7.5) found for *that record*,
 with the author's own words around it.
 
@@ -2707,7 +2707,7 @@ what English and Indonesian need -- a language with more plural categories is a 
 child rows to count them; that strategy is invisible to metadata and may become a `COUNT ... GROUP BY` later.
 **Installing copies**, so the Dataset and its Relation must be in your Workspace's own Machine copy.
 
-**A Relation can count only some children: `where:` (K15 Dashboard D3, 2026-10-11).** A Relation may carry the same
+**A Relation can count only some children: `where:` (K15 Dashboard D3).** A Relation may carry the same
 one-level `all:` / `any:` conjunction a records Dataset does, over the **child** Machine's Fields, so "open cards"
 is a count beside "all cards" and a parent with none still has a row (a Dimension over the children cannot list it):
 
@@ -2734,7 +2734,7 @@ the approval engine's or My Tasks' own screens must not use it in a Relation `wh
 the read fails with an error rather than keeping the wrong children.
 **Installing copies**: the Dataset lives in the *parent's* Machine file, so every Workspace that installed the page needs it there.
 
-**A truncation notice, only when you claim it (3c-5, 2026-10-09).** A Dataset's `limit:` is a safety cap in
+**A truncation notice, only when you claim it.** A Dataset's `limit:` is a safety cap in
 one Dataset and a window in another, and nothing on the Dataset says which -- so the runtime never guesses. A
 records `Collection` over a Dataset whose `limit:` is only a cap may say so itself:
 
@@ -2754,7 +2754,7 @@ error on any node but a Collection bound with `rows: records`, and `truncated:` 
 is what the runtime puts on the lowered tree when the claim and the cut both hold. **Installing copies**, so the
 Dataset's `limit:` in your Workspace's own Machine copy is the number the notice shows.
 
-**One surface, rows ruled between (2026-10-09).** A `Collection` takes `divided: true` (or `false`; anything else
+**One surface, rows ruled between.** A `Collection` takes `divided: true` (or `false`; anything else
 is a load error). Instead of one loose tile per item it draws **one** bordered surface whose items are separated by
 a thin rule -- the look of a settings list. It combines with `ordered: true` (the position number sits in the row's
 first column) and takes its colours from the Theme (`border.surface`, `border.divider`), so a page names no class.
@@ -2766,11 +2766,11 @@ first column) and takes its colours from the Theme (`border.surface`, `border.di
   binding: {dataset: ds_board_lists, rows: records}
 ```
 
-**Roomier rows (2026-10-22).** A divided `Collection` takes `density: roomy` (or `regular`, the default; it needs `divided: true`): the row's
+**Roomier rows.** A divided `Collection` takes `density: roomy` (or `regular`, the default; it needs `divided: true`): the row's
 padding is 20px by 14px instead of 16px by 12px, for a list whose rows carry an icon tile and two lines -- Workspace Home's Applications. The
-mockups' Applications and Members lists share the 20px sides; the word is the one `layout: panel` and `Popover` already use.
+designs' Applications and Members lists share the 20px sides; the word is the one `layout: panel` and `Popover` already use.
 
-**A run of chips (2026-10-22).** A `Collection` takes `inline: true`: its items sit side by side and wrap, one inline part each, instead of
+**A run of chips.** A `Collection` takes `inline: true`: its items sit side by side and wrap, one inline part each, instead of
 stacking -- a row of suggestions. It is not also `ordered`, `divided` or `block` (a load error). With `variant: chip` on a `static: link` each
 item is the same bordered pill a filter chip is, so a suggestion and a filter are one look:
 
@@ -2815,11 +2815,11 @@ Workspace's own copy declares; the loader refuses the Workspace otherwise.
 | `options[]` | strings | **Required when `type: status`** |
 | `machine` | `mch_*` | **Required when `type: relation`** |
 | `default` | string | Always quoted, even for numbers/booleans. Create-only. For a `status` field it must be one of its own `options` |
-| `compute` | `{op, fields[]}` | Makes a `number` field computed (2026-09-30): never an input, recalculated on every save through the generic create/edit routes. `op` ∈ `domain.KnownComputeOps` (`sum`); `fields` are number fields of the same machine that are not computed themselves. Cannot be `required` or have a `default`. Refused at load on a machine a workflow engine casts, or on `mch_user`/`mch_activity`/`mch_notification`, because those are written by Go routes that do not compute |
-| `numbering` | `{pattern, codes}` | A number the runtime assigns (2026-10-18, plan A4) to a `text` Field when the record is created: `CTR/C/026`, `PP-0146`, `PO/2026/0087`. `pattern:` is literal text, `{fld_x}` (a text or status Field of the record: its value, or its `codes:` letters -- `{Cast: C, Crew: K, Item: I}`), `{year}` and exactly one `{seq:N}` last: the counter, N digits wide (1-9), one past the larger of the last number handed out and the highest still used **under the same text before it** -- so `CTR/{fld_contract_kind}/{seq:3}` counts each kind separately, and `PP-{seq:4}` counts every plan. Nobody types it: no form asks for it, a client's value is overwritten on create, an edit leaves it (a change is refused like `set_once`), and a copy gets its own. Two creates at once queue on the Field's lock and never write one number; a number is never handed out again: the counter (`number_counters`) only goes up, so deleting a record does not free its number. Not with `compute`/`stamp`/`default`; refused where Go writes the Machine itself. The loader refuses an unknown Field, a figure Field, a computed one, a missing counter, a counter that is not last |
-| `show_when` | `{field, equals}` | Asks for the field only while another **status** field of the machine holds one of its options (a status a person chooses: not one that moves along `transitions:`) (2026-10-28, Apps Builder Fase 8d): "the contract number, for a Contract". A form draws it hidden until then (the shell's listener shows it as the other field changes; see "Script is the exception"), and while it is not shown it is **not required** (so `required: true` means "required when shown") and a value is not judged; a value already stored is kept. One step, no chains; not beside `required_when`; not on a computed, stamped or numbered field |
-| `editable_by` | `[role]` | Roles of the Machine's Application that may change the field once written (2026-10-28); see 3.0b. Others see it as text and the update routes keep its value |
-| `stamp` | `current_user` | Makes a `person` field server-written (2026-10-05): when a record is created through the generic create routes the field is set to the acting user, whatever the request said; it is never an input, and an edit cannot change it. Cannot have a `default` or be `compute`d. Refused at load on a machine a workflow engine casts, or on `mch_user`/`mch_activity`/`mch_notification`. Needed by the `comment` card role, which is how a comment says who wrote it without trusting the client |
+| `compute` | `{op, fields[]}` | Makes a `number` field computed: never an input, recalculated on every save through the generic create/edit routes. `op` ∈ `domain.KnownComputeOps` (`sum`); `fields` are number fields of the same machine that are not computed themselves. Cannot be `required` or have a `default`. Refused at load on a machine a workflow engine casts, or on `mch_user`/`mch_activity`/`mch_notification`, because those are written by Go routes that do not compute |
+| `numbering` | `{pattern, codes}` | A number the runtime assigns to a `text` Field when the record is created: `CTR/C/026`, `PP-0146`, `PO/2026/0087`. `pattern:` is literal text, `{fld_x}` (a text or status Field of the record: its value, or its `codes:` letters -- `{Cast: C, Crew: K, Item: I}`), `{year}` and exactly one `{seq:N}` last: the counter, N digits wide (1-9), one past the larger of the last number handed out and the highest still used **under the same text before it** -- so `CTR/{fld_contract_kind}/{seq:3}` counts each kind separately, and `PP-{seq:4}` counts every plan. Nobody types it: no form asks for it, a client's value is overwritten on create, an edit leaves it (a change is refused like `set_once`), and a copy gets its own. Two creates at once queue on the Field's lock and never write one number; a number is never handed out again: the counter (`number_counters`) only goes up, so deleting a record does not free its number. Not with `compute`/`stamp`/`default`; refused where Go writes the Machine itself. The loader refuses an unknown Field, a figure Field, a computed one, a missing counter, a counter that is not last |
+| `show_when` | `{field, equals}` | Asks for the field only while another **status** field of the machine holds one of its options (a status a person chooses: not one that moves along `transitions:`) (Apps Builder Fase 8d): "the contract number, for a Contract". A form draws it hidden until then (the shell's listener shows it as the other field changes; see "Script is the exception"), and while it is not shown it is **not required** (so `required: true` means "required when shown") and a value is not judged; a value already stored is kept. One step, no chains; not beside `required_when`; not on a computed, stamped or numbered field |
+| `editable_by` | `[role]` | Roles of the Machine's Application that may change the field once written; see 3.0b. Others see it as text and the update routes keep its value |
+| `stamp` | `current_user` | Makes a `person` field server-written: when a record is created through the generic create routes the field is set to the acting user, whatever the request said; it is never an input, and an edit cannot change it. Cannot have a `default` or be `compute`d. Refused at load on a machine a workflow engine casts, or on `mch_user`/`mch_activity`/`mch_notification`. Needed by the `comment` card role, which is how a comment says who wrote it without trusting the client |
 
 ### 12.4 `constraints[]` — one shape
 
@@ -2849,11 +2849,11 @@ blocks_member_removal:
 Reads as: *block deactivating `actor_field`'s person while any record of this Machine matches
 `condition`* — `internal/composition.BlockingReasonsForMemberRemoval` sweeps every Machine
 declaring this key before `submitDeactivateMember` (`internal/web/workspacemembers.go`) commits,
-the general primitive behind the Flow 2 canvas re-audit's member-deactivation gap (2026-09-27; see
+the general primitive behind the Flow 2 canvas re-audit's member-deactivation gap (see
 `metadata/approval_step.yaml`'s own `blk_step_pending` for the real declaration — a person cannot be
 deactivated while assigned a still-pending Approval Step). Declared once so far, but general by
 construction, not by a second-real-case generalization (CLAUDE.md's own decomposition-criteria
-rule, deliberately overridden here on owner instruction): any Machine with a `person`-type field can
+rule, deliberately overridden here on instruction): any Machine with a `person`-type field can
 declare its own block using the same `condition` vocabulary `constraints[]` already uses.
 
 ### 12.5 `events[]` — three mutually exclusive shapes
@@ -2886,7 +2886,7 @@ that is the whole list. At most one override. `{old}`/`{new}` are meaningless on
 inside a request) against every record of the declaring Machine — see `metadata/document.yaml`'s
 own `evt_document_overdue_notify` (§10).
 
-**A rule can be switched off (`enabled: false`, 2026-10-28, Apps Builder Fase 10)** without deleting it: no write, creation or passing of time fires it until the key is removed or set true. **Each run is remembered** (`event_runs`): when, on which record, and whether it *ran* (and what it did: "told 2 people"), was *quiet* (it ran but had nobody to tell, and says why) or *failed* -- which is how a rule that is silent is told from one that is broken. The builder's Rules part of the tree shows the runs, switches the rule, tries it on a real record in words (nothing sent, nothing written) and starts one from four examples (tell the person a record is assigned to; forward a record to a role at a status; remind the person when a date has passed; close a record by itself when a date has passed).
+**A rule can be switched off (`enabled: false`, Apps Builder Fase 10)** without deleting it: no write, creation or passing of time fires it until the key is removed or set true. **Each run is remembered** (`event_runs`): when, on which record, and whether it *ran* (and what it did: "told 2 people"), was *quiet* (it ran but had nobody to tell, and says why) or *failed* -- which is how a rule that is silent is told from one that is broken. The builder's Rules part of the tree shows the runs, switches the rule, tries it on a real record in words (nothing sent, nothing written) and starts one from four examples (tell the person a record is assigned to; forward a record to a role at a status; remind the person when a date has passed; close a record by itself when a date has passed).
 
 **The third Service, `send_notification`** (`domain.Notify`) — writes an in-app `mch_notification`
 record and, if the recipient's own preference allows it, an email. Usable from any of the three
@@ -2900,7 +2900,7 @@ then:
   summary: "..."
 ```
 
-**Telling a role or a Group (2026-10-16).** Name exactly one recipient: `recipient_field` (the person a person Field
+**Telling a role or a Group.** Name exactly one recipient: `recipient_field` (the person a person Field
 holds), `recipient_role` (everyone who holds that role of the Application that claims the Machine), or
 `recipient_group_field` (every member of the Group a `group` Field of the record holds):
 
@@ -2934,7 +2934,7 @@ events:
 something else also writes the Field: a payment plan that is only submitted must not undo the Overdue a schedule put on its
 instalment, so that rollup declares only `any: { value: Paid, set: Paid }`.
 
-**The fourth Service, `composite_signed_document`** (`domain.Composite`, 2026-09-28) — burns every
+**The fourth Service, `composite_signed_document`** (`domain.Composite`) — burns every
 approved step's signature image, plus the approval-status banner, onto the parent document's PDF and
 stores the result. Declared on the child for the same reason a rollup is, and it reuses the same two
 keys:
@@ -3061,10 +3061,9 @@ no View at all, so putting them on one arrangement would have forced an arbitrar
 | `plural` | text, a word or two on one line (at most 40 characters) | What a board says of several of this Machine's records: `plural: tasks` -> "3 tasks", "Its 3 tasks move to Other". **Declared, never guessed** (an `s` makes "categorys"); a Machine that declares none is spoken of as "items". Singular is the Machine's name, lower-cased |
 | `completion` | `{field: fld_*, done: <option>}` | `field` must be a `status` field and `done` one of its options. Read by a board card's date pill (`composition.IsComplete`). A Machine that is a *child* of another (a relation to it) and declares this plus a `title` card field is drawn on the parent's detail page as a **checklist** — "2 of 4", a completion circle per item, an add-item input — rather than a table (`mch_checklist_item`); declare nothing else |
 | `status_categories` | `{field: fld_*, values: {<option>: start\|active\|attention\|done\|stopped}}` | `field` must be a `status` field; each key one of its options; each value one of the five categories. Every state a `transitions:` edge on that Field starts or ends in must be categorised, and where `completion:` is declared on the same Field its `done` option is the one marked `done`. Every status badge takes its tone from it (the list, a page's Table, the record's own page); the process map will read it too. Categories are business words, not colours |
-| `card_fields[]` | `{field: fld_*, role: title\|person\|money\|status\|date\|color\|file\|comment\|container}` | Projection (007 §7.6). Consumed by any `cards` View (`mch_document`'s `vw_document_cards`), and by `internal/composition` for any composed screen that renders a record outside a View — My Tasks, the Calendar week and the Dashboard's Project rows all read their title/status/date from here since 2026-09-28, which is what took them out of `internal/conformance`'s projection ratchet |
+| `card_fields[]` | `{field: fld_*, role: title\|person\|money\|status\|date\|color\|file\|comment\|container}` | Projection (007 §7.6). Consumed by any `cards` View (`mch_document`'s `vw_document_cards`), and by `internal/composition` for any composed screen that renders a record outside a View — My Tasks, the Calendar week and the Dashboard's Project rows all read their title/status/date from here, which is what took them out of `internal/conformance`'s projection ratchet |
 
-**There is no singular `view:` block any more.** It was one anonymous arrangement per Machine until
-2026-09-20; a second arrangement of the same records could not be expressed at all. If you write
+**There is no singular `view:` block any more.** It was one anonymous arrangement per Machine until; a second arrangement of the same records could not be expressed at all. If you write
 `view:` today, nothing validates it and nothing reads it — the loader accepts the file and the
 Machine simply has no declared View (see "What this can't do yet": unknown keys are ignored, not
 rejected).
@@ -3090,7 +3089,7 @@ serve both a sequential and a parallel process without a second declaration.
 
 ### 12.6d `signature_placement` / `signature_store` — where a signature lives
 
-Two optional blocks per Machine, added 2026-09-28 (Stage D). They are what let an approval
+Two optional blocks per Machine, added (Stage D). They are what let an approval
 Application cast *any* Machine in the engine's `step` and `signature` roles (§12.1 `workflow:`) and
 still have its signatures composited: before them, the five Field ids below were strings inside
 `internal/action`, so a Machine whose Fields were named anything else placed no boxes and stamped
@@ -3128,7 +3127,7 @@ records. What makes them run is the Application's `workflow:` binding.
 
 ### 12.6e `flow_template` / `flow_template_step` — a remembered approval flow
 
-Two optional blocks per Machine, added 2026-09-29 (Stage E2), for the pair an approval Application
+Two optional blocks per Machine, added (Stage E2), for the pair an approval Application
 casts in its `flow_template` and `flow_template_step` roles (§12.1). They are what lets a saved
 default flow work over Machines named anything: before them `internal/web` named all eight Field ids
 itself, so the roles resolved and the writes went to Fields the Machine might not have.
@@ -3367,7 +3366,7 @@ similar-looking metadata for a *different* Machine does not activate it.
 > `section` pad all four, a badge pads its two axes separately (`badge-x`, `badge-y`). Amounts, smallest
 > first: `half`, `one`, `one-half`, `two`, `two-half`, `three`, `four`, `five` -- except that `panel` and `section`
 > start at `two`, since nothing smaller exists on a surface. An amount off a role's ladder is a load error.
-> `panel` and `section` are both `five` by default (owner decision D6, 2026-10-07; `panel` was `four`); they stay two roles,
+> `panel` and `section` are both `five` by default (decision D6; `panel` was `four`); they stay two roles,
 > so declaring them apart is how a Workspace gives a panel less room than a section. Only the runtime's own panels, sections and badges follow
 > `padding:` -- the ~400 other padding sites on hand-written screens do not.
 >
@@ -3376,16 +3375,16 @@ similar-looking metadata for a *different* Machine does not activate it.
 > `half`, `one`, `one-half`, `two`, `three`, `four`, `five`, `six`.
 >
 > The eight text scales, smallest first: `micro` (10px), `tiny` (11), `small` (12), `normal` (14), `normal-plus` (15),
-> `medium` (16), `large` (20), `huge` (24). `normal-plus` arrived with `item` (2026-10-12); 13px was rejected as a step
+> `medium` (16), `large` (20), `huge` (24). `normal-plus` arrived with `item`; 13px was rejected as a step
 > and stays out (the Design System records why).
 >
-> **`border.control` and `radius.control` move every field a signed-in person types into, and no field on a pre-auth screen.** Sign in, register, forgot/reset password, accept-invite and choose-workspace render before a Workspace exists on the request, so a `theme:` block cannot reach them -- they always draw the default theme (2026-10-07; read from the router, so a screen moving behind the login gate would start following the theme). Account's name field, the invite-role select and the signature width box read the theme; four fields on the sign-in and register kit are the ones that cannot.
+> **`border.control` and `radius.control` move every field a signed-in person types into, and no field on a pre-auth screen.** Sign in, register, forgot/reset password, accept-invite and choose-workspace render before a Workspace exists on the request, so a `theme:` block cannot reach them -- they always draw the default theme (read from the router, so a screen moving behind the login gate would start following the theme). Account's name field, the invite-role select and the signature width box read the theme; four fields on the sign-in and register kit are the ones that cannot.
 >
-> **`border.surface` moves every large-radius bordered surface, and only those.** Since 2026-10-06 that is the 34 hand-written cards, asides, fieldsets, table wrappers and popovers as well as the primitives' own (`surfaceClasses`). It moves the eleven small boxes inside a surface (a selectable option, a list item, a card in a column) too, through `tileClasses`, which reads `radius.control` for the corner and `border.surface` for the edge (2026-10-07) -- so a Workspace that rounds its controls rounds its tiles with them, and a tile cannot yet differ from a control: that is the case that would earn a `tile` radius role. It also moves a button's outline -- the secondary Button, the button-shaped links and the view switch's track (owner decision D8, 2026-10-07: a button is clicked and an input is typed into, so the two are separate keys, and a Workspace wanting one line declares `border.surface` and `border.control` the same). It does **not** move a dashed empty state, a read-only email box, an image frame, or the four surfaces whose border changes with state (an overdue card, today's calendar column, an unread notification, the signature dialog) -- those keep slate-200 until a role exists for them. It **does** move the thirteen rules that bound a region (a card's header and footer rule, a table's head, the page's top bar and bottom nav; 2026-10-06), so a faint box and firm rules are not yet expressible: that is the case that would earn a `region` role.
+> **`border.surface` moves every large-radius bordered surface, and only those.** that is the 34 hand-written cards, asides, fieldsets, table wrappers and popovers as well as the primitives' own (`surfaceClasses`). It moves the eleven small boxes inside a surface (a selectable option, a list item, a card in a column) too, through `tileClasses`, which reads `radius.control` for the corner and `border.surface` for the edge -- so a Workspace that rounds its controls rounds its tiles with them, and a tile cannot yet differ from a control: that is the case that would earn a `tile` radius role. It also moves a button's outline -- the secondary Button, the button-shaped links and the view switch's track (decision D8: a button is clicked and an input is typed into, so the two are separate keys, and a Workspace wanting one line declares `border.surface` and `border.control` the same). It does **not** move a dashed empty state, a read-only email box, an image frame, or the four surfaces whose border changes with state (an overdue card, today's calendar column, an unread notification, the signature dialog) -- those keep slate-200 until a role exists for them. It **does** move the thirteen rules that bound a region (a card's header and footer rule, a table's head, the page's top bar and bottom nav), so a faint box and firm rules are not yet expressible: that is the case that would earn a `region` role.
 >
-> **There is no `border.danger`.** A danger zone's red edge (the Remove-from-workspace and Danger-zone panels) is a fixed `red-200`, as are the danger Button, the overdue approval card and the Deactivate button: five jobs, no key (owner decision D9, 2026-10-07). Red belongs to the tone palettes, not to the `border.*` shade ladder; if a Workspace ever needs to recolour them, the capability is an edge on the `red` tone palette, which does not exist yet.
+> **There is no `border.danger`.** A danger zone's red edge (the Remove-from-workspace and Danger-zone panels) is a fixed `red-200`, as are the danger Button, the overdue approval card and the Deactivate button: five jobs, no key. Red belongs to the tone palettes, not to the `border.*` shade ladder; if a Workspace ever needs to recolour them, the capability is an edge on the `red` tone palette, which does not exist yet.
 >
-> **Every key in this block changes pixels now.** `weight.body` and `border.divider` did not until 2026-10-06, when their readers were found to exist already (`weightClass`, `borderClass`) and every list row, table cell and reset-weight column heading was made to call them; neither needed a primitive. `radius.control` and `ink.body` started working on 2026-10-06, when the Button Component (007 §12.3) became their first reader, and `border.control` the same day, when every input began reading it through `fieldClasses`. **`border.control` does not move buttons**: a button's outline is slate-200 in the mockups and `border.control` is slate-300, so reading it there would shift fourteen buttons (owner decision D8). `conformance.TestEveryThemeRoleHasAReaderOrAReason` holds this list, which is empty: a key declared without a reader fails until it gets one.
+> **Every key in this block changes pixels now.** `weight.body` and `border.divider` did not earlier, when their readers were found to exist already (`weightClass`, `borderClass`) and every list row, table cell and reset-weight column heading was made to call them; neither needed a primitive. `radius.control` and `ink.body` started working, when the Button Component (007 §12.3) became their first reader, and `border.control` the same day, when every input began reading it through `fieldClasses`. **`border.control` does not move buttons**: a button's outline is slate-200 in the designs and `border.control` is slate-300, so reading it there would shift fourteen buttons. `conformance.TestEveryThemeRoleHasAReaderOrAReason` holds this list, which is empty: a key declared without a reader fails until it gets one.
 >
 > Every role, step and palette is a closed set: an unknown value is a **load error**, not a silent
 > default, so a typo cannot ship as a missing style. Omitting the block, or any role in it, inherits the
@@ -3393,7 +3392,7 @@ similar-looking metadata for a *different* Machine does not activate it.
 > until you change a value. All nine token categories are declarable; shadow is deliberately not a tenth (six uses in total).
 
 > **A screen's own layout is on neither side yet, and that is worth stating so nothing here is
-> misread.** As of 2026-10-03 the Experience Plane has six of 007 §12.2's Layout primitives, three
+> misread.** the Experience Plane has six of 007 §12.2's Layout primitives, three
 > §12.3 Components with declared contracts, and UI IR (`ir.UINode`) with two consumers — so a screen's
 > composition is now *data* rather than templ structure in those two places. **But no YAML declares a
 > layout.** The tree is built in Go, which means this capability has moved from "hardcoded per screen"
@@ -3404,23 +3403,23 @@ similar-looking metadata for a *different* Machine does not activate it.
 
 | Generic (any Machine, metadata only) | Hardcoded to specific Machines (real Go code required for a new one) |
 |---|---|
-| CRUD screens + JSON API, table and board views | The `decide` Action itself — though its two cross-record rules (step ordering, Document status rollup) are now declared, not hardcoded, *which decisions are legal at all* moved left in Fase 7 (`transitions:`), **which Machines it acts on** moved left on 2026-09-28 (`workflow:`), and **which Fields it writes** moved left the same day (`actions:`, §12.6c — with the status move itself derived from the Transition that names the Action, so it is declared once rather than twice). What is still Go is the *Fields it reads*: the signed-PDF compositing filters steps by `fld_decision`, and composed screens project Fields by id |
+| CRUD screens + JSON API, table and board views | The `decide` Action itself — though its two cross-record rules (step ordering, Document status rollup) are now declared, not hardcoded, *which decisions are legal at all* moved left in Fase 7 (`transitions:`), **which Machines it acts on** moved left (`workflow:`), and **which Fields it writes** moved left the same day (`actions:`, §12.6c — with the status move itself derived from the Transition that names the Action, so it is declared once rather than twice). What is still Go is the *Fields it reads*: the signed-PDF compositing filters steps by `fld_decision`, and composed screens project Fields by id |
 | Relations, `person`, child collections, many-to-many | Document submission wizard |
 | Constraints (`equals`/`not_equals` shape) | The signature-placement *screen* — its canvas, drag maths and layout are bespoke Go/JS. Its four Field bindings are not: since Stage D they come from `signature_placement:` (§12.6d), read and written alike |
-| Events (field-change, record-creation, or schedule/time-passing → one Service), and since 2026-09-28 the **signature shape** a Machine holds (`signature_placement:`/`signature_store:`, §12.6d) — where a box sits, which Field takes the captured image, where a reusable one is kept | The PDF compositing *itself* (`internal/action/composite.go` manipulates binary PDF bytes; 002 keeps that runtime-owned, and rewriting it as metadata is not a target). What is no longer here: *which* Fields it reads |
+| Events (field-change, record-creation, or schedule/time-passing → one Service), and the **signature shape** a Machine holds (`signature_placement:`/`signature_store:`, §12.6d) — where a box sits, which Field takes the captured image, where a reusable one is kept | The PDF compositing *itself* (`internal/action/composite.go` manipulates binary PDF bytes; 002 keeps that runtime-owned, and rewriting it as metadata is not a target). What is no longer here: *which* Fields it reads |
 | Role-based Permission (`roles:` on any Permission, any Machine an Application claims — CAP-P01, Fase 7) and a **declared transition model** (`transitions:`, any Machine's own status Fields), both enforced by the generic routes with no per-Machine code | **A rule that reads a field on a *related* record.** Every Permission arm reads the record being acted on, or the actor — none reaches a parent. Two real cases are Go for exactly this reason: who may place a Document's signature boxes (`composition.MayPlaceSignature` — its *submitter*, read off the parent Document, or the step's own approver) and who may add Approval Steps to a Document. Forward-checkable pointer: `ROADMAP.md`'s deferral table, "Only a Document's own submitter may add Approval Steps to it" |
-| Record-scoped `edit`/`delete` Permission (any Machine), and a **per-record User-or-Group actor gate** on any of them (CAP-F24) — declared on `decide`, `edit` and `delete` alike since 6c-3 | The Review Document screen (Fase 6b) — its Approve/Reject bar, signature canvas and placement panel are all `mch_approval_step`-shaped. What moved *left* with it: the generic record-detail page no longer special-cases deciding, and no longer runs a signature lookup for every Machine. (The Approval progress stepper UI itself moved left too, 2026-09-26 — see the Declared Views row) |
+| Record-scoped `edit`/`delete` Permission (any Machine), and a **per-record User-or-Group actor gate** on any of them (CAP-F24) — declared on `decide`, `edit` and `delete` alike since 6c-3 | The Review Document screen (Fase 6b) — its Approve/Reject bar, signature canvas and placement panel are all `mch_approval_step`-shaped. What moved *left* with it: the generic record-detail page no longer special-cases deciding, and no longer runs a signature lookup for every Machine. (The Approval progress stepper UI itself moved left too — see the Declared Views row) |
 | — | **Conditional required** — "this Field is required only when a sibling Field holds a given value". `Constraint` has one shape (block a transition while a *related Machine* has a matching record), which cannot condition on a sibling Field of the same record. The one real case is `mch_approval_step`: `fld_assignee` is required when `fld_approver_type` is User and meaningless when it is Group, so the Field is declared optional and `internal/web`'s `parseStepInputs` enforces the pairing (Fase 6c-2). Upstream states the same rule as two conditional Constraints, so the shape is known — it is this runtime's Constraint that has to grow |
-| SLA badges (`sla_field`) | **A Page's own primary action** — the Approval Inbox's "+ New Document" button, and (2026-09-26) the launcher's own "New application" link (it began in the Workspace menu, gone since 2026-10-22) into the AI Metadata Assistant (Flow 2 gap study Tahap 8). `navigation:` declares menu *destinations*; it cannot say "this screen has a call to action pointing at that screen", nor can it declare a Workspace-level action that exists whether zero or ten Applications are installed. `nav_new_approval` was deleted on 2026-09-21 (owner instruction) precisely because declaring a submit form as a menu item was the wrong shape for it, which left the route and the label as literals in `approvalinbox.templ`/`documentsubmit.templ` and `appshell.templ`, and an entry each in `internal/conformance`'s `applicationSubScreens`. Forward-checkable pointer: 007 §12.3's `ActionBar` component, still unbuilt |
-| Declared Views (`views:` — `table`/`board`/`cards`/`stepper`) | A View composing *other* Views, rather than one Machine's own records, has one real case built (2026-09-26): `stepper` (`domain.ViewStepper`, upstream CAP-V20) renders a parent's own children as a sequential done/current/waiting progress indicator — `mch_approval_step`'s `vw_step_progress`, composed by `internal/rendering/detail.templ` via `domain.Machine.StepperView`, not selected by `?view=`. What's still hardcoded is the Review Document screen's own orchestration around it (Approve/Reject bar, signature canvas/placement) — see the row above |
-| Counting/summing a Machine's own records (`datasets:`), and — since 2026-09-28 — **which Field a composed screen shows in a row** (`card_fields:`, §7.1): My Tasks and the Calendar resolve title/status/date through Projection | Composed screens: Approval Inbox. What stays Go on the migrated screens is their *layout* — which measure lands in which column and how rows are bucketed (overdue/today/upcoming), a temporal predicate that `where:` cannot express. Board Settings reads a Label's name and colour through `mch_label`'s `title`/`color` card_fields and its three Datasets, so `projectionRatchet` is empty |
+| SLA badges (`sla_field`) | **A Page's own primary action** — the Approval Inbox's "+ New Document" button, and the launcher's own "New application" link (it began in the Workspace menu, gone) into the AI Metadata Assistant (Flow 2 gap study Tahap 8). `navigation:` declares menu *destinations*; it cannot say "this screen has a call to action pointing at that screen", nor can it declare a Workspace-level action that exists whether zero or ten Applications are installed. `nav_new_approval` was deleted (instruction) precisely because declaring a submit form as a menu item was the wrong shape for it, which left the route and the label as literals in `approvalinbox.templ`/`documentsubmit.templ` and `appshell.templ`, and an entry each in `internal/conformance`'s `applicationSubScreens`. Forward-checkable pointer: 007 §12.3's `ActionBar` component, still unbuilt |
+| Declared Views (`views:` — `table`/`board`/`cards`/`stepper`) | A View composing *other* Views, rather than one Machine's own records, has one real case built: `stepper` (`domain.ViewStepper`, upstream CAP-V20) renders a parent's own children as a sequential done/current/waiting progress indicator — `mch_approval_step`'s `vw_step_progress`, composed by `internal/rendering/detail.templ` via `domain.Machine.StepperView`, not selected by `?view=`. What's still hardcoded is the Review Document screen's own orchestration around it (Approve/Reject bar, signature canvas/placement) — see the row above |
+| Counting/summing a Machine's own records (`datasets:`), and — — **which Field a composed screen shows in a row** (`card_fields:`, §7.1): My Tasks and the Calendar resolve title/status/date through Projection | Composed screens: Approval Inbox. What stays Go on the migrated screens is their *layout* — which measure lands in which column and how rows are bucketed (overdue/today/upcoming), a temporal predicate that `where:` cannot express. Board Settings reads a Label's name and colour through `mch_label`'s `title`/`color` card_fields and its three Datasets, so `projectionRatchet` is empty |
 | Notifications (`send_notification`, in-app + email, `domain.Notify`) — a declared Event writes an `mch_notification` record and, if the recipient's own preference allows it, emails them | **A notification's own link target.** `internal/execution.notificationLinkFor` special-cases `mch_approval_step` → its `/review` route rather than the generic `/machines/{id}/records/{id}` detail page, which is explicitly "POC scaffolding no real approver should land on" (`detailBackLink`'s own reasoning). Every other Machine (`mch_document` today) gets the generic detail route. Forward-checkable pointer: a second notification-emitting Machine needing its own non-generic destination is the trigger to turn this into a declared Field rather than a per-Machine-id branch |
-| Money figures: summed, bounded, computed, ordered (`type: money`) | **How a money figure is written**: the international convention, `,` between thousands and `.` before at most two decimals, no currency symbol (`domain.FormatFigure`; the owner's choice, 2026-10-17, and the same `.` a number input reads). No Workspace or Field can declare another locale or a currency yet. Forward pointer: `ROADMAP.md`, domain capabilities |
+| Money figures: summed, bounded, computed, ordered (`type: money`) | **How a money figure is written**: the international convention, `,` between thousands and `.` before at most two decimals, no currency symbol (`domain.FormatFigure`; the choice, and the same `.` a number input reads). No Workspace or Field can declare another locale or a currency yet. Forward pointer: `ROADMAP.md`, domain capabilities |
 | — | **The ⋯ menu's Share item** — a clipboard write of the page's own address, inline in `detail.templ`. A copy-to-clipboard gesture has no declarative form: it is 007 §12.3's `actions` slot, not built, the same class as the board's drag script. Listed per `CLAUDE.md`'s exception rule; revisit when `actions` lands |
 
 **A Page's own layout is the next row to move.** Today a Page's
 arrangement is Go: 33 of the 38 navigation items installed across Workspaces (nine distinct in the
-library; measured 2026-10-07) point at a bespoke route, which 007 §12.4 forbids normatively. What will move is the *arrangement* (Layout §12.2, Static Content §12.6, then bounded
+library; measured) point at a bespoke route, which 007 §12.4 forbids normatively. What will move is the *arrangement* (Layout §12.2, Static Content §12.6, then bounded
 Components §12.3) -- **not** styling, which stays Theme (006) and must not arrive through composition,
 and not the eight identity/lifecycle screens, which 001 #9 keeps in the runtime.
 
@@ -3454,7 +3453,7 @@ that will fail validation or silently do nothing.
 Honest current limits, not a roadmap — some of these may change over time:
 
 - **Three Actions, and the approval engine no longer names any Field.** `decide`, `edit`, `delete`.
-  Since 2026-09-28 `decide` runs for whichever Machines an Application casts in the engine's
+  `decide` runs for whichever Machines an Application casts in the engine's
   `document` and `step` roles (`workflow:`, §12.1), under any names; writes whichever Fields that
   Machine declares (`actions:`, §12.6c); derives the ones it reads from declarations that already
   existed (the decide `transitions:` edges give the decision Field and the still-open value, the
@@ -3466,9 +3465,9 @@ Honest current limits, not a roadmap — some of these may change over time:
   What is still Go is narrower and worth naming exactly: the **submit wizard** reads the *Document's*
   own Fields by id (`fld_title`, `fld_document_type`, `fld_file` in `internal/web/document.go`), because
   `continue-submit` shares the generic `edit` Action and has no Action of its own to declare effects on.
-  The page thumbnail in `detail.templ` stopped naming a Field on 2026-10-07: it reads the compositing Event's
+  The page thumbnail in `detail.templ` stopped naming a Field: it reads the compositing Event's
   `source_field`, the same declaration `/pdf-preview` renders. The approver row's three `name=` attributes are **no longer** among them: since
-  2026-09-29 `documentsubmit.templ` renders `rendering.StepFields`, resolved once in `readWizardOptions`
+  `documentsubmit.templ` renders `rendering.StepFields`, resolved once in `readWizardOptions`
   from the same `action.DeclaredFields` the form's *read* side always used -- so the two ends of that
   form read one declaration instead of agreeing because both happened to type `fld_assignee`. See §8.
 
@@ -3512,13 +3511,12 @@ Honest current limits, not a roadmap — some of these may change over time:
   no boolean combinators, no cross-field arithmetic.
 - **~~Every Workspace shares one manifest.~~ ~~The set of Machines and Applications is
   process-wide.~~** Both closed, and the pair is worth reading together because the first fix made
-  the second one's absence visible. 2026-09-22: one manifest per Workspace, keyed by slug, and a
-  Workspace may run several Applications. 2026-09-27: a Workspace's Machines are its *own* —
+  the second one's absence visible.: one manifest per Workspace, keyed by slug, and a
+  Workspace may run several Applications.: a Workspace's Machines are its *own* —
   installing an Application copies it into `metadata/workspaces/<slug>/` rather than pointing at a
   shared file, so two Workspaces may each hold an `mch_document` meaning different things and
   either may diverge without touching the other. Only `mch_user`, `mch_activity` and
-  `mch_notification` stay shared. This bullet read "one Workspace runs one fixed Application" until
-  2026-09-21, which stopped being true at Fase 3a when `applications:` became a list.
+  `mch_notification` stay shared. This bullet read "one Workspace runs one fixed Application" until, which stopped being true at Fase 3a when `applications:` became a list.
 
 If you hit one of these and it matters for what you're building, the numbered concept docs explain
 the reasoning behind the current shape and where each of these is headed.

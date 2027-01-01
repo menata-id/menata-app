@@ -7,7 +7,7 @@ import (
 	"menata.app/internal/domain"
 )
 
-// TestResolveSLABadge covers the resolution that moved out of two `.templ` files on 2026-10-03.
+// TestResolveSLABadge covers the resolution that moved out of two `.templ` files.
 //
 // **It is the only verification this change has, and that is a measured statement rather than laziness.**
 // The migration was checked against a worktree baseline over thirteen screens and all thirteen came back

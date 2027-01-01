@@ -27,7 +27,7 @@ import "menata.app/internal/domain"
 // resolved yet at this point in the flow, so there is no app.yaml label to read them from.
 //
 // Styling is Tailwind (static/css/app.css, built by `make css`), matching
-// the retired the document-approval scenario-flow1 mockups's boards 01 and 02. One deliberate deviation: board 02 centers its card
+// the retired the document-approval scenario-flow1 designs's boards 01 and 02. One deliberate deviation: board 02 centers its card
 // vertically while board 01 sits 110px from the top, and this frame top-aligns both. Centering
 // would move the card up and down as the workspace list grows, which the fixed-height board
 // cannot show.
@@ -672,7 +672,7 @@ func authPasswordField(id, name, label, autocomplete string, autofocus bool) tem
 }
 
 // authPasswordToggle is the eye button inside a password box that reveals what was typed
-// (2026-09-20, requested for every password field: sign in, registration, set-password/accept-
+// (requested for every password field: sign in, registration, set-password/accept-
 // invite). It flips its input's own `type` between password and text, so nothing about how the
 // value is submitted changes -- the field keeps its name, its minlength and its autocomplete.
 //

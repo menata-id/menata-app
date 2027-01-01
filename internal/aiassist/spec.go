@@ -13,8 +13,7 @@
 //     comment says that engine is hardcoded to mch_document/mch_approval_step, not generic, and a
 //     generated Application that promised one would be exactly the "generator that emits YAML
 //     that then needs per-Application code to work" ROADMAP.md warns against.
-//   - A change to an installed Application is its **whole desired state**, not a list of edits
-//     (2026-09-30): the model is shown the Application as it is and returns it as it should be,
+//   - A change to an installed Application is its **whole desired state**, not a list of edits: the model is shown the Application as it is and returns it as it should be,
 //     and PlanUpdate computes what differs -- Terraform's plan, applied to one Application. What a
 //     plan may do is one policy in one place (plan.go): add anything, change display text and
 //     authorization roles, never remove or retype what already holds records or grants access.
@@ -59,13 +58,13 @@ type GeneratedApplication struct {
 	Icon        string `json:"icon"`
 	Color       string `json:"color"`
 	// Roles is this Application's own role vocabulary (domain.Application.Roles) -- e.g.
-	// ["Employee", "Supervisor", "HR admin"] for the mockup's own Leave Requests example.
+	// ["Employee", "Supervisor", "HR admin"] for the design's own Leave Requests example.
 	Roles []string `json:"roles"`
 	// PublisherRole is which of Roles the person publishing this conversation will hold
 	// themselves, once it goes live -- must be one of Roles (validate.go). Without this, nobody
 	// held any role in a brand-new Application the moment it was created, including its own
 	// creator: publishing redirected straight into a 403 ("you have no role in <name>"), found
-	// 2026-09-27 chasing a real conversation that hit exactly that. This runtime's own
+	// chasing a real conversation that hit exactly that. This runtime's own
 	// workspace_member_app_roles table holds one *direct* role per person per Application (its
 	// primary key is workspace/user/application, no room for a second row) -- a second role would
 	// need a Group, which this first increment does not create -- so the conversation must ask
@@ -76,7 +75,7 @@ type GeneratedApplication struct {
 	// get a menu entry and what each entry says. The first entry is also where the Application's
 	// Workspace Home card opens. The conversation must ask for it (prompt.go, rule 6); nothing
 	// derives it from Machines, because which records deserve a menu entry is the person's
-	// decision. Until 2026-09-30 the writer made one entry for the first Machine and nothing else,
+	// decision. Earlier the writer made one entry for the first Machine and nothing else,
 	// so a waste-reporting Application reached its branch list and not its waste report.
 	Navigation []GeneratedMenuItem `json:"navigation"`
 }
@@ -97,7 +96,7 @@ type GeneratedMenuItem struct {
 	// generic page (W5-a). Only for a new item: an existing one is never given a list by an update.
 	List *GeneratedList `json:"list,omitempty"`
 	// ByStatus makes the entry a page of one tile per status, each opening a second page that lists the
-	// records in that status (W6). Only for a new item; the writer adds the second page to the menu.
+	// records in that status. Only for a new item; the writer adds the second page to the menu.
 	ByStatus *GeneratedByStatus `json:"by_status,omitempty"`
 	// Queue makes the entry the work-queue page of this Machine: figures, then what is open in sections, each
 	// row carrying the buttons that move it along (queue.go). Only for a new item.
@@ -135,7 +134,7 @@ type GeneratedList struct {
 	// Limit is how many records the list shows at most, 1..200.
 	Limit int `json:"limit"`
 	// Columns, when set, makes the page a Table of these Fields, in this order, the first one the link to the
-	// record; empty keeps the plain list of titles (D2, plan 2026-10-25). SearchFields and FilterField belong to a
+	// record; empty keeps the plain list of titles. SearchFields and FilterField belong to a
 	// table and need Columns.
 	Columns []string `json:"columns,omitempty"`
 	// SearchFields are text Fields a search box above the table looks in.
@@ -143,7 +142,7 @@ type GeneratedList struct {
 	// FilterField is a status Field the table is filtered by, with chips that count each option.
 	FilterField string `json:"filter_field,omitempty"`
 	// AddLabel, when set, puts a button with these words above the list that opens a form creating a record of
-	// the Machine (2026-10-26, from the log of 2026-10-25). The words are the person's own language, so none is
+	// the Machine (from the log). The words are the person's own language, so none is
 	// defaulted; the form asks for the Machine's own controls and names no Field.
 	AddLabel string `json:"add_label,omitempty"`
 	// Density is how close the table's rows sit (compact, regular, roomy; empty is regular), GroupBy a Field whose values fold the rows into groups with their counts, and RowTone a role
@@ -176,7 +175,7 @@ type GeneratedMachine struct {
 	// which gives the record a mark-done / reopen action. Roadmap stage 1, W2.
 	Completion *GeneratedCompletion `json:"completion,omitempty"`
 	// CardFields is what a card shows (domain.CardField): which Field plays which role on a board or cards
-	// view. Views is how the Machine's records are arranged; the first is the default (W4).
+	// view. Views is how the Machine's records are arranged; the first is the default.
 	CardFields []GeneratedCardField `json:"card_fields,omitempty"`
 	// StatusCategories assigns one of five closed categories to each option of one status Field
 	// (domain.StatusCategories): a status badge is then drawn in its category's tone.
@@ -224,9 +223,9 @@ type GeneratedField struct {
 	// Compute makes a number Field computed (domain.FieldCompute): never entered, derived on save.
 	Compute *GeneratedCompute `json:"compute,omitempty"`
 	// Default is the value a new record starts with, always written as text ("5", "true"), as the
-	// loader reads it (W2). A status Field's default must be one of its options.
+	// loader reads it. A status Field's default must be one of its options.
 	Default string `json:"default,omitempty"`
-	// Stamp makes a person Field filled by the runtime with who created the record: "current_user" (W2).
+	// Stamp makes a person Field filled by the runtime with who created the record: "current_user".
 	Stamp string `json:"stamp,omitempty"`
 	// RequiredWhen makes the Field required only while a status Field of the record holds one value ("a banner
 	// needs a reference file"); it replaces Required, which must then be false. DefaultFrom fills a date Field on
@@ -309,7 +308,7 @@ type GeneratedCompletion struct {
 }
 
 // GeneratedParentActor mirrors domain.ParentActorGate: the permission is held by the person named in
-// Field on the record that this Machine's relation Field Via points at (W2).
+// Field on the record that this Machine's relation Field Via points at.
 type GeneratedParentActor struct {
 	Via   string `json:"via"`
 	Field string `json:"field"`
@@ -330,9 +329,9 @@ type GeneratedPermission struct {
 	Action string   `json:"action"`
 	Roles  []string `json:"roles"`
 	// ActorField limits the permission to the person named in this person Field of the record itself
-	// ("only the requester edits"); Roles may then be empty (W2).
+	// ("only the requester edits"); Roles may then be empty.
 	ActorField string `json:"actor_field,omitempty"`
-	// ParentActor limits it to the person named on a related record ("the owner of the room approves") (W2).
+	// ParentActor limits it to the person named on a related record ("the owner of the room approves").
 	ParentActor *GeneratedParentActor `json:"parent_actor,omitempty"`
 }
 
@@ -392,7 +391,7 @@ type GeneratedSet struct {
 }
 
 // GeneratedEvent mirrors the two Service shapes safe to generate unattended, on creation or on a field
-// reaching one value: log_activity (the default, an activity-feed entry) and, since W3 (2026-10-15),
+// reaching one value: log_activity (the default, an activity-feed entry) and, since W3,
 // send_notification (a message to the person named in one of the record's own person fields).
 // rollup_parent_status and composite_signed_document are not offered -- they name a parent/child shape
 // and a PDF engine that need cross-Machine validation this package does not build.

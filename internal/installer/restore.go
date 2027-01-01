@@ -56,7 +56,7 @@ func ListSnapshots(manifestPath, backupDir string) ([]Snapshot, error) {
 }
 
 // RestoreSnapshot puts a Workspace's installation back to a saved snapshot: its manifest and its directory of
-// copies are replaced wholesale, so a file added after the snapshot goes too (K10).
+// copies are replaced wholesale, so a file added after the snapshot goes too.
 //
 // The order is what makes it safe to press:
 //  1. the id is checked against the snapshot name pattern, so it can name nothing but a file in backupDir/<slug>;

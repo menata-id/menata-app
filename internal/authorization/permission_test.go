@@ -314,7 +314,7 @@ func TestAllowsAction_roleArmGatesTheAssigneeToo(t *testing.T) {
 	}
 }
 
-// TestAllowsAction_reviewerMayNotDecide holds an owner decision (2026-09-21): *a reviewer can
+// TestAllowsAction_reviewerMayNotDecide holds a decision: *a reviewer can
 // only look -- they cannot submit and they cannot approve.*
 //
 // This test is the inverse of the one it replaces. That one asserted a reviewer assigned to a
@@ -373,7 +373,7 @@ func TestDocumentCreateExcludesReviewer(t *testing.T) {
 	}
 }
 
-// The parent arm (K21): "only the Document's own submitter may add steps to it", declared on the step.
+// The parent arm: "only the Document's own submitter may add steps to it", declared on the step.
 func parentGatedStep() *domain.Machine {
 	m := stepMachine(domain.Permission{
 		ID: "prm_create_step", Action: domain.ActionCreate,

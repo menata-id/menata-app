@@ -20,8 +20,8 @@ func providerCall(c *http.Client, req *http.Request) (*http.Response, error) {
 
 // Fault is why a call to the model provider failed, said as what the person at the screen can do about it.
 //
-// Until 2026-11-19 every failure of the provider was shown as "Menata didn't get a response in time. Please try
-// sending your message again." On 2026-10-25 the provider answered 402 (prepayment credits depleted) five times and a
+// Earlier every failure of the provider was shown as "Menata didn't get a response in time. Please try
+// sending your message again." the provider answered 402 (prepayment credits depleted) five times and a
 // person sent the same request five times in 3.5 hours, because the screen told them to: five of the 22 unfinished
 // creation sessions of that month. A retry cures a timeout and nothing else here, so the words differ by cause.
 type Fault string

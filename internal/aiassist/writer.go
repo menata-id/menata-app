@@ -20,7 +20,7 @@ import (
 //
 // workspaceManifestPath is the target Workspace's own metadata/workspaces/<slug>.yaml, and
 // everything a new Application brings is written beside it under metadata/workspaces/<slug>/ --
-// that Workspace's namespace, nobody else's. Until 2026-09-27 new files landed in the shared
+// that Workspace's namespace, nobody else's. Earlier new files landed in the shared
 // metadata/ and metadata/applications/ directories instead, which is how a generated Application
 // naming its Machine mch_document came to overwrite the real Document Approval one another
 // Workspace had installed (ROADMAP.md). metadata/ still holds the *templates* an Application is
@@ -36,7 +36,7 @@ import (
 // through metadata.LoadApplication -- the real loader, the same one the caller's reload is about
 // to run -- and undoes every write if it does not load (installer.WriteSet.rollback). That ordering is the
 // whole point: validation before writing can only ever check the rules someone remembered to
-// copy into Validate, and on 2026-09-27 one of them had not been (a Permission naming a role its
+// copy into Validate, and one of them had not been (a Permission naming a role its
 // Application does not declare, which only validatePermissionRoles catches, and which is
 // unexported). The result was metadata written to disk that then failed to reload: the running
 // app kept serving its old route table, but the next process restart would have refused to load
@@ -367,7 +367,7 @@ func writeNewApplication(written *installer.WriteSet, workspaceManifestPath stri
 	}
 	// The menu is the person's answer (GeneratedApplication.Navigation), written as it was given.
 	// The first entry carries home_card: true, which is what domain.Workspace.HomeRoute resolves
-	// from; without one the Workspace Home card linked back to /home (2026-09-27). Ids are not the
+	// from; without one the Workspace Home card linked back to /home. Ids are not the
 	// person's concern: the first keeps the id a generated Application has always had, the rest are
 	// qualified by the Application's own id, which is unique in the Workspace.
 	machinesByID := map[string]GeneratedMachine{}

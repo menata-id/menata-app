@@ -63,7 +63,7 @@ type ReviewView struct {
 	// I/O this plane cannot do (007 §20), so internal/web computes it.
 	HasSignature bool
 	// SignaturePage/SignaturePreviewHref/SignatureBoxes are the "Signature positions" panel
-	// (2026-09-29 redesign): every sibling Approval Step's own signature marker overlaid on the one
+	// (redesign): every sibling Approval Step's own signature marker overlaid on the one
 	// page they share, not only the viewer's own -- the panel's previous shape. SignaturePage is 0
 	// when no step has placed a marker at all, which the panel renders as an explicit prompt rather
 	// than an empty page image with nothing on it.
@@ -102,7 +102,7 @@ type ReviewSignatureBox struct {
 	Width     float64
 }
 
-// ReviewDocumentPage is board 10 (the retired mockup 10-review-document.html, Fase 6b): the
+// ReviewDocumentPage is board 10 (the old design, Fase 6b): the
 // screen an approver decides on, which until now was the *generic* record-detail page every
 // Machine shares.
 //
@@ -427,7 +427,7 @@ func ReviewDocumentPage(v ReviewView, workspaceName string, viewer Viewer, switc
 // anything else falls through to neutral grey rather than being hidden -- a status this screen has
 // not been taught about is still a fact about the Document.
 //
-// It draws no pill of its own since 2026-09-29: statusBadge (machine.templ) owns the shape, and this
+// It draws no pill of its own: statusBadge (machine.templ) owns the shape, and this
 // function is now only the part that is genuinely this screen's -- which of *fld_status's* values
 // means what. The pill's second caller is the inference diagnostics page, over an unrelated closed
 // vocabulary, and keeping the mapping here is what lets both exist without either knowing the other's
@@ -1204,7 +1204,7 @@ func reviewStepSignatureLine(s StepApprover) string {
 
 // reviewSignaturePanel is the board's right column: every sibling Approval Step's own signature
 // marker, drawn over the real page rather than described, plus a legend and a link to board 09's
-// own full list -- the panel's shape since the 2026-09-29 redesign ("Signature positions").
+// own full list -- the panel's shape since the redesign ("Signature positions").
 //
 // It reuses the pdf-preview route the signature-placement screen already serves, so this screen
 // adds no rendering capability -- only a read-only framing of one the app had. Each marker's width
@@ -2173,7 +2173,7 @@ func reviewDecisionBar(v ReviewView) templ.Component {
 
 // signatureModal is the canvas dialog reviewDecisionBar opens when the viewer has no signature on
 // file yet (neither a saved mch_signature nor a one-time fld_signature_image already on this
-// step) -- owner request, 2026-09-19: "draw it the first time, ask to remember it, don't ask again
+// step) -- request: "draw it the first time, ask to remember it, don't ask again
 // once it's saved." Nested inside the decision bar's own <form> so its own Approve button is just
 // one more submit control on the same hx-post -- no second route, no separate page.
 //

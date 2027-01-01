@@ -16,7 +16,7 @@ func renderMetric(t *testing.T, hint string, tone domain.BadgeTone) string {
 		t.Fatalf("Render() error = %v", err)
 	}
 	// Resolved (DS-D15 stage 2): the hint's faint ink is `text-ink-faint` now, and a negative assertion on
-	// `text-slate-400` passed whatever was drawn (the 2026-10-12 review removed the hint guard and stayed green).
+	// `text-slate-400` passed whatever was drawn (the review removed the hint guard and stayed green).
 	return resolveColourRoles(t, context.Background(), buf.String())
 }
 

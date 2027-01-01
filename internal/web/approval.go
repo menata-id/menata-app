@@ -24,7 +24,7 @@ import (
 	"menata.app/internal/storage"
 )
 
-// showApprovalInbox serves the document-approval scenario's Approval Inbox and, since 2026-09-24, its two sibling tabs (My Documents, Assigned to
+// showApprovalInbox serves the document-approval scenario's Approval Inbox and, its two sibling tabs (My Documents, Assigned to
 // me) that share its route. Composing each tab's own content is composition's job
 // (ApprovalInbox, AssignedToMe); what stays here is genuinely about HTTP -- reading ?tab=/
 // ?filter=/?status= and reducing the composed list to them.
@@ -36,7 +36,7 @@ import (
 //
 // Each tab composes only its own content, not all three: ApprovalInbox reads five record sets (a
 // pure read now -- SLA-breach detection moved off this path entirely onto
-// execution.RunScheduledEvents, Flow 2 canvas re-audit 2026-09-27), and AssignedToMe reads a sixth
+// execution.RunScheduledEvents, Flow 2 canvas re-audit), and AssignedToMe reads a sixth
 // (this identity's own Groups) that neither of the other two tabs needs. Composing every tab on
 // every request would be the query-budget mistake ROADMAP.md's own performance audit already
 // found once on this exact screen (showPendingCount's doc comment tells that story); this avoids
@@ -47,7 +47,7 @@ func showApprovalInbox(store *data.Store, cfg config.Config) http.HandlerFunc {
 		machines := machinesFor(ctx)
 		userID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
 		tab := req.URL.Query().Get("tab")
-		// q is My Documents' and Assigned to me's own search box (Flow 2 mockup) -- the Pending
+		// q is My Documents' and Assigned to me's own search box (design) -- the Pending
 		// tab carries none, matching its own board (Inbox.dc.html has no search input at all).
 		q := req.URL.Query().Get("q")
 
@@ -75,8 +75,7 @@ func showApprovalInbox(store *data.Store, cfg config.Config) http.HandlerFunc {
 		}
 		// Only the switch-workspace href is wanted here now. This used to also take the viewer's
 		// Workspace role, to hide the Admin and Groups entries this strip once carried; the strip
-		// projects this Application's own declared navigation items and nothing else since
-		// 2026-09-21, so there is no Workspace destination on it left to hide.
+		// projects this Application's own declared navigation items and nothing else since, so there is no Workspace destination on it left to hide.
 		_, switchHref := viewerWorkspaceContext(ctx, store, userID)
 		render(ctx, w, rendering.ApprovalInboxPage(
 			filters, pending, drafts, mine, mineFilters, assignedRows, assignedFilters, truncated, tab, q,
@@ -92,8 +91,7 @@ func showApprovalInbox(store *data.Store, cfg config.Config) http.HandlerFunc {
 // screen that already has the answer. filterKey narrows Pending by SLA bucket; mineStatusKey/q
 // narrow My Documents by its own status chips (composition.MineFilters) and search box, in that
 // order, so a search always narrows within whichever chip is already active. drafts/mine are then
-// composition.SplitDrafts' own partition of that narrowed list (Flow 2 gap study Tahap 4,
-// 2026-09-25) -- so an active status chip still narrows what lands in either half, e.g. the Draft
+// composition.SplitDrafts' own partition of that narrowed list (Flow 2 gap study Tahap 4) -- so an active status chip still narrows what lands in either half, e.g. the Draft
 // chip active leaves mine (Submitted) empty.
 func pendingTabContent(ctx context.Context, store *data.Store, machines map[string]*domain.Machine, userID, filterKey, mineStatusKey, q string) (pending, drafts, mine []rendering.PendingApprovalCard, filters, mineFilters []rendering.FilterChip, truncated rendering.Truncation, err error) {
 	inbox, err := composition.ApprovalInbox(ctx, composition.NewLoader(store, machines), userID, time.Now(), machineForStep(ctx), machineForDocument(ctx))
@@ -191,7 +189,7 @@ func showPendingCount(store *data.Store, cfg config.Config) http.HandlerFunc {
 //
 // Both callers sit outside any Application -- the badge renders on a third of all requests, on
 // whatever page, and Workspace Home belongs to the Workspace -- so neither can resolve "the" step
-// Machine the way an Application's own screen does. Until 2026-09-28 both simply read
+// Machine the way an Application's own screen does. Earlier both simply read
 // machines[action.StepMachineID], which assumed exactly one approval Application and one name for
 // it; Workspace isolation made "zero, one, or several" the real range, and a Workspace with two
 // would have counted only whichever one happened to own that id.
@@ -278,7 +276,7 @@ func decideStep(store *data.Store, files *storage.Store, mailer mail.Mailer, cfg
 
 		// What this Action writes is declared, not typed here (mch_approval_step's own actions: block,
 		// Stage B): the status move comes from the Transition that names `decide`, and the companion
-		// write -- the decider's name, snapshotted -- comes from the effect. Until 2026-09-28 these were
+		// write -- the decider's name, snapshotted -- comes from the effect. Earlier these were
 		// two lines naming fld_decision and fld_decided_by_name, which is why the approval engine could
 		// only ever write a step shaped exactly like Document Approval's own.
 		if _, err := action.ApplyStatusMove(machine, domain.ActionDecide, step.Values, decision); err != nil {
@@ -309,10 +307,10 @@ func afterDecision(ctx context.Context, store *data.Store, files *storage.Store,
 	machine *domain.Machine, step *data.Record, documentID, decision, actorID string, oldValues map[string]any,
 ) {
 	// Every declared Event this decision fires, including the one that produces the signed PDF: that
-	// was a direct signDocument call here until Stage C (2026-09-28), which made the single most
+	// was a direct signDocument call here until Stage C, which made the single most
 	// visible outcome of an approval reachable only from Go. mch_approval_step declares it now
 	// (evt_step_signed_document), and it still recomposites from the original on every approval rather
-	// than only the last -- owner request, 2026-09-19 -- because that is what the Service does.
+	// than only the last -- because that is what the Service does.
 	//
 	// oldValues came from a read decideStep already made and checked, so there is no second fetch
 	// left to fail.
@@ -322,7 +320,7 @@ func afterDecision(ctx context.Context, store *data.Store, files *storage.Store,
 		fmt.Sprintf("Step %v %s", toDisplayString(step.Values[machine.OrderField()]), decision))
 }
 
-// reviseDocument is Rejected -> Draft (Flow 2 gap study Tahap 4, 2026-09-25): "Revise" on a
+// reviseDocument is Rejected -> Draft (Flow 2 gap study Tahap 4): "Revise" on a
 // Rejected row in My Documents. Mirrors decideStep's own ordering contract (identity checked
 // before anything is fetched twice, business-state checked before anything is written).
 //
@@ -434,7 +432,7 @@ func declaredDecision(w http.ResponseWriter, machine *domain.Machine, step *data
 // submittedDecision reads the decision the form carried, accepting only a value this Machine's own
 // declared Transitions say `decide` may move its status Field to.
 //
-// It compared against the literals action.DecisionApproved/DecisionRejected until 2026-09-28 (Stage B).
+// It compared against the literals action.DecisionApproved/DecisionRejected earlier (Stage B).
 // Those two strings are exactly the `to:` values of the two edges declaring `action: decide`, so the
 // check was a copy of the declaration rather than a rule of its own -- and it meant any other Machine
 // bound to this engine had to use those same two words. The answer is now read from the Machine, which
@@ -457,7 +455,7 @@ func submittedDecision(w http.ResponseWriter, req *http.Request, machine *domain
 	return "", false
 }
 
-// applyApprovalSignature is Approve's own signature-capture gate (owner request, 2026-09-19): an
+// applyApprovalSignature is Approve's own signature-capture gate: an
 // approved decision needs a signature image on file for this actor -- either their own reusable
 // mch_signature, or a fresh one captured by decideButtons's canvas modal (rendering/detail.templ)
 // and carried in this same POST. Reject never reaches here -- no stamp is ever composited for a
@@ -562,7 +560,7 @@ func decodeSignatureDataURL(dataURL string) ([]byte, error) {
 // mode says an earlier step has not been decided yet.
 //
 // Its record is no longer used for anything else: the signed PDF is produced by a declared Event that
-// reads its own parent (Stage C, 2026-09-28), so the sequencing check is all this fetch is for now.
+// reads its own parent (Stage C), so the sequencing check is all this fetch is for now.
 func decidableDocument(w http.ResponseWriter, ctx context.Context, store *data.Store, machine *domain.Machine, step *data.Record, documentID string) (*data.Record, bool) {
 	document, err := store.GetRecord(ctx, approvalMachineID(ctx, domain.WorkflowRoleDocument), documentID)
 	if err != nil {

@@ -63,7 +63,7 @@ const (
 	// measurements of mine. `grid` flows *items* into equal cells; `split` is one main area beside a
 	// fixed-width aside; `columns` is *different content* in each column, equal width, collapsing to a stack.
 	// A Document Approval screen decomposed into sub-components is exactly this on desktop -- which is how the
-	// owner found it (2026-10-03) after I twice recorded `columns` as having "zero measured uses". Both times I
+	// owner found it after I twice recorded `columns` as having "zero measured uses". Both times I
 	// searched for a class string (`columns-2`, CSS multi-column) instead of for the meaning.
 	LayoutColumns LayoutKind = "columns"
 	// LayoutSection is a bordered, padded surface that stacks its children -- §12.2's `section`, a titled
@@ -76,8 +76,8 @@ const (
 	// has none and none of its 12 callers stacks immediately, while all 17 `section` sites stack with a gap --
 	// and the padding correlates with it, which usually means the padding is the accident.
 	//
-	// **The owner chose to keep them separate (2026-10-03), and the defence was risk rather than taste**: it was
-	// the only option where *no screen moved*. **Decided again 2026-10-07 (D6): the two primitives stay, the
+	// **The owner chose to keep them separate, and the defence was risk rather than taste**: it was
+	// the only option where *no screen moved*. **Decided again (D6): the two primitives stay, the
 	// default padding is equal (p-5).** Measured that day, `panelLayout` is reached only by the UI IR walker's
 	// `case LayoutPanel` and no tree builds a panel node, so equalising moved no rendered screen; and once the
 	// padding ladder existed, two steps for one idea sat inside the token set itself, the case this comment's
@@ -85,7 +85,7 @@ const (
 	LayoutSection LayoutKind = "section"
 	// LayoutSheet is a sheet of paper: a white page of a fixed size (A4) that holds a printed document, and the one place the
 	// runtime draws in the **paper layer** -- black ink on white whatever the Theme and dark mode say, a form's own small type,
-	// ruled tables with a dark header row, and a label set small and bold above or beside its value (2026-11-12, mockup K01h's
+	// ruled tables with a dark header row, and a label set small and bold above or beside its value (design's
 	// Time Card, which a business hands to a tax office and so must look like the paper it replaces). Everything inside a sheet is
 	// the page's ordinary vocabulary (rows, grids, panels, tables, text); the sheet only changes how those are drawn, so a printed
 	// document is declared like any other page and nothing in it is a per-document renderer. It takes no property: the size is A4,
@@ -176,7 +176,7 @@ var KnownRowWraps = map[RowWrap]bool{RowWrapWrap: true, RowNoWrap: true}
 
 // ListDensity is how much room the rows of a divided Collection give their content, a closed set named for the rows and not for pixels:
 // `regular` is the 16px-by-12px row every list drew, `roomy` the 20px-by-14px row of a list whose rows carry an icon tile and two lines
-// (Workspace Home's Applications; the mockups' Applications and Members lists share its 20px sides). The word `density` is PanelDensity's.
+// (Workspace Home's Applications; the designs' Applications and Members lists share its 20px sides). The word `density` is PanelDensity's.
 type ListDensity string
 
 const (
@@ -321,7 +321,7 @@ var KnownGridCols = map[GridCols]bool{
 }
 
 // **`row`, `grid` and `split` are primitives, and the comment that stood here said otherwise. Retracted
-// 2026-10-02 after the owner asked the obvious question: every real framework has row and grid, so how
+// after the owner asked the obvious question: every real framework has row and grid, so how
 // could this corpus not need them.**
 //
 // The rejected reasoning was: 21 `row` sites span "six shapes" and 6 `grid` sites span "six arbitrary
@@ -377,7 +377,7 @@ var KnownLayoutKinds = map[LayoutKind]bool{
 //
 // A step is declared when a migration needs it, never in advance -- an unused step is one more utility class
 // in the shipped bundle for nothing, and `conformance.TestLayoutVocabularyIsRenderedAndUsed` fails one. The
-// third arrived with the `grid` migration on 2026-10-03, because two of its five sites space their cards one
+// third arrived with the `grid` migration, because two of its five sites space their cards one
 // step wider than the other three and collapsing that would have silently restyled them.
 //
 // The fourth arrived with `split` the same day, for the two New Application screens, which space their two
@@ -391,13 +391,13 @@ var KnownLayoutKinds = map[LayoutKind]bool{
 // first count folded it in and was wrong by one: the gap ladder and the migrated population are two different
 // measurements.
 //
-// **The half-step arrived on 2026-10-11, reversing the call above with evidence it did not have.** The Design
-// System artifact ("Menata App") accepted `gap-xtight` 6px on 2026-10-07 after a test, not a count: raising 268
-// mockup sites from 6px to 8px broke the board's lane titles ("Pre-production") onto a second line, so 8px was
+// **The half-step arrived, reversing the call above with evidence it did not have.** The Design
+// System artifact ("Menata App") accepted `gap-xtight` 6px after a test, not a count: raising 268
+// design sites from 6px to 8px broke the board's lane titles ("Pre-production") onto a second line, so 8px was
 // shown wrong for compact surfaces. Its scope is narrow and stated by the artifact: an icon or dot with its label
 // inside a compact component, **never the space between components**. So `GapXtight` exists for inline rows
 // (breadcrumbs, nav items, legends, chips, a lane header). The nine vertical `flex-col gap-1.5` stacks in the corpus
-// were left hand-written, because they are spacing between components. The five 2026-10-03 sites already folded into
+// were left hand-written, because they are spacing between components. The five sites already folded into
 // `GapTight` stay there; moving them back would be a visual change no one has asked for.
 type Gap string
 
@@ -407,13 +407,13 @@ const (
 	GapDefault     Gap = "default"
 	GapComfortable Gap = "comfortable"
 	GapLoose       Gap = "loose"
-	// GapRegion is the Design System's `gap-region` (24px, accepted 2026-10-07): one step past loose, for the space
+	// GapRegion is the Design System's `gap-region` (24px, accepted): one step past loose, for the space
 	// between a screen's large regions (a header from its content, a list from a side panel). It extends the
-	// ladder's end rather than inserting a middle step, which is why the artifact accepted it. Arrived 2026-10-12 with
+	// ladder's end rather than inserting a middle step, which is why the artifact accepted it. Arrived with
 	// its one measured site (the pre-auth shell's brand block over its card); the two `gap-6` in rolematrix are
 	// column gutters, not regions, and stay hand-written (TestHandWrittenRegionGapsOnlyShrink).
 	GapRegion Gap = "region"
-	// GapMicro (4px) and GapHair (2px) extend the ladder's lower end (owner decision G1, 2026-10-12), the way
+	// GapMicro (4px) and GapHair (2px) extend the ladder's lower end, the way
 	// GapRegion extends its upper end, so no middle step was inserted. They carry no meaning beyond size, like
 	// tight..loose: the 79 `gap-1` and 31 `gap-0.5` sites were the largest gap population left with no role. The Design
 	// System artifact names them `gap-micro` and `gap-hair`.
@@ -442,7 +442,7 @@ type GapAmount string
 const (
 	GapAmountHalf GapAmount = "half"
 	GapAmountOne  GapAmount = "one"
-	// GapAmountOneHalf is gap-1.5 (6px), GapXtight's default; it arrived with that step (2026-10-11).
+	// GapAmountOneHalf is gap-1.5 (6px), GapXtight's default; it arrived with that step.
 	GapAmountOneHalf GapAmount = "one-half"
 	GapAmountTwo     GapAmount = "two"
 	GapAmountThree   GapAmount = "three"
@@ -508,7 +508,7 @@ const (
 	//
 	// **Two kinds and not one with a size input, because the size is the meaning.** A message is what a
 	// section says in place of its content; a note is what it says *about* its content. Measured by reading
-	// the sites (2026-10-06): 7 messages and 4 notes were a bare sentence in a `<p class="m-0 ...">`, and the
+	// the sites: 7 messages and 4 notes were a bare sentence in a `<p class="m-0 ...">`, and the
 	// 2xs sibling (16 sites in 6 files by exact class literal, captions under a control) is a third thing that no role names
 	// and is left hand-written rather than stretched over `label`, whose job is the text *inside* a badge.
 	StaticNote StaticKind = "note"
@@ -525,7 +525,7 @@ const (
 	// StaticPanelHeading is the title of one block inside a section, aside or form: an `<h2>` at the body role in
 	// the emphasis weight ("Password", "Approval steps", "Members"). It is body-sized, one step below
 	// StaticSubheading, and the two are deliberately separate kinds: both are "a block's title", and whether they
-	// should be one was owner decision D7, decided 2026-10-07 to stay two (merging would move 7 or 23 screens) -- a Workspace can declare
+	// should be one was decision D7, decided to stay two (merging would move 7 or 23 screens) -- a Workspace can declare
 	// `subheading: normal` to see it. Twenty-three sites moved. Not claimed: an `<h3>` (the kind cannot choose its
 	// element) and a red `Remove from workspace` (a colour the kind does not accept).
 	StaticPanelHeading StaticKind = "panel-heading"

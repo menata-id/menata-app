@@ -44,7 +44,7 @@ func TestShowInference_rendersResolvedDerivationsAndTheirSources(t *testing.T) {
 	}
 }
 
-// TestShowInference_isWorkspaceAdminOnly holds the access decision (owner, 2026-09-29: "admin only").
+// TestShowInference_isWorkspaceAdminOnly holds the access decision ("admin only").
 // It is asserted rather than assumed because the gate is one line in router.go's ar group, and a route
 // moved out of that group would keep working -- for everyone.
 func TestShowInference_isWorkspaceAdminOnly(t *testing.T) {

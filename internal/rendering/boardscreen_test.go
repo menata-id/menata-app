@@ -221,7 +221,7 @@ func TestBoardScreen_completionCircleAndQuickEdit(t *testing.T) {
 	if strings.Contains(open, "text-slate-500 after") || strings.Contains(open, "text-slate-500 block") {
 		t.Errorf("an open card must not grey its title")
 	}
-	// A touch screen has no hover to reveal the circle and the pencil (S0.2, mockup MP01): both carry the
+	// A touch screen has no hover to reveal the circle and the pencil: both carry the
 	// coarse-pointer variant, and the title makes room for them the same way hover does.
 	if got := strings.Count(open, "pointer-coarse:opacity-100"); got != 2 {
 		t.Errorf("pointer-coarse:opacity-100 appears %d times, want 2 -- the completion circle and the pencil:\n%s", got, open)
@@ -448,7 +448,7 @@ func TestBoardScreen_columnMenuFollowsWhatTheRoutesResolved(t *testing.T) {
 	}
 }
 
-// Dragging with the mouse draws what the mockup's PM01b shows: the lifted card tilts and casts a shadow, the place it came from collapses to
+// Dragging with the mouse draws what the design's PM01b shows: the lifted card tilts and casts a shadow, the place it came from collapses to
 // a "moving…" gap, the list it is over shows its count going up ("1 → 2"), and the board's status line says where it will land. Every
 // column's count is a marked node so the script can say it; the keyboard's status line and this one are the same.
 func TestBoardScreen_aMouseDragIsDrawnLikeTheMockupsLiftedCard(t *testing.T) {
@@ -464,7 +464,7 @@ func TestBoardScreen_aMouseDragIsDrawnLikeTheMockupsLiftedCard(t *testing.T) {
 }
 
 // A column's composer is "a smaller form, not a second way to write" -- but a smaller form must still be one that can be
-// submitted. The log of 2026-10-22 (session aise_de84ee9b): a Card board grouped by Status, with a required List and no
+// submitted. The log (session aise_de84ee9b): a Card board grouped by Status, with a required List and no
 // default, answered every "Add card" with `field "fld_card_list" is required`, because the composer asked only for a
 // title and the group. It now also asks for each Field the Machine requires that the composer cannot fill itself.
 func TestBoardScreen_composerAsksForWhatTheMachineRequiresAndItCannotFill(t *testing.T) {

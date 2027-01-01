@@ -14,7 +14,7 @@ import (
 // grantInstallerRole gives the admin who installed an Application a role in it.
 //
 // Without this they hold none the moment it exists, and requireApplicationAccess answers 403 on the
-// very redirect below -- the identical trap the AI publish path fell into on 2026-09-27, which is why
+// very redirect below -- the identical trap the AI publish path fell into, which is why
 // that path asks the conversation for a publisher_role. Here the install form asks instead, defaulting
 // to the Application's first declared role.
 //

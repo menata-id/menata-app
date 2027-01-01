@@ -16,7 +16,7 @@ import (
 	"menata.app/internal/domain"
 )
 
-// testdata/dtcg holds the DTCG Community Group's own JSON Schemas for 2025.10, downloaded unchanged on 2026-10-13 from
+// testdata/dtcg holds the DTCG Community Group's own JSON Schemas for 2025.10, downloaded unchanged from
 // https://www.designtokens.org/schemas/2025.10/format.json and .../resolver.json (testdata/dtcg/README.md).
 
 func committedAppCSS(t *testing.T) string {
@@ -117,7 +117,7 @@ func TestDesignTokensValidateAgainstTheDTCGSchemas(t *testing.T) {
 }
 
 // TestCommittedDesignTokensAreFresh holds internal/rendering/testdata/designsystem/dtcg/default to a fresh export of the default Theme against
-// the committed app.css, the way check-generated holds *_templ.go. It is what a mockup reads without running Go.
+// the committed app.css, the way check-generated holds *_templ.go. It is what a design reads without running Go.
 func TestCommittedDesignTokensAreFresh(t *testing.T) {
 	files := exportTokens(t, domain.Workspace{})
 	dir := filepath.Join("testdata", "designsystem", "dtcg", "default")

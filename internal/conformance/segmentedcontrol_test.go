@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// TestNoHandWrittenSegmentedControl is a zero-floor gate beside `SegmentedControl` (rencana 2.5 step 1, 2026-10-14):
+// TestNoHandWrittenSegmentedControl is a zero-floor gate beside `SegmentedControl` (rencana 2.5 step 1):
 // a row of mutually exclusive choices of the page, one marked, is `@segmentedControl(label, query, options, selected)`,
 // so its track, knob and inks follow one contract. The view switch was the one site and is the first use.
 //
@@ -16,7 +16,7 @@ import (
 // `page` and `date`) or the track (`p-0.5` on an element that reads `tileClasses(`). The sanity check requires the
 // control's own file to hold exactly one marker, so a rewrite of the marker cannot leave the scan measuring nothing.
 // What it cannot see: a choice row drawn with another marker (`aria-pressed`, a radio group), a class from a Go function.
-// The Builder mockup's `role="radiogroup"` is another job (a choice held in the page, switched by script) and is not
+// The Builder design's `role="radiogroup"` is another job (a choice held in the page, switched by script) and is not
 // registered.
 // segmentMarker is `aria-current` set to "true" in any of the quoting forms templ accepts (`"true"`, `'true'`,
 // `{ "true" }`); the review found the first version read only the double-quoted one.

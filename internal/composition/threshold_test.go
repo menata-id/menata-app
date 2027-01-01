@@ -85,7 +85,7 @@ func seed(t *testing.T, pool *pgxpool.Pool, machineID string, n int) {
 // cleanupBench removes what this harness wrote, and then repairs what writing it did to the
 // indexes.
 //
-// The DELETE alone is not the whole undo, which is what the 2026-09-22 query/index study found:
+// The DELETE alone is not the whole undo, which is what the query/index study found:
 // seeding and deleting hundreds of thousands of rows leaves the btree indexes on `records`
 // enormously bloated, and autovacuum never shrinks a btree -- it only marks pages reusable. The
 // measurement was 66 live rows in a 72 kB table carrying **21 MB** of indexes, accumulated over

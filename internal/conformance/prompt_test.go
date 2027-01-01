@@ -15,7 +15,7 @@ import (
 //
 // `internal/aiassist.composableSurface` is prose handed to a model as the boundary of what it may
 // generate. Its own comment used to claim that keeping it in sync was "a review discipline ... not a new
-// kind of drift risk". **Measured 2026-09-30: it had drifted three ways**, and the consequence was not
+// kind of drift risk". **Measured: it had drifted three ways**, and the consequence was not
 // untidy documentation -- the assistant declined work, and gave reasons that were false. The sharpest of
 // the three was right in its conclusion and wrong in its reason, which is the kind of error no amount of
 // re-reading prose catches, because the sentence reads as settled.

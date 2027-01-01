@@ -30,7 +30,7 @@ templ boardColumn(m *domain.Machine, v domain.View, col experience.Column, place
 			Can't move here
 		</p>
 		if col.Hint != "" {
-			// A caption in the lane's ground: `secondary` ink is 4.35:1 on the sunken lane (the 2026-10-13 rule), so the hint reads `body`.
+			// A caption in the lane's ground: `secondary` ink is 4.35:1 on the sunken lane (the rule), so the hint reads `body`.
 			<p class={ "m-0", textClass(ctx, domain.RoleCaption), inkClass(ctx, domain.InkBody) }>{ col.Hint }</p>
 		}
 		<div data-cards class={ "flex flex-col", layoutGap(ctx, domain.GapTight) }>

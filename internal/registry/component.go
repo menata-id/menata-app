@@ -74,7 +74,7 @@ var Components = map[domain.ComponentType]Component{
 	domain.ComponentFrame:            {Contract: frameContract, Validate: validateFrame},
 }
 
-// toggleContract is a record's completion circle (mockup PM01 and PM08): open (a ring) or finished (a filled circle with a
+// toggleContract is a record's completion circle: open (a ring) or finished (a filled circle with a
 // check), and pressing it writes the Machine's own `completion:` Field the other way. It is a Component rather than a
 // `Button` variant because what it says is a state, not an action: a screen reader hears "pressed" or "not pressed" against
 // a name, and sighted people read the ring and the fill.
@@ -288,7 +288,7 @@ var tableContract = domain.ComponentContract{
 		// truncated is lowered from `complete: true` when the Dataset's bound cut the list: "100", or "100/340" when the
 		// count it was cut from is known. Never written.
 		{Name: "truncated", Kind: "string", Lowered: true},
-		// framed draws the table on a surface (the bordered card the mockups put a list in); absent, it is unframed and
+		// framed draws the table on a surface (the bordered card the designs put a list in); absent, it is unframed and
 		// the layout around it decides.
 		{Name: "framed", Kind: "boolean"},
 		// footer is the total row lowering produced from the columns' `total:` (and the Table's `totals:` Dataset, which
@@ -411,7 +411,7 @@ func validatePopover(inputs map[string]string) []string {
 // "Board / List / Calendar"), `query` is the query parameter on the page's own route the choice travels in, `options`
 // lists `value=Label` pairs, and `selected` is one of the values. A choice is a link to the same route with `?query=value`,
 // so the control never holds a route of its own (007 §12.3: nothing typed that metadata declares) and needs no script;
-// the page decides what the parameter means. **That is the navigation shape only.** The Builder mockup's
+// the page decides what the parameter means. **That is the navigation shape only.** The Builder design's
 // `role="radiogroup"` is a choice held in the page and switched by script, which needs `actions` and is not registered.
 //
 // What the contract forces that a reviewer would not have asked for: a selected value outside the options is refused
@@ -1013,7 +1013,7 @@ func validateCollection(inputs map[string]string) []string {
 
 // metricContract is §12.3's `Metric`: a resolved number and the question it answers.
 //
-// **`hint` and `tone` are optional, added 2026-10-05 for the Project Management Dashboard (the project-board scenario PM04),
+// **`hint` and `tone` are optional, added for the Project Management Dashboard (the project-board scenario PM04),
 // whose four tiles each carry a one-line qualifier ("Past its due date") and whose Overdue and Completed
 // values are drawn as a signal.** Both are resolved by the caller: the hint is text it already composed, the
 // tone is the same closed `BadgeTone` set a status badge takes, so the Component still decides no business

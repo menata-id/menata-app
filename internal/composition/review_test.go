@@ -17,14 +17,14 @@ func reviewDoc() *data.Record {
 // docMachineForTest is mch_document reduced to what buildReview reads: which Field carries the
 // SLA. Declared rather than assumed, the same posture stepMachineForTest takes for sequencing.
 //
-// It carries the workflow binding for the same reason stepMachineForTest does (2026-09-28): the
+// It carries the workflow binding for the same reason stepMachineForTest does: the
 // loader stamps WorkflowEngine/WorkflowRole from the Application's own workflow: block, and a
 // fixture naming only the id would be some Workspace's Machine of that name rather than an approval
 // engine's document.
 func docMachineForTest() *domain.Machine {
 	return &domain.Machine{
 		ID: action.DocumentMachineID, Name: "Document",
-		// The Fields its own transitions, sla_field and actions: block name. Absent until 2026-09-29,
+		// The Fields its own transitions, sla_field and actions: block name. Absent earlier,
 		// when this fixture was run through metadata.Validate: declaring behaviour over Fields the
 		// Machine does not have describes something the loader would refuse to load.
 		Fields: []domain.Field{
@@ -44,7 +44,7 @@ func docMachineForTest() *domain.Machine {
 		WorkflowRole:   domain.WorkflowRoleDocument,
 		SLAField:       "fld_due_date",
 		// The rule blocks metadata/document.yaml declares, added when
-		// TestFixturesMirrorTheRealMachines was written (2026-09-28). This fixture is otherwise a
+		// TestFixturesMirrorTheRealMachines was written. This fixture is otherwise a
 		// deliberate reduction -- it carries no Fields, Views, Datasets or card_fields, and the gate
 		// does not ask it to: structure and presentation are where a reduction is legitimate. A
 		// missing *rule* is not, because MayPlaceSignature already reads one of these (the create
@@ -102,7 +102,7 @@ func TestBuildReview_DecisionBarIsOfferedToItsOwnAssigneeOnly(t *testing.T) {
 // TestBuildReview_StepLabelIsTheAssignee: a step is identified by who holds it.
 //
 // This test used to assert a fallback -- the assignee's name "while fld_step_name is empty", then the
-// declared name once set. That Field was deleted on 2026-09-29: board 08's own model is "each step is
+// declared name once set. That Field was deleted: board 08's own model is "each step is
 // one person or a whole group", nothing filled the Field in 23 records, and what boards 09 and 10 draw
 // in its place is the approver's job title, which is identity data rather than a Field on a step. So
 // there is no fallback any more -- there is one answer.
@@ -272,7 +272,7 @@ func TestBuildReview_FileCardHandlesAMissingFile(t *testing.T) {
 // TestBuildReview_resolvesTheFileFieldFromTheCompositeDeclaration is the renamed-Machine case for the
 // one Field the review screen reads off the Document.
 //
-// Before 2026-09-29 that Field was action.FieldDocumentFile, a constant -- so a Workspace whose
+// before that that Field was action.FieldDocumentFile, a constant -- so a Workspace whose
 // Document calls its upload anything else showed no file at all, silently, on a screen whose whole
 // subject is the document. The declaration answering it already existed: the compositing Event's
 // `source_field` (action.CompositeFields), which is asked of the *step* Machine because that is where

@@ -217,7 +217,7 @@ func moveScopes(m *domain.Machine, v domain.View, r *data.Record, relations rend
 //
 // A checklist's "Add an item" writes the text and the parent and nothing else, so a child Machine that needs
 // more than that to be created -- a required Field with no default, like an instalment's amount and due date --
-// keeps its table too. Drawing a checklist for it offered an Add that could only fail (Example Studio, 2026-10-17).
+// keeps its table too. Drawing a checklist for it offered an Add that could only fail (Example Studio).
 func checklistFor(m *domain.Machine, parentField string, records []*data.Record) *rendering.Checklist {
 	text := FieldForRole(m, domain.CardFieldRoleTitle)
 	if m.Completion == nil || text == "" || !createdFromTextAlone(m, parentField, text) {
@@ -284,7 +284,7 @@ func attachmentKind(key string) string {
 	return ext
 }
 
-// humanSize writes a byte count the way the mockup does ("840 KB", "2.4 MB"); 0 is "" so an unreadable file
+// humanSize writes a byte count the way the design does ("840 KB", "2.4 MB"); 0 is "" so an unreadable file
 // shows no size rather than a wrong one.
 func humanSize(n int64) string {
 	switch {

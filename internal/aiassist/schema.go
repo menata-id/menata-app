@@ -29,7 +29,7 @@ type geminiSchema struct {
 	// uses alphabetical order, and the model writes forward only: "additions" came before "kind" and
 	// "target_app_id", so it had to decide what to add before it had said what it was changing, and
 	// skipped it; "change" came before "message", so it built the change before saying what it was.
-	// Found 2026-09-30 when the model, unable to go back, wrote its additions *inside* the
+	// Found when the model, unable to go back, wrote its additions *inside* the
 	// target_app_id string. TestEveryObjectSchemaDeclaresItsPropertyOrder holds every object to it.
 	PropertyOrdering []string `json:"propertyOrdering,omitempty"`
 }
@@ -41,7 +41,7 @@ var boolSchema = geminiSchema{Type: "BOOLEAN"}
 // deterministic request body rather than Go's randomized map order. An Enum, not a Description
 // merely claiming the set is closed: Gemini is contractually unable to return a value outside an
 // Enum, the same way it cannot return a "color" outside generatedApplicationSchema's own Enum
-// below -- icon's own field used a Description instead until 2026-09-27, and a real conversation
+// below -- icon's own field used a Description instead earlier, and a real conversation
 // spent three straight turns inventing "Palette", "Sparkles" then "FileText", each rejected by
 // validate.go, because nothing had ever told the model what the real names were.
 func declarableIconEnum() []string {
@@ -54,7 +54,7 @@ func declarableIconEnum() []string {
 }
 
 // fieldTypeEnum is a generated Field's type Enum, read from domain.FieldTypes. It was a literal list until
-// 2026-10-10 and had drifted: it held ten types while the prompt, generated from the same catalogue, named
+// and had drifted: it held ten types while the prompt, generated from the same catalogue, named
 // eleven, so the model was told about long_text and contractually unable to return it. The prompt and the
 // schema now read one list; TestFieldTypeEnumIsTheCatalogue holds it.
 func fieldTypeEnum() []string {

@@ -190,8 +190,8 @@ func runSetGroupRoles(w http.ResponseWriter, req *http.Request, env actionEnv, r
 }
 
 // runInviteMember records an invitation and emails its workspace-bound token. It creates no membership and no mch_user
-// record: those come into existence when the invitation is *accepted* (submitAcceptInvite), which is the owner's rule from
-// 2026-09-22 -- someone who has confirmed nothing is not a member, so they must not appear in a member list, in an approver
+// record: those come into existence when the invitation is *accepted* (submitAcceptInvite), which is the rule from
+// -- someone who has confirmed nothing is not a member, so they must not appear in a member list, in an approver
 // picker, or in any authorization lookup. It asks no name for the invitee for the same reason: a name belongs to whoever owns
 // the email. An admin supplies the email and the roles, the two things that are the Workspace's decision.
 func runInviteMember(w http.ResponseWriter, req *http.Request, env actionEnv, _ string) (string, bool) {

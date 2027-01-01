@@ -33,7 +33,7 @@ func TestCalendarRange(t *testing.T) {
 }
 
 // taskMachineForTest is mch_task reduced to the declaration My Tasks reads: its own card_fields, which
-// is where the title, the status and the due Field come from since 2026-09-28. A fixture without them
+// is where the title, the status and the due Field come from. A fixture without them
 // would exercise a Machine that declares less than the one that runs, and every row would come out
 // blank -- which is exactly what the screens did before the declaration existed.
 func taskMachineForTest() *domain.Machine {

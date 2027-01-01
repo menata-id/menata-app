@@ -23,7 +23,7 @@ import (
 // mutatingWriteGuards names, for each generic mutating handler in internal/web, the guard
 // function call its body must still contain. Before allowsRecordEdit/deleteAllowed existed, there
 // was no conformance guard preventing a Machine-level edit/delete Permission from being silently
-// ungoverned (capabilities.md's own "Not built" note on that gap, closed 2026-09-19) -- this test
+// ungoverned (capabilities.md's own "Not built" note on that gap, closed) -- this test
 // is what stops the same gap reopening by accident: a future refactor of record.go/api.go that
 // drops one of these calls (e.g. while restructuring the guard chain) fails here instead of
 // shipping an authorization regression nobody notices until it's reported.
@@ -32,8 +32,7 @@ var mutatingWriteGuards = map[string]map[string]string{
 		"updateRecordForm": "allowsRecordEdit",
 		"patchRecordForm":  "allowsRecordEdit",
 		"deleteRecord":     "deleteLocked",
-		// The delete moved into deleteLocked when it began running inside a transaction under the Machine's locks
-		// (2026-10-16); both delete routes are held to calling it, and it is held to the permission check.
+		// The delete moved into deleteLocked when it began running inside a transaction under the Machine's locks; both delete routes are held to calling it, and it is held to the permission check.
 		"deleteLocked": "deleteAllowed",
 	},
 	"api.go": {
@@ -148,11 +147,11 @@ func TestCapabilitiesDocumentsKnownActionsAndServices(t *testing.T) {
 // to read, so nothing marks its absence as deliberate, and adding one would look like a fix.
 //
 // The question is real and the owner's own board 06 draws the other answer -- an ADMIN column
-// ticked for every transition. The answer taken (2026-09-21) is that holding the Workspace admin
+// ticked for every transition. The answer taken is that holding the Workspace admin
 // role satisfies a Permission that *asks* for it (`workspace_role: admin`) and changes nothing
 // about any Permission that does not. An administrator who can approve a document they are not an
 // approver of is precisely the audit hole an approval flow exists to close, and the owner's own
-// member-role-detail.html mockup says the same thing in its own caption: the Workspace role
+// member-role-detail.html design says the same thing in its own caption: the Workspace role
 // "controls workspace administration, independent of application permissions."
 //
 // What this test can check mechanically is that authorization's evaluator never reads the actor's

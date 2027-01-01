@@ -32,7 +32,7 @@ import (
 // This file measures what one authenticated request actually costs in queries, through the real
 // router with its real middleware chain -- the thing the log claimed to report and did not.
 //
-// It exists because the 2026-09-22 log review could not answer "how many queries is a page?"
+// It exists because the log review could not answer "how many queries is a page?"
 // from the log, and answering it by reading the call chain produced a number nobody could check.
 // Every other test in this package mounts one handler on a bare chi router, which is right for
 // testing that handler and useless here: the cost being measured is mostly middleware, and a bare
@@ -45,7 +45,7 @@ import (
 // maxQueriesPerAuthenticatedPage bounds the queries one simple authenticated page may issue.
 //
 // The number is measured, not chosen, in the same spirit as conformance's maxHandlerLines: /home
-// issued seventeen queries before the 2026-09-22 identity work and twelve after, and this ceiling
+// issued seventeen queries before the identity work and twelve after, and this ceiling
 // leaves an honest page room without leaving room for a re-introduced duplicate read. Raising it
 // should be a deliberate act in a commit that says why -- a page quietly costing twice what it
 // did is precisely the drift this whole exercise was about.
@@ -58,7 +58,7 @@ import (
 // the real improvement: GetMembership stopped answering "which Groups is this one person in" by
 // reading every Group in the Workspace (data.GroupsForMember).
 //
-// **13 -> 10 on 2026-10-17.** Installing Example Studio's two Applications into `default` took /home to 14, because it
+// **13 -> 10.** Installing Example Studio's two Applications into `default` took /home to 14, because it
 // counted each Application's summary Machine with its own statement -- every Application installed made the page one
 // query dearer. Store.CountRecordsByMachine counts them all in one, so the page no longer grows with the Applications
 // a Workspace holds, and the ceiling drops to what it now costs.
@@ -101,7 +101,7 @@ func TestAuthenticatedPageQueryCost(t *testing.T) {
 
 // maxQueriesPerNavBadge bounds the nav badge's own endpoint, which is deliberately far tighter
 // than a page's: it renders one integer, it fires on every page carrying it (a third of all
-// requests in the 2026-09-22 log), and it used to compose the entire Approval Inbox -- activity
+// requests in the log), and it used to compose the entire Approval Inbox -- activity
 // log, member names, SLA-breach *writes* and all -- to produce that integer.
 const maxQueriesPerNavBadge = 8
 
@@ -136,7 +136,7 @@ func TestNavBadgeQueryCost(t *testing.T) {
 const minSweptRoutes = 8
 
 // getSweepRatchet grandfathers the routes that already violate the two invariants, each with what
-// it violated when the sweep was written (2026-09-22). **The list may only shrink.**
+// it violated when the sweep was written. **The list may only shrink.**
 //
 // It is a ratchet for the same reason TestRenderingUsesProjectionNotRawValues is one: the gate was
 // worth having before the routes it found were fixed, and holding it hostage to fixing them first
@@ -148,7 +148,7 @@ const minSweptRoutes = 8
 // ordinary gate: the next route that repeats a read or issues an unnamed query fails outright,
 // with no list to be added to. Deleting the map would delete that.
 //
-// It went seven -> zero on 2026-09-22, and the shape of how is the part worth keeping. Before the
+// It went seven -> zero, and the shape of how is the part worth keeping. Before the
 // sweep existed, two routes of fifty-four were checked -- both of them ones that had just been
 // worked on. The sweep found seven more with the same disease, and the seven turned out to have
 // **five causes between them**, four of which reached more than one route at once:
@@ -273,7 +273,7 @@ func sweptRoute(route string, skipped []string) bool {
 // stand.
 //
 // perRecordGetRoutes returns the complement: the `{...}` and `*` paths, which need a seeded record
-// before they mean anything. They were simply dropped here until 2026-09-28, with that reason stated
+// before they mean anything. They were simply dropped here earlier, with that reason stated
 // in place, and dropping them is how a live 404 on /machines/{machineID}/records/{id}/review survived
 // a day in production -- twelve routes that no test exercised at all. TestPerRecordGetRoutes
 // (routesweep_test.go) is what exercises them now, and it shares this parse so a route added tomorrow
@@ -530,7 +530,7 @@ func routerSetupFor(t *testing.T, name, manifest string) (http.Handler, string, 
 
 // getSweepVariants are the query-string variants of a swept route whose cost differs from the bare
 // route's. TestNoGetRouteRepeatsAReadOrLeavesOneUnnamed requests each route bare, so a branch behind
-// ?tab=/?status= is reached by nothing: the log review of 2026-10-05 found 176 of 857 /approval-inbox
+// ?tab=/?status= is reached by nothing: the log review found 176 of 857 /approval-inbox
 // visits repeating a read, and the bare route is clean. A named list rather than a discovery, because
 // "which query strings change a handler's reads" is a judgement a scan of router.go cannot make.
 var getSweepVariants = []string{
@@ -554,7 +554,7 @@ func TestNoGetRouteVariantRepeatsAReadOrLeavesOneUnnamed(t *testing.T) {
 
 var queryTimingPattern = regexp.MustCompile(`\] writes=\d+ db=([0-9.]+)ms total=([0-9.]+)ms method=[A-Z]+ status=(\d+|panic) route=\S+( ws=\S+)?( rid=\S+)?$`)
 
-// TestDiagnosticLineReportsDurations holds the two timing fields the log review of 2026-10-05 found
+// TestDiagnosticLineReportsDurations holds the two timing fields the log review found
 // missing (it could say how many statements a page ran but never how long it took). db must be
 // nonzero on a route that queries -- a tracer whose End never reports would print db=0.0ms on every
 // line and read as a fast database -- and total, the handler's wall time, must cover it. Both sit at
@@ -580,7 +580,7 @@ func TestDiagnosticLineReportsDurations(t *testing.T) {
 
 // TestAWriteRequestIsNotReportedUnnamed is the write-side counterpart of the GET sweep, which by
 // design cannot see one: /logout bumps the session generation (an UPDATE) and was marked
-// ANOMALY(unnamed) on every call -- 24 of the 171 anomalies in the 2026-10-05 log review, and in all,
+// ANOMALY(unnamed) on every call -- 24 of the 171 anomalies in the log review, and in all,
 // 28 of 28 unnamed lines in that day's window were writes. `reads` counts reads, so before the
 // tracer classified INSERT/UPDATE/DELETE a healthy write could not pass.
 func TestAWriteRequestIsNotReportedUnnamed(t *testing.T) {
@@ -700,7 +700,7 @@ func TestHealthyBadgePollsAreNotLogged(t *testing.T) {
 
 // TestDiagnosticLineSurvivesAPanicAndMarksIt: the Recoverer above turns a panic into a 500 after this
 // frame has unwound, so without the deferred log the most broken request was the one line missing.
-// Measured 2026-10-05: eight routes panicked in four Workspaces and the diagnostic said nothing.
+// Measured: eight routes panicked in four Workspaces and the diagnostic said nothing.
 func TestDiagnosticLineSurvivesAPanicAndMarksIt(t *testing.T) {
 	line := diagnosticLineFor(t, "/boom", func(http.ResponseWriter, *http.Request) { panic("boom") }, http.MethodGet, "/boom")
 	if !strings.HasPrefix(line, "ANOMALY(panic) ") || !strings.Contains(line, "status=panic") {

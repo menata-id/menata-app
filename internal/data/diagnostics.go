@@ -165,7 +165,7 @@ func (l *ReadLog) Queries() int {
 // It exists because `repeated` counts by target name alone, and for these reads that was a false
 // positive rather than a finding: an admin editing another member legitimately reads two
 // memberships, theirs and the viewer's, and the diagnostic reported "membership x2" as a repeat.
-// Measured directly on 2026-09-28 -- the per-record route sweep still reported repeated=3 after the
+// Measured directly -- the per-record route sweep still reported repeated=3 after the
 // fixture was changed to edit a *different* member, which is what proved the metric wrong rather
 // than the screen.
 //

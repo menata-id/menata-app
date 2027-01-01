@@ -37,8 +37,8 @@ func designTokenClasses(ctx context.Context) designTokenMap {
 	colour := map[string]string{
 		"ink-strong": inkClass(ctx, domain.InkStrong), "ink-body": inkClass(ctx, domain.InkBody),
 		"ink-secondary": inkClass(ctx, domain.InkSecondary), "ink-faint": inkClass(ctx, domain.InkFaint),
-		// DS-D10 (2026-10-12): the accent is a role now. Its hover is a state of the same key; compared as its colour.
-		// DS-D16 (2026-10-12): the tone edge is part of the tone's palette now.
+		// DS-D10: the accent is a role now. Its hover is a state of the same key; compared as its colour.
+		// DS-D16: the tone edge is part of the tone's palette now.
 		"danger-border": toneEdgeClass(ctx, domain.ToneBad), "count-badge": toneInkFillClass(ctx, domain.ToneBad), // the `bad` tone's edge; the other tones' are in the loop below
 		"hover-wash": strings.TrimPrefix(hoverWashClass(ctx), "hover:"), // DS-D11: an alias of bg-base, read by the hover recipe
 		"accent":     inkClass(ctx, domain.InkAccent), "accent-hover": strings.TrimPrefix(accentHoverClass(ctx), "hover:"),
@@ -47,11 +47,11 @@ func designTokenClasses(ctx context.Context) designTokenMap {
 		"border-divider": borderClass(ctx, domain.BorderDivider), "border-surface": borderClass(ctx, domain.BorderSurface),
 		"border-control": borderClass(ctx, domain.BorderControl),
 		"mark-good":      markGoodFill(),
-		// Aliases of a role the artifact names for a component (checked 2026-10-13; they were listed unmapped with
+		// Aliases of a role the artifact names for a component (checked; they were listed unmapped with
 		// reasons that predate the readers).
 		"primary": inkFillClass(ctx, domain.InkStrong), "avatar-fill": borderFillClass(ctx, domain.BorderSurface),
 		"danger-ink": toneInkClass(ctx, domain.ToneBad), "danger-wash": toneFillClass(ctx, domain.ToneBad),
-		// DK8 (2026-10-13): the categorical colours, light and dark.
+		// DK8: the categorical colours, light and dark.
 		"file-pdf-bg": strings.Fields(fileTypeTileClasses())[0], "file-pdf-ink": strings.Fields(fileTypeTileClasses())[1],
 		"draft-edge": draftTileEdgeClass(), "draft-ink": draftTileInkClass(),
 	}

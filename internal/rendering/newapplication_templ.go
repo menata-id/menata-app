@@ -14,7 +14,7 @@ import "menata.app/internal/aiassist"
 import "menata.app/internal/domain"
 
 // ConversationView is one render of the AI Metadata Assistant's own conversation screen
-// (NewApp.dc.html/M03c-NewApp.dc.html, Flow 2 gap study Tahap 8) -- built by internal/web from a
+// (NewApp.dc.html/the design, Flow 2 gap study Tahap 8) -- built by internal/web from a
 // stored data.AISession's own turns.
 type ConversationView struct {
 	SessionID     string
@@ -24,9 +24,9 @@ type ConversationView struct {
 	Unsupported []string
 	Summary     aiassist.GeneratedChange
 	// PrefillIdea pre-fills the first message when this conversation has not started yet (Workspace
-	// Home's own "Add an application" box/chips, Flow 2 canvas re-audit, ROADMAP.md, 2026-09-27) --
+	// Home's own "Add an application" box/chips, Flow 2 canvas re-audit, ROADMAP.md) --
 	// never set once len(Turns) > 0. The conversation form below auto-submits itself on load
-	// whenever this is non-empty (owner reversal, 2026-09-27: the person typed or picked the idea
+	// whenever this is non-empty (the person typed or picked the idea
 	// already on Workspace Home, so asking them to press Send again on the very next screen was
 	// redundant), so in practice this both fills the box and starts the conversation.
 	PrefillIdea string
@@ -1542,7 +1542,7 @@ func generatedFiles(v GeneratedFilesView) templ.Component {
 }
 
 // NewApplicationReviewPage is NewAppReview.dc.html's shape: what will be built, and -- for
-// new_application only, the mockup's own scope -- who gets access before publishing. An
+// new_application only, the design's own scope -- who gets access before publishing. An
 // update_application review shows its plan instead: what is added, changed and removed.
 func NewApplicationReviewPage(change aiassist.GeneratedChange, plan aiassist.Plan, files GeneratedFilesView, access AccessView, unsupported []string, sessionID, workspaceName string, viewer Viewer, switchWorkspaceHref string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {

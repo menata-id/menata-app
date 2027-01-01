@@ -190,12 +190,12 @@ func redBoundingBox(t *testing.T, pngBytes []byte) (minX, minY, maxX, maxY, w, h
 }
 
 // stepMachineForStamp is a step Machine declaring the template library's own signature_placement:
-// block -- the declaration StampFor reads its four Field ids out of since Stage D (2026-09-28).
+// block -- the declaration StampFor reads its four Field ids out of since Stage D.
 func stepMachineForStamp() *domain.Machine {
 	return &domain.Machine{
 		ID: StepMachineID, Name: "Approval Step",
 		// The Fields the block below names -- a placement over Fields the Machine does not declare is one
-		// the loader refuses (found by running this fixture through metadata.Validate, 2026-09-29).
+		// the loader refuses (found by running this fixture through metadata.Validate).
 		Fields: []domain.Field{
 			{ID: FieldStepSignatureImage, Name: "Signature Image", Type: domain.FieldTypeFile},
 			{ID: FieldStepSignaturePage, Name: "Signature Page", Type: domain.FieldTypeNumber},

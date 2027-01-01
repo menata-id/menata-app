@@ -20,7 +20,7 @@ import (
 	"menata.app/internal/storage"
 )
 
-// TestGeneratedTablesSearchFilterAndScopeEndToEnd is plan 2026-10-25, D2 family 1's proof that what the assistant
+// TestGeneratedTablesSearchFilterAndScopeEndToEnd is plan, D2 family 1's proof that what the assistant
 // writes for a table is what a person gets: an Application with an "all" table (a search box, status chips) and a
 // "mine" table is published, and the real router answers /pages/<id>. The chips count what the data holds, a search
 // narrows the rows and keeps the chip, a chip narrows them, an unset control lists everything, and the "mine" table

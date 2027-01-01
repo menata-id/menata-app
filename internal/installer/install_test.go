@@ -439,10 +439,10 @@ func firstLines(s string, n int) string {
 }
 
 // TestPlanInstall_refusesASecondInstallOfTheSameApplication is the real example-studio case, and what it
-// asserts changed on 2026-09-29 when the install actually happened.
+// asserts changed when the install actually happened.
 //
 // Until then this test said "Document Approval *can* be installed into example-studio", which was the
-// question the owner asked on 2026-09-27 ("aku ingin pakai di workspace lain") and which had had no
+// question the owner asked ("aku ingin pakai di workspace lain") and which had had no
 // answer for two days: example-studio holds mch_document for a generated Document Tracking, so Document
 // Approval's own collided and nothing offered to resolve it. The install resolved it --
 // mch_document -> mch_document_approval -- and that premise stopped being true the moment it did.

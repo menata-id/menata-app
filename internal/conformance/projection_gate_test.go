@@ -45,7 +45,7 @@ import (
 // screen. Projection gets a consumer that can say something when a Machine's records render as
 // cards generically (CAP-V02 Tier 2 upstream, admitted on the document-approval scenario's own inbox), not before.
 //
-// **That last paragraph was overtaken on 2026-09-28**, and its reasoning is kept because the
+// **That last paragraph was overtaken**, and its reasoning is kept because the
 // correction is instructive rather than embarrassing: it was right that Projection had no consumer
 // worth declaring *for mch_approval_step*, and wrong to generalise from that one Machine to the
 // primitive. The the project-board scenario screens were the consumer all along -- they render a Task's title, status
@@ -76,32 +76,27 @@ var projectionRatchet = map[string]string{
 	// the project-board scenario's composed Project Management screens. These were ROADMAP.md's own named next step:
 	// Dataset + Dimension + Measure (007 §7.2-§7.4) resolves their data, Projection resolves their
 	// field shape, and each file leaves this list as it's migrated.
-	//
-	// "sprintdashboard.templ" left on 2026-09-22, and not by being migrated: its one raw read was
+	// "sprintdashboard.templ" left, and not by being migrated: its one raw read was
 	// the assignee's name off an mch_user record, and that Field stopped existing when names moved
 	// to the identity (metadata/user.yaml, migration 010). composition now resolves it into
 	// rendering.MemberCapacity.Name. Worth naming plainly -- the debt was retired by a change to
 	// where a person's name lives, not by Projection arriving, so the count moving does not mean
 	// Projection adoption moved.
-	//
-	// "mytasks.templ", "dashboard.templ", "calendar.templ" and "teamcapacity.templ" left on
-	// 2026-09-28, and those four *are* the migration this group was waiting for: mch_task,
+	// "mytasks.templ", "dashboard.templ", "calendar.templ" and "teamcapacity.templ" left on, and those four *are* the migration this group was waiting for: mch_task,
 	// mch_project and mch_list declared card_fields for the first time (mch_document gained the
 	// title role it was missing), and each row's title/status/date now comes from that declaration
 	// through composition.ProjectedByRole. The comment above -- "the mechanism is wired end to end
 	// and has never once run" -- stopped being true that day.
-	//
 	// The one thing that migration deliberately did *not* do is move the read from the .templ into
 	// internal/composition and call it done. That passes this gate (it only scans .templ files)
 	// while relocating the coupling, which is gaming the gate rather than satisfying it. So the
 	// rule the slice held to: a value may move into Composition only if Composition *derives* it
 	// from a declaration. Title/status/date come from card_fields; teamcapacity's weekly number
 	// comes from ds_user_capacity's own `field:`, which already declared it (datasetMeasureField).
-	//
-	// "boardsettings.templ" left on 2026-10-05 (the project-board scenario PM06), and it was the last entry. It was here because
+	// "boardsettings.templ" left (the project-board scenario PM06), and it was the last entry. It was here because
 	// no card_fields role described a colour token; `color` became that role when board cards drew their
 	// labels, and mch_label's own card_fields now declare it, so Board Settings reads a Label's name and
-	// palette entry through the Projection like every other screen (and, since 2026-10-09, as a declared `page:`). The ratchet is empty and stays
+	// palette entry through the Projection like every other screen (and, as a declared `page:`). The ratchet is empty and stays
 	// declared: an empty ratchet is an ordinary gate, and the next .templ to read a Field by id fails it.
 
 	// the document-approval scenario's bespoke Document Approval flow. These have a stronger claim to stay than the group

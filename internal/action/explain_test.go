@@ -267,7 +267,7 @@ func TestExplainCast_isDeterministic(t *testing.T) {
 }
 
 // TestExplainCast_explainsTheDerivedStatusMoveAndTheActionsWrites covers the two derivations the
-// 2026-09-29 accessor measurement found unexplained (ROADMAP.md).
+// accessor measurement found unexplained (ROADMAP.md).
 //
 // **status_targets** is domain.Machine.ActionTargets -- the values `decide` may move fld_decision to,
 // read off the `to:` of the edges naming that Action. Its own doc comment already called it "a

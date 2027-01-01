@@ -41,7 +41,7 @@ func WithCurrency(currency, figure string) string {
 	return symbol + " " + figure
 }
 
-// DayLayout is how a date reads on every screen: "02 Nov 2026" (mockups K01d, K02a).
+// DayLayout is how a date reads on every screen: "02 Nov 2026".
 const DayLayout = "02 Jan 2006"
 
 // FormatDay is a stored date (DateLayout) as a screen reads it, or the stored text when it is not one.

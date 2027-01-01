@@ -223,7 +223,7 @@ func bucketMoveScript() templ.Component {
 }
 
 // liftActionBars takes the ActionBars at the root of a page's body out of it: a page's primary actions are drawn in its
-// header row, opposite the heading (mockup K01b's "+ New contract"), which the body cannot reach. What is left is drawn
+// header row, opposite the heading (design's "+ New contract"), which the body cannot reach. What is left is drawn
 // as before. An ActionBar deeper in the tree stays where it was written.
 func liftActionBars(body ir.UINode) ([]ir.UINode, ir.UINode) {
 	var actions []ir.UINode

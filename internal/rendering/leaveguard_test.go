@@ -55,7 +55,7 @@ func TestLeaveGuard_drawnOnlyWhereTheShellOffersASwitch(t *testing.T) {
 
 func TestLeaveGuard_everySwitchLinkIsMarkedAndNoneIsLeftUnguarded(t *testing.T) {
 	// The picker is offered once, by the 9-dot launcher, on a Workspace screen and inside an Application alike: the mobile "More" sheet and
-	// the avatar menu stopped repeating it (owner, 2026-10-22). Both shells are still drawn, so a fixture of only one cannot leave the other
+	// the avatar menu stopped repeating it. Both shells are still drawn, so a fixture of only one cannot leave the other
 	// unchecked.
 	for name, c := range map[string]struct {
 		out  string
@@ -116,7 +116,7 @@ func TestRoleTone(t *testing.T) {
 	}
 }
 
-// Each area of the chrome answers one question (owner, 2026-10-22): the 9-dot launcher is where to go (Home, the Applications, the Workspace
+// Each area of the chrome answers one question: the 9-dot launcher is where to go (Home, the Applications, the Workspace
 // picker), the avatar is who is signed in, and the bottom bar is where you are inside this Application. So the avatar menu holds the account
 // and nothing else, and the "More" sheet holds the Application's own screens and settings -- neither repeats the launcher.
 func TestChrome_eachAreaHoldsItsOwnThingsOnly(t *testing.T) {

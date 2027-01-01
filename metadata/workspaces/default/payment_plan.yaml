@@ -1,4 +1,4 @@
-# Payment Plan -- Instalments & Payments' working record (canvas K02b-K02d): production plans one instalment's payment,
+# Payment Plan -- Instalments & Payments' working record (canvas-K02d): production plans one instalment's payment,
 # finance approves it, and only when the proof is uploaded is it Paid -- and only then the instalment. So "paid" means
 # the money moved and the evidence is in the system. One plan, one instalment; paying one instalment in stages needs a
 # figure written across records (K-3, plan direction A1).
@@ -9,7 +9,7 @@ fields:
   - { id: fld_term, name: Instalment, type: relation, machine: mch_contract_term, required: true, on_parent_delete: restrict }
   # Written by the runtime when the plan is created: PP-0146 (plan A4).
   - { id: fld_plan_no, name: Plan no., type: text, required: true, numbering: { pattern: "PP-{seq:4}" } }
-  # What a plan says of its instalment's contract (K02b): searched by counterparty and filtered by category, two hops down.
+  # What a plan says of its instalment's contract: searched by counterparty and filtered by category, two hops down.
   - { id: fld_plan_party, name: Contracted party, type: text, compute: { parent: fld_term.fld_party } }
   - { id: fld_plan_category, name: Category, type: relation, machine: mch_category, compute: { parent: fld_term.fld_category } }
   - { id: fld_plan_contract, name: Contract, type: relation, machine: mch_contract, compute: { parent: fld_term.fld_contract } }
@@ -85,7 +85,7 @@ datasets:
     where: { field: fld_plan_status, op: equals, value: Awaiting proof }
     sort: [{ field: fld_plan_date, direction: asc }]
     limit: 200
-  # The plan list (K02b): a status chip and the search over the plan number are optional request parameters.
+  # The plan list: a status chip and the search over the plan number are optional request parameters.
   - id: ds_payment_plans
     select: records
     where:
@@ -106,17 +106,17 @@ datasets:
     select: records
     where: { field: id, op: equals, value: $parameters.id }
     limit: 1
-  # The plan the confirm page has open (K02d): the one its request names with ?selected=, none when it names none.
+  # The plan the confirm page has open: the one its request names with ?selected=, none when it names none.
   - id: ds_plan_selected
     select: records
     where: { field: id, op: equals, value: $parameters.selected }
     limit: 1
-  # The plan list's total row (K02b).
+  # The plan list's total row.
   - id: ds_plan_totals
     measures:
       - { id: msr_plan_count, aggregate: count }
       - { id: msr_plan_amount, aggregate: sum, field: fld_plan_amount }
-  # The category dropdown of the plan list (K02b).
+  # The category dropdown of the plan list.
   - id: ds_plans_by_category
     dimension: fld_plan_category
     measures:

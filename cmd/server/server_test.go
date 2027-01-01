@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-// TestServerTimeoutsOutlastTheAIClient: every timeout is set (K20), and WriteTimeout stays above the 60s
+// TestServerTimeoutsOutlastTheAIClient: every timeout is set, and WriteTimeout stays above the 60s
 // Gemini client timeout in internal/aiassist, so bounding the server cannot cut the assistant off mid-answer.
 func TestServerTimeoutsOutlastTheAIClient(t *testing.T) {
 	s := newServer(":0", http.NotFoundHandler())
@@ -43,7 +43,7 @@ func listenLocal(t *testing.T) net.Listener {
 }
 
 // TestShutdownLetsARequestInFlightFinish: SIGTERM (systemctl restart, a deploy) stops accepting new connections but the
-// request already running is answered. Until 2026-12-03 main called ListenAndServe and nothing else, so a restart cut
+// request already running is answered. Earlier main called ListenAndServe and nothing else, so a restart cut
 // every request that was mid-answer, a Gemini call among them.
 func TestShutdownLetsARequestInFlightFinish(t *testing.T) {
 	started := make(chan struct{})

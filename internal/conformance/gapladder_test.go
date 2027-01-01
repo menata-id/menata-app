@@ -10,7 +10,7 @@ import (
 )
 
 // handWrittenLadderGaps freezes, per file, the literal `gap-2`/`gap-3`/`gap-4`/`gap-5` left in `internal/rendering`
-// (2026-10-12, rencana 0.2a). Those four are the Theme's gap ladder (`GapTight`..`GapLoose`). Unlike `xtight` and
+// (rencana 0.2a). Those four are the Theme's gap ladder (`GapTight`..`GapLoose`). Unlike `xtight` and
 // `region`, which the Design System scoped to one job each, the ladder carries no meaning beyond its size
 // (`domain.Gap`), so every authenticated site reads `layoutGap(ctx, domain.Gap*)`.
 //
@@ -21,11 +21,11 @@ import (
 // What stays is the pre-auth screens. They render with no Workspace on ctx, so no `theme.gap` reaches them, and the
 // field, radius and border ratchets keep their sites as floors for the same reason.
 //
-// **Extended by owner decision G1 (2026-10-12)** to `gap-1` and `gap-0.5`, the ladder's new lower steps `GapMicro`
+// **Extended by decision G1** to `gap-1` and `gap-0.5`, the ladder's new lower steps `GapMicro`
 // and `GapHair`: 105 class sets moved, 106 pages byte-identical.
 //
 // Counted from string literals only (`joinClassLiterals`), unprefixed. `gap-x-*`/`gap-y-*` and `sm:gap-*` are not the
-// ladder. `gap-1.5` and `gap-6` have their own ratchets, and `gap-1`/`gap-0.5` wait on an owner decision.
+// ladder. `gap-1.5` and `gap-6` have their own ratchets, and `gap-1`/`gap-0.5` wait on a decision.
 var handWrittenLadderGaps = map[string]struct {
 	n   int
 	why string

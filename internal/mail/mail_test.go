@@ -32,8 +32,7 @@ func TestLogMailer_send(t *testing.T) {
 	}
 }
 
-// TestSMTPMailer_rejectsCRLF is the regression test for a CodeQL go/email-injection finding
-// (2026-09-19): to/subject/from must be rejected before Send ever reaches the network, on both
+// TestSMTPMailer_rejectsCRLF is the regression test for a CodeQL go/email-injection finding: to/subject/from must be rejected before Send ever reaches the network, on both
 // the sendImplicitTLS (port 465) and net/smtp.SendMail (any other port) paths -- constructing an
 // SMTPMailer with an unreachable host/port and confirming Send still returns quickly with a
 // validation error (not a dial/timeout error) is what proves the check runs first.

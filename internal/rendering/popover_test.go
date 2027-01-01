@@ -97,7 +97,7 @@ func TestFormLabelClasses_followTheTheme(t *testing.T) {
 
 // A menu's panel is `fixed`, so the scrolling box of a table cannot cut it, and below `sm` it gets offsets of its own: a gutter in from
 // each side above the bottom bar, wherever its trigger sits. Anchored to the trigger it ran off the left edge of a phone and was cut
-// by the table it opened from (the Categories screen, 2026-10-19).
+// by the table it opened from (the Categories screen).
 func TestPopover_isFixedToTheViewportOnAPhone(t *testing.T) {
 	for _, al := range []domain.PopoverAlign{domain.PopoverAlignStart, domain.PopoverAlignEnd} {
 		got := renderPopover(t, context.Background(), "...", "Actions", domain.PopoverTriggerSecondary, al, domain.PopoverDensityCompact, "ROWS")
@@ -107,7 +107,7 @@ func TestPopover_isFixedToTheViewportOnAPhone(t *testing.T) {
 			}
 		}
 		// Any translate (even a zero one) makes the panel the containing block of a fixed dialog opened from inside it, and cuts that
-		// dialog to the menu's box (New project in the Switch project menu, on a phone, 2026-10-20).
+		// dialog to the menu's box (New project in the Switch project menu, on a phone).
 		if strings.Contains(got, "max-sm:translate-x-") {
 			t.Errorf("align %s: the panel carries a translate below sm, which cuts a dialog nested in it: %s", al, got)
 		}

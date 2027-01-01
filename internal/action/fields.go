@@ -74,7 +74,7 @@ func DeclaredFields(stepMachine, docMachine *domain.Machine) EngineFields {
 }
 
 // SignatureFields is the step Machine's own declared signature shape, and StoreFields is the
-// signature store's (Stage D, 2026-09-28). Both return a zero value when the Machine declares
+// signature store's (Stage D). Both return a zero value when the Machine declares
 // nothing, which callers handle explicitly -- the same "empty means undeclared, never assume the
 // usual name" contract DeclaredFields above states at length.
 //
@@ -116,7 +116,9 @@ func CompositeFields(stepMachine *domain.Machine) domain.Composite {
 }
 
 // FlowTemplateFields and FlowTemplateStepFields are the saved approval flow's own declared shape
-// (Stage E2, 2026-09-29) -- see domain.FlowTemplate for why this pair is declared where a live step's
+//
+//	-- see domain.FlowTemplate for why this pair is declared where a live step's
+//
 // equivalent is derived. Zero value when the Machine declares nothing, same contract as every other
 // accessor here.
 func FlowTemplateFields(templateMachine *domain.Machine) domain.FlowTemplate {

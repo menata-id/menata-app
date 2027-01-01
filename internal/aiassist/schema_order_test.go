@@ -8,7 +8,7 @@ import (
 
 // TestEveryObjectSchemaDeclaresItsPropertyOrder: without propertyOrdering Gemini writes an object's
 // properties alphabetically and cannot go back, which is how an extend_application change came out
-// with its additions stuffed into the target_app_id string (2026-09-30). Every object with more than
+// with its additions stuffed into the target_app_id string. Every object with more than
 // one property declares the order, and the order names exactly its properties.
 func TestEveryObjectSchemaDeclaresItsPropertyOrder(t *testing.T) {
 	var walk func(path string, s geminiSchema)

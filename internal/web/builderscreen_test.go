@@ -245,7 +245,7 @@ func TestBuilderInspectorCodeTabShowsTheFileThatDeclaresThePart(t *testing.T) {
 	}
 }
 
-// The way in is where the mockup puts it: each row of Workspace settings' Applications section links to that Application's builder ("Buka di builder",
+// The way in is where the design puts it: each row of Workspace settings' Applications section links to that Application's builder ("Buka di builder",
 // WorkspaceApps), built from the Application's id by the source's record route and never typed.
 func TestWorkspaceSettingsLinksEachApplicationToItsBuilder(t *testing.T) {
 	s := newInstallTestSetup(t, "bentry")
@@ -1556,7 +1556,7 @@ func current0(t *testing.T, s *installTestSetup, word string) string {
 	return ""
 }
 
-// The builder is three columns on one screen, as the mockup draws it (U02/U03): the parts as a tree, the application as it runs in the middle, and the
+// The builder is three columns on one screen, as the design draws it: the parts as a tree, the application as it runs in the middle, and the
 // inspector beside the part it reads, on the right -- not under the frame, a screen away. And the tree does not lay out every Field of every Machine: a
 // Machine's Fields and Permissions are listed while the Machine, or one of them, is the part being read.
 func TestBuilderScreenIsThreeColumnsAndAMachinesFieldsOpenWithIt(t *testing.T) {
@@ -1619,7 +1619,7 @@ func TestBuilderScreenIsThreeColumnsAndAMachinesFieldsOpenWithIt(t *testing.T) {
 	}
 }
 
-// The inspector has three tabs, as the mockup's U01-U03: Settings, Ask AI and Code. What Details, Edit, View, Try and Rules showed one at a time is
+// The inspector has three tabs, as the design's U01-U03: Settings, Ask AI and Code. What Details, Edit, View, Try and Rules showed one at a time is
 // what Settings shows together for the kind of part selected (a Machine adds a Field and starts a rule, a rule is switched and tried), and an
 // address from before the change, `tab=settings`, opens the same tab.
 func TestBuilderInspectorHasThreeTabsAndSettingsHoldsWhatFiveHeld(t *testing.T) {
@@ -1671,7 +1671,7 @@ func TestBuilderInspectorHasThreeTabsAndSettingsHoldsWhatFiveHeld(t *testing.T) 
 	}
 }
 
-// The builder has one top bar, as the mockup's U02/U03: the Application's name, who the preview is drawn as, and the state of the draft with Publish and
+// The builder has one top bar, as the design's U02/U03: the Application's name, who the preview is drawn as, and the state of the draft with Publish and
 // Discard. They sit above the three columns, not in the centre one and not in a bar that comes and goes: with nothing staged the draft says so.
 func TestBuilderTopBarHoldsTheNamePreviewRoleAndDraftAboveTheColumns(t *testing.T) {
 	s := newInstallTestSetup(t, "btopbar")
@@ -1998,7 +1998,7 @@ func TestBuilderAddsAndRemovesAComponentOfADeclaredPage(t *testing.T) {
 	discard()
 }
 
-// N5: a part in the tree is named with the plain word for its kind (the mockup's "Vendor data", "Home page"), and a part that has parts of its own is drawn once,
+// N5: a part in the tree is named with the plain word for its kind (the design's "Vendor data", "Home page"), and a part that has parts of its own is drawn once,
 // as its own heading, not as a row and then a second heading of the same name.
 func TestBuilderTreeNamesEachPartsKindAndDrawsAParentOnce(t *testing.T) {
 	h, cookie, _ := newPerRecordSweepSetup(t, "bkind")
@@ -2019,7 +2019,7 @@ func TestBuilderTreeNamesEachPartsKindAndDrawsAParentOnce(t *testing.T) {
 	}
 }
 
-// N5b (mockup U03/U05): each section of the tree is a part with a "+" beside its heading that opens the form which adds to it, // is not built (the Ask AI tab's development waits).
+// N5b: each section of the tree is a part with a "+" beside its heading that opens the form which adds to it, // is not built (the Ask AI tab's development waits).
 func TestBuilderSectionsAreAddedToFromTheirHeading(t *testing.T) {
 	s := newInstallTestSetup(t, "bsect")
 	app := "app_document_tracking"
@@ -2095,7 +2095,7 @@ func TestBuilderViewsFormAddsAPageThatPublishWrites(t *testing.T) {
 	}
 }
 
-// N6 (mockup U03 "Susunan menu"): the Menu section lists the menu's entries in the order the menu draws them, an item under its parent, each a way to the screen that holds its settings.
+// N6 (design "Susunan menu"): the Menu section lists the menu's entries in the order the menu draws them, an item under its parent, each a way to the screen that holds its settings.
 func TestBuilderMenuSectionListsTheEntriesInTheMenusOrder(t *testing.T) {
 	menu := []domain.NavigationItem{{ID: "a", Label: "Inbox"}, {ID: "c", Label: "Child", Parent: "b"}, {ID: "b", Label: "Reports", VisibleTo: []string{"admin"}, Badge: "pending"}}
 	var got []string

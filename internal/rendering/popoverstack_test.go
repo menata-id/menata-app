@@ -9,7 +9,7 @@ import (
 
 // TestPopoverPanelStacksAboveBoardCardChrome holds the panel of a dropdown Popover above every layer a board card draws.
 // Both are positioned, and the card comes later in the page, so at an equal step the card's completion circle painted over an
-// open Switch project menu (2026-10-27). It reads the two sources as text, as the other class gates do: the step the panel is
+// open Switch project menu. It reads the two sources as text, as the other class gates do: the step the panel is
 // drawn at, and the highest step any layer in machine.templ asks for (including the card editor's open state).
 func TestPopoverPanelStacksAboveBoardCardChrome(t *testing.T) {
 	step := regexp.MustCompile(`(?:^|[\s"'])(?:[a-z-]+:)*z-(\d+)\b`)

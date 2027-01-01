@@ -12,7 +12,7 @@ import (
 )
 
 // Inference groups every derivation a Workspace's installed engines make, for the diagnostics screen
-// (001 Principle #6's second clause; ROADMAP.md's 2026-09-29 kajian, priority 1).
+// (001 Principle #6's second clause; ROADMAP.md's kajian, priority 1).
 //
 // **Pure, and it reads no records at all** -- no ctx, no Loader, no Store. That is worth stating rather
 // than leaving as an accident of the implementation: 007 §28's invariants and §33's admission evidence

@@ -8,7 +8,7 @@ package domain
 // against a Machine looser than the one that runs, and the test goes on reading as though it covered
 // the rule. `internal/composition`'s stepMachineForTest carries the first occurrence in its own
 // comment -- its `decide` Permission was missing for a whole phase and "nothing noticed", because the
-// screen under test ANDed an equivalent check in Go. Stage D (2026-09-28) found four more in one
+// screen under test ANDed an equivalent check in Go. Stage D found four more in one
 // afternoon, all of them mirrors that had simply not been updated when a new block landed.
 //
 // The comparison a gate can make with this is **presence, not equality**: a fixture is deliberately

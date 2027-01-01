@@ -60,7 +60,7 @@ func ApplyEffect(m *domain.Machine, actionName string, values map[string]any, in
 //
 // The Field and the legal values both come from the Machine's own Transitions, which is what lets a
 // route stop naming either: internal/web's own submittedDecision checked the submitted value against
-// the literals "approved"/"rejected" until 2026-09-28, and those two strings are exactly the `to:` values
+// the literals "approved"/"rejected" earlier, and those two strings are exactly the `to:` values
 // of the edges declaring `action: decide`.
 //
 // Returns ("", nil) when this Machine declares no edge for the Action -- an Action that moves no status

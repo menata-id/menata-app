@@ -16,7 +16,7 @@ machines:
   - mch_payment_plan
   - mch_po
 navigation:
-  # Instalments (K02a): the reason the app exists -- what falls due next, from every contract.
+  # Instalments: the reason the app exists -- what falls due next, from every contract.
   - id: nav_instalments_due
     label: Instalments
     title: Instalments
@@ -147,7 +147,7 @@ navigation:
             - { header: Status, field: fld_term_status }
             - { header: Payment plan, related: rel_term_plans }
           binding: { dataset: ds_instalments_unpaid, rows: records }
-          # Each instalment's working action (K02a): a plan for it, with the instalment already filled in -- only where
+          # Each instalment's working action: a plan for it, with the instalment already filled in -- only where
           # it has none yet.
           children:
             - static: link
@@ -156,7 +156,7 @@ navigation:
               variant: secondary
               pass: { term: "record:id", fld_plan_amount: "value:fld_net" }
               when: { role: "field:fld_plans", is: "0" }
-  # Payment plans (K02b): chips by status with their counts, a search over the plan number, and the plans by the
+  # Payment plans: chips by status with their counts, a search over the plan number, and the plans by the
   # columns the board draws. Approve and Reject sit on the row for finance; confirming payment happens on the plan's page.
   - id: nav_payment_plans
     label: Payment plans
@@ -229,7 +229,7 @@ navigation:
               becomes: Rejected
               from: { describes: title }
               binding: { write: transition }
-  # New payment plan (K02c): opened from an instalment's "Create plan", the instalment is filled in and shown, not
+  # New payment plan: opened from an instalment's "Create plan", the instalment is filled in and shown, not
   # offered; from the list's "+ New plan" it is chosen. Saving opens the plan's own page. It is created Submitted.
   - id: nav_new_plan
     label: New payment plan
@@ -251,7 +251,7 @@ navigation:
           # The instalment's net amount comes with the link: a start, still a control the person may change.
           starts: { fld_plan_amount: $parameters.fld_plan_amount }
           binding: { dataset: ds_payment_plans, write: create }
-  # One payment plan's page (K02d): the plan, Approve or Reject for finance, and -- once approved -- the proof uploaded
+  # One payment plan's page: the plan, Approve or Reject for finance, and -- once approved -- the proof uploaded
   # and the plan marked paid in one submit. Its payment date is written by the runtime, never typed.
   - id: nav_plan
     label: Payment plan
@@ -278,7 +278,7 @@ navigation:
                       from: { text: title }
                     - component: StatusBadge
                       from: { label: "field:fld_plan_status", tone: "tone:fld_plan_status" }
-                    # The Time Card of the whole contract this instalment belongs to (K02d), not of this instalment alone.
+                    # The Time Card of the whole contract this instalment belongs to, not of this instalment alone.
                     - static: link
                       to: nav_timecard
                       in: app_production_contracts
@@ -350,7 +350,7 @@ navigation:
                 - component: Form
                   submit: Mark as paid
                   binding: { write: transition, transition: trn_plan_settle }
-  # Confirm payment (K02d): the plans awaiting proof above, the one picked below with its proof upload and "Mark as paid" in
+  # Confirm payment: the plans awaiting proof above, the one picked below with its proof upload and "Mark as paid" in
   # one submit -- master and detail on one page, the detail chosen with ?selected=. Reached from an approved plan.
   - id: nav_confirm_payment
     label: Confirm payment
@@ -417,7 +417,7 @@ navigation:
                 - component: Form
                   submit: Mark as paid
                   binding: { write: transition, transition: trn_plan_settle }
-  # One purchase order's page (K02e): a declared page shaped for printing -- the PO's number and date, the contract it is for, and
+  # One purchase order's page: a declared page shaped for printing -- the PO's number and date, the contract it is for, and
   # that contract's instalments with their deductions, status and the plan each has, all read from the records and none retyped, so
   # the PO cannot differ from its contract. Print opens the browser's print dialog; the chrome and the buttons stay off the paper.
   - id: nav_purchase_order

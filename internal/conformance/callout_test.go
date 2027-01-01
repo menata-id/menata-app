@@ -9,10 +9,8 @@ import (
 	"testing"
 )
 
-// TestNoHandWrittenCallout is the zero-floor gate beside `Callout`, the eleventh registered Component (2026-10-12;
-// build, migrate, then gate). A message box is `@callout(text, tone)`: the tone decides the fill, the ink and the
+// TestNoHandWrittenCallout is the zero-floor gate beside `Callout`, the eleventh registered Component (build, migrate, then gate). A message box is `@callout(text, tone)`: the tone decides the fill, the ink and the
 // live-region role, and a Workspace's `theme:` moves all of them.
-//
 // What it counts is a **tone pair in a box**: one class set holding a corner (`rounded`, `rounded-md`,
 // `rounded-lg`), a `-50` tint and the same hue's `-700`/`-800`/`-900` ink. A pill (`rounded-full`) is a badge or a
 // chip, which other gates hold, so it is not counted. Class sets are read after `joinClassExpressions`, so a tint
@@ -20,7 +18,6 @@ import (
 // (`toneReadersAsLiterals`). **Blind spots:** a pair split across a parent and a child
 // (the parent tinted, the child inked, as Install Application's refusal well is), a pair returned by a Go function,
 // and a box tinted with a hue outside the five tone hues.
-//
 // The floors are `calloutExempt`, a closed map with the count per file. Each is a box a two-input Callout must not
 // absorb, with its reason. A count that drifts either way fails.
 func TestNoHandWrittenCallout(t *testing.T) {
@@ -82,7 +79,7 @@ func TestNoHandWrittenCallout(t *testing.T) {
 // attribute while neither became a Callout -- the blind spot `joinClassExpressions` exists for, one level down.
 //
 // A tone passed as a variable (`toneClass(ctx, t)`) counts as a message tone too: a hand-written box whose tone is
-// chosen at run time is still a hand-written callout (found by the 2026-10-12 independent review).
+// chosen at run time is still a hand-written callout (found by the independent review).
 func toneReadersAsLiterals(src string) string {
 	return toneReaderCall.ReplaceAllStringFunc(src, func(m string) string {
 		sub := toneReaderCall.FindStringSubmatch(m)
@@ -143,10 +140,10 @@ var calloutExempt = map[string]int{
 	// `truncationNotice`, drawn by `Collection`: bordered and caption-sized (11px) inside a list. Moving it to a
 	// Callout would grow it to body size and drop the border, which is a design decision (menjaga-design-system R1),
 	// not a migration. And the board card's due-date chip (`toneClass(ctx, c.Date.Tone)`, a 4px label): a label,
-	// not a message, seen once tone variables counted (2026-10-12).
+	// not a message, seen once tone variables counted.
 	"machine.templ": 2,
 	// The workspace-switch leave guard's warning: bordered, meta-sized, and carrying inline `<b>` markup a Callout's
-	// `text` cannot hold. Unseen by this gate until 2026-10-12, because its corner and tint were both readers; the
+	// `text` cannot hold. Unseen by this gate earlier, because its corner and tint were both readers; the
 	// radius rewrite in joinClassExpressions (rencana 0.2b) made it visible.
 	"leaveguard.templ": 1,
 }

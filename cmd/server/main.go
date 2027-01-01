@@ -212,7 +212,7 @@ func sweepExtractions(ctx context.Context, store *data.Store, files *storage.Sto
 // runScheduler is domain.Event's third trigger shape (Schedule) made real: every interval, for
 // every installed Workspace, it asks execution.RunScheduledEvents to evaluate whatever
 // schedule-shaped Events the currently-loaded Machines declare (today, mch_document's SLA-breach
-// reminder -- Flow 2 canvas re-audit, 2026-09-27). It reads dh's own snapshot fresh on every tick
+// reminder -- Flow 2 canvas re-audit). It reads dh's own snapshot fresh on every tick
 // rather than once at startup, so a metadata hot-reload (the AI Metadata Assistant's publish path)
 // is picked up without restarting the process.
 //
@@ -239,7 +239,7 @@ func runScheduler(ctx context.Context, dh *dynamicHandler, store *data.Store, in
 				continue
 			}
 			wsCtx := data.WithWorkspaceScope(ctx, ws.ID)
-			// That Workspace's own Machines, not every Machine in the process. Until 2026-09-27
+			// That Workspace's own Machines, not every Machine in the process. Earlier
 			// this passed the union, so each Workspace was evaluated against every other
 			// Workspace's Machines too -- harmless only because their records are ctx-scoped and
 			// so came back empty.
@@ -273,7 +273,7 @@ type dynamicHandler struct {
 	// without a process restart, the same property current already gives request handling.
 	schedulerState atomic.Pointer[schedulerSnapshot]
 
-	// state is what the live route table was built from (K09/K10), guarded by mu. Reload consults its
+	// state is what the live route table was built from, guarded by mu. Reload consults its
 	// unavailable set to tell "this Workspace was already broken" (tolerated) from "this reload broke it"
 	// (rejected); ReloadWorkspace copies it and replaces one Workspace.
 	state *metadataState
@@ -348,7 +348,7 @@ func (dh *dynamicHandler) Reload() error {
 	if err != nil {
 		return err
 	}
-	// First build: every failure is tolerated, the process serves what loaded (K09). Later: a Workspace that
+	// First build: every failure is tolerated, the process serves what loaded. Later: a Workspace that
 	// loaded before and fails now was broken by whatever triggered this reload, so the change is rejected and
 	// the live table stays untouched -- exactly what a failed reload did before it was per-Workspace.
 	// A Workspace already unavailable stays unavailable without blocking an unrelated publish.
@@ -371,7 +371,7 @@ func (dh *dynamicHandler) Reload() error {
 	return nil
 }
 
-// recompute brings one Workspace's stored computed values in line with the formulas its metadata now declares (owner
+// recompute brings one Workspace's stored computed values in line with the formulas its metadata now declares (
 // decision K3, plan A1): every record of a Machine with a computed Field is recomputed, and only one whose values change
 // is written. Run after every load, so a formula published or fixed reaches the records already stored. A failure is
 // logged and leaves the records as they were; it never blocks serving.
@@ -394,7 +394,7 @@ func (dh *dynamicHandler) recompute(slug string, ws domain.Workspace) {
 	}
 }
 
-// ReloadWorkspace re-reads one Workspace's manifest and swaps in a route table carrying it (K10). Every other
+// ReloadWorkspace re-reads one Workspace's manifest and swaps in a route table carrying it. Every other
 // Workspace stays exactly as last loaded -- not re-read -- so one Workspace's hand-edit never decides whether
 // another's publish succeeds, and a manifest that fails to load changes nothing: the previous version keeps
 // serving and the error (which names the file) goes back to the caller. A Workspace that was unavailable

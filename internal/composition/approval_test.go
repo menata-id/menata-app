@@ -26,7 +26,7 @@ func rec(id string, values map[string]any) *data.Record {
 func at(day int) time.Time { return time.Date(2026, 9, day, 12, 0, 0, 0, time.UTC) }
 
 // submitted stamps a Document the way the create Permission's actor_field does: who created it, and when.
-// A Document's submission is read from these two, not from the activity log (K18).
+// A Document's submission is read from these two, not from the activity log.
 func submitted(d *data.Record, actor string, when time.Time) *data.Record {
 	d.Values[action.FieldDocumentSubmittedBy] = actor
 	d.CreatedAt = when
@@ -59,7 +59,7 @@ func doc(id, title, mode, due string) *data.Record {
 func stepMachineForTest() *domain.Machine {
 	return &domain.Machine{
 		ID: action.StepMachineID, Name: "Approval Step",
-		// Fields, declared since 2026-09-28: the screens derive which Field holds the decision, the
+		// Fields, declared: the screens derive which Field holds the decision, the
 		// order, the actor and the parent from this Machine's own declarations now
 		// (action.DeclaredFields), so a fixture declaring none was a Machine looser than the one that
 		// runs -- the same reason the roles: arm, the rollup Event and the transitions below are here.
@@ -70,8 +70,7 @@ func stepMachineForTest() *domain.Machine {
 			{ID: action.FieldStepDecision, Name: "Decision", Type: domain.FieldTypeStatus, Options: []string{action.DecisionPending, action.DecisionApproved, action.DecisionRejected}},
 			{ID: action.FieldStepApproverType, Name: "Approver Type", Type: domain.FieldTypeStatus, Options: []string{domain.ActorKindUser, domain.ActorKindGroup}},
 			{ID: action.FieldStepApproverGroup, Name: "Approver Group", Type: domain.FieldTypeGroup},
-			// The Fields the actions: and signature_placement: blocks below name. Absent until
-			// 2026-09-29, when running this fixture through metadata.Validate said so: a Machine
+			// The Fields the actions: and signature_placement: blocks below name. Absent until, when running this fixture through metadata.Validate said so: a Machine
 			// declaring a placement over Fields it does not have is one the loader refuses.
 			{ID: action.FieldStepDecidedByName, Name: "Decided By Name", Type: domain.FieldTypeText},
 			{ID: action.FieldStepSignatureImage, Name: "Signature Image", Type: domain.FieldTypeFile},
@@ -121,7 +120,7 @@ func stepMachineForTest() *domain.Machine {
 		},
 		// The rollup Event and the decide effect, both of which this fixture's own comment above has
 		// *claimed* since Stage B while declaring neither -- found by TestFixturesMirrorTheRealMachines
-		// below on its first run (2026-09-28). A comment asserting a block that is not there is the
+		// below on its first run. A comment asserting a block that is not there is the
 		// exact failure that gate exists for, and it went unnoticed because nothing in this package
 		// dispatches an Event, so the omission cost nothing until it would have.
 		Events: []domain.Event{{
@@ -137,7 +136,7 @@ func stepMachineForTest() *domain.Machine {
 				Default:     action.DocumentStatusInReview,
 			}},
 		}, {
-			// The compositing Event, added 2026-09-29 when the review screen stopped reading
+			// The compositing Event, added when the review screen stopped reading
 			// action.FieldDocumentFile and started deriving it from this Event's own source_field.
 			//
 			// **The fixture was looser than the real Machine and the mirror gate correctly passed it**:
@@ -165,7 +164,7 @@ func stepMachineForTest() *domain.Machine {
 			Condition: expression.Comparison{Field: action.FieldStepDecision, Op: expression.OpEquals, Value: action.DecisionPending},
 			Reason:    "has a pending approval step",
 		}},
-		// And the signature shape, declared since Stage D (2026-09-28) for exactly the reason the
+		// And the signature shape, declared since Stage D for exactly the reason the
 		// Fields above are: a fixture declaring no signature_placement: has no placement Fields at
 		// all, so every placement test would read nothing and pass for the wrong reason.
 		SignaturePlacement: &domain.SignaturePlacement{
@@ -178,7 +177,7 @@ func stepMachineForTest() *domain.Machine {
 	}
 }
 
-// personNames stands in for data.Store.MemberNames: since 2026-09-22 a person's display name is
+// personNames stands in for data.Store.MemberNames: a person's display name is
 // resolved from the identity behind their record rather than read off a Field, so these builders
 // take the resolved map instead of the User records they used to scan.
 var personNames = map[string]string{
@@ -263,7 +262,7 @@ func equalStrings(a, b []string) bool {
 // The SLA bucket is computed per day, not per instant: a Document due today is "today" even when
 // its due date is hours in the past, and only the day after does it become overdue.
 func TestBuildInbox_BucketsByDay(t *testing.T) {
-	// now is 2026-09-10 noon throughout.
+	// now is noon throughout.
 	for _, tc := range []struct {
 		name string
 		due  string
@@ -366,7 +365,7 @@ func TestBuildInbox_MineIsWhatISubmitted(t *testing.T) {
 	}
 	// Submitter is deliberately empty on this list: every card here is the viewer's own, so
 	// pendingApprovalCard drops the "Submitted by" line rather than printing the viewer's own name
-	// back at them (Inbox.Mine's own doc comment). SubmittedAt is filled in (2026-09-25, Tahap 4) --
+	// back at them (Inbox.Mine's own doc comment). SubmittedAt is filled in --
 	// a Draft card's own "Not submitted -- Last edited {SubmittedAt}" line is its first real reader.
 	if got.Mine[0].Submitter != "" {
 		t.Errorf("Submitter = %q, want empty", got.Mine[0].Submitter)
@@ -386,7 +385,7 @@ func TestBuildInbox_OrphanStepIsSkipped(t *testing.T) {
 	}
 }
 
-// SLA-breach detection moved off buildInbox entirely (Flow 2 canvas re-audit, 2026-09-27) -- see
+// SLA-breach detection moved off buildInbox entirely (Flow 2 canvas re-audit) -- see
 // internal/execution's own tests (RunScheduledEvents, behavior.MatchedScheduleEvents) for the
 // detect/dedupe/skip-not-overdue/skip-decided coverage the four tests here used to hold.
 
@@ -569,7 +568,7 @@ func approverActor(id string) domain.Actor {
 }
 
 // TestBuildInbox_overAMachineThatNamesItsFieldsDifferently is what the derivation is for, and the
-// assertion no test in this package could make before 2026-09-28: the Approval Inbox composes a step
+// assertion no test in this package could make before that: the Approval Inbox composes a step
 // Machine whose decision Field is `fld_putusan`, whose order Field is `fld_urutan`, whose actor Field is
 // `fld_petugas` and whose parent relation is `fld_surat` -- none of Document Approval's own Field ids
 // anywhere, and every one of them declared rather than passed in.
@@ -652,7 +651,7 @@ func TestBuildInbox_overAMachineThatNamesItsFieldsDifferently(t *testing.T) {
 // a real miss (machine.StatusField() returning ""). Validity is checkable without judgement; mirroring
 // is not, which is why one is a sweep and this one is a named list.
 //
-// **Discovering the population of *this* test instead was built, measured and thrown away on 2026-09-29
+// **Discovering the population of *this* test instead was built, measured and thrown away
 // -- read this before trying it again.** A static gate parsed every `&domain.Machine{...}` in the repo's test files
 // (68 of them), resolved the id where it could, and required any literal naming a real Machine to set
 // that Machine's declared rule blocks. The prediction was that it would be quiet except on real

@@ -24,7 +24,7 @@ var storeWriteMethods = map[string]bool{
 // **It is empty, and reaching empty is the point of this gate** -- the same shape
 // getSweepRatchet's own doc comment (internal/web) already established for its ratchet: an empty
 // map is an ordinary gate, not a retired one, so it stays declared. It held exactly one entry from
-// when this test was added until 2026-09-27: the 2026-09-22 log review found the nav badge
+// when this test was added earlier: the log review found the nav badge
 // composing the whole Approval Inbox to print one integer, and ApprovalInbox wrote SLA-breach rows
 // through logSLABreaches (internal/composition) as a documented, narrow exception to "reads don't
 // write" -- this app had no scheduler to do it any other way. It now does
@@ -40,7 +40,7 @@ var readPathWriters = map[string]string{}
 //
 // It walks the call graph across internal/web and internal/composition rather than checking one
 // function body, because the write that first prompted this was four calls deep: showPendingCount
-// -> ApprovalInbox -> logSLABreaches -> CreateRecord (since retired, 2026-09-27 -- see
+// -> ApprovalInbox -> logSLABreaches -> CreateRecord (since retired -- see
 // readPathWriters' own doc comment). A one-level check would have seen a handler that only
 // composes and called it clean.
 func TestGetRoutesDoNotWrite(t *testing.T) {

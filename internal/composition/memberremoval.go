@@ -10,7 +10,7 @@ import (
 
 // BlockingReasonsForMemberRemoval answers "may userRecordID be deactivated out of this
 // Workspace?" by sweeping every currently-loaded Machine that declares at least one
-// blocks_member_removal entry (Flow 2 canvas re-audit, ROADMAP.md, 2026-09-27) -- today, only
+// blocks_member_removal entry (Flow 2 canvas re-audit, ROADMAP.md) -- today, only
 // mch_approval_step's own pending-step guard, but this walks every Machine so a second Machine
 // declaring one needs no Go code to be honored. The pure decision (does a fetched record actually
 // match) lives in behavior.MatchedMemberRemovalBlocks; this is only the I/O half, the same split

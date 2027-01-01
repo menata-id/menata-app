@@ -11,7 +11,7 @@ import (
 // darkVariant is Tailwind's `dark:` variant at the start of a class token, behind any other variant prefix.
 var darkVariant = regexp.MustCompile(`(?:^|[\s"'{` + "`" + `:])dark:`)
 
-// TestNoSiteWritesADarkVariant holds rencana 3.3's rule (owner decisions DK1–DK11, 2026-10-13): dark mode is one role
+// TestNoSiteWritesADarkVariant holds rencana 3.3's rule: dark mode is one role
 // with two values, set in static/css/input.css, and no site writes a `dark:` class. A colour written that way would be
 // caught by the palette and role gates, which read variant prefixes; the 3.3 review showed a non-colour one
 // (`dark:opacity-50`) passed every gate. Comments are stripped.

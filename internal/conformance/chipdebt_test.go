@@ -13,18 +13,18 @@ import (
 // locked in rather than left as room to regress, and a new hand-written chip fails with the Component
 // it should have used.
 //
-// Built after two slices moved 25 chips onto `statusBadge` (2026-10-05); the build-migrate-then-gate order
+// Built after two slices moved 25 chips onto `statusBadge`; the build-migrate-then-gate order
 // this repo uses. **Two floors remain, and none is debt** -- each carries something `statusBadge` must
 // not accept, which is the boundary working:
 //
 //   - `approvalinbox.templ`: the pending card's SLA chip. Uppercase, tracking and semibold on the same
 //     element: typography is the Component's, not an input (007 §12.3 "arbitrary properties"). Its tone is
 //     also two-valued by a local `overdue`, where the Component takes the resolved tone.
-//   - `appsettings.templ` left 2026-10-11: "Not built yet" now reads `radiusClass`/`backgroundClass`/`textClass`/
+//   - `appsettings.templ` left: "Not built yet" now reads `radiusClass`/`backgroundClass`/`textClass`/
 //     `inkClass`/`weightClass`, so no literal tint or size remains for this pattern to see. It is still a
 //     hand-written chip (uppercase and tracking are what `statusBadge` must not accept); what changed is that its
 //     colours follow the Theme, and the typography gate below is what now holds that.
-//   - `machine.templ` left 2026-10-14: the **selected tab** was the view switch's knob, chip-shaped but not a status.
+//   - `machine.templ` left: the **selected tab** was the view switch's knob, chip-shaped but not a status.
 //     It is `SegmentedControl` now (the fourteenth registered Component), and its size and weight read the Theme, so
 //     no literal remains for this pattern to see. The finding stands: it was never a status, and `tabs` (§12.2) is
 //     still unbuilt.
@@ -100,7 +100,7 @@ func TestHandWrittenChipsOnlyShrink(t *testing.T) {
 }
 
 // toneHelpersAsLiterals rewrites the Go helpers that choose a chip's tone pair by state as a tinted literal. A chip
-// whose tint comes from slaPillTone (owner decision S1) is still a hand-written chip, so it must stay in this count
+// whose tint comes from slaPillTone is still a hand-written chip, so it must stay in this count
 // rather than leave it by an edit to an attribute (L13).
 func toneHelpersAsLiterals(src string) string {
 	return toneHelperCall.ReplaceAllString(src, `"bg-red-50 text-red-700"`)

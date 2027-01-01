@@ -39,7 +39,7 @@ type wizardOptions struct {
 	groups       rendering.GroupOptions
 	// stepFields are the form input names an approver row writes under, derived from the step Machine
 	// exactly as parseStepInputs derives the names it reads. Resolved here so both ends of the form
-	// read one declaration instead of agreeing by coincidence -- which they did until 2026-09-29.
+	// read one declaration instead of agreeing by coincidence -- which they did earlier.
 	stepFields rendering.StepFields
 }
 
@@ -101,7 +101,7 @@ func modeFieldFor(stepMachine *domain.Machine) string {
 	return stepMachine.Sequencing.ModeField
 }
 
-// showDocumentSubmit serves board 08 (the retired mockup 08-submit-document.html).
+// showDocumentSubmit serves board 08 (the old design).
 //
 // Every option list on this screen comes from metadata: fld_document_type's since the Field was
 // added, and fld_mode's since Fase 6c-2 -- it was the last hardcoded pair in the wizard, two
@@ -154,7 +154,7 @@ func newApproverRow(store *data.Store) http.HandlerFunc {
 // as internal/action and every other the document-approval scenario-specific screen -- not a generic multi-Machine
 // composite-create mechanism, since no second case needs one yet.
 //
-// Two intents share this one handler (Flow 2 gap study Tahap 4, 2026-09-25): the wizard's own
+// Two intents share this one handler (Flow 2 gap study Tahap 4): the wizard's own
 // "intent" form field is "submit" (the pre-existing behaviour, default when the field is missing
 // so an old cached page keeps working) or "draft". A draft skips hasApprover entirely -- it hasn't
 // gone anywhere yet, so it may have zero approvers -- and creates no Approval Steps, which is what
@@ -216,15 +216,12 @@ func submitDocumentWizard(store *data.Store, files *storage.Store, cfg config.Co
 }
 
 // applySubmissionEffect writes what a submission sets beyond the form's own values: the status it
-// starts in and who submitted it, both declared by mch_document's own actions: block (Stage B,
-// 2026-09-28) rather than typed here. Submitted-by is stamped from the session rather than accepted
-// from the form (2026-09-21), which is what prm_create_own_document checks.
-//
+// starts in and who submitted it, both declared by mch_document's own actions: block (Stage B) rather than typed here. Submitted-by is stamped from the session rather than accepted
+// from the form, which is what prm_create_own_document checks.
 // "Save as draft" is the one thing the declaration cannot say: one Action has one effect, and which of
 // the two outcomes this submission is, is what the button chose -- so it overrides afterwards, the same
 // way an INSERT's explicit column value outranks a SQL DEFAULT. continueDocumentWizard carries the same
 // shape a second time, for the same reason.
-//
 // Extracted from submitDocumentWizard rather than inlined: that handler sits at the 70-line budget
 // (internal/conformance.TestHandlersStaySmall), and the remedy that gate asks for is moving a
 // derivation out, never raising the number.
@@ -244,7 +241,7 @@ func applySubmissionEffect(w http.ResponseWriter, docMachine *domain.Machine, va
 }
 
 // saveDefaultApprovalFlow is CAP-V28's own call site shared by submitDocumentWizard and
-// continueDocumentWizard (ROADMAP.md, 2026-09-27): both build an identical values map (this
+// continueDocumentWizard (ROADMAP.md): both build an identical values map (this
 // wizard's own four Fields) and an identical rows slice before this point, so one helper reads the
 // Document Type/Mode the submission just used and hands them to saveApprovalFlowTemplate. Its own
 // error is logged, never surfaced -- see saveApprovalFlowTemplate's doc comment for why.
@@ -285,8 +282,7 @@ func navRouteByID(ctx context.Context, id string) string {
 	panic("web: no navigation item with id " + id)
 }
 
-// showDocumentContinue reopens the submit wizard for a Draft (Flow 2 gap study Tahap 4,
-// 2026-09-25): "Continue" on My Documents' own Drafts section. Prefilled from the draft's own
+// showDocumentContinue reopens the submit wizard for a Draft (Flow 2 gap study Tahap 4): "Continue" on My Documents' own Drafts section. Prefilled from the draft's own
 // stored values; approver rows start empty exactly as a fresh wizard's do, because a Draft is
 // guaranteed to carry none (submitDocumentWizard's own draft branch creates no Approval Steps, and
 // reviseDocument deletes any that existed before moving a Document back to Draft).
@@ -506,7 +502,7 @@ func approverRows(w http.ResponseWriter, req *http.Request, docMachine *domain.M
 // Permission governing `decide` says which Field holds the actor and, through its dynamic gate, which
 // hold the actor's kind and Group.
 //
-// **Both ends of the form read that declaration only since 2026-09-29.** This side always did;
+// **Both ends of the form read that declaration only.** This side always did;
 // documentsubmit.templ hardcoded action.FieldStep* for its three `name=` attributes, so the two agreed
 // by coincidence. An earlier version of this comment asserted otherwise -- and an edit that same day
 // strengthened it to "**Every** input name", which made a false claim worse. rendering.StepFields is
@@ -561,7 +557,7 @@ func hasApprover(rows []stepInput) bool {
 
 // stepRowValues is one approver row's Field values, keyed by whichever "which Document/Template
 // do I belong to" field name the caller passes -- shared by createApprovalSteps (fld_document) and
-// saveApprovalFlowTemplate (fld_template, CAP-V28, ROADMAP.md 2026-09-27), the second real caller
+// saveApprovalFlowTemplate (fld_template, CAP-V28, ROADMAP.md), the second real caller
 // that is this split's own trigger (CLAUDE.md's decomposition-on-second-case rule).
 //
 // Sequence comes from the submitted order rather than a hidden input: a browser submits repeated
@@ -623,7 +619,7 @@ func createApprovalSteps(w http.ResponseWriter, req *http.Request, store *data.S
 	return true
 }
 
-// findApprovalFlowTemplate is CAP-V28's "find" half (ROADMAP.md, 2026-09-27): the saved default
+// findApprovalFlowTemplate is CAP-V28's "find" half (ROADMAP.md): the saved default
 // approval flow for documentType, if one exists, and its own ordered steps. Returns
 // (nil, nil, nil) when none is saved yet -- not an error, the ordinary state for a Document Type
 // nobody has saved a flow for.
@@ -848,7 +844,7 @@ func loadSignaturePlacementData(ctx context.Context, ld *composition.Loader, fil
 	}
 	// This guard predates the roles and was written for the failure they remove: a Workspace holding
 	// its own, unrelated Machine named mch_document reached here and panicked on a nil
-	// *domain.Machine inside composition.Loader.RelationOptions (found 2026-09-27). Asking which
+	// *domain.Machine inside composition.Loader.RelationOptions. Asking which
 	// Machine this Application cast as its step answers that by construction -- an Application that
 	// casts none has no placement screen -- and the guard stays because "no approval Application
 	// here" is still a reachable state. documentSignaturePlacementView's own doc comment promises
@@ -860,7 +856,7 @@ func loadSignaturePlacementData(ctx context.Context, ld *composition.Loader, fil
 	// Through the request's own Loader, not a second one built here: this function is called from a
 	// page that has already listed these very steps as a child collection, and a fresh Loader has an
 	// empty memo, so the duplicate was structural rather than accidental. Measured by the per-record
-	// route sweep, 2026-09-28.
+	// route sweep.
 	steps, err := ld.ListRecordsBy(ctx, stepMachine.ID, action.DeclaredFields(stepMachine, machines[approvalMachineID(ctx, domain.WorkflowRoleDocument)]).Parent, documentID)
 	if err != nil {
 		return nil, nil, nil, 0, err
@@ -902,7 +898,7 @@ func documentSignaturePlacementView(ctx context.Context, ld *composition.Loader,
 	return &rendering.DocumentSignaturePlacement{View: view}
 }
 
-// previewCache holds rendered preview pages for the process (K19). Package-level rather than on Deps because
+// previewCache holds rendered preview pages for the process. Package-level rather than on Deps because
 // Reload rebuilds the route table and a cache keyed by content stays valid across it; 64 MB is about 150
 // pages at the sizes below, small beside the file bytes already read per request.
 var previewCache = pdf.NewCache(64 << 20)
@@ -935,7 +931,7 @@ func servePDFPreview(store *data.Store, files *storage.Store) http.HandlerFunc {
 		page := pageFromQuery(req, totalPages)
 
 		// The page is a pure function of the file's bytes, page and size, so the content hash is its ETag and
-		// its cache key (K19): a revalidating browser costs no render, and neither does a second viewer.
+		// its cache key: a revalidating browser costs no render, and neither does a second viewer.
 		// "private, no-cache" because this route is authenticated -- the browser may keep it but must ask.
 		etag := `"` + pdf.Key(fileData, page-1, previewWidth, previewHeight) + `"`
 		w.Header().Set("ETag", etag)
@@ -983,12 +979,12 @@ func loadDocumentPDF(ctx context.Context, ld *composition.Loader, files *storage
 // route in its group, plus an ownership check: the storage key names the Machine/Field it belongs
 // to (recordOwnsUpload below), so serveUpload confirms some record in the caller's own Workspace
 // actually carries this exact key in that field before serving it -- closing security audit
-// 2026-09-19's M1 (an authenticated member of any Workspace could previously read any other
+// an earlier M1 (an authenticated member of any Workspace could previously read any other
 // Workspace's uploaded file just by knowing or guessing its key). A miss 404s rather than 403, so
 // a guessed key can't be used to distinguish "wrong workspace" from "never existed".
 //
 // Content-Type and Content-Disposition are decided from the file's own sniffed bytes, never from
-// the stored key's extension (security audit 2026-09-19, H2) -- an attacker who got a disguised
+// the stored key's extension (security audit, H2) -- an attacker who got a disguised
 // payload past handleFileUploads' own validation (record.go), or whose file was stored before that
 // validation existed, still can't get the browser to render it inline as something other than what
 // it actually is. Content-Type is set explicitly before http.ServeFile so it takes precedence over

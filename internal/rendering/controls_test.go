@@ -13,7 +13,7 @@ import (
 //
 // `searchBox` took a `map[string]string` and ranged over it, and Go randomises map iteration. The Approval
 // Inbox's two filter tabs pass two keys each, so the form emitted its hidden inputs in a different order
-// between requests. Found on 2026-10-03 while diffing that screen against a worktree baseline: the *baseline
+// between requests. Found while diffing that screen against a worktree baseline: the *baseline
 // alone* flipped on the sixth of six fetches, which is also why one fetch would not have found it.
 //
 // Nothing visibly broke -- both inputs are submitted either way -- and that is the point. A nondeterministic

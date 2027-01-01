@@ -88,7 +88,7 @@ func renderedMenu(app domain.Application) []string {
 	return labels
 }
 
-// TestUpdate_theWaterUsageRequest is the owner's request, 2026-09-30, returned as the whole desired
+// TestUpdate_theWaterUsageRequest is the request, returned as the whole desired
 // Application: a water-usage report related to the existing branches with a computed total, the
 // menu "Data Cabang, Data Sampah, Data Air", and the Application renamed "Data Sustainability".
 func TestUpdate_theWaterUsageRequest(t *testing.T) {
@@ -172,7 +172,7 @@ datasets:
 	}
 	state, _ := stateOf(t, manifestPath)
 	shown := DescribeApplication("app_pengelolaan_sampah", state.Applications["app_pengelolaan_sampah"])
-	// Since W2 (2026-10-15) the model is shown a permission gated on the record's own person field, so it
+	// Since W2 the model is shown a permission gated on the record's own person field, so it
 	// can repeat it; it is still preserved if the model never touches it, which the assertions below hold.
 	for _, m := range shown.Machines {
 		if m.ID == "mch_pencatatan_sampah" && (len(m.Permissions) != 1 || m.Permissions[0].ActorField != "fld_pelapor") {

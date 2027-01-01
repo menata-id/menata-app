@@ -43,7 +43,7 @@ const (
 
 // createDeclared writes a record the runtime composes itself, after filling in the Field defaults its
 // Machine declares -- the step every create route in internal/web takes (data.ApplyDefaults) and these
-// writes skipped. That skip was a live defect (2026-10-10 audit, K01): notification.yaml declares
+// writes skipped. That skip was a live defect: notification.yaml declares
 // `fld_read: default: unread`, the unread count reads `fld_read == "unread"`, and every notification an
 // Event wrote carried no fld_read at all, so none was ever counted unread. machines may lack the Machine
 // (a caller with no Workspace set, or a fixture); the write still happens, undefaulted, as before.
@@ -198,7 +198,7 @@ func notificationLinkFor(machine *domain.Machine, recordID string) string {
 }
 
 // Services is what a declared Service may draw on to do its work: the record store, the mailer, and
-// (since Stage C, 2026-09-28) the file store a composited document is read from and written to.
+// (since Stage C) the file store a composited document is read from and written to.
 //
 // A struct rather than three more positional parameters, and it is the compositing Service that earned
 // it: RunEvents/RunCreateEvents have seven call sites plus one internal recursion, so every new
@@ -240,7 +240,7 @@ type serviceInput struct {
 //
 // Keyed by the same domain.Service* constants the registry is, and
 // conformance.TestServiceRegistryAndExecutorsAgree asserts the two sets match -- which is what makes this
-// one seam rather than two lists. Before 2026-09-30 there was no table at all: three `switch e.Then.Name`
+// one seam rather than two lists. before that there was no table at all: three `switch e.Then.Name`
 // statements, each covering the subset its path happened to need, with nothing checking that a new
 // Service reached all of them.
 //

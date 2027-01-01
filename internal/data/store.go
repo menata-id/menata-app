@@ -334,7 +334,7 @@ func (s *Store) ListRecordsSelect(ctx context.Context, machineID, datasetID stri
 
 // EachRecordPage hands fn every record of machineID in this Workspace, a page of at most size records at a time in id
 // order (keyset, so a page costs the same however far in it is). It is for the one job that must visit every record --
-// recomputing stored values after a formula changes (owner decision K3) -- and holds one page in memory, never the
+// recomputing stored values after a formula changes -- and holds one page in memory, never the
 // Machine; a screen reads a bounded Dataset instead (007 §7.9).
 func (s *Store) EachRecordPage(ctx context.Context, machineID string, size int, fn func([]*Record) error) error {
 	workspaceID, ok := workspaceScopeFrom(ctx)
@@ -681,10 +681,10 @@ func (s *Store) DeleteRecord(ctx context.Context, machineID, id string) error {
 // (Step 6), a deliberately different trust model since a Workspace Admin already vouches for that
 // specific email by typing it in themselves.
 // Credential is one login identity: the email that keys it, the password hash, whether that email
-// has been proven, and -- since 2026-09-22 (migration 010) -- the person's full name.
+// has been proven, and -- (migration 010) -- the person's full name.
 //
 // FullName lives here rather than on their mch_user record because a name belongs to the person
-// who owns the email, not to any one Workspace they happen to join (owner decision; see
+// who owns the email, not to any one Workspace they happen to join (decision; see
 // migrations/010_identity_full_name.sql for the full reasoning). This is the single source of
 // reference for it: nothing copies it into a record, and only its owner may change it
 // (web.submitProfile).
@@ -701,7 +701,7 @@ type Credential struct {
 	NotifyAssigned bool
 	NotifyDecided  bool
 	// NotifySLABreach is the SLA-breach reminder's own preference (migrations/
-	// 015_notify_sla_breach_preference.sql, Flow 2 canvas re-audit 2026-09-27) -- same shape and
+	// 015_notify_sla_breach_preference.sql, Flow 2 canvas re-audit) -- same shape and
 	// same default-true reasoning as the two above.
 	NotifySLABreach bool
 }
@@ -753,7 +753,7 @@ func (s *Store) SetCredential(ctx context.Context, email, passwordHash string) e
 }
 
 // ReplaceCredentialIf sets a new password hash only while the stored one is still oldHash, in one statement.
-// A password-reset link is single-use because of this predicate (K04): two submissions of the same link race
+// A password-reset link is single-use because of this predicate: two submissions of the same link race
 // on the row, and the second finds the hash already changed. ErrCredentialNotFound covers both a missing
 // account and a changed hash -- to the caller they are the same answer, "this link no longer works".
 func (s *Store) ReplaceCredentialIf(ctx context.Context, email, oldHash, newHash string) error {
@@ -786,7 +786,7 @@ func (s *Store) SetFullName(ctx context.Context, email, fullName string) error {
 }
 
 // UpdateNotificationPreferences replaces an identity's own email-notification preferences (Flow 2
-// gap study Tahap 6, extended 2026-09-27 with the SLA-breach reminder's own third column) -- an
+// gap study Tahap 6, extended with the SLA-breach reminder's own third column) -- an
 // UPDATE, not an upsert, the same posture SetCredential/SetFullName take: the only caller is
 // /account-notifications, acting for an identity that is already signed in.
 func (s *Store) UpdateNotificationPreferences(ctx context.Context, email string, assigned, decided, slaBreach bool) error {
@@ -849,8 +849,7 @@ func (s *Store) MarkEmailVerified(ctx context.Context, email string) error {
 	return nil
 }
 
-// CurrentSessionGeneration returns subject's current session generation (security audit
-// 2026-09-19, M2) -- 0 for a subject that has never been bumped, which is not an error: every
+// CurrentSessionGeneration returns subject's current session generation (security audit, M2) -- 0 for a subject that has never been bumped, which is not an error: every
 // subject implicitly starts at generation 0 whether or not a row exists for it yet.
 func (s *Store) CurrentSessionGeneration(ctx context.Context, subject string) (int, error) {
 	readLogFrom(ctx).record("session generation")
@@ -867,7 +866,7 @@ func (s *Store) CurrentSessionGeneration(ctx context.Context, subject string) (i
 
 // BumpSessionGeneration invalidates every session cookie previously issued for subject: a cookie
 // signed under an older generation number is rejected by requireAuth even though its own HMAC
-// signature is still perfectly valid (security audit 2026-09-19, M2 -- logout and a successful
+// signature is still perfectly valid (security audit, M2 -- logout and a successful
 // password reset each call this for the subject(s) they affect). Upserts, since a subject's
 // generation is implicitly 0 until its first bump ever creates a row for it.
 func (s *Store) BumpSessionGeneration(ctx context.Context, subject string) error {

@@ -417,7 +417,7 @@ func bindingRecords(ctx context.Context, l *Loader, viewer domain.Actor, params 
 	}
 	set := ir.RecordSet{Records: out, Tags: tagLists, Edits: edits, Deletes: deletes, Moves: moves, Transitions: transitions, Truncated: sel.Truncated, Limit: sel.Limit}
 	if sel.Truncated && b.CountCut {
-		// A list cut by its bound says what it was cut from ("the first 100 of 340", owner decision K2). One count,
+		// A list cut by its bound says what it was cut from ("the first 100 of 340", decision K2). One count,
 		// and only when the bound bit.
 		if set.Total, err = l.CountSelected(ctx, b.Dataset, where); err != nil {
 			return ir.RecordSet{}, err

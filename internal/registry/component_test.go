@@ -609,7 +609,7 @@ func TestValidateSegmentedControl(t *testing.T) {
 	}
 }
 
-// A label or initials of whitespace is present and names nothing (found writing the Avatar authoring guide, 2026-10-14).
+// A label or initials of whitespace is present and names nothing (found writing the Avatar authoring guide).
 func TestValidateAvatar_whitespaceIsNotAName(t *testing.T) {
 	ok := map[string]string{"initials": "AP", "label": "Ana Putri", "size": "inline", "presence": "present"}
 	if issues := ValidateComponentUse(domain.ComponentAvatar, ok); len(issues) != 0 {

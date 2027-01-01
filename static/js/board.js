@@ -29,7 +29,7 @@
 		});
 	}
 	function countOf(col) { return col.querySelector("[data-board-count]"); }
-	// What a mouse drag adds to the ring and the slot (mockup PM01b): the list the card is over says its count going up.
+	// What a mouse drag adds to the ring and the slot: the list the card is over says its count going up.
 	function countGoing(col) {
 		var node = countOf(col);
 		if (!node || (counted && counted.node === node)) return;
@@ -221,7 +221,7 @@
 	document.addEventListener("contextmenu", function (e) {
 		if (held) e.preventDefault();
 	});
-	// The same move from the keyboard (mockup PM01b): Space on a focused card lifts it, the arrows choose the list and the place, Space
+	// The same move from the keyboard: Space on a focused card lifts it, the arrows choose the list and the place, Space
 	// drops it and Esc puts it back. It ends in the very PATCH a drop sends, and tells the viewer where it is going in the board's status line.
 	var lifted = null;
 	function status(text) {

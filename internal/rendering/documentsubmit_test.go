@@ -10,7 +10,7 @@ import (
 )
 
 // submitNavFixture returns a ctx carrying the navigation this page resolves its links through.
-// It used to set package state (ConfigureWorkspace) and restore it in a Cleanup; since 2026-09-22
+// It used to set package state (ConfigureWorkspace) and restore it in a Cleanup;
 // the installed Workspace is per-request, so a fixture hands back a ctx instead of mutating a
 // global -- which also means these tests no longer have to be careful about running in parallel.
 func submitNavFixture(t *testing.T) context.Context {
@@ -37,7 +37,7 @@ func documentTypeField() domain.Field {
 
 // stepFieldsForTest are the three form input names one approver row writes under. They are
 // deliberately NOT mch_approval_step's own ids, for exactly the reason modeField()'s options are not
-// the ones the old hardcoded template used: until 2026-09-29 these three attributes were
+// the ones the old hardcoded template used: earlier these three attributes were
 // action.FieldStep* constants, so a test asserting the real ids passed whether the page read the
 // declaration or retyped it. Renamed ids make the assertions below fail if it ever retypes them again.
 func stepFieldsForTest() StepFields {
@@ -116,7 +116,7 @@ func TestApproverRow_typePickerAlwaysSubmitsAValue(t *testing.T) {
 	}
 }
 
-// The Group arm reads fieldClasses like its User twin (rencana 0.2e, 2026-10-12): it was the one `<select>` in
+// The Group arm reads fieldClasses like its User twin (rencana 0.2e): it was the one `<select>` in
 // the row still carrying the field recipe as a literal, so a Workspace's `theme.border.control` moved the User
 // picker and left the Group picker on slate-300. The class arrives from a Go function, which the static field
 // ratchet cannot see, so it is pinned here under a moved theme.

@@ -45,14 +45,14 @@ func approvalStepTestMachine(ids approvalIDs) *domain.Machine {
 			{ID: action.FieldStepSignatureY, Name: "Signature Y", Type: domain.FieldTypeNumber},
 			{ID: action.FieldStepSignatureWidth, Name: "Signature Width", Type: domain.FieldTypeNumber},
 			{ID: ids.signatureImage, Name: "Signature Image", Type: domain.FieldTypeFile},
-			// The Field the declared decide effect writes. Absent until 2026-09-29, when running this
+			// The Field the declared decide effect writes. Absent earlier, when running this
 			// fixture through metadata.Validate said so: an actions: block naming a Field the Machine
 			// does not declare is a Machine the runtime would refuse to load.
 			{ID: ids.decidedBy, Name: "Decided By Name", Type: domain.FieldTypeText},
 		},
 		// Sequencing, the removal guard and the two Views all mirror metadata/approval_step.yaml as
 		// well, and all three were missing until TestFixturesMirrorTheRealMachines was written below
-		// (2026-09-28) -- which is the gate earning its place on its first run. Sequencing is the one
+		//  -- which is the gate earning its place on its first run. Sequencing is the one
 		// that mattered: decideStep reaches behavior.CanAct, so without it these tests never exercised
 		// ordering at all, and a step locked behind an earlier one would have decided cleanly here.
 		Sequencing: &domain.Sequencing{
@@ -92,7 +92,7 @@ func approvalStepTestMachine(ids approvalIDs) *domain.Machine {
 		// what keeps the fixture honest about the manifest.
 		//
 		// WorkflowEngine/WorkflowRole are what the loader stamps from the Application's own
-		// `workflow:` block (2026-09-28), and what action.IsStep reads. Omitting them is how this
+		// `workflow:` block, and what action.IsStep reads. Omitting them is how this
 		// fixture reads as "some Workspace's Machine called mch_approval_step" rather than as an
 		// approval step, which is exactly the distinction the binding exists to make.
 		ApplicationID:  "app_document_approval",
@@ -147,7 +147,7 @@ func documentTestMachine(ids approvalIDs) *domain.Machine {
 		Name: "Document",
 		// The workflow binding, for the same reason approvalStepTestMachine carries it: the loader
 		// stamps these from the Application's own workflow: block, and every handler resolves its
-		// Machines by role now (2026-09-28). A fixture declaring only the id is some Workspace's
+		// Machines by role now. A fixture declaring only the id is some Workspace's
 		// Machine of that name, which is exactly what the engine must *not* act on.
 		ApplicationID:  "app_document_approval",
 		WorkflowEngine: domain.WorkflowEngineDocumentApproval,
@@ -160,7 +160,7 @@ func documentTestMachine(ids approvalIDs) *domain.Machine {
 			{ID: action.FieldDocumentSubmittedBy, Name: "Submitted By", Type: domain.FieldTypePerson, RelatedMachine: domain.UserMachineID},
 		},
 		// The rule blocks metadata/document.yaml declares, and every one of them was missing until the
-		// first test of the revise route went looking (2026-09-29). The consequence was specific: with
+		// first test of the revise route went looking. The consequence was specific: with
 		// no Transitions this Machine has no StatusField(), so the derivation reviseDocument and
 		// continueDocumentWizard read their status Field through returned "" -- and the decide tests
 		// still passed, because the rollup Event's own config names fld_status literally. A fixture can
@@ -192,7 +192,7 @@ func documentTestMachine(ids approvalIDs) *domain.Machine {
 // for an approver's own reusable signature image.
 //
 // The fixture needs it declared because the role is what decides whether "save this signature for
-// next time" does anything at all (2026-09-28). A Workspace casting nobody in it keeps the one-time
+// next time" does anything at all. A Workspace casting nobody in it keeps the one-time
 // image on the step and stores no reusable copy, which is correct behaviour and not what these tests
 // are about.
 func signatureTestMachine(ids approvalIDs) *domain.Machine {
@@ -263,7 +263,7 @@ type decideStepTestSetup struct {
 	// machines and ids: the Machine set this fixture installed, and the ids it gave them. The ids are
 	// a field rather than the action.* constants because approvalIDs below runs the identical flow
 	// over *renamed* Machines -- which is the whole point of resolving a Machine by the role its
-	// Application casts it in (2026-09-28).
+	// Application casts it in.
 	machines    map[string]*domain.Machine
 	ids         approvalIDs
 	ctx         context.Context
@@ -280,8 +280,7 @@ type decideStepTestSetup struct {
 // would have to produce, and nothing in a handler may care which it got.
 type approvalIDs struct {
 	document, step, signature string
-	// decision and decidedBy are the two Fields `decide` writes. They are part of this set since Stage B
-	// (2026-09-28): what an Action writes is declared by the Machine now, so a run over Fields named
+	// decision and decidedBy are the two Fields `decide` writes. They are part of this set since Stage B: what an Action writes is declared by the Machine now, so a run over Fields named
 	// something else is what proves the engine reads the declaration rather than action.Field* constants.
 	decision, decidedBy string
 	// signatureImage is the Field a captured signature lands in, and it joined this set the same day for
@@ -379,7 +378,7 @@ func newDecideStepTestSetupWith(t *testing.T, testName string, ids approvalIDs) 
 	}
 
 	// The status the Machine's own `create` effect declares, not a literal and not nothing. Left empty
-	// until 2026-09-29, when the revise tests found it: a Document with no status has no *current*
+	// earlier, when the revise tests found it: a Document with no status has no *current*
 	// state, so any declared transition refuses to move it and machine.StatusField() reads blank. In
 	// production the wizard never makes one -- create's effect fills it -- so an empty status was a
 	// state only this fixture could produce.
@@ -433,7 +432,7 @@ func newDecideStepTestSetupWith(t *testing.T, testName string, ids approvalIDs) 
 	}
 	// The installed Workspace goes on the setup's own ctx too, not only on each request's: the
 	// assertions call the same role-resolving helpers the handlers do (hasSavedSignature reads which
-	// Machine this Application casts as its signature store, 2026-09-28), so a bare
+	// Machine this Application casts as its signature store), so a bare
 	// WithWorkspaceScope ctx would make them answer "no such feature" rather than test it.
 	setupCtx := rendering.WithCurrentWorkspace(wsCtx, testWorkspaceFor(machines), "Test Workspace", false)
 
@@ -485,7 +484,7 @@ func postDecideAs(t *testing.T, s decideStepTestSetup, stepID, actorID, decision
 }
 
 // TestDecideStep_approveRequiresSignatureWhenNoneOnFile is the write-time half of the
-// signature-capture gate (owner request, 2026-09-19): approving with no signature_image and no
+// signature-capture gate: approving with no signature_image and no
 // saved mch_signature must be refused, not silently approved with no stamp -- this is what stops
 // a client that bypasses decideButtons' own canvas modal (or has JS disabled).
 func TestDecideStep_approveRequiresSignatureWhenNoneOnFile(t *testing.T) {
@@ -587,8 +586,7 @@ func TestDecideStep_approveSkipsGateWhenAlreadySaved(t *testing.T) {
 	}
 }
 
-// TestDecideStep_signsDocumentAfterEveryApproval is the owner's own end-to-end request
-// (2026-09-19): "setiap step, image tandatangan langsung masuk di pdf" -- the Document's own
+// TestDecideStep_signsDocumentAfterEveryApproval is the owner's own end-to-end request: "setiap step, image tandatangan langsung masuk di pdf" -- the Document's own
 // fld_signed_file must exist right after the *first* of two sequential steps approves, not only
 // once the whole Document is fully approved, and the top-of-page-1 status banner must already
 // show that one step by name.
@@ -657,7 +655,7 @@ func TestDecideStep_signsDocumentAfterEveryApproval(t *testing.T) {
 }
 
 // approverOnly mirrors the roles: arm on all three of mch_approval_step's Permissions. It was
-// [approver, reviewer] until the owner settled the vocabulary (2026-09-21): a reviewer may only
+// [approver, reviewer] until the owner settled the vocabulary: a reviewer may only
 // look. internal/conformance.TestApprovalStepPermissionsCarryRoles keeps the real manifest
 // honest; this keeps the fixture honest about the manifest.
 var approverOnly = []string{"approver"}
@@ -682,8 +680,8 @@ func TestDecideStep_refusesAnActorWithoutTheRole(t *testing.T) {
 		t.Fatalf("decideStep without the role: status = %d, want 403; body=%s", rec.Code, rec.Body.String())
 	}
 
-	// Holding a *different* real role is still not enough, which is the owner's decision of
-	// 2026-09-21 seen from the route: a reviewer may only look.
+	// Holding a *different* real role is still not enough, which is the decision of
+	// seen from the route: a reviewer may only look.
 	if err := s.store.SetMemberAppRole(s.ctx, s.workspaceID, s.assignee, "app_document_approval", "reviewer"); err != nil {
 		t.Fatalf("grant reviewer: %v", err)
 	}
@@ -730,7 +728,7 @@ func TestDecideStep_refusesRedecidingADecidedStep(t *testing.T) {
 }
 
 // TestDecideStep_worksOverRenamedMachines is the assertion the whole "resolve by role" slice exists
-// for, and the one no test could make before it (2026-09-28).
+// for, and the one no test could make before it.
 //
 // Every Machine here has a name this repo has never used -- mch_surat, mch_langkah, mch_ttd -- and
 // the flow is the real one, driven through the real handler: a sequential two-step approval where
@@ -790,7 +788,7 @@ func TestDecideStep_worksOverRenamedMachines(t *testing.T) {
 }
 
 // TestDecideStep_writesTheFieldsTheMachineDeclares is Stage B's own proof, and the assertion no test
-// could make before 2026-09-28: the decide route writes a step whose decision Field is called
+// could make before that: the decide route writes a step whose decision Field is called
 // fld_putusan and whose decider-name Field is called fld_diputus_oleh, because the Machine says so.
 //
 // Both were literals in internal/web until this change -- `step.Values[action.FieldStepDecision] =
@@ -845,7 +843,7 @@ func TestDecideStep_writesTheFieldsTheMachineDeclares(t *testing.T) {
 //
 // The first occurrence is recorded in composition's own stepMachineForTest comment -- its `decide`
 // Permission was missing for a whole phase and "nothing noticed", because the screen under test ANDed
-// an equivalent check in Go. Stage D (2026-09-28) found four more in one afternoon, including this
+// an equivalent check in Go. Stage D found four more in one afternoon, including this
 // file's two: neither declared signature_placement:/signature_store:, so every signature assertion
 // here was about to start passing for the wrong reason.
 //

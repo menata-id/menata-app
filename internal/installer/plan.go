@@ -146,7 +146,7 @@ func planOne(tmpl Template, ws domain.Workspace, inherited map[string]string) Pl
 		taken[id] = true
 	}
 	// The whole set, including Machines no Application claims. The assistant's own prompt had this
-	// asymmetry until 2026-09-28 -- it was told the claimed ids only -- and validation knew more than
+	// asymmetry earlier -- it was told the claimed ids only -- and validation knew more than
 	// it did. Repeating the mistake here would produce a rename onto mch_user.
 	for _, m := range ws.Machines {
 		taken[m.ID] = true

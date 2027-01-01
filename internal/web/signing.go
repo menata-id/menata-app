@@ -14,7 +14,7 @@ import (
 )
 
 // What internal/web still owns here is the *render-time* half of the signature gate and the placement
-// route. The compositing itself moved to internal/execution on 2026-09-28 (Stage C): it is a declared
+// route. The compositing itself moved to internal/execution (Stage C): it is a declared
 // Service now (composite_signed_document, triggered by mch_approval_step's own
 // evt_step_signed_document), so what causes a signed PDF is metadata rather than a call from this
 // package. signDocument went with stepSequence, approverName and signatureImageForStep -- nothing here

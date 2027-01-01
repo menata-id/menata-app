@@ -40,7 +40,7 @@ type DesignTokenFiles struct {
 // ExportDesignTokens writes ws's Theme as DTCG tokens. appCSS is the compiled `static/css/app.css`: every value is what
 // the browser computes for a page in ws -- app.css's own defaults and dark block, with themeCSS's override for ws
 // applied over each mode -- so a token cannot say something a page does not draw. The names are the Design System
-// artifact's (designTokenClasses), so a mockup's `var(--ink-body)` is the token `color.ink-body`.
+// artifact's (designTokenClasses), so a design's `var(--ink-body)` is the token `color.ink-body`.
 //
 // **What it does not carry:** the artifact's tokens no reader answers for (GS1's `dsUnmapped`); a type style's
 // `uppercase`, which DTCG typography has no field for; and the touch half of `control-height-compact`. A colour that

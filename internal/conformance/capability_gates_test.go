@@ -14,7 +14,7 @@ import (
 )
 
 // Package capability_gates_test.go holds the three gates that keep a *new* capability from
-// arriving as Go the runtime alone can reach (owner request, 2026-09-28, after an audit of
+// arriving as Go the runtime alone can reach (request, after an audit of
 // what Go alone can reach).
 //
 // What a gate can and cannot do here is worth stating once, because the distinction decides which
@@ -36,7 +36,7 @@ import (
 // a shape before the declarative alternative exists forbids the only way anyone has. The gap the
 // audit calls A -- an Action cannot declare which Fields it writes -- is therefore deliberately
 // *not* gated here: until that primitive exists, writing it in Go is correct.
-// TestNoBareMachineIDIdentityChecks could only be written on 2026-09-27 after all 23 call sites
+// TestNoBareMachineIDIdentityChecks could only be written after all 23 call sites
 // were converted, and this file follows the same order.
 
 // TestClosedRegistryMembersAreAcceptedByTheLoader: every Action and Service the runtime declares
@@ -56,7 +56,7 @@ import (
 // validator (internal/metadata.validateWorkflowBinding) reads the registry itself rather than
 // repeating its members in a switch, so there is no second list to drift from.
 //
-// **Services left this gate on 2026-09-30 by taking exactly that shape, which the paragraph above used to
+// **Services left this gate by taking exactly that shape, which the paragraph above used to
 // name as the condition for retiring their half.** internal/registry.Services now maps each Service name
 // to its own validator and internal/metadata calls registry.ValidateService, so the registry *is* the
 // validation -- there is no second list, and a probe asserting the loader accepts what the registry
@@ -87,7 +87,7 @@ func TestClosedRegistryMembersAreAcceptedByTheLoader(t *testing.T) {
 // by the loader, and yet appears in no manifest anywhere is a capability only Go can start, which
 // is 001 #3 inverted: the application would be evolving by changing source, not metadata.
 //
-// registry.KnownWorkflowEngines joined the two original registries on 2026-09-28 (Stage A), and is the
+// registry.KnownWorkflowEngines joined the two original registries (Stage A), and is the
 // clearest case of what this gate is for: the approval engine existed for weeks with *no* metadata
 // seam at all -- it selected its own Machines by matching literals -- so there was nothing a manifest
 // could have named. An engine back in that state would pass every other test in this repo.
@@ -148,32 +148,25 @@ func TestClosedRegistryMembersAreActivatedByMetadata(t *testing.T) {
 
 // documentApprovalCoupling is the frozen population for the ratchet below: how many times each
 // file outside internal/action names one of Document Approval's own Machine-id constants.
-//
 // **The numbers may only go down.** A count that is too high fails (something new is coupled to
 // this one Application); a count that is too low also fails, so a file that improved gets its
 // number lowered here instead of quietly leaving room to regress. Removing a file's last reference
 // means removing its entry.
-//
 // Counted per file rather than per line, and per reference rather than per file-presence, on
 // purpose: a per-line budget breaks on unrelated refactors, and a per-file boolean cannot see a
 // new hardcoded reference added to a file that already had one -- which is how this kind of
 // coupling actually grows.
-//
-// Frozen 2026-09-28 at 67 references across 18 files, the same day the audit measured 411 lines of
+// Frozen at 67 references across 18 files, the same day the audit measured 411 lines of
 // metadata against 3,366 of Application-specific Go and templ -- **and emptied the same day**, by
 // the slice after Stage A that made a Machine resolvable by the role its Application casts it in.
 // The map stays declared, because an empty ratchet is an ordinary gate rather than a retired one:
 // the next file to name one of these constants fails, which is the whole point.
-//
 // Two lessons from that emptying, both worth keeping:
-//
 // Comment lines are skipped (as TestNoBareMachineIDIdentityChecks already does). Five references
 // survive in comments that explain the shape they replaced -- exactly what CLAUDE.md asks an author
 // to leave behind -- and counting those would have made the gate reward deleting the explanation.
-//
 // It measures *naming* coupling, not identity coupling. Stage A removed the latter and moved this
-// number not at all, which is correct: identity had already been funnelled into IsDocument/IsStep on
-// 2026-09-27, where a different gate holds it. Ask which kind a change addresses before predicting
+// number not at all, which is correct: identity had already been funnelled into IsDocument/IsStep on, where a different gate holds it. Ask which kind a change addresses before predicting
 // this number.
 var documentApprovalCoupling = map[string]int{}
 
@@ -188,7 +181,7 @@ var documentApprovalConstant = regexp.MustCompile(`action\.(Document|Step|Signat
 // this repo's own ROADMAP claimed -- was false as the gate stood. Extending the regex instead of
 // asserting the claim is what makes it checkable.
 //
-// Frozen 2026-09-28 at 129 references across 13 files, immediately after `decide`, `revise` and the
+// Frozen at 129 references across 13 files, immediately after `decide`, `revise` and the
 // submit wizard's own writes became declared; 126 across 14 when Stage C moved the compositing operation
 // out of internal/web (a relocation adds a file and subtracts from another, which is why the sweep below
 // carries a total as well as per-file numbers); and **78 across 11 by the end of that day**, when the
@@ -232,7 +225,7 @@ var documentApprovalConstant = regexp.MustCompile(`action\.(Document|Step|Signat
 // (`flow_template`/`flow_template_step`), the Fields they hold are declared nowhere. ROADMAP.md's
 // Stage E2.
 //
-// **11 across 7 files** since Stage E2 (2026-09-29), which closed exactly that gap:
+// **11 across 7 files** since Stage E2, which closed exactly that gap:
 // `flow_template:`/`flow_template_step:` (domain.FlowTemplate) declare the Fields of a saved approval
 // flow, and `web/document.go` went 20 -> 2.
 //
@@ -242,7 +235,7 @@ var documentApprovalConstant = regexp.MustCompile(`action\.(Document|Step|Signat
 // every id empty. Two Machines answering for themselves is not duplication; declaring `sequencing:` on
 // a template to make one derivation serve both would assert locking behaviour it does not have.
 //
-// **9 across 5 files since 2026-09-29**, and the drop is worth reading carefully because an earlier
+// **9 across 5 files**, and the drop is worth reading carefully because an earlier
 // version of this comment was wrong about what held the number.
 //
 // It claimed the three hand-written steps-by-document correlations were holding it, and predicted the
@@ -257,12 +250,12 @@ var documentApprovalConstant = regexp.MustCompile(`action\.(Document|Step|Signat
 // declaration that already answers the question beat building a new primitive**, which is the order 001
 // #8 asks for and the order this entry got backwards.
 //
-// **4 across 2 files since 2026-09-29**, and the last drop was a *deletion* rather than a derivation.
+// **4 across 2 files**, and the last drop was a *deletion* rather than a derivation.
 //
 // A step's label held 5 of the 9, and the question had been "where should the declaration live".
 // Measuring the Field answered a different question: `fld_step_name` was empty in **0 of 23 records**,
 // including a real submission made that morning with the wizard's own "(optional)" input on screen.
-// Board 08 -- the wizard's own mockup -- collects no step name and says why ("Each step is one person
+// Board 08 -- the wizard's own design -- collects no step name and says why ("Each step is one person
 // or a whole group"), and what boards 09 and 10 draw in that column is the approver's job title
 // ("Director", "Finance") or a Group's size ("4 members"). The Field was a stand-in for identity data,
 // invented here rather than asked for by the design, so it was deleted along with both constants,
@@ -274,7 +267,7 @@ var documentApprovalConstant = regexp.MustCompile(`action\.(Document|Step|Signat
 // was already rendered. That investigation is what led to measuring the Field, which is the order that
 // worked: **the declaration nobody could place turned out to be a Field nobody filled.**
 //
-// **1 in 1 file since 2026-09-29**, and the 3 that left were the entry above being wrong about them.
+// **1 in 1 file**, and the 3 that left were the entry above being wrong about them.
 //
 // It called `documentsubmit.templ`'s three `name=` attributes "007 §11.3 Binding, primitive unbuilt",
 // which read as a fair deferral and was not: the *read* side of that same form
@@ -292,7 +285,7 @@ var documentApprovalConstant = regexp.MustCompile(`action\.(Document|Step|Signat
 // **A deferral is a measurement with an expiry date.** "Primitive unbuilt" is checkable -- grep for the
 // accessor -- and this one was checked only when someone asked whether the remainder could be finished.
 //
-// **Empty since 2026-10-07**, when the last site -- `rendering/detail.templ`'s page thumbnail -- read the
+// **Empty**, when the last site -- `rendering/detail.templ`'s page thumbnail -- read the
 // Field instead of naming it. That entry had been recorded as "a props decision on a ten-parameter
 // signature" and as "a presentation question, not the compositing one"; both were wrong, and measuring was
 // what showed it. The context already carries the Workspace (`approvalMachineID` reads it), so no parameter
@@ -320,7 +313,7 @@ func TestDocumentApprovalFieldCouplingOnlyShrinks(t *testing.T) {
 // -- so every change to the population is a change to this file, which is what "locked in rather than
 // left as room to regress" means.
 //
-// The **total** is carried alongside it for one reason, learned on 2026-09-28 when Stage C moved the
+// The **total** is carried alongside it for one reason, learned when Stage C moved the
 // compositing operation from internal/web into internal/execution: a relocation adds a file and removes
 // references elsewhere, and the "a new file is not the way to pass" message is exactly wrong advice for
 // it. The gate is no laxer -- a relocation still fails until the map is updated -- but when the total

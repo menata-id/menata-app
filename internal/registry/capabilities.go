@@ -39,7 +39,7 @@ type Capability struct {
 	Cases []string
 }
 
-// editRuleReason is why the four edit and delete rules of 2026-10-17 (owner decision K1: deletable_unless, locked_when,
+// editRuleReason is why the four edit and delete rules (decision K1: deletable_unless, locked_when,
 // set_once, on_parent_delete) have no assistant slot yet: they landed with Example Studio's list screens, and the slot --
 // schema, writer, update plan and prompt, as required_when has -- is the next assistant slice.
 const editRuleReason = "an edit/delete rule (owner decision K1, 2026-10-17); the assistant's slot is the next assistant slice, not built with the screens"
@@ -165,7 +165,7 @@ var Capabilities = []Capability{
 	key("navItemDoc", "summary", "presentation", "experience", false, "words a view group's header with its counts; authored with the group"),
 
 	// Proposed rows (a key a case corpus wishes for and no loader reads) are none today: both corpora, the design-request, leave-request and helpdesk scenarios and
-	// the maintenance, inventory, petty-cash and lending scenarios and the accounting scenario, are fully built (2026-10-16). A new wish arrives as a row here naming its cases, which the
+	// the maintenance, inventory, petty-cash and lending scenarios and the accounting scenario, are fully built. A new wish arrives as a row here naming its cases, which the
 	// corpus gate holds both ways, and leaves as a supported row when it is built.
 }
 

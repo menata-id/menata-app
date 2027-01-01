@@ -263,7 +263,7 @@ func Aggregated(machines map[string]*domain.Machine, m *domain.Machine) bool {
 }
 
 // RecomputeAll recomputes every record of every Machine in machines that declares a computed Field, writing only the
-// ones whose values change, and answers how many were written: owner decision K3 -- when a formula changes, the records
+// ones whose values change, and answers how many were written: decision K3 -- when a formula changes, the records
 // already stored follow it. Run when a Workspace's metadata is loaded (start, reload), so a formula published to the
 // metadata is in every record before anyone reads it.
 func RecomputeAll(ctx context.Context, store *data.Store, machines []*domain.Machine) (int, error) {

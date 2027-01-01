@@ -24,7 +24,7 @@ import (
 // appShell-based screen instead of each hand-writing its own.
 //
 // WHY THIS EXISTS AT ALL, since it is a list of strings and could read as tidiness. Until
-// 2026-09-24 the app rendered from two stylesheets, so a control written twice was written in two
+// the app rendered from two stylesheets, so a control written twice was written in two
 // different systems and the duplication was invisible -- `pageStyles` had `button.primary`,
 // Tailwind screens spelled it out. With one stylesheet left it became measurable, and the
 // measurement was bad: **four different primary buttons** (`h-9 px-4`, `h-8 px-3`, `h-11 sm:h-9`,
@@ -116,13 +116,13 @@ func tableCellClasses(ctx context.Context) string {
 // bytes (`TestButtonClasses_defaultIsTheLiteralEachSiteReplaced`).
 //
 // **What is deliberately still a literal, and why each is a finding rather than debt.**
-//   - The primary fill is no longer a literal: since owner decision CP1 (2026-10-13) it is `strong` as a fill with the
+//   - The primary fill is no longer a literal: since decision CP1 it is `strong` as a fill with the
 //     raised colour as its text (inkFillClass, onFillClass), an inverse pair, so D3's "dark surfaces are not a role"
 //     still holds -- no surface role was added.
 //   - The danger border and ink (`red-200`, `red-700`) are a tone, and a tone is a palette pair a Component
 //     owns, not an ink role; a button's background is white where the `red` palette's is tinted.
-//   - **The border of `secondary` reads `BorderSurface`, not `BorderControl` (owner decision D8, 2026-10-07).**
-//     The two default to slate-200 and slate-300; the mockups lean to 200 (5 of 8 bordered buttons), so reading
+//   - **The border of `secondary` reads `BorderSurface`, not `BorderControl`.**
+//     The two default to slate-200 and slate-300; the designs lean to 200 (5 of 8 bordered buttons), so reading
 //     `surface` moves no button while `control` would have darkened 14. A button is something clicked and an
 //     input is something typed into, which is why they are two keys: a Workspace wanting one line declares both.
 //
@@ -3017,7 +3017,7 @@ func multiSelectOptions(options, ticked string) []multiSelectOption {
 // q pre-fills the box with the current query so a search is never silently lost when a filter chip
 // is clicked next to it.
 // **The hidden inputs render in sorted key order, not map order.** `range` over a map is randomised in Go, so
-// this form emitted its two hidden inputs in a different sequence between requests -- caught on 2026-10-03 by
+// this form emitted its two hidden inputs in a different sequence between requests -- caught by
 // diffing one screen against a worktree baseline six times, where the *baseline alone* flipped. Harmless to
 // the submission (both inputs are sent either way) and a straight breach of 007 §4.6, which makes identical
 // input producing identical output a MUST; it also makes any byte-level comparison of this page -- a render
@@ -4240,7 +4240,7 @@ func sortedKeys(m map[string]string) []string {
 
 // formLabelClasses is a label that wraps its control inside a floating form: the Design System's field label (12px,
 // emphasis weight, body ink) over the control with a 4px gap. Three looks existed (an uppercase 11px label, an 11px
-// caption, a 12px meta line) across the two popovers and the board card's quick edit; gap plan K-17 (2026-10-15) made them one.
+// caption, a 12px meta line) across the two popovers and the board card's quick edit; gap plan K-17 made them one.
 func formLabelClasses(ctx context.Context) string {
 	return "flex flex-col " + layoutGap(ctx, domain.GapMicro) + " " + textClass(ctx, domain.RoleMeta) + " " + weightClass(ctx, domain.WeightEmphasis) + " " + inkClass(ctx, domain.InkBody)
 }

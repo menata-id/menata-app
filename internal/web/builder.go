@@ -1106,7 +1106,7 @@ func runAddPageNode(w http.ResponseWriter, req *http.Request, env actionEnv, rec
 	return stageBuilderOps(w, req, env, appID, []builder.Op{op}, back)
 }
 
-// runAddPage is the form of the Views section (mockup U05): a new screen, named in the menu, with the heading, description, icon and who is offered it that a navigation item
+// runAddPage is the form of the Views section: a new screen, named in the menu, with the heading, description, icon and who is offered it that a navigation item
 // may carry, as an add_page operation of the admin's draft. The record is the section, "<app>/sections/views".
 func runAddPage(w http.ResponseWriter, req *http.Request, env actionEnv, record string) (string, bool) {
 	ctx := req.Context()
@@ -1186,7 +1186,7 @@ func runRemovePageNode(w http.ResponseWriter, req *http.Request, env actionEnv, 
 	return stageBuilderOps(w, req, env, appID, []builder.Op{op}, back)
 }
 
-// menuDrop says where a menu item lands when it is dropped on another item of the menu (mockup U03, "Seret untuk mengurutkan dan menyarangkan"): its place among the menu's
+// menuDrop says where a menu item lands when it is dropped on another item of the menu (design, "Seret untuk mengurutkan dan menyarangkan"): its place among the menu's
 // items once it has left its old one (1-based, the number OpMoveMenuItem takes) and the item it hangs under ("" for none). Dropped `before` or `after` an item it sits beside it,
 // under the same parent; `into` it is the last of its children. The menu has one level of nesting (domain.NavigationItem.Parent), so an item that has children is never put
 // under another, and nothing is put under a child.
@@ -1250,7 +1250,7 @@ func menuDropInGroup(list []aiassist.GeneratedMenuItem, item, group string, grou
 	return last + 2, "", nil
 }
 
-// runMoveMenuItem is a drop in the menu's arrangement (mockup U03): the dragged item, named by the record, lands before, after or into another item (`onto` = `item:<id>`, `place`), or at the
+// runMoveMenuItem is a drop in the menu's arrangement: the dragged item, named by the record, lands before, after or into another item (`onto` = `item:<id>`, `place`), or at the
 // end of a group (`onto` = `group:<name>`, a drop on its heading). It stages the same operations the item's form does -- its place, what it hangs under, its group -- so nothing is written
 // until Publish.
 func runMoveMenuItem(w http.ResponseWriter, req *http.Request, env actionEnv, record string) (string, bool) {

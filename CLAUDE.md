@@ -298,6 +298,8 @@ test's own doc comment is the authoritative explanation; read it before changing
   `TestDesignSimilarityReport` (GS7, report only, `-v`), `TestCustomTextSizesDeclareTheirLineHeight`,
   DTCG export (`TestDesignTokensValidateAgainstTheDTCGSchemas`, `TestCommittedDesignTokensAreFresh`,
   `TestDesignTokensMatchTheDesignSystemArtifact`, `TestDesignTokensFollowAMovedTheme`).
+- **No development history in the public tree**: `TestNoDevelopmentHistoryInThePublicTree` (comments, `capabilities.md`,
+  `writing-guide.md`: say what it does and why, never when, who asked, or which design screen).
 - **Docs**: `TestCapabilitiesMachinesTableMatchesMetadata`, `...ComponentsTableMatchesTempl`,
   `TestClaimMatrixCitesRealArtifacts`, `TestConceptDocsCiteDocumentsThatExist`, `TestRoadmapStaysAReleasePlan`.
 
