@@ -334,7 +334,7 @@ var KnownBackgroundShades = map[BackgroundShade]bool{BackgroundShadeLightest: tr
 // `bg-red-50 text-red-700`, and so on. So this is the same shape `Gap` has -- the role exists, only the
 // amount was fixed -- and the entry maps tone straight to palette with no second role vocabulary.
 //
-// **Why this had to come before text and background colour** (decision D1 in the design-system-decisions guide): those six pairs own 42 of the `-50` tint uses and ~36 of the semantic
+// **Why this had to come before text and background colour** (decision D1): those six pairs own 42 of the `-50` tint uses and ~36 of the semantic
 // text-colour uses. Defining colour roles first would have produced roles overlapping these tones, then
 // required unpicking. And without it a Workspace could remap its surface backgrounds but **not** its badge
 // colours, a split nobody could be told.

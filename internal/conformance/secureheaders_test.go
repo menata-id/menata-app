@@ -15,7 +15,7 @@ import (
 // including /uploads/*. No database, no live server needed -- this is a structural check over
 // router.go's own source, the same static-analysis shape TestHandlersStaySmall and
 // TestNavigationRoutesAreRegistered already use, so it runs in the fast pre-commit gate
-// (the primitive-security-audit guide "where this gets enforced" table).
+// (the security gates).
 func TestRoutesRegistersSecureHeaders(t *testing.T) {
 	path := filepath.Join(repoRoot(), "internal", "web", "router.go")
 	fset := token.NewFileSet()

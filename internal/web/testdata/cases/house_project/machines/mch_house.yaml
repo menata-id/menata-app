@@ -1,12 +1,12 @@
 id: mch_house
-name: Proyek
-plural: proyek
+name: Project
+plural: project
 fields:
-  - { id: fld_name, name: Nama proyek, type: text, required: true }
-  - { id: fld_location, name: Lokasi, type: text }
-  - { id: fld_info, name: Keterangan, type: long_text }
-  - { id: fld_owner, name: Pemilik, type: person }
-  - { id: fld_team, name: Tim, type: group }
+  - { id: fld_name, name: Project name, type: text, required: true }
+  - { id: fld_location, name: Location, type: text }
+  - { id: fld_info, name: Notes on it, type: long_text }
+  - { id: fld_owner, name: Owner, type: person }
+  - { id: fld_team, name: Team, type: group }
 card_fields:
   - { field: fld_name, role: title }
 datasets:

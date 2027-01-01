@@ -1,16 +1,16 @@
 id: mch_activity_work
-name: Aktivitas
-plural: aktivitas
+name: Activity
+plural: activities
 fields:
-  - { id: fld_title, name: Nama, type: text, required: true }
-  - { id: fld_status, name: Status, type: status, required: true, default: Belum mulai, options: [Belum mulai, Berjalan, Selesai] }
-  - { id: fld_house, name: Proyek, type: relation, machine: mch_house, required: true }
-  - { id: fld_guide, name: Mulai dari panduan, type: relation, machine: mch_guide, set_once: true }
-  - { id: fld_worker, name: Pelaksana, type: person }
-  - { id: fld_start, name: Mulai, type: date }
-  - { id: fld_due, name: Tenggat, type: date }
-  - { id: fld_info, name: Deskripsi, type: long_text }
-completion: { field: fld_status, done: Selesai }
+  - { id: fld_title, name: Name, type: text, required: true }
+  - { id: fld_status, name: Status, type: status, required: true, default: Not started, options: [Not started, In progress, Done] }
+  - { id: fld_house, name: Project, type: relation, machine: mch_house, required: true }
+  - { id: fld_guide, name: Start from a guide, type: relation, machine: mch_guide, set_once: true }
+  - { id: fld_worker, name: Worker, type: person }
+  - { id: fld_start, name: Start, type: date }
+  - { id: fld_due, name: Due, type: date }
+  - { id: fld_info, name: Description, type: long_text }
+completion: { field: fld_status, done: Done }
 card_fields:
   - { field: fld_title, role: title }
   - { field: fld_status, role: status }
@@ -18,11 +18,11 @@ card_fields:
   - { field: fld_worker, role: person }
   - { field: fld_house, role: container }
 transitions:
-  - { id: trn_start, name: Mulai aktivitas, field: fld_status, from: Belum mulai, to: Berjalan, action: edit }
-  - { id: trn_finish, name: Selesaikan aktivitas, field: fld_status, from: Berjalan, to: Selesai, action: edit }
+  - { id: trn_start, name: Start activity, field: fld_status, from: Not started, to: In progress, action: edit }
+  - { id: trn_finish, name: Finish activity, field: fld_status, from: In progress, to: Done, action: edit }
 views:
-  - { id: vw_board, name: Papan, type: board, group_by: fld_status }
-  - { id: vw_table, name: Tabel, type: table }
+  - { id: vw_board, name: Board, type: board, group_by: fld_status }
+  - { id: vw_table, name: Table, type: table }
 datasets:
   - { id: ds_activity_one, select: records, where: { field: id, op: equals, value: $parameters.id }, limit: 1 }
   - id: ds_activity_figures

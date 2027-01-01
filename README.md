@@ -94,7 +94,7 @@ constraint. No client-side framework.
 2. **HTMX** (2.0.4) — partial page swaps over real HTTP requests, no client state to manage.
 3. **Vanilla JS** only as a named exception, when neither of the above can express the
    interaction (e.g. dragging a card with a finger) — a small file under `static/js`, loaded only
-   where used, no bundler, no framework, and the exception listed in `docs/writing-guide.md`.
+   where used, no bundler, no framework, and the exception listed in `docs/client-scripts.md`.
 
 HTMX loads from `pageShell` (`internal/rendering/machine.templ`) already.
 

@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-// TestDesignSimilarityReport is GS7 of the menjaga-design-system guide: a **report, not a gate**.
+// TestDesignSimilarityReport is GS7 of the design-system gates: a **report, not a gate**.
 // Run it with `-v`. It never fails except when its own scan finds nothing.
 //
 // It reduces every hand-written class set in `internal/rendering/*.templ` to a visual fingerprint: shape, fill, ink,

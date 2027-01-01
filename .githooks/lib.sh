@@ -3,7 +3,7 @@
 #
 #   HOOK-TIME hook=pre-push step=vet s=11 rc=0 at=2026-11-28T04:00:00Z
 #
-# Fields are read by NAME (like the server log, the log-review guide), never by position. s is whole seconds from bash's
+# Fields are read by NAME (like the server log), never by position. s is whole seconds from bash's
 # SECONDS; a step under a second reads 0. `make hook-times` summarises the log. A step's exit status is the command's, so
 # `set -e` in the caller still stops on failure -- the line is written first, with its rc.
 hook_log="$(git rev-parse --git-dir)/hook-times.log"

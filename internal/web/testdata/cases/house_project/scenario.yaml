@@ -2,167 +2,167 @@ case: 30
 title: A house being built, seen only by the people working on it
 # Steps marked "wished" say what the runtime should do and cannot yet; they are red until the capability is built.
 actors:
-  - { name: ratna, role: member }
-  - { name: darto, role: member }
-  - { name: orang, role: member }
+  - { name: ana, role: member }
+  - { name: ben, role: member }
+  - { name: outsider, role: member }
 steps:
   - id: house
-    as: ratna
-    create: { machine: mch_house, values: { fld_name: Rumah Cibinong, fld_location: Cibinong, fld_owner: $ratna } }
+    as: ana
+    create: { machine: mch_house, values: { fld_name: Maple house, fld_location: Maple Street, fld_owner: $ana } }
     expect: ok
   - id: guide
-    as: ratna
-    create: { machine: mch_guide, values: { fld_name: Sloof } }
+    as: ana
+    create: { machine: mch_guide, values: { fld_name: Beam guide } }
     expect: ok
   - id: guide-step
-    as: ratna
-    create: { machine: mch_guide_step, values: { fld_guide: $guide, fld_text: Tanah galian bersih } }
+    as: ana
+    create: { machine: mch_guide_step, values: { fld_guide: $guide, fld_text: Trench is clean } }
     expect: ok
   - id: activity
-    as: ratna
-    create: { machine: mch_activity_work, values: { fld_title: Sloof beton, fld_house: $house, fld_guide: $guide, fld_worker: $darto, fld_status: Berjalan } }
+    as: ana
+    create: { machine: mch_activity_work, values: { fld_title: Ground beam, fld_house: $house, fld_guide: $guide, fld_worker: $ben, fld_status: In progress } }
     expect: ok
   # wished (copy from a guide): the new activity starts with the guide's steps.
   - id: activity-starts-with-the-guides-steps
-    as: ratna
-    view: { path: /machines/mch_activity_work/records/$activity, shows: ["Tanah galian bersih"] }
+    as: ana
+    view: { path: /machines/mch_activity_work/records/$activity, shows: ["Trench is clean"] }
     expect: ok
   - id: step-one
-    as: darto
-    create: { machine: mch_step, values: { fld_activity: $activity, fld_text: Besi bersih, fld_status: Sudah } }
+    as: ben
+    create: { machine: mch_step, values: { fld_activity: $activity, fld_text: Rebar is clean, fld_status: Yes } }
     expect: ok
   - id: step-two
-    as: darto
-    create: { machine: mch_step, values: { fld_activity: $activity, fld_text: Cetakan rapat } }
+    as: ben
+    create: { machine: mch_step, values: { fld_activity: $activity, fld_text: Formwork is tight } }
     expect: ok
   - id: the-activity-shows-its-checklist
-    as: darto
-    view: { path: /machines/mch_activity_work/records/$activity, shows: ["Cetakan rapat", "1 of 2"] }
+    as: ben
+    view: { path: /machines/mch_activity_work/records/$activity, shows: ["Formwork is tight", "1 of 2"] }
     expect: ok
   - id: a-declared-page-has-the-stepper-and-the-button
-    as: darto
-    view: { path: /pages/nav_activity/$activity, shows: ["Selesaikan aktivitas", "Cetakan rapat"] }
+    as: ben
+    view: { path: /pages/nav_activity/$activity, shows: ["Finish activity", "Formwork is tight"] }
     expect: ok
   # wished (one screen with both): the declared page draws the checklist as a checklist, with its count.
   - id: the-declared-page-draws-the-checklist
-    as: darto
+    as: ben
     view: { path: /pages/nav_activity/$activity, shows: ["1 of 2"] }
     expect: ok
   - id: the-board-groups-by-status
-    as: darto
-    view: { path: "/machines/mch_activity_work?house=$house", shows: ["Sloof beton", "Ganti proyek", "1 aktivitas"], order: ["Belum mulai", "Berjalan", "Selesai"] }
+    as: ben
+    view: { path: "/machines/mch_activity_work?house=$house", shows: ["Ground beam", "Switch project", "1 activity"], order: ["Not started", "In progress", "Done"] }
     expect: ok
   - id: a-new-house-is-made-from-the-board
-    as: ratna
-    view: { path: /machines/mch_activity_work, shows: ["data-scope-chooser", "Proyek baru", "Rumah Cibinong"], hides: ["/pages/nav_houses", "Sloof beton"] }
+    as: ana
+    view: { path: /machines/mch_activity_work, shows: ["data-scope-chooser", "New project", "Maple house"], hides: ["/pages/nav_houses", "Ground beam"] }
     expect: ok
   # wished (progress on a card).
   # A card is offered only the moves its status may take: a running activity cannot go back to not started.
   - id: the-board-offers-only-the-moves-allowed
-    as: ratna
-    view: { path: "/machines/mch_activity_work?house=$house", shows: ['value="Belum mulai" disabled', 'data-moves='] }
+    as: ana
+    view: { path: "/machines/mch_activity_work?house=$house", shows: ['value="Not started" disabled', 'data-moves='] }
     expect: ok
   # An activity not yet started cannot be ticked done: its circle is there, and off.
   - id: a-second-activity-not-started
-    as: ratna
-    create: { machine: mch_activity_work, values: { fld_title: Pagar depan, fld_house: $house, fld_status: Belum mulai } }
+    as: ana
+    create: { machine: mch_activity_work, values: { fld_title: Front fence, fld_house: $house, fld_status: Not started } }
     expect: ok
   - id: the-circle-is-off-where-the-card-cannot-be-finished
-    as: ratna
-    view: { path: "/machines/mch_activity_work?house=$house", shows: ["“Pagar depan” cannot be completed from here"], hides: ["Mark “Pagar depan” complete"] }
+    as: ana
+    view: { path: "/machines/mch_activity_work?house=$house", shows: ["“Front fence” cannot be completed from here"], hides: ["Mark “Front fence” complete"] }
     expect: ok
   - id: the-card-shows-progress
-    as: darto
+    as: ben
     view: { path: "/machines/mch_activity_work?house=$house", shows: ["1/2"] }
     expect: ok
   - id: a-question-with-a-photo
-    as: darto
-    create: { machine: mch_note, values: { fld_house: $house, fld_activity: $activity, fld_kind: Pertanyaan, fld_body: Sambungan besi sudah benar, fld_answer: Terbuka }, files: { fld_file: sloof.jpg } }
+    as: ben
+    create: { machine: mch_note, values: { fld_house: $house, fld_activity: $activity, fld_kind: Question, fld_body: Is the rebar joint right, fld_answer: Open }, files: { fld_file: beam.jpg } }
     expect: ok
   - id: the-notes-page-lists-it
-    as: ratna
-    view: { path: /pages/nav_notes, shows: ["Sambungan besi sudah benar", "Catat"] }
+    as: ana
+    view: { path: /pages/nav_notes, shows: ["Is the rebar joint right", "Add note"] }
     expect: ok
   # wished (a photo is drawn as a picture).
   - id: the-photo-is-a-picture
-    as: ratna
+    as: ana
     view: { path: /machines/mch_note/records/$a-question-with-a-photo, shows: ["<img"] }
     expect: ok
   - id: the-question-is-answered
-    as: ratna
-    update: { ref: a-question-with-a-photo, values: { fld_answer: Terjawab } }
+    as: ana
+    update: { ref: a-question-with-a-photo, values: { fld_answer: Answered } }
     expect: ok
-    record: { fld_answer: Terjawab }
+    record: { fld_answer: Answered }
   - id: a-published-article-needs-its-source
-    as: ratna
-    create: { machine: mch_article, values: { fld_heading: Tanpa sumber, fld_group: Perawatan, fld_state: Terbit } }
+    as: ana
+    create: { machine: mch_article, values: { fld_heading: No source, fld_group: Upkeep, fld_state: Published } }
     expect: refused
   - id: article
-    as: ratna
-    create: { machine: mch_article, values: { fld_heading: Mengenal sloof, fld_group: Struktur utama, fld_state: Terbit, fld_source: Buku teknik, fld_reviewer: Insinyur } }
+    as: ana
+    create: { machine: mch_article, values: { fld_heading: About ground beams, fld_group: Main structure, fld_state: Published, fld_source: Engineering handbook, fld_reviewer: Engineer } }
     expect: ok
   - id: draft-article
-    as: ratna
-    create: { machine: mch_article, values: { fld_heading: Draf rahasia, fld_group: Perawatan } }
+    as: ana
+    create: { machine: mch_article, values: { fld_heading: Secret draft, fld_group: Upkeep } }
     expect: ok
   - id: learning-lists-only-published
-    as: orang
-    view: { path: /pages/nav_learn, shows: ["Mengenal sloof", "Kelompok"], hides: ["Draf rahasia"] }
+    as: outsider
+    view: { path: /pages/nav_learn, shows: ["About ground beams", "Group"], hides: ["Secret draft"] }
     expect: ok
   - id: the-settings-page-lists-the-content
-    as: ratna
-    view: { path: /settings/nav_house_settings, shows: ["membangun.id settings", "Artikel", "Daftar periksa", "Panduan aktivitas", "Gambaran singkat rumah Anda."], hides: ["Isi tiap artikel"] }
+    as: ana
+    view: { path: /settings/nav_house_settings, shows: ["House settings", "Article", "Checklist", "Activity guides", "Your house at a glance."], hides: ["What each article holds"] }
     expect: ok
   - id: the-article-list-has-chips-and-a-new-button
-    as: ratna
-    view: { path: /pages/nav_admin_articles, shows: ["+ Artikel baru", "Semua", "Mengenal sloof", "Draf rahasia", "Cakupan"] }
+    as: ana
+    view: { path: /pages/nav_admin_articles, shows: ["+ New article", "All", "About ground beams", "Secret draft", "Scope"] }
     expect: ok
   - id: the-draft-chip-narrows-the-list
-    as: ratna
-    view: { path: "/pages/nav_admin_articles?state=Draf", shows: ["Draf rahasia"], hides: ["Mengenal sloof"] }
+    as: ana
+    view: { path: "/pages/nav_admin_articles?state=Draft", shows: ["Secret draft"], hides: ["About ground beams"] }
     expect: ok
   - id: the-checklist-screen-lists-the-steps-by-guide
-    as: ratna
-    view: { path: /pages/nav_admin_checklist, shows: ["+ Langkah", "Tanah galian bersih", "Sloof", "Ubah"] }
+    as: ana
+    view: { path: /pages/nav_admin_checklist, shows: ["+ Step", "Trench is clean", "Beam guide", "Edit"] }
     expect: ok
   - id: the-guide-screen-counts-its-steps
-    as: ratna
-    view: { path: /pages/nav_admin_guides, shows: ["+ Panduan", "Sloof", "1 langkah"] }
+    as: ana
+    view: { path: /pages/nav_admin_guides, shows: ["+ Panduan", "Beam guide", "1 step"] }
     expect: ok
   - id: a-section-of-the-article
-    as: ratna
-    create: { machine: mch_article_section, values: { fld_article: $article, fld_order: "1", fld_title: Apa itu sloof, fld_body: Balok di atas pondasi } }
+    as: ana
+    create: { machine: mch_article_section, values: { fld_article: $article, fld_order: "1", fld_title: What a ground beam is, fld_body: A beam on the footing } }
     expect: ok
   - id: the-article-page-holds-its-sections
-    as: ratna
-    view: { path: /pages/nav_admin_article/$article, shows: ["Mengenal sloof", "Buku teknik", "Apa itu sloof", "+ Tambah seksi"] }
+    as: ana
+    view: { path: /pages/nav_admin_article/$article, shows: ["About ground beams", "Engineering handbook", "What a ground beam is", "+ Add section"] }
     expect: ok
   - id: statistics-count-my-house
-    as: ratna
-    view: { path: /pages/nav_stats, shows: ["Aktivitas", "Proyek"] }
+    as: ana
+    view: { path: /pages/nav_stats, shows: ["Activity", "Project"] }
     expect: ok
-  # Below, `orang` belongs to the Workspace but to no house. All wished (read and write by group).
+  # Below, `outsider` belongs to the Workspace but to no house. All wished (read and write by group).
   - id: an-outsider-does-not-see-the-board
-    as: orang
-    view: { path: "/machines/mch_activity_work?house=$house", hides: ["Sloof beton"] }
+    as: outsider
+    view: { path: "/machines/mch_activity_work?house=$house", hides: ["Ground beam"] }
     expect: ok
   - id: an-outsider-does-not-open-the-activity
-    as: orang
+    as: outsider
     view: { path: /machines/mch_activity_work/records/$activity }
     expect: refused
   - id: an-outsider-does-not-read-the-notes
-    as: orang
-    view: { path: /pages/nav_notes, hides: ["Sambungan besi sudah benar"] }
+    as: outsider
+    view: { path: /pages/nav_notes, hides: ["Is the rebar joint right"] }
     expect: ok
   - id: an-outsider-does-not-list-the-houses
-    as: orang
-    view: { path: /machines/mch_house, hides: ["Rumah Cibinong"] }
+    as: outsider
+    view: { path: /machines/mch_house, hides: ["Maple house"] }
     expect: ok
   - id: an-outsider-does-not-read-the-api
-    as: orang
-    view: { path: /api/machines/mch_note/records, hides: ["Sambungan besi sudah benar"] }
+    as: outsider
+    view: { path: /api/machines/mch_note/records, hides: ["Is the rebar joint right"] }
     expect: ok
   - id: an-outsider-cannot-write-into-the-house
-    as: orang
-    create: { machine: mch_note, values: { fld_house: $house, fld_body: Saya bukan anggota } }
+    as: outsider
+    create: { machine: mch_note, values: { fld_house: $house, fld_body: I am not a member } }
     expect: refused

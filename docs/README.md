@@ -5,6 +5,7 @@
 | [getting-started.md](getting-started.md) | Run it locally and open your first application. |
 | [writing-guide.md](writing-guide.md) | Write Machines, Fields, rules, workflows and screens in metadata. |
 | [capabilities.md](capabilities.md) | What the runtime can do today, with the test that proves each row. |
+| [client-scripts.md](client-scripts.md) | When the browser runs script, each file, and what it cannot do. |
 
 ## Concepts
 

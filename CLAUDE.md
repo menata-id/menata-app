@@ -1,8 +1,6 @@
 # Menata App — agent instructions
 
-> Condensed 2026-10-17. The full narrative behind each rule and gate (what forced it, what was measured, what a
-> mutation proved) is the claude-md-full-2026-10-17 guide, a frozen snapshot. Each
-> gate's own doc comment in `internal/conformance` (and siblings) is the current, authoritative explanation.
+> Each gate's own doc comment in `internal/conformance` (and siblings) is the current, authoritative explanation of it.
 
 ## What this project is
 
@@ -18,8 +16,7 @@ Read `docs/concepts/001-design-principles.md` … `007-composable-runtime-archit
 (a route, a field, a UI element — anything that isn't a pure bugfix). `writing-guide.md` and `capabilities.md` (both in `docs/`)
 are the practical/current-state companions.
 
-**Read them as a destination first, and only then as a constraint list.** Reversing that produced three phases
-in a row whose outcome was "don't" or "less" (2026-09-30).
+**Read them as a destination first, and only then as a constraint list.**
 
 | question | the tool for it | where it comes from |
 |---|---|---|
@@ -37,21 +34,6 @@ is the second row. Do not make agreed architecture re-prove itself as a proposal
   role for one Machine), not against adopting vocabulary 007 already closes (`stack`, `row`, `grid` …).
 - **Gates preserve what has been achieved; the vision directs the next step.** Order: build the primitive,
   migrate the uses, *then* gate.
-
-Before concluding that something 001–007 directs should not be built yet, read the subordinate-mechanisms-must-not-outrank-the-vision guide. Short form:
-
-1. **Check the mechanism's scope against its own sentence** (§27 is about *new* capabilities; §40 is anti-overclaim).
-2. **Look for the imperative word** (`MUST`, `MUST NOT`, *progressively*, *should not require*). A claim that
-   contradicts the text is the claim that is wrong.
-3. **Ask whether a MUST is in breach right now** (e.g. §12.4: a View MUST NOT be the universal composition
-   primitive, while most screens are bespoke Go functions). "No second case yet" is no answer to a live breach.
-4. **If the reason to stop is yours, change the reason, not the work.** Ship a smaller, fully verified slice and
-   name it. Never dress an operating limit as an architectural finding. Warning sign: *"better not to start than
-   to start half"*.
-
-**Receiving a request that aims at a mockup** (a board, a screen, a flow): follow the membangun-menuju-mockup guide first (intake, classify each element a–e, slice vertically, red case from the board),
-then the per-item cycle in the pola-pengembangan-per-butir guide. The target is the mockup; what the runtime or the
-AI assistant can do today is a work list, never the bound.
 
 The two principles most often violated by an unreviewed edit:
 
@@ -134,7 +116,7 @@ For any literal that looks like application behaviour (route, label, Machine/Fie
 1. **Declared in `metadata/`?** Reference it through an id-keyed lookup or a `domain.Application`/`Workspace` field.
 2. **Metadata can't express it yet?** Allowed only if the site (a) says so in a comment naming the missing
    capability, (b) cites a forward-checkable pointer — a 007 section, a stage of top-level
-   roadmap, or a development-notes phase (never a `ROADMAP.md` phase), and (c) is listed in
+   roadmap (never a `ROADMAP.md` phase), and (c) is listed in
    `writing-guide.md`'s "What comes free vs. what's hardcoded today" table.
 3. **Needed a second time?** Run it through decomposition criteria before a third:
    `workflow-behavior-decomposition-criteria.md` (B1–B5) or `ui-composition-decomposition-criteria.md` (Q1–Q5).
@@ -142,34 +124,17 @@ For any literal that looks like application behaviour (route, label, Machine/Fie
    **A deferral is a measurement with an expiry date**: "no primitive yet" and "nothing declares it" are both
    checkable in a minute, and both were wrong more than once here.
 
-## Design reference vs. current code
+## The design system
 
-The mockup canvases are the design target ("a design reference, never current-code
-intent"). Match a mockup structurally; don't carry forward extra elements, and fix hardcoded values surfaced by a
-port as part of it.
-
-### The design system has three homes
-
-| Question | Where the answer lives |
-|---|---|
-| What does the runtime render, what can a Workspace override? | **Code**: `internal/domain/theme.go`, readers in `internal/rendering/layout.templ`/`controls.templ`, `registry.Components`, `static/css/input.css` |
-| Tokens, type scale and mockups | Design canvases outside this repository; the values are copied to `internal/rendering/testdata/designsystem/tokens.json` (never hand-edited) |
-| Why a Theme role was decided that way | the design-system-decisions guide |
-
-Governance (rules R1–R9, gates GS1–GS7) is the menjaga-design-system guide.
-
-- **Read the Design System artifact's README before proposing a token, a type step, or a mockup component.**
+- Code is where it lives: `internal/domain/theme.go`, the readers in `internal/rendering/layout.templ`/`controls.templ`,
+  `registry.Components`, `static/css/input.css`. The token values are mirrored in
+  `internal/rendering/testdata/designsystem/tokens.json` (never hand-edited; GS1 holds it to the code), and
+  `make tokens` regenerates the DTCG export.
 - **Folding, normalising or replacing a value is a decision, not a tidy-up**: test it on the densest surface,
   measure, record it with its reversal condition.
 - **R9: test a Theme-reader migration under a moved theme** — the default theme cannot show a collision.
-- **Change a token in the artifact, then regenerate the canvas `:root` blocks** (`canvas.py generate`, kept outside this
-  repository; `check` to verify). Never edit one artboard by hand. Artboards reference tokens (`var(--accent)`).
-- **All three homes move together (R8)**: artifact, `internal/rendering/testdata/designsystem/tokens.json` (GS1 holds it to the code), canvases,
-  and `make tokens` for the DTCG export.
-- Status lists: the **top-level roadmap** orders the work (owner order: docs → AI
-  assistant and `page:` → domain → mockups → process map last). **A new metadata capability lands with its
-  AI-assistant slot in the same slice** (or a `registry.Capabilities` entry saying why it has none). Do not keep a
-  second status list here.
+- **A new metadata capability lands with its AI-assistant slot in the same slice** (or a `registry.Capabilities` entry
+  saying why it has none).
 
 ## The component inventory: `capabilities.md`
 
@@ -207,7 +172,6 @@ test's own doc comment is the authoritative explanation; read it before changing
 - **A byte-diff no longer proves a colour migration**: compare computed styles (Chromium), and check that a diff
   can actually reach the code before reporting it as verification.
 - **Watch for a gate whose own text sits in the data it reads.**
-- A slice that adds a gate or primitive gets a **fresh-context reviewer agent whose job is to break it**.
 
 ### Gate index (by family)
 
@@ -252,7 +216,7 @@ test's own doc comment is the authoritative explanation; read it before changing
 - **Diagnostics**: `TestQueryDiagnosticsRunsBeforeAuth`, `TestPoolInstallsQueryTracer`,
   `TestDiagnosticLineSurvivesAPanicAndMarksIt`, `TestDiagnosticLineCarriesMethodStatusAndRoutePattern`,
   `TestAnomalyPrefixMarksFailedRequests`, `TestSlowStatementIsLoggedByTextAndNeverByArguments`. Log scripts pick
-  fields **by name** (the log-review guide). **The log's shape is a contract**: `TestEveryContractLineKeepsItsShape`,
+  fields **by name**. **The log's shape is a contract**: `TestEveryContractLineKeepsItsShape`,
   `TestTheReportScriptsReadTheLinesTheRuntimeWrites` (runs the real scripts), `TestNoSourceReplacesTheLoggerWithoutTheContract`. A new line is written through `internal/applog` (`applog.L`, never `slog.SetDefault`): it prints the same bytes `log.Printf` would (`TestHandlerWritesWhatLogPrintfWrote`).
 - **Case corpus & capability catalogue**: `TestCaseCorpusOnlyAdvances`, `TestAIGrammarGapIsMeasured`
   (`internal/web/testdata/cases/<case>/`; `registry.Capabilities` one row per loader key with `AIWritable` or a
@@ -283,8 +247,8 @@ test's own doc comment is the authoritative explanation; read it before changing
   recomputes its parents in the same transaction (`execution.RecomputeParents`), and every load recomputes stored records.
   A record page's own values are `$parameters.record.<field>` (runtime-owned names); `related: rel_x.fld_y` shows a Field of the
   first related record; a Button `write: print` prints the page (`@media print` leaves the chrome and the buttons off the paper); a create Form's `fields:` picks (and orders) the controls it asks for, its `extract:` fills it from a document an AI reads (`composition.ExtractProposal`, `/pages/<nav>/extract` then `/extract/save`, one transaction, nothing written until a person saves); `write: pdf` downloads it as a PDF (`/pages/<nav>[/<id>]/pdf`, `web.showDeclaredPagePDF` draws the page again and `pdf.Printer` prints it; no browser, no button).
-  **Client behaviour is HTML/CSS, then htmx**, then plain script only as a file in `static/js` listed in `writing-guide.md` "Script is the
-  exception" with its limitations (the script does the gesture; htmx sends the write); no other library, no inline `<script>`.
+  **Client behaviour is HTML/CSS, then htmx**, then plain script only as a file in `static/js` listed in `docs/client-scripts.md` with its
+  limitations (the script does the gesture; htmx sends the write); no other library, no inline `<script>`.
   Money is written everywhere in the Workspace's `number_format:` (`international` 1,234.50 or `indonesian` 1.234,50), always two decimals (`domain.FormatMoney`; read from ctx with `composition.NumberFormatOf`/`rendering.CurrentWorkspace(ctx).Number`); never format money in a handler or a `.templ` by hand. **Script is the exception** (`writing-guide.md` "Script is the exception"): the shell's money control (`data-money`, forms only) is the one that formats input; display is always the server's, and a new script exception is added to that list in the same change. A Popover with `density: regular` is a **dialog** (Cancel, a close mark and Escape close it, never a tap outside; its Form's Cancel and submit are pinned in sight), and a transition nothing leads back from takes `confirm:` and is named for what it does (**Cancel contract**, never a bare **Cancel**). A numbered Field (`numbering: {pattern, codes}`, `execution.AssignNumbers`) is a number the runtime writes on create, under a
   lock, per prefix, from a counter that only goes up (a deleted record's number is not reused); never typed, never edited. An inherited Field is `compute: {parent: fld_via.fld_x}` alone (the parent's value, any type; followed down by
   `execution.recomputeChildren`): a child's list shows, searches and filters by what its parent holds.
@@ -349,10 +313,3 @@ If you re-explain the same rule twice in commits, consider whether it should be 
 - `make tokens` — regenerate the DTCG export in `internal/rendering/testdata/designsystem/dtcg/default/`.
 - `go test ./...` with `DATABASE_URL` set runs the Postgres-backed tests (they clean up via `t.Cleanup`; safe on the
   shared dev database).
-
-## Working directory is shared
-
-Other sessions may use this checkout concurrently: check `git status`/`git log` before a long refactor.
-
-How the dev server runs on a given host is written in `CLAUDE.local.md` (git-ignored). Read it before restarting
-anything.

@@ -542,7 +542,7 @@ func newPrinter(cfg config.Config) *pdf.Printer {
 	return pdf.NewPrinter(browser, 2)
 }
 
-// logWorkspaceUnavailable is the line a Workspace that did not load leaves (the log-review guide names it; its test is
+// logWorkspaceUnavailable is the line a Workspace that did not load leaves (a contract line; its test is
 // TestWorkspaceUnavailableLineKeepsItsShape). The slug is quoted, the cause follows a colon.
 func logWorkspaceUnavailable(slug string, cause error) {
 	log.Printf("WORKSPACE UNAVAILABLE %q: %v", slug, cause)

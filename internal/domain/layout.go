@@ -20,7 +20,7 @@ package domain
 // The method was the fault, not the corpus: all three were searched for as *class strings* -- `columns-2`,
 // CSS multi-column -- instead of being read as shapes on a screen. That is the same failure that wrongly
 // rejected `row` and `grid` the day before, and it happened three times in one session
-// (the subordinate-mechanisms-must-not-outrank-the-vision guide).
+// (see capability-lifecycle.md).
 // `conformance.handWrittenLayoutSites` now counts both, which took its reported debt from 13 sites to 51 --
 // a directive gate that under-reports by four times directs nothing -- §12.2 is a permitted vocabulary, not a quota, and building the rest now would be
 // the shape-before-need 007 §34 forbids.

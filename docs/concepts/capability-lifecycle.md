@@ -85,9 +85,6 @@ So before A1 is used to leave something Proposed:
 4. if you still conclude absence, **state the measurement method beside the claim** so the next reader judges
    the method rather than trusting the number.
 
-The full failure record, including the three further instances where a subordinate mechanism was allowed to
-outrank `001`–`007`, is the subordinate-mechanisms-must-not-outrank-the-vision guide.
-
 ---
 
 # 3. Definition of done — is it whole?

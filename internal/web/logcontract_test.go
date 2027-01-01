@@ -25,7 +25,7 @@ import (
 
 // THE LOG IS A CONTRACT.
 //
-// Scripts a person runs (guides/ai-*-report.sh, the awk of log-review.md Appendix B) and tests read these lines by
+// Report scripts a person runs over the log, and tests, read these lines by
 // shape: their field order, which values are quoted, the date prefix. A change that keeps every message but moves a
 // field leaves each of those readers running and reporting nothing. Each test below drives the real emitter, then holds
 // the line to its reader: first a pattern copied from the reader, then (when the report scripts are available, see

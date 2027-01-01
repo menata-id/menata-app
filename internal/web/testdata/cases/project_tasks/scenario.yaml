@@ -85,7 +85,7 @@ steps:
     view:
       path: /pages/nav_task_table?project=$first-season
       shows:
-        - text-tone-bad-ink">03 Oct</div>
+        - text-tone-bad-ink">03 Oct 2026</div>
   # A task with no list, no label, no date and nobody says so in its own cells, and draws no empty pill or circle of initials.
   - id: a-bare-task-says-what-it-lacks
     as: nia

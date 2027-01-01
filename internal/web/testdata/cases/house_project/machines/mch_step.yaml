@@ -1,10 +1,10 @@
 id: mch_step
-name: Butir daftar periksa
+name: Checklist item
 fields:
-  - { id: fld_activity, name: Aktivitas, type: relation, machine: mch_activity_work, required: true }
-  - { id: fld_text, name: Langkah, type: text, required: true }
-  - { id: fld_status, name: Status, type: status, required: true, default: Belum, options: [Belum, Sudah] }
-completion: { field: fld_status, done: Sudah }
+  - { id: fld_activity, name: Activity, type: relation, machine: mch_activity_work, required: true }
+  - { id: fld_text, name: Step, type: text, required: true }
+  - { id: fld_status, name: Status, type: status, required: true, default: No, options: [No, Yes] }
+completion: { field: fld_status, done: Yes }
 card_fields:
   - { field: fld_text, role: title }
   - { field: fld_status, role: status }

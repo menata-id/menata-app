@@ -118,7 +118,7 @@ func TestSlowStatementTextIsTruncated(t *testing.T) {
 }
 
 // TestSlowStatementLineKeepsTheShapeItsReadersDependOn: behind the date prefix, "SLOW-QUERY <ms> <METHOD> <path> sql="…"" and
-// nothing after the closing quote (the log-review guide §1; the logging migration must leave it as it is).
+// nothing after the closing quote (a contract the logging migration must leave as it is).
 func TestSlowStatementLineKeepsTheShapeItsReadersDependOn(t *testing.T) {
 	flags := log.Flags()
 	var buf bytes.Buffer

@@ -10,6 +10,6 @@
 //
 // Each operation names the catalogue entry (registry.Capabilities) of the key it edits, and a test holds every
 // operation to a key the catalogue lists as writable -- the first step of generating operations from the
-// catalogue instead of keeping a list by hand (the membangun-menuju-mockup guide, P3).
+// catalogue instead of keeping a list by hand.
 // Operations for keys the generated shape cannot yet carry arrive with their slot, in the editor phase that owns each key.
 package builder

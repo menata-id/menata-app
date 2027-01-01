@@ -37,22 +37,18 @@ var inlineHandlers = map[string]int{
 	"filter.templ":    1, // apply a filter as it is chosen
 }
 
-// Script is the exception (writing-guide.md, "Script is the exception"): every script is a file under static/js that the guide names,
+// Script is the exception (docs/client-scripts.md): every script is a file under static/js that the list there names,
 // no template carries a script of its own, and what a phone downloads is counted.
 func TestScriptsAreSmallAndListed(t *testing.T) {
-	guide, err := os.ReadFile("../../docs/writing-guide.md")
+	list, err := os.ReadFile("../../docs/client-scripts.md")
 	if err != nil {
 		t.Fatal(err)
 	}
-	g := string(guide)
-	start := strings.Index(g, "### Script is the exception")
-	if start < 0 {
-		t.Fatal("writing-guide.md has no \"Script is the exception\" section")
+	_, section, found := strings.Cut(string(list), "\n## The list\n")
+	if !found {
+		t.Fatal("client-scripts.md has no \"The list\" section")
 	}
-	section := g[start:]
-	if end := strings.Index(section[10:], "\n## "); end > 0 {
-		section = section[:end+10]
-	}
+	section, _, _ = strings.Cut(section, "\n## ")
 
 	paths, err := filepath.Glob("../../static/js/*.js")
 	if err != nil || len(paths) == 0 {
@@ -67,7 +63,7 @@ func TestScriptsAreSmallAndListed(t *testing.T) {
 		name, sent := filepath.Base(p), stripScript(src)
 		seen[name] = true
 		if !strings.Contains(section, "`"+name+"`") {
-			t.Errorf("static/js/%s is not named in the writing guide's \"Script is the exception\" table", name)
+			t.Errorf("static/js/%s is not named in the list in docs/client-scripts.md", name)
 		}
 		if bytes.ContainsRune(sent, '`') || bytes.Contains(sent, []byte("/*")) {
 			t.Errorf("static/js/%s has a template literal or a block comment, which stripScript does not read", name)

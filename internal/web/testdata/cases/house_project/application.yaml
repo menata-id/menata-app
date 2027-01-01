@@ -1,5 +1,5 @@
 id: app_house
-name: Bangun Rumah
+name: House Build
 machines:
   - mch_house
   - mch_activity_work
@@ -13,7 +13,7 @@ machines:
 roles:
   - member
   - editor
-description: Aktivitas pekerjaan, daftar periksa, catatan dan bahan belajar untuk rumah yang sedang dibangun.
+description: Work activities, checklists, notes and reading for a house being built.
 icon: board
 color: emerald
 summary_machine: mch_activity_work
@@ -22,25 +22,25 @@ view_groups:
     machine: mch_activity_work
     figures: { dataset: ds_activity_figures, total: msr_all, complete: msr_done }
     summary:
-      total: { one: "{n} aktivitas", other: "{n} aktivitas" }
-      complete: "{n} selesai"
-      grouped: "dikelompokkan menurut {field}"
+      total: { one: "{n} activity", other: "{n} activities" }
+      complete: "{n} done"
+      grouped: "grouped by {field}"
     scope:
       machine: mch_house
       field: fld_house
       dataset: ds_houses
       parameter: house
-      switch: Ganti proyek
-      all: Semua proyek
-      chosen: "satu dari {n} proyek"
-      chosen_one: "satu-satunya proyek"
-      overall: "{n} proyek"
-      overall_one: "{n} proyek"
-      more: "Menampilkan {n} proyek pertama"
-      new: Proyek baru
+      switch: Switch project
+      all: All projects
+      chosen: "one of {n} projects"
+      chosen_one: "the only project"
+      overall: "{n} projects"
+      overall_one: "{n} projects"
+      more: "Showing the first {n} projects"
+      new: New project
 navigation:
   - id: nav_house_board
-    label: Rumah
+    label: House
     route: /machines/mch_activity_work
     priority: 1
     home_card: true
@@ -48,7 +48,7 @@ navigation:
     view_group: vg_activities
     summary: counts
   - id: nav_activity
-    label: Aktivitas
+    label: Activity
     route: /pages/nav_activity
     record_of: mch_activity_work
     back_to: nav_house_board
@@ -71,16 +71,16 @@ navigation:
                   from: { describes: title }
                   binding: { write: transition, transition: trn_finish }
         - component: Table
-          label: Daftar periksa
-          empty: Belum ada butir.
+          label: Checklist
+          empty: No items yet.
           columns:
-            - { header: Langkah, field: fld_text }
+            - { header: Step, field: fld_text }
             - { header: Status, field: fld_status }
           binding: { dataset: ds_activity_steps, rows: records }
   - id: nav_notes
-    label: Catatan
-    title: Catatan
-    description: Foto, tulisan, dan pertanyaan tim di satu tempat.
+    label: Note
+    title: Note
+    description: The team's photos, writing and questions in one place.
     route: /pages/nav_notes
     priority: 2
     icon: inbox
@@ -90,32 +90,32 @@ navigation:
       gap: default
       children:
         - component: ActionBar
-          label: Catatan
+          label: Note
           children:
             - component: Popover
-              label: Catat
-              title: Catat
+              label: Add note
+              title: Add note
               trigger: filled
               align: end
               density: regular
               children:
                 - component: Form
-                  submit: Simpan
+                  submit: Save
                   fields: [fld_house, fld_activity, fld_kind, fld_body]
                   binding: { dataset: ds_notes, write: create }
         - component: Table
-          label: Catatan
-          empty: Belum ada catatan.
+          label: Note
+          empty: No notes yet.
           framed: true
           complete: true
           columns:
-            - { header: Isi, field: fld_body }
-            - { header: Jenis, field: fld_kind }
-            - { header: Jawaban, field: fld_answer }
+            - { header: Body, field: fld_body }
+            - { header: Kind, field: fld_kind }
+            - { header: Answer, field: fld_answer }
           binding: { dataset: ds_notes, rows: records }
   - id: nav_learn
-    label: Belajar
-    title: Belajar
+    label: Learn
+    title: Learn
     route: /pages/nav_learn
     priority: 3
     icon: file-text
@@ -124,26 +124,26 @@ navigation:
       gap: default
       children:
         - component: FilterChips
-          label: Kelompok
+          label: Group
           query: group
-          all: Semua
+          all: All
           binding: { dataset: ds_articles_by_group, measure: msr_articles, rows: dimension }
         - component: SearchBox
-          label: Cari artikel
+          label: Search articles
           query: q
         - component: Table
-          label: Artikel
-          empty: Belum ada artikel.
+          label: Article
+          empty: No articles yet.
           framed: true
           complete: true
           columns:
-            - { header: Judul, field: fld_heading }
-            - { header: Kelompok, field: fld_group }
+            - { header: Title, field: fld_heading }
+            - { header: Group, field: fld_group }
           binding: { dataset: ds_articles_published, rows: records }
   - id: nav_stats
-    label: Statistik
-    title: Statistik
-    description: Gambaran singkat rumah Anda.
+    label: Statistics
+    title: Statistics
+    description: Your house at a glance.
     route: /pages/nav_stats
     icon: bar-chart
     settings_hub_member: true
@@ -155,22 +155,22 @@ navigation:
           columns: 2
           children:
             - component: Metric
-              label: Proyek
+              label: Project
               binding: { dataset: ds_house_figures, measure: msr_houses, rows: total }
             - component: Metric
-              label: Aktivitas
+              label: Activity
               binding: { dataset: ds_activity_figures, measure: msr_all, rows: total }
   - id: nav_house_settings
     label: Settings
-    title: membangun.id settings
-    description: Hanya untuk admin konten.
+    title: House settings
+    description: For content admins only.
     route: /settings/nav_house_settings
     icon: settings
     settings_hub: true
   - id: nav_admin_articles
-    label: Artikel
-    title: Artikel
-    description: Tulis, tinjau, dan terbitkan bacaan.
+    label: Article
+    title: Article
+    description: Write, review and publish reading.
     route: /pages/nav_admin_articles
     icon: file-text
     settings_hub_member: true
@@ -179,29 +179,29 @@ navigation:
       gap: default
       children:
         - component: ActionBar
-          label: Artikel
+          label: Article
           children:
             - component: Popover
-              label: + Artikel baru
-              title: Artikel baru
+              label: + New article
+              title: New article
               trigger: filled
               align: end
               density: regular
               children:
                 - component: Form
-                  submit: Simpan
+                  submit: Save
                   fields: [fld_heading, fld_group, fld_scope, fld_source, fld_reviewer, fld_state]
                   binding: { dataset: ds_articles_all, write: create }
         - component: FilterChips
-          label: Status artikel
+          label: Article status
           query: state
-          all: Semua
+          all: All
           binding: { dataset: ds_articles_by_state, measure: msr_by_state, rows: dimension }
         - component: Collection
           gap: tight
           block: true
           divided: true
-          empty: Belum ada artikel.
+          empty: No articles yet.
           binding: { dataset: ds_articles_all, rows: records }
           children:
             - layout: row
@@ -226,9 +226,9 @@ navigation:
                 - component: StatusBadge
                   from: { label: "field:fld_state", tone: "tone:fld_state" }
   - id: nav_admin_checklist
-    label: Daftar periksa
-    title: Daftar periksa
-    description: Langkah yang disalin ke aktivitas baru.
+    label: Checklist
+    title: Checklist
+    description: Steps copied into a new activity.
     route: /pages/nav_admin_checklist
     icon: check-square
     settings_hub_member: true
@@ -237,46 +237,46 @@ navigation:
       gap: default
       children:
         - component: ActionBar
-          label: Langkah
+          label: Step
           children:
             - component: Popover
-              label: + Langkah
-              title: Langkah baru
+              label: + Step
+              title: New step
               trigger: filled
               align: end
               density: regular
               children:
                 - component: Form
-                  submit: Simpan
+                  submit: Save
                   fields: [fld_guide, fld_text, fld_when, fld_article]
                   binding: { dataset: ds_guide_steps, write: create }
         - component: Table
-          label: Langkah
-          empty: Belum ada langkah.
+          label: Step
+          empty: No steps yet.
           framed: true
           complete: true
           group_by: fld_guide
           columns:
-            - { header: Langkah, field: fld_text }
-            - { header: Waktu, field: fld_when }
-            - { header: Artikel rujukan, field: fld_article }
+            - { header: Step, field: fld_text }
+            - { header: When, field: fld_when }
+            - { header: Reference article, field: fld_article }
           binding: { dataset: ds_guide_steps, rows: records }
           children:
             - component: Popover
-              label: Ubah
-              title: Ubah langkah
+              label: Edit
+              title: Edit step
               trigger: link
               align: end
               density: regular
               children:
                 - component: Form
-                  submit: Simpan
+                  submit: Save
                   fields: [fld_text, fld_when]
                   binding: { write: update }
   - id: nav_admin_guides
-    label: Panduan aktivitas
-    title: Panduan aktivitas
-    description: Aktivitas yang bisa dimulai dari panduan.
+    label: Activity guides
+    title: Activity guides
+    description: Activities that can start from a guide.
     route: /pages/nav_admin_guides
     icon: check-square
     settings_hub_member: true
@@ -289,20 +289,20 @@ navigation:
           children:
             - component: Popover
               label: + Panduan
-              title: Panduan baru
+              title: New guide
               trigger: filled
               align: end
               density: regular
               children:
                 - component: Form
-                  submit: Simpan
+                  submit: Save
                   fields: [fld_name]
                   binding: { dataset: ds_guides, write: create }
         - component: Collection
           gap: tight
           block: true
           divided: true
-          empty: Belum ada panduan.
+          empty: No guides yet.
           binding: { dataset: ds_guides, rows: records }
           children:
             - layout: row
@@ -320,22 +320,22 @@ navigation:
                       gap: tight
                       children:
                         - static: caption
-                          count: { of: rel_guide_steps, one: "{n} langkah", other: "{n} langkah" }
+                          count: { of: rel_guide_steps, one: "{n} step", other: "{n} steps" }
                         - static: caption
-                          count: { of: rel_guide_articles, one: "{n} artikel", other: "{n} artikel" }
+                          count: { of: rel_guide_articles, one: "{n} article", other: "{n} articles" }
                 - component: Popover
-                  label: Ubah
-                  title: Ubah panduan
+                  label: Edit
+                  title: Edit guide
                   trigger: link
                   align: end
                   density: regular
                   children:
                     - component: Form
-                      submit: Simpan
+                      submit: Save
                       fields: [fld_name]
                       binding: { write: update }
   - id: nav_admin_article
-    label: Artikel
+    label: Article
     route: /pages/nav_admin_article
     record_of: mch_article
     back_to: nav_admin_articles
@@ -357,39 +357,39 @@ navigation:
                     - component: StatusBadge
                       from: { label: "field:fld_state", tone: "tone:fld_state" }
                 - static: overline
-                  text: Cakupan
+                  text: Scope
                 - static: paragraph
                   from: { text: "field:fld_scope" }
                 - static: overline
-                  text: Sumber
+                  text: Source
                 - static: paragraph
                   from: { text: "field:fld_source" }
                 - static: overline
-                  text: Ditinjau oleh
+                  text: Reviewed by
                 - static: paragraph
                   from: { text: "field:fld_reviewer" }
                 - component: Popover
-                  label: Ubah artikel
-                  title: Ubah artikel
+                  label: Edit article
+                  title: Edit article
                   trigger: secondary
                   align: end
                   density: regular
                   children:
                     - component: Form
-                      submit: Simpan
+                      submit: Save
                       fields: [fld_heading, fld_group, fld_scope, fld_source, fld_reviewer, fld_state]
                       binding: { write: update }
         - static: subheading
-          text: Isi artikel
+          text: Article body
         - component: Popover
-          label: + Tambah seksi
-          title: Seksi baru
+          label: + Add section
+          title: New section
           trigger: secondary
           align: end
           density: regular
           children:
             - component: Form
-              submit: Simpan
+              submit: Save
               fields: [fld_article, fld_order, fld_title, fld_body, fld_warning]
               binding: { dataset: ds_article_sections, write: create }
               values: { fld_article: $parameters.id }
@@ -397,7 +397,7 @@ navigation:
           gap: default
           block: true
           divided: true
-          empty: Belum ada seksi.
+          empty: No sections yet.
           binding: { dataset: ds_article_sections, rows: records }
           children:
             - layout: stack
@@ -410,13 +410,13 @@ navigation:
                 - static: note
                   from: { text: "field:fld_warning" }
                 - component: Popover
-                  label: Ubah
-                  title: Ubah seksi
+                  label: Edit
+                  title: Edit section
                   trigger: link
                   align: end
                   density: regular
                   children:
                     - component: Form
-                      submit: Simpan
+                      submit: Save
                       fields: [fld_order, fld_title, fld_body, fld_warning]
                       binding: { write: update }

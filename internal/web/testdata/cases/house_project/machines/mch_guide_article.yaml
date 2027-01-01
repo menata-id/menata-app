@@ -1,5 +1,5 @@
 id: mch_guide_article
-name: Panduan artikel
+name: Guide article
 fields:
   - { id: fld_guide, name: Panduan, type: relation, machine: mch_guide, required: true }
-  - { id: fld_article, name: Artikel, type: relation, machine: mch_article, required: true }
+  - { id: fld_article, name: Article, type: relation, machine: mch_article, required: true }

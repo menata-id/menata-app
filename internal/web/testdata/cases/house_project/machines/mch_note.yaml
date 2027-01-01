@@ -1,13 +1,13 @@
 id: mch_note
-name: Catatan
+name: Note
 plural: catatan
 fields:
-  - { id: fld_house, name: Proyek, type: relation, machine: mch_house, required: true }
-  - { id: fld_activity, name: Aktivitas, type: relation, machine: mch_activity_work }
-  - { id: fld_kind, name: Jenis, type: status, required: true, default: Catatan, options: [Catatan, Pertanyaan] }
-  - { id: fld_body, name: Isi, type: long_text, required: true }
-  - { id: fld_file, name: Foto atau berkas, type: file }
-  - { id: fld_answer, name: Jawaban, type: status, default: Terbuka, options: [Terbuka, Terjawab], show_when: { field: fld_kind, equals: Pertanyaan } }
+  - { id: fld_house, name: Project, type: relation, machine: mch_house, required: true }
+  - { id: fld_activity, name: Activity, type: relation, machine: mch_activity_work }
+  - { id: fld_kind, name: Kind, type: status, required: true, default: Note, options: [Note, Question] }
+  - { id: fld_body, name: Body, type: long_text, required: true }
+  - { id: fld_file, name: Photo or file, type: file }
+  - { id: fld_answer, name: Answer, type: status, default: Open, options: [Open, Answered], show_when: { field: fld_kind, equals: Question } }
 card_fields:
   - { field: fld_body, role: title }
 datasets:
@@ -16,6 +16,6 @@ datasets:
     select: records
     where:
       all:
-        - { field: fld_kind, op: equals, value: Pertanyaan }
-        - { field: fld_answer, op: equals, value: Terbuka }
+        - { field: fld_kind, op: equals, value: Question }
+        - { field: fld_answer, op: equals, value: Open }
     limit: 100
