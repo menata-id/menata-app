@@ -247,6 +247,9 @@ test's own doc comment is the authoritative explanation; read it before changing
   `steps:` roles, `Stepper`, `binding: {transition: trn_x}` on a Button or Form, link `pass:`, Form `values:`/`then: record`.
   `compute:` is one closed expression (`domain.ComputeExpr`; `parent:`, `sum_children`/`count_children`): a child's write
   recomputes its parents in the same transaction (`execution.RecomputeParents`), and every load recomputes stored records.
+  A link takes `from: {href: record}` (the declared record page) or `{href: details}` (the runtime's all-fields page);
+  an update Form asks a person/relation/group, and a create Form a file, only when `fields:` names it; `static: picture`
+  draws a record's own file (`from: {src: filehref:…, text: file:…}`).
   A record page's own values are `$parameters.record.<field>` (runtime-owned names); `related: rel_x.fld_y` shows a Field of the
   first related record; a Button `write: print` prints the page (`@media print` leaves the chrome and the buttons off the paper); a create Form's `fields:` picks (and orders) the controls it asks for, its `extract:` fills it from a document an AI reads (`composition.ExtractProposal`, `/pages/<nav>/extract` then `/extract/save`, one transaction, nothing written until a person saves); `write: pdf` downloads it as a PDF (`/pages/<nav>[/<id>]/pdf`, `web.showDeclaredPagePDF` draws the page again and `pdf.Printer` prints it; no browser, no button).
   **Client behaviour is HTML/CSS, then htmx**, then plain script only as a file in `static/js` listed in `docs/client-scripts.md` with its

@@ -15,7 +15,7 @@ concept documents (001–007) at the root of this repository.
 - **Declared screens**: a navigation item can declare its whole screen as a tree of layouts, text and components,
   bound to declared data. Lists, metrics, forms that create and edit records, buttons that move, delete or change
   the status of a record, and conditions on what a record shows; a form can choose its fields or be filled from a document an AI reads, and a page can be downloaded as a PDF, or drawn as a sheet of A4 paper for a printed document. The board settings, dashboard, My Tasks and
-  calendar screens are drawn this way, and so are the Helpdesk, Accounting, Maintenance and Lending queues.
+  calendar screens are drawn this way, as is a single record's own page (which its cards and rows open, where people and groups can be chosen and a photo shown and added), and so are the Helpdesk, Accounting, Maintenance and Lending queues.
 - **Data definitions**: named datasets with filters, sorting, grouping, counts and relations between models.
 - **Status categories**: a model can say which of its statuses are a start, in progress, needing attention, done or
   stopped, the basis for drawing a process map.
@@ -23,7 +23,7 @@ concept documents (001–007) at the root of this repository.
 
 **Workspaces and people**
 - Accounts with registration, email verification, login and password reset.
-- Workspaces with members, invitations, roles per application, groups, archive and restore; an application can be switched off and on again without losing its data.
+- Workspaces with members, invitations, roles per application, groups, archive and restore; a model can limit who sees its records (a group, a named person, a role), with its child records and files; an application can be switched off and on again without losing its data.
 - Applications are installed into a Workspace as its own copy, so each Workspace can change its applications
   without affecting another. A broken Workspace no longer stops the others.
 - Notifications in the app and by email; scheduled reminders.
@@ -64,13 +64,13 @@ In order. Each stage is broken into small, finished steps.
 **2. Every application screen is declared, not coded**
 - Workspace-level declared screens, and conditions on who is viewing, so members, groups, settings and
   Application Settings can be declared.
-- A table component, reference and group fields in declared forms, child records and uploads in declared forms,
-  a single record's own page.
+- A table component and child records in declared forms; people see only designed pages: every record an application opens has one, the runtime's all-fields page is for
+  admins, and an application without one is caught when it is made, including by the AI assistant.
 - "Mine" lists (My Tasks, the approval inbox) defined by data instead of code.
 - Done means: a new data model appears on every generic screen with no code change.
 
 **3. More business rules in metadata**
-- Who may read which records, deny-by-default.
+- Access rules for the activity log and notifications, and rules for writing that differ from reading.
 - Multi-level approval for any application.
 - A transition from several statuses; date-and-time fields (SLA by the hour); calculated money, numbering, currency.
 - Editing a document limited to its submitter; deleting a field without leaving orphaned data.
