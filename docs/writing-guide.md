@@ -2184,6 +2184,11 @@ may resend or cancel. An existing member keeps their roles. When the owning Appl
 `membership:` also names the one a newcomer is given (`role: member`). An account an admin deactivated is not let back in
 this way. It has no assistant slot yet.
 
+The team also decides **who may be named** on that record and on the records its `access: {from}` chain reaches it from: a
+`person` Field takes only its manager or a team member. A picker offers the people the viewer shares some record with, and
+the write is judged against the one record's team, so a name outside it is refused. A value already stored is kept, also
+after that person has left. An admin may name anyone.
+
 **Every Machine answers for its record page.** Give it a page (`record_of:`), or write `record_page: none` in the Machine's
 file when its rows are only edited inside another record's page.
 

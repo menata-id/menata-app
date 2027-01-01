@@ -240,8 +240,34 @@ steps:
     as: ana
     view: { path: "/record-team?machine=mch_house&record=$house", shows: ["Maple house"], hides: ["invite_team_member"] }
     expect: ok
+  # Who may be named on a house's records: its own people. The picker offers no one else, and the route refuses them.
+  - id: the-worker-picker-leaves-out-strangers
+    as: ben
+    view: { path: /pages/nav_activity/$activity, shows: ['name="fld_worker"', 'value="$ana"'], hides: ['value="$outsider"'] }
+    expect: ok
+  - id: a-stranger-is-not-named-worker
+    as: ben
+    update: { ref: activity, values: { fld_worker: $outsider } }
+    expect: refused
+  - id: nor-on-a-new-activity
+    as: ben
+    create: { machine: mch_activity_work, values: { fld_title: Roof frame, fld_house: $house, fld_worker: $outsider } }
+    expect: refused
+  - id: a-member-of-the-house-is-named-worker
+    as: ben
+    create: { machine: mch_activity_work, values: { fld_title: Roof frame, fld_house: $house, fld_worker: $ana } }
+    expect: ok
   - id: a-member-does-not-make-themself-owner
     as: ben
     update: { ref: house, values: { fld_owner: $ben } }
+    expect: refused
+  # By now cara has a house of their own: its people are not offered in this one's, nor accepted.
+  - id: another-houses-people-are-not-offered
+    as: ben
+    view: { path: /pages/nav_activity/$activity, shows: ['value="$ana"'], hides: ['value="$cara"'] }
+    expect: ok
+  - id: another-houses-people-are-not-named
+    as: ben
+    update: { ref: activity, values: { fld_worker: $cara } }
     expect: refused
 

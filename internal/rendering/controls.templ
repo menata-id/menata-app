@@ -539,7 +539,9 @@ templ fieldInput(f domain.Field, current any, relations RelationOptions, groups 
 			<select name={ f.ID } { controlForm(ctx)... } required?={ required } class={ fieldClasses(ctx) + " w-full" }>
 				<option value=""></option>
 				for _, opt := range relations[f.RelatedMachine] {
-					<option value={ opt.ID } selected?={ toString(current) == opt.ID }>{ opt.Label }</option>
+					if !opt.Outside || toString(current) == opt.ID {
+						<option value={ opt.ID } selected?={ toString(current) == opt.ID }>{ opt.Label }</option>
+					}
 				}
 			</select>
 			if note := emptyReferenceNote(ctx, f, relations, required); note != "" {

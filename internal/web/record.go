@@ -95,6 +95,9 @@ func writeFromValues(w http.ResponseWriter, req *http.Request, store *data.Store
 		return nil, actor, false
 	}
 	machines := machinesFor(req.Context())
+	if !namesTeamPeople(w, req, store, machine, values, nil, actor) {
+		return nil, actor, false
+	}
 	var record *data.Record
 	// The checks and the insert are one transaction under the locks a total over this Machine calls for (writelock.go).
 	ok := withWriteLock(w, req, store, machines, machine, "", values, func(req *http.Request) bool {
@@ -326,6 +329,9 @@ func commitRecordUpdate(w http.ResponseWriter, req *http.Request, store *data.St
 			return false
 		}
 		if !keepsLockedFields(w, req, store, machine, id, values, actor) {
+			return false
+		}
+		if !keepsPeopleOnTeam(w, req, store, machine, id, values, actor) {
 			return false
 		}
 		execution.ApplyComputed(req.Context(), store, machine, id, values)
@@ -1462,5 +1468,33 @@ func refusesAppendOnlyWrite(w http.ResponseWriter, machine *domain.Machine) bool
 		return false
 	}
 	http.Error(w, machine.Name+" records are append-only: they are never changed or removed once written", http.StatusUnprocessableEntity)
+	return true
+}
+
+// keepsPeopleOnTeam is namesTeamPeople for an edit, which is judged against what is stored.
+func keepsPeopleOnTeam(w http.ResponseWriter, req *http.Request, store *data.Store, machine *domain.Machine, id string, values map[string]any, actor domain.Actor) bool {
+	if domain.TeamRoot(machinesFor(req.Context()), machine) == nil {
+		return true
+	}
+	existing, err := store.GetRecord(req.Context(), machine.ID, id)
+	if err != nil {
+		recordError(w, err)
+		return false
+	}
+	return namesTeamPeople(w, req, store, machine, values, existing.Values, actor)
+}
+
+// namesTeamPeople refuses a person Field naming someone outside the record's team (composition.OutsideTeam): a picker
+// offering fewer people is not a rule, this is.
+func namesTeamPeople(w http.ResponseWriter, req *http.Request, store *data.Store, machine *domain.Machine, values, before map[string]any, actor domain.Actor) bool {
+	field, err := composition.OutsideTeam(req.Context(), store, machinesFor(req.Context()), machine, values, before, actor)
+	if err != nil {
+		recordError(w, err)
+		return false
+	}
+	if field != "" {
+		http.Error(w, field+" must be someone on this record's team", http.StatusUnprocessableEntity)
+		return false
+	}
 	return true
 }

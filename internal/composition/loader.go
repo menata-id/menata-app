@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -663,7 +664,32 @@ func (l *Loader) RelationOptions(ctx context.Context, m *domain.Machine) (render
 			options[f.RelatedMachine] = list
 		}
 	}
+	if err := l.markOutsiders(ctx, m, options); err != nil {
+		return nil, err
+	}
 	return options, nil
+}
+
+// markOutsiders marks the people a picker of m does not offer this viewer (teampeople.go). They stay in the list, which
+// also names the people records already hold.
+func (l *Loader) markOutsiders(ctx context.Context, m *domain.Machine, options rendering.RelationOptions) error {
+	root := domain.TeamRoot(l.machines, m)
+	people, asked := options[domain.UserMachineID]
+	viewer, known := data.ViewerOf(ctx)
+	if root == nil || !asked || !known || viewer.All {
+		return nil
+	}
+	among, err := circle(ctx, l.store, root, viewer.UserID)
+	if err != nil {
+		return err
+	}
+	l.reads++
+	marked := slices.Clone(people)
+	for i := range marked {
+		marked[i].Outside = !among[marked[i].ID]
+	}
+	options[domain.UserMachineID] = marked
+	return nil
 }
 
 // optionsOf is one target's options: every record of that Machine with its label. ok is false when the Machine is

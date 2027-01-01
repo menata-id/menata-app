@@ -54,3 +54,23 @@ func (m *Machine) membershipLock(f Field, stored map[string]any, actor Actor) st
 	}
 	return ""
 }
+
+// TeamRoot is the Machine whose `membership:` says whose people a record of m is among: m itself, or the one its `access:
+// {from}` chain reaches. Nil when there is none.
+func TeamRoot(machines map[string]*Machine, m *Machine) *Machine {
+	for seen := map[string]bool{}; m != nil && !seen[m.ID]; {
+		seen[m.ID] = true
+		if m.Membership != nil {
+			return m
+		}
+		if m.Access == nil || m.Access.From == "" {
+			return nil
+		}
+		f, ok := m.FieldByID(m.Access.From)
+		if !ok {
+			return nil
+		}
+		m = machines[f.RelatedMachine]
+	}
+	return nil
+}

@@ -5,6 +5,9 @@ package rendering
 type RelationOption struct {
 	ID    string
 	Label string
+	// Outside is a person the picker does not offer this viewer: listed so a record that names them still reads as their
+	// name.
+	Outside bool
 }
 
 // RelationOptions maps a target Machine ID to its available records, for every relation field on

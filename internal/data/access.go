@@ -66,6 +66,15 @@ func accessCondition(ctx context.Context, machineID, workspaceID string, args *[
 	return policy.condition(viewer, machineID, workspaceID, args, map[string]bool{})
 }
 
+// ViewerOf is who the request's record access is judged for; ok is false for the system's own context.
+func ViewerOf(ctx context.Context) (AccessViewer, bool) {
+	policy, ok := ctx.Value(accessKey{}).(accessPolicy)
+	if !ok {
+		return AccessViewer{}, false
+	}
+	return policy.viewer(), true
+}
+
 // andAccess is accessCondition as a further conjunct.
 func andAccess(ctx context.Context, machineID, workspaceID string, args *[]any) string {
 	if c := accessCondition(ctx, machineID, workspaceID, args); c != "" {

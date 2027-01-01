@@ -278,6 +278,9 @@ func fillChoices(ctx context.Context, l *Loader, src *domain.Machine, inputs []d
 			continue
 		}
 		for _, o := range options[in.Reference] {
+			if o.Outside && o.ID != in.Default {
+				continue
+			}
 			inputs[i].Choices = append(inputs[i].Choices, domain.FormChoice{Value: o.ID, Label: o.Label})
 		}
 	}

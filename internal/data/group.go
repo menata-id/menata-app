@@ -367,6 +367,22 @@ func (s *Store) JoinGroup(ctx context.Context, workspaceID, groupID, userRecordI
 	return nil
 }
 
+// TeamPeople returns everyone who manages, or is on the team of, a record of machineID the request's viewer may see
+// (`membership:`), in one statement. The two Field ids are the Machine's declared ones.
+func (s *Store) TeamPeople(ctx context.Context, workspaceID, machineID, groupField, managerField string) ([]string, error) {
+	readLogFrom(ctx).record("people of teams")
+	args := []any{workspaceID, machineID, groupField, managerField}
+	rows, err := s.q(ctx).Query(ctx, `WITH seen AS (SELECT data->>$3 AS team, data->>$4 AS manager FROM records
+			WHERE workspace_id = $1 AND machine_id = $2`+andAccess(ctx, machineID, workspaceID, &args)+`)
+		SELECT manager FROM seen WHERE manager <> ''
+		UNION SELECT m.user_record_id FROM seen JOIN workspace_groups g ON g.id = seen.team AND g.workspace_id = $1
+			JOIN workspace_group_members m ON m.group_id = g.id`, args...)
+	if err != nil {
+		return nil, fmt.Errorf("list people of teams: %w", err)
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[string])
+}
+
 // listedTo is the condition ListGroups adds for the viewer ctx carries: nothing without one, or for one who sees everything.
 func listedTo(ctx context.Context, args *[]any) string {
 	policy, ok := ctx.Value(accessKey{}).(accessPolicy)
