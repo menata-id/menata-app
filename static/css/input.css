@@ -350,6 +350,11 @@
 	padding: 0;
 }
 
+/* The page behind an open dialog does not scroll. */
+html:has(details[data-popover-dialog][open]) {
+	overflow: hidden;
+}
+
 .menata-more-tab:has(+ [popover]:popover-open) {
 	font-weight: 500;
 	color: var(--color-accent);

@@ -1987,6 +1987,9 @@ closes with no script and no request, and a page writes no `open`, `class` or `h
 board header's "New" form draw it in Go, and no installed page declares one. It is not the app shell's menus, a card that expands in place,
 or a modal dialog.
 
+A `density: compact` Popover is a menu and closes on a tap outside it. A `density: regular` one is a dialog: the page behind it
+is dimmed and does not scroll, and only Cancel, the close mark and Escape close it.
+
 ```yaml
 - component: Popover
   label: Actions

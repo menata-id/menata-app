@@ -27,14 +27,14 @@ func renderPopover(t *testing.T, ctx context.Context, label, title string, tr do
 // strings are what the first rendered at 376acf0 (captured before the migration) with the one deliberate change: the
 // panel opens 6px under its trigger, where it was 4px and 8px. The body now sits in a wrapper that carries the room.
 func TestPopover_reproducesThePreMigrationMarkup(t *testing.T) {
-	const wantMenu = `<details class="group relative" data-popover><summary aria-label="Card actions" class="inline-flex h-9 cursor-pointer items-center justify-center rounded-md border border-border-surface bg-bg-raised px-4 font-sans text-sm text-ink-body hover:bg-hover-wash cursor-pointer list-none">⋯</summary>   <div class="absolute top-full h-0 w-0 left-0"><div class="fixed z-30 mt-1.5 w-72  max-sm:inset-x-4 max-sm:top-auto max-sm:bottom-24 max-sm:z-40 max-sm:mt-0 max-sm:w-auto max-sm:max-h-96 max-sm:translate-none max-sm:overflow-y-auto rounded-lg border border-border-surface bg-bg-raised shadow-lg"><div class="flex flex-col gap-1 p-2">ROWS</div></div></div></details>`
+	const wantMenu = `<details class="group relative" data-popover data-popover-menu><summary aria-label="Card actions" class="inline-flex h-9 cursor-pointer items-center justify-center rounded-md border border-border-surface bg-bg-raised px-4 font-sans text-sm text-ink-body hover:bg-hover-wash cursor-pointer list-none">⋯</summary>   <div class="absolute top-full h-0 w-0 left-0"><div class="fixed z-30 mt-1.5 w-72  max-sm:inset-x-4 max-sm:top-auto max-sm:bottom-24 max-sm:z-40 max-sm:mt-0 max-sm:w-auto max-sm:max-h-96 max-sm:translate-none max-sm:overflow-y-auto rounded-lg border border-border-surface bg-bg-raised shadow-lg"><div class="flex flex-col gap-1 p-2">ROWS</div></div></div></details>`
 	if got := renderPopover(t, context.Background(), "⋯", "Card actions", domain.PopoverTriggerSecondary, domain.PopoverAlignStart, domain.PopoverDensityCompact, "ROWS"); got != wantMenu {
 		t.Errorf("menu:\n got %s\nwant %s", got, wantMenu)
 	}
-	// A body that is a form is a dialog: a title and a close mark on top, a scrolling body, the page dimmed behind it from `sm` up.
+	// A body that is a form is a dialog: a title and a close mark on top, a scrolling body, the page dimmed behind it at every width.
 	got := renderPopover(t, context.Background(), "New task", "", domain.PopoverTriggerFilled, domain.PopoverAlignEnd, domain.PopoverDensityRegular, "FORM")
-	for _, want := range []string{`<details class="group relative" data-popover>`, `role="dialog" aria-label="New task"`, `data-popover-close aria-label="Close"`,
-		`class="min-h-0 overflow-y-auto p-4">FORM</div>`, `sm:group-open:block`, `sm:inset-0 sm:m-auto sm:h-fit`, `inset-x-4 bottom-24`} {
+	for _, want := range []string{`<details class="group relative" data-popover data-popover-dialog>`, `role="dialog" aria-label="New task"`, `data-popover-close aria-label="Close"`,
+		`class="min-h-0 overflow-y-auto p-4">FORM</div>`, `fixed inset-0 z-30 hidden group-open:block bg-scrim`, `sm:inset-0 sm:m-auto sm:h-fit`, `inset-x-4 bottom-24`} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the dialog does not carry %q: %s", want, got)
 		}

@@ -92,6 +92,13 @@ document.addEventListener("click", function (e) {
 	var d = b ? b.closest("details") : null;
 	if (d) { d.open = false; }
 });
+// A menu holds nothing typed, so a tap anywhere outside closes it (a dialog stays: see above). Read in the capture phase, before
+// another handler can replace what was tapped and make it look as if it had been outside.
+document.addEventListener("click", function (e) {
+	document.querySelectorAll("details[data-popover-menu][open]").forEach(function (d) {
+		if (!d.contains(e.target)) { d.open = false; }
+	});
+}, true);
 // Escape closes the innermost open one: a dialog opened from inside a menu is dismissed and the menu stays under it, so a person who
 // pressed it to leave the form is not also thrown out of the menu.
 document.addEventListener("keydown", function (e) {
