@@ -45,6 +45,7 @@ var Ownership = map[string]Owner{
 	"fieldDoc.categories":              {EditorField, "a second status Field's tones; beside status_categories"},
 	"machineDoc.deletable_unless":      {EditorField, "a delete rule on a Machine"},
 	"machineDoc.constraints":           {EditorField, "block-if rules between Machines, written as sentences with choices"},
+	"machineDoc.access":                {EditorNone, "who may see a record is set in the file, by whoever answers for the data"},
 	"machineDoc.append_only":           {EditorField, "a Machine that is a log"},
 	"machineDoc.blocks_member_removal": {EditorField, "a Machine whose records stop a member's removal"},
 

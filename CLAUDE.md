@@ -204,6 +204,8 @@ test's own doc comment is the authoritative explanation; read it before changing
   `TestServiceRegistryAndExecutorsAgree`, `TestRegistryDependsOnDomainOnly`,
   `TestDomainHoldsVocabularyAndRegistryHoldsDispatch` (bool-valued set = vocabulary in `domain`; structured =
   dispatch seam in `registry`, which imports only `domain`).
+- **Record access** (`access:`, `writing-guide.md` §12.6a): `TestEveryRecordStatementAppliesAccess` (a statement on `records` in
+  `internal/data` applies `andAccess` or is listed with why not), `data.TestRecordAccessCoversEveryRead`.
 - **Reads & writes**: `TestGetRoutesDoNotWrite`; `TestNoGetRouteRepeatsAReadOrLeavesOneUnnamed` (cannot see an
   N+1 — use the flat-cost shape of `TestSwitchWorkspaceCostIsFlatInWorkspaceCount`);
   `TestAuthenticatedPageQueryCost`/`TestNavBadgeQueryCost`; `TestPostRoutesRefuseUnauthenticatedAndUnCSRFed`;

@@ -701,6 +701,7 @@ func LoadApplication(path string) (*App, error) {
 	if err := runStages([]stage{
 		{"workflow datasets", func() error { return validateWorkflowDatasets(apps, machines) }},
 		{"permission roles", func() error { return validatePermissionRoles(apps, machines) }},
+		{"record access", func() error { return validateAccess(apps, machines) }},
 		{"pages", func() error {
 			return validatePages(apps, machines, app.Workspace.Navigation, app.Workspace.RuntimePages, app.Workspace.RuntimeMachines)
 		}},

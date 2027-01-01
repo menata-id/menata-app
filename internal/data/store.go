@@ -99,12 +99,12 @@ func (s *Store) ListRecords(ctx context.Context, machineID string) ([]*Record, e
 		return nil, errNotScoped
 	}
 	readLogFrom(ctx).record(machineID)
+	args := []any{machineID, workspaceID}
 	return s.queryRecords(ctx, `
 		SELECT id, machine_id, workspace_id, data, sort_order, created_at, updated_at
 		FROM records
-		WHERE machine_id = $1 AND workspace_id = $2
-		ORDER BY sort_order ASC, created_at ASC
-	`, machineID, workspaceID)
+		WHERE machine_id = $1 AND workspace_id = $2`+andAccess(ctx, machineID, workspaceID, &args)+`
+		ORDER BY sort_order ASC, created_at ASC`, args...)
 }
 
 // CountRecords returns how many Records of machineID exist in this Store's Workspace.
@@ -132,9 +132,18 @@ func (s *Store) CountRecordsByMachine(ctx context.Context, machineIDs []string) 
 		return nil, errNotScoped
 	}
 	readLogFrom(ctx).record("record counts by machine")
-	rows, err := s.pool.Query(ctx, `
-		SELECT machine_id, count(*) FROM records WHERE workspace_id = $1 AND machine_id = ANY($2) GROUP BY machine_id
-	`, workspaceID, machineIDs)
+	args := []any{workspaceID, machineIDs}
+	var open strings.Builder
+	for _, id := range machineIDs {
+		if c := accessCondition(ctx, id, workspaceID, &args); c != "" {
+			args = append(args, id)
+			fmt.Fprintf(&open, " AND (machine_id <> $%d OR %s)", len(args), c)
+		}
+	}
+	// #nosec G201 -- the conditions hold JSONB paths over load-validated Field ids; every value is a bind parameter.
+	rows, err := s.pool.Query(ctx, fmt.Sprintf(`
+		SELECT machine_id, count(*) FROM records WHERE workspace_id = $1 AND machine_id = ANY($2)%s GROUP BY machine_id
+	`, open.String()), args...)
 	if err != nil {
 		return nil, fmt.Errorf("count records by machine: %w", err)
 	}
@@ -163,9 +172,9 @@ func (s *Store) CountRecords(ctx context.Context, machineID string) (int, error)
 	// separate question, and one this naming now lets someone actually ask.
 	readLogFrom(ctx).record(machineID + " count")
 	var n int
+	args := []any{machineID, workspaceID}
 	err := s.pool.QueryRow(ctx, `
-		SELECT count(*) FROM records WHERE machine_id = $1 AND workspace_id = $2
-	`, machineID, workspaceID).Scan(&n)
+		SELECT count(*) FROM records WHERE machine_id = $1 AND workspace_id = $2`+andAccess(ctx, machineID, workspaceID, &args), args...).Scan(&n)
 	if err != nil {
 		return 0, fmt.Errorf("count records: %w", err)
 	}
@@ -181,12 +190,12 @@ func (s *Store) ListRecordsBy(ctx context.Context, machineID, fieldID, value str
 		return nil, errNotScoped
 	}
 	readLogFrom(ctx).record(machineID + " by " + fieldID)
+	args := []any{machineID, fieldID, value, workspaceID}
 	return s.queryRecords(ctx, `
 		SELECT id, machine_id, workspace_id, data, sort_order, created_at, updated_at
 		FROM records
-		WHERE machine_id = $1 AND data->>$2 = $3 AND workspace_id = $4
-		ORDER BY sort_order ASC, created_at ASC
-	`, machineID, fieldID, value, workspaceID)
+		WHERE machine_id = $1 AND data->>$2 = $3 AND workspace_id = $4`+andAccess(ctx, machineID, workspaceID, &args)+`
+		ORDER BY sort_order ASC, created_at ASC`, args...)
 }
 
 // SortKey is one ordering step for ListRecordsSelect: a column expression already resolved by the
@@ -292,6 +301,8 @@ func (s *Store) ListRecordsSelect(ctx context.Context, machineID, datasetID stri
 	if err != nil {
 		return nil, false, err
 	}
+
+	filter += andAccess(ctx, machineID, workspaceID, &args)
 
 	orderBy := "sort_order ASC, created_at ASC"
 	if len(sort) > 0 {
@@ -401,6 +412,7 @@ func (s *Store) CountRecordsSelect(ctx context.Context, machineID, datasetID str
 	if err != nil {
 		return 0, err
 	}
+	filter += andAccess(ctx, machineID, workspaceID, &args)
 	var n int
 	// #nosec G201 -- filter holds JSONB paths over load-validated Field ids; every value is a bind parameter.
 	err = s.q(ctx).QueryRow(ctx, fmt.Sprintf(`SELECT count(*) FROM records WHERE machine_id = $1 AND workspace_id = $2%s`, filter), args...).Scan(&n)
@@ -466,12 +478,12 @@ func (s *Store) ListRecordsByAny(ctx context.Context, machineID, datasetID, fiel
 		return nil, nil
 	}
 	readLogFrom(ctx).record(machineID + " related " + datasetID)
+	args := []any{machineID, workspaceID, fieldID, ids}
 	return s.queryRecords(ctx, `
 		SELECT id, machine_id, workspace_id, data, sort_order, created_at, updated_at
 		FROM records
-		WHERE machine_id = $1 AND workspace_id = $2 AND data->>$3 = ANY($4)
-		ORDER BY sort_order ASC, created_at ASC
-	`, machineID, workspaceID, fieldID, ids)
+		WHERE machine_id = $1 AND workspace_id = $2 AND data->>$3 = ANY($4)`+andAccess(ctx, machineID, workspaceID, &args)+`
+		ORDER BY sort_order ASC, created_at ASC`, args...)
 }
 
 // ListRecordsByIDs returns the given records of one Machine, Workspace-scoped in the statement. It is the
@@ -486,12 +498,12 @@ func (s *Store) ListRecordsByIDs(ctx context.Context, machineID string, ids []st
 		return nil, nil
 	}
 	readLogFrom(ctx).record(machineID + " by ids")
+	args := []any{machineID, workspaceID, ids}
 	return s.queryRecords(ctx, `
 		SELECT id, machine_id, workspace_id, data, sort_order, created_at, updated_at
 		FROM records
-		WHERE machine_id = $1 AND workspace_id = $2 AND id = ANY($3)
-		ORDER BY sort_order ASC, created_at ASC
-	`, machineID, workspaceID, ids)
+		WHERE machine_id = $1 AND workspace_id = $2 AND id = ANY($3)`+andAccess(ctx, machineID, workspaceID, &args)+`
+		ORDER BY sort_order ASC, created_at ASC`, args...)
 }
 
 func (s *Store) queryRecords(ctx context.Context, query string, args ...any) ([]*Record, error) {
@@ -534,10 +546,11 @@ func (s *Store) getRecord(ctx context.Context, machineID, id, lock string) (*Rec
 		return nil, errNotScoped
 	}
 	readLogFrom(ctx).record(machineID + " by id")
+	args := []any{machineID, id, workspaceID}
 	row := s.q(ctx).QueryRow(ctx, `
 		SELECT id, machine_id, workspace_id, data, sort_order, created_at, updated_at
 		FROM records
-		WHERE machine_id = $1 AND id = $2 AND workspace_id = $3`+lock, machineID, id, workspaceID)
+		WHERE machine_id = $1 AND id = $2 AND workspace_id = $3`+andAccess(ctx, machineID, workspaceID, &args)+lock, args...)
 
 	r := &Record{}
 	var data []byte
@@ -566,12 +579,13 @@ func (s *Store) UpdateRecord(ctx context.Context, machineID, id string, values m
 	}
 
 	r := &Record{ID: id, MachineID: machineID, WorkspaceID: workspaceID, Values: values}
+	// The condition reads the row as it was: a viewer who may not see the record does not change it.
+	args := []any{machineID, id, data, workspaceID}
 	row := s.q(ctx).QueryRow(ctx, `
 		UPDATE records
 		SET data = $3::jsonb, updated_at = NOW()
-		WHERE machine_id = $1 AND id = $2 AND workspace_id = $4
-		RETURNING sort_order, created_at, updated_at
-	`, machineID, id, data, workspaceID)
+		WHERE machine_id = $1 AND id = $2 AND workspace_id = $4`+andAccess(ctx, machineID, workspaceID, &args)+`
+		RETURNING sort_order, created_at, updated_at`, args...)
 
 	if err := row.Scan(&r.SortOrder, &r.CreatedAt, &r.UpdatedAt); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -668,7 +682,8 @@ func (s *Store) DeleteRecord(ctx context.Context, machineID, id string) error {
 	if !ok {
 		return errNotScoped
 	}
-	_, err := s.q(ctx).Exec(ctx, `DELETE FROM records WHERE machine_id = $1 AND id = $2 AND workspace_id = $3`, machineID, id, workspaceID)
+	args := []any{machineID, id, workspaceID}
+	_, err := s.q(ctx).Exec(ctx, `DELETE FROM records WHERE machine_id = $1 AND id = $2 AND workspace_id = $3`+andAccess(ctx, machineID, workspaceID, &args), args...)
 	if err != nil {
 		return fmt.Errorf("delete record: %w", err)
 	}

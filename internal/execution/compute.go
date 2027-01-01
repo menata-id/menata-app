@@ -101,6 +101,7 @@ func readsBeyond(m *domain.Machine) bool {
 // ApplyComputed is data.ApplyComputed for a record about to be written through a route: what its computed Fields read
 // on other records is read from the store (id is "" for a record not yet created).
 func ApplyComputed(ctx context.Context, store *data.Store, m *domain.Machine, id string, values map[string]any) {
+	ctx = data.AsSystem(ctx)
 	if !readsBeyond(m) {
 		data.ApplyComputed(m, values)
 		return
@@ -114,6 +115,7 @@ func ApplyComputed(ctx context.Context, store *data.Store, m *domain.Machine, id
 // after a write the runtime makes itself (a rollup, a scheduled set_field). A parent whose values do not change is not
 // written; one that does is recomputed upward in turn (a grandparent), at most a few levels deep.
 func RecomputeParents(ctx context.Context, store *data.Store, machines map[string]*domain.Machine, child *domain.Machine, valueSets ...map[string]any) error {
+	ctx = data.AsSystem(ctx)
 	return recomputeParents(ctx, store, machines, child, valueSets, 0)
 }
 
@@ -192,6 +194,7 @@ func recomputeRecord(ctx context.Context, store *data.Store, m *domain.Machine, 
 // and none of the Fields the children read differ, nothing is listed or locked -- editing a contract's notes does not touch
 // its instalments.
 func RecomputeChildren(ctx context.Context, store *data.Store, machines map[string]*domain.Machine, parent *domain.Machine, id string, before, after map[string]any) error {
+	ctx = data.AsSystem(ctx)
 	return recomputeChildren(ctx, store, machines, parent, id, before, after, 0)
 }
 
@@ -267,6 +270,7 @@ func Aggregated(machines map[string]*domain.Machine, m *domain.Machine) bool {
 // already stored follow it. Run when a Workspace's metadata is loaded (start, reload), so a formula published to the
 // metadata is in every record before anyone reads it.
 func RecomputeAll(ctx context.Context, store *data.Store, machines []*domain.Machine) (int, error) {
+	ctx = data.AsSystem(ctx)
 	written := 0
 	// A Machine that aggregates others is recomputed after them, so it adds up what they now hold; and the pass repeats
 	// while it still writes (a grandparent adding up parents that themselves add up), at most once per Machine.

@@ -5,10 +5,13 @@ actors:
   - { name: ana, role: member }
   - { name: ben, role: member }
   - { name: outsider, role: member }
+# The house has a team; `outsider` is not in it.
+groups:
+  - { name: team, members: [ana, ben] }
 steps:
   - id: house
     as: ana
-    create: { machine: mch_house, values: { fld_name: Maple house, fld_location: Maple Street, fld_owner: $ana } }
+    create: { machine: mch_house, values: { fld_name: Maple house, fld_location: Maple Street, fld_owner: $ana, fld_team: $team } }
     expect: ok
   - id: guide
     as: ana
@@ -141,7 +144,7 @@ steps:
     as: ana
     view: { path: /pages/nav_stats, shows: ["Activity", "Project"] }
     expect: ok
-  # Below, `outsider` belongs to the Workspace but to no house. All wished (read and write by group).
+  # Below, `outsider` belongs to the Workspace but to no house. Reading and writing are the house team's.
   - id: an-outsider-does-not-see-the-board
     as: outsider
     view: { path: "/machines/mch_activity_work?house=$house", hides: ["Ground beam"] }

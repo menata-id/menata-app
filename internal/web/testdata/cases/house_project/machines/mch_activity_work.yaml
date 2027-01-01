@@ -1,6 +1,7 @@
 id: mch_activity_work
 name: Activity
 plural: activities
+access: { from: fld_house }
 fields:
   - { id: fld_title, name: Name, type: text, required: true }
   - { id: fld_status, name: Status, type: status, required: true, default: Not started, options: [Not started, In progress, Done] }

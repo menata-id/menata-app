@@ -252,11 +252,12 @@ type FullMachineCheckDoc struct {
 	// Plural is domain.Machine.Plural, added in the same change.
 	Plural string `yaml:"plural"`
 	// StatusCategories is K-15's block (domain.StatusCategories), added in the same change.
-	StatusCategories any   `yaml:"status_categories"`
-	CardTags         any   `yaml:"card_tags"`
-	CardFields       []any `yaml:"card_fields"`
-	Views            []any `yaml:"views"`
-	AppendOnly       bool  `yaml:"append_only"`
+	StatusCategories any            `yaml:"status_categories"`
+	CardTags         any            `yaml:"card_tags"`
+	CardFields       []any          `yaml:"card_fields"`
+	Views            []any          `yaml:"views"`
+	Access           map[string]any `yaml:"access"`
+	AppendOnly       bool           `yaml:"append_only"`
 	// Runtime is domain.Machine.Runtime, which only the runtime's own embedded Machines declare.
 	Runtime string `yaml:"runtime"`
 }

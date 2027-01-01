@@ -47,6 +47,7 @@ type caseScenario struct {
 	Case   int         `yaml:"case"`
 	Title  string      `yaml:"title"`
 	Actors []caseActor `yaml:"actors"`
+	Groups []caseGroup `yaml:"groups"`
 	Steps  []caseStep  `yaml:"steps"`
 	// Reading is what the document reader answers (a stand-in for the model, which no test may call): the same answer to
 	// every document, keyed by Field id, and per row kind (its index) the rows.
@@ -113,6 +114,12 @@ type caseSave struct {
 	Proposal string            `yaml:"proposal"`
 	Machine  string            `yaml:"machine"`
 	Values   map[string]string `yaml:"values"`
+}
+
+// caseGroup is a Workspace Group of the scenario; `$<name>` is its id.
+type caseGroup struct {
+	Name    string   `yaml:"name"`
+	Members []string `yaml:"members"`
 }
 
 type caseActor struct {
@@ -237,14 +244,8 @@ var caseRatchet = map[string]ratchetEntry{
 	"count_badge":          {Rejected: 0, Passed: 6, Steps: 6},
 	"show_when":            {Rejected: 0, Passed: 4, Steps: 4},
 	"list_layout":          {Rejected: 0, Passed: 4, Steps: 4},
-	"house_project": {Rejected: 0, Passed: 28, Steps: 38, Red: []string{
+	"house_project": {Rejected: 0, Passed: 34, Steps: 38, Red: []string{
 		"activity-starts-with-the-guides-steps",
-		"an-outsider-cannot-write-into-the-house",
-		"an-outsider-does-not-list-the-houses",
-		"an-outsider-does-not-open-the-activity",
-		"an-outsider-does-not-read-the-api",
-		"an-outsider-does-not-read-the-notes",
-		"an-outsider-does-not-see-the-board",
 		"the-card-shows-progress",
 		"the-declared-page-draws-the-checklist",
 		"the-photo-is-a-picture",
@@ -658,6 +659,20 @@ func runScenario(t *testing.T, app *metadata.App, sc caseScenario) (int, []strin
 		}
 		ids[a.Name] = u.ID
 		cookies[a.Name] = sessionCookieValueForTest(t, cfg, u.ID, 0)
+	}
+	for _, g := range sc.Groups {
+		group, err := store.CreateGroup(ctx, ws.ID, g.Name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var members []string
+		for _, name := range g.Members {
+			members = append(members, ids[name])
+		}
+		if err := store.SetGroupMembers(wsCtx, group.ID, members); err != nil {
+			t.Fatal(err)
+		}
+		ids[g.Name] = group.ID
 	}
 	files, err := storage.NewStore(t.TempDir())
 	if err != nil {

@@ -1,6 +1,11 @@
 id: mch_house
 name: Project
 plural: project
+# A house is seen by its team and its owner.
+access:
+  read:
+    - { group: fld_team }
+    - { person: fld_owner }
 fields:
   - { id: fld_name, name: Project name, type: text, required: true }
   - { id: fld_location, name: Location, type: text }

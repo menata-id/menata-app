@@ -74,6 +74,7 @@ var Capabilities = []Capability{
 	key("machineDoc", "sla_field", "presentation", "experience", false, "SLA badge; no forcing case in a generated Application"),
 	key("machineDoc", "status_categories", "presentation", "experience", true, ""),
 	key("machineDoc", "card_tags", "presentation", "experience", false, "board card tags; no generated board"),
+	key("machineDoc", "access", "authorization", "data", false, "who may see a record is a security decision an admin states; a generated Machine is seen by everyone who may open its Application"),
 	key("machineDoc", "append_only", "behaviour", "behavior", false, "no generated Machine is a log"),
 	key("machineDoc", "runtime", "data", "data", false, "a runtime-provided Machine belongs to the runtime (W2); a generated Application declares only stored Machines"),
 	key("machineDoc", "ensure", "behaviour", "behavior", true, ""),

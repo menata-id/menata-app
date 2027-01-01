@@ -71,7 +71,7 @@ func accountDeletionBlockers(ctx context.Context, store *data.Store, workspaces 
 			continue
 		}
 		machines := machinesByID(workspaces[m.WorkspaceSlug].Machines)
-		reasons, err := composition.BlockingReasonsForMemberRemoval(data.WithWorkspaceScope(ctx, m.WorkspaceID), composition.NewLoader(store, machines), m.UserRecordID)
+		reasons, err := composition.BlockingReasonsForMemberRemoval(data.AsSystem(data.WithWorkspaceScope(ctx, m.WorkspaceID)), composition.NewLoader(store, machines), m.UserRecordID)
 		if err != nil {
 			return nil, err
 		}
@@ -97,7 +97,7 @@ func machinesByID(list []*domain.Machine) map[string]*domain.Machine {
 // document and stays with it.
 func removeSavedSignatures(ctx context.Context, store *data.Store, files *storage.Store, workspaces map[string]domain.Workspace, memberships []data.Membership) error {
 	for _, m := range memberships {
-		wsCtx := data.WithWorkspaceScope(ctx, m.WorkspaceID)
+		wsCtx := data.AsSystem(data.WithWorkspaceScope(ctx, m.WorkspaceID))
 		for _, sm := range workspaces[m.WorkspaceSlug].MachinesInWorkflowRole(domain.WorkflowEngineDocumentApproval, domain.WorkflowRoleSignature) {
 			fields := action.StoreFields(sm)
 			if fields.OwnerField == "" {

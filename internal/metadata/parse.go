@@ -62,6 +62,8 @@ type machineDoc struct {
 	AppendOnly bool `yaml:"append_only"`
 	// Runtime -- see domain.Machine.Runtime.
 	Runtime string `yaml:"runtime"`
+	// Access -- see domain.AccessRule.
+	Access *accessDoc `yaml:"access"`
 }
 
 // cardTagsDoc is the YAML serialization of a domain.CardTags.
@@ -931,6 +933,7 @@ func Parse(data []byte) (*domain.Machine, error) {
 		m.StatusCategories = sc
 	}
 	m.AppendOnly = doc.AppendOnly
+	m.Access = accessRule(doc.Access)
 	m.Runtime = doc.Runtime
 	for _, cf := range doc.CardFields {
 		m.CardFields = append(m.CardFields, domain.CardField{

@@ -294,6 +294,7 @@ func runService(ctx context.Context, in serviceInput) {
 // creation Event's own summary template only ever uses {field_id} placeholders, never
 // {old}/{new}, so nil resolves harmlessly.
 func RunCreateEvents(ctx context.Context, svc Services, machines map[string]*domain.Machine, machine *domain.Machine, record *data.Record, actorID string) {
+	ctx = data.AsSystem(ctx)
 	for _, e := range behavior.MatchedCreateEvents(machine) {
 		summary := renderEventSummary(e, machine, nil, record.Values)
 		runService(ctx, serviceInput{
@@ -312,6 +313,7 @@ func RunCreateEvents(ctx context.Context, svc Services, machines map[string]*dom
 // (to dispatch its declared Events, Tahap 6) -- every other Service here still only ever touches
 // the one machine/record this call already names.
 func RunEvents(ctx context.Context, svc Services, machines map[string]*domain.Machine, machine *domain.Machine, record *data.Record, actorID string, oldValues map[string]any, oldValuesOK bool) {
+	ctx = data.AsSystem(ctx)
 	if !oldValuesOK {
 		return
 	}

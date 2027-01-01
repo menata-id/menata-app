@@ -249,6 +249,7 @@ func Routes(d Deps) http.Handler {
 		pr.Use(discardRefusedUploads(d.Files))
 		pr.Use(blockUnavailableWorkspace(d.Store, d.UnavailableWorkspaces))
 		pr.Use(currentWorkspace(d.Store, d.Workspaces, d.Cfg))
+		pr.Use(recordAccess(d.Store, d.Cfg))
 		pr.Use(currentApplication())
 		pr.Use(builderMode(d.Store, d.Cfg))
 		pr.Use(requireInstalledApplication(ownedRoutes))

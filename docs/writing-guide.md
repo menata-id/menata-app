@@ -2993,6 +2993,29 @@ Group they belong to holds there.
 Several Permissions on one action are **requirements** (all must pass); several roles within one
 Permission are **alternatives** (hold any one).
 
+### 12.6a `access:` — who may see a record
+
+```yaml
+# on the Machine that is the unit of separation (a house, a project, a branch)
+access:
+  read:                        # any one is enough
+    - { group: fld_team }      # a `group` Field: members of that Workspace Group
+    - { person: fld_owner }    # a `person` Field
+    - { app_role: lead }       # holders of this Application role see every record
+
+# on a Machine that belongs to it
+access: { from: fld_house }    # a relation Field: seen by whoever sees that record
+```
+
+Without `access:`, every record is seen by everyone who may open the Application. With it, a person who is not let in gets the
+record from nowhere that reads records: lists, boards, tables, counts, the record's page, the JSON API, a relation picker, and an
+update or delete of it (not found). A **Workspace admin sees everything**. `from:` may follow several steps (a check line → its
+activity → its house); the Machine pointed at must declare `access:` too, and a record whose `from:` Field is empty is seen only by
+an admin.
+
+Not yet covered, so do not rely on `access:` for these: an uploaded file opened by its address, the activity log and
+notifications, and creating a record that points nowhere. Writing follows reading: there is no separate rule for who may write.
+
 ### 12.6b `transitions[]` — a status Field's declared state model
 
 ```yaml

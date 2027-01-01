@@ -675,7 +675,7 @@ func frozenReason(ctx context.Context, store *data.Store, machine *domain.Machin
 			continue
 		}
 		seen[parentID] = true
-		parent, err := store.GetRecord(ctx, via.RelatedMachine, parentID)
+		parent, err := store.GetRecord(data.AsSystem(ctx), via.RelatedMachine, parentID)
 		if err != nil {
 			if errors.Is(err, data.ErrRecordNotFound) {
 				continue // a dangling reference is ValidateRelations' to refuse, not a freeze
@@ -741,7 +741,7 @@ func planGenerated(w http.ResponseWriter, req *http.Request, store *data.Store, 
 		serverError(w, fmt.Errorf("generates: machine %q is not loaded", batch.Machine))
 		return nil, false
 	}
-	have, err := store.ListRecordsBy(req.Context(), target.ID, batch.LinkField, id)
+	have, err := store.ListRecordsBy(data.AsSystem(req.Context()), target.ID, batch.LinkField, id)
 	if err != nil {
 		serverError(w, err)
 		return nil, false
@@ -829,7 +829,7 @@ func isBalanced(w http.ResponseWriter, req *http.Request, store *data.Store, mac
 		return false
 	}
 	for _, t := range behavior.BalancedEdges(machine, existing.Values, values) {
-		recs, err := store.ListRecordsBy(req.Context(), t.Balanced.Machine, t.Balanced.Via, id)
+		recs, err := store.ListRecordsBy(data.AsSystem(req.Context()), t.Balanced.Machine, t.Balanced.Via, id)
 		if err != nil {
 			serverError(w, err)
 			return false
@@ -860,7 +860,7 @@ func withinBounds(w http.ResponseWriter, req *http.Request, store *data.Store, m
 		if group == "" || group == "<nil>" {
 			continue
 		}
-		rows, err := store.ListRecordsBy(req.Context(), machine.ID, b.Per, group)
+		rows, err := store.ListRecordsBy(data.AsSystem(req.Context()), machine.ID, b.Per, group)
 		if err != nil {
 			serverError(w, err)
 			return false
@@ -886,7 +886,7 @@ func withinBounds(w http.ResponseWriter, req *http.Request, store *data.Store, m
 			judged = &clone
 		}
 		via, _ := machine.FieldByID(p.Via)
-		parent, err := store.GetRecord(req.Context(), via.RelatedMachine, fmt.Sprint(values[p.Via]))
+		parent, err := store.GetRecord(data.AsSystem(req.Context()), via.RelatedMachine, fmt.Sprint(values[p.Via]))
 		if err != nil {
 			if errors.Is(err, data.ErrRecordNotFound) {
 				continue // a missing parent is ValidateRelations' to refuse
@@ -1172,7 +1172,7 @@ func deleteAllowed(ctx context.Context, store *data.Store, machine *domain.Machi
 		var steps []*data.Record
 		if action.IsDocument(machine) {
 			stepMachine := approvalMachine(ctx, domain.WorkflowRoleStep)
-			steps, err = store.ListRecordsBy(ctx, stepMachine.ID, action.DeclaredFields(stepMachine, machine).Parent, id)
+			steps, err = store.ListRecordsBy(data.AsSystem(ctx), stepMachine.ID, action.DeclaredFields(stepMachine, machine).Parent, id)
 			if err != nil {
 				return false, 0, "", err
 			}
@@ -1192,7 +1192,7 @@ func deleteAllowed(ctx context.Context, store *data.Store, machine *domain.Machi
 	// `on_parent_delete: restrict`: a record other records still point at stays, so none of them is left pointing at
 	// nothing (gap K-13). Asked last, because it is the one check that reads another Machine.
 	for _, link := range restricting {
-		children, err := store.ListRecordsBy(ctx, link.Machine.ID, link.Field, id)
+		children, err := store.ListRecordsBy(data.AsSystem(ctx), link.Machine.ID, link.Field, id)
 		if err != nil {
 			return false, 0, "", err
 		}
