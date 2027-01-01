@@ -52,6 +52,7 @@ var Ownership = map[string]Owner{
 	// Views and pages (Fase 6, 9).
 	"machineDoc.plural":          {EditorView, "the word a board says of several records"},
 	"machineDoc.datasets":        {EditorView, "a saved selection behind a list or a card"},
+	"machineDoc.record_page":     {EditorView, "whether a record has a page of its own is a question about screens"},
 	"machineDoc.sla_field":       {EditorView, "a badge on a list row"},
 	"machineDoc.card_tags":       {EditorView, "tags on a board card"},
 	"viewDoc.column_actions":     {EditorView, "a board column's menu"},
