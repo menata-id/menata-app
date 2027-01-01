@@ -128,6 +128,11 @@ func showMachinePage(store *data.Store, cfg config.Config) http.HandlerFunc {
 			return
 		}
 		actor := currentActor(req, store, cfg)
+		// The raw screen of history or notifications is nobody's to work in; its form would also offer every member by name.
+		if machine.RuntimeWritten() && actor.WorkspaceRole != domain.WorkspaceRoleAdmin {
+			http.NotFound(w, req)
+			return
+		}
 		p, err := readMachineView(req, machines, machine, store, actor, v)
 		if err != nil {
 			serverError(w, err)

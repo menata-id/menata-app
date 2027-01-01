@@ -86,6 +86,10 @@ func createFromValues(w http.ResponseWriter, req *http.Request, store *data.Stor
 // its instalments) writes each through here inside one transaction and runs the Events of all of them once it has committed,
 // so a record that was rolled back has announced nothing.
 func writeFromValues(w http.ResponseWriter, req *http.Request, store *data.Store, cfg config.Config, machine *domain.Machine, values map[string]any) (*data.Record, domain.Actor, bool) {
+	if machine.RuntimeWritten() {
+		http.Error(w, "the runtime writes these records", http.StatusForbidden)
+		return nil, domain.Actor{}, false
+	}
 	data.ApplyDefaults(machine, values)
 	execution.ApplyComputed(req.Context(), store, machine, "", values)
 

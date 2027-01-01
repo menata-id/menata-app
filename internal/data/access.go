@@ -3,6 +3,7 @@ package data
 import (
 	"context"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -23,6 +24,10 @@ type AccessRule struct {
 	Application   string   // the Application those roles belong to
 	ParentField   string
 	ParentMachine string
+	// SubjectMachine and SubjectRecord are the Fields naming the record this one is about, of any Machine: it is seen as
+	// that record is.
+	SubjectMachine string
+	SubjectRecord  string
 }
 
 // AccessViewer is who is looking.
@@ -103,6 +108,9 @@ func (p accessPolicy) condition(v AccessViewer, machineID, workspaceID string, a
 		return fmt.Sprintf("data->>'%s' IN (SELECT id FROM records WHERE machine_id = %s AND workspace_id = %s AND %s)",
 			rule.ParentField, bind(rule.ParentMachine), bind(workspaceID), inner)
 	}
+	if rule.SubjectRecord != "" {
+		return p.subjectCondition(v, rule, workspaceID, args)
+	}
 	for _, role := range rule.Roles {
 		if slices.Contains(v.Roles[rule.Application], role) {
 			return ""
@@ -125,6 +133,35 @@ func (p accessPolicy) condition(v AccessViewer, machineID, workspaceID string, a
 		return "FALSE"
 	}
 	return "(" + strings.Join(any, " OR ") + ")"
+}
+
+// subjectCondition lets through what is about an unrestricted Machine, and of a restricted one only what is about a
+// record the viewer may see.
+func (p accessPolicy) subjectCondition(v AccessViewer, rule AccessRule, workspaceID string, args *[]any) string {
+	bind := func(value any) string {
+		*args = append(*args, value)
+		return fmt.Sprintf("$%d", len(*args))
+	}
+	// Field ids are the runtime's own or validated at load, so they are safe inside the JSONB path.
+	subject := fmt.Sprintf("COALESCE(data->>'%s', '')", rule.SubjectMachine)
+	var hidden, seen []string
+	for _, id := range slices.Sorted(maps.Keys(p.rules)) {
+		if p.rules[id].SubjectRecord != "" {
+			continue
+		}
+		inner := p.condition(v, id, workspaceID, args, map[string]bool{})
+		if inner == "" {
+			continue
+		}
+		machine := bind(id)
+		hidden = append(hidden, id)
+		seen = append(seen, fmt.Sprintf("(%s = %s AND data->>'%s' IN (SELECT id FROM records WHERE machine_id = %s AND workspace_id = %s AND %s))",
+			subject, machine, rule.SubjectRecord, machine, bind(workspaceID), inner))
+	}
+	if len(hidden) == 0 {
+		return ""
+	}
+	return "(" + fmt.Sprintf("%s <> ALL(%s)", subject, bind(hidden)) + " OR " + strings.Join(seen, " OR ") + ")"
 }
 
 // AsSystem drops the viewer from a context: for what the runtime computes and guards rather than shows. A total stored on a parent, a

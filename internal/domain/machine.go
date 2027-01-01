@@ -1364,6 +1364,12 @@ func (m *Machine) GenericallyWritten() bool {
 	return m.WorkflowRole == "" && m.ID != UserMachineID && m.ID != "mch_activity" && m.ID != "mch_notification"
 }
 
+// RuntimeWritten says the runtime alone writes this Machine's records (history and notifications): nobody adds one from
+// outside, since an entry is taken to be the runtime's own word.
+func (m *Machine) RuntimeWritten() bool {
+	return m.ID == "mch_activity" || m.ID == "mch_notification"
+}
+
 // CopyTitleField is the Field a copy of one of this Machine's records is renamed through, or "" when its
 // records cannot be copied. Copying is derived rather than declared: it is a create, so it needs a Machine the
 // generic create route writes (GenericallyWritten) and that is not an audit trail (append_only), and it needs

@@ -3098,8 +3098,11 @@ an admin.
 
 An uploaded file follows the record that holds it: its address answers 404 to whoever may not read that record.
 
-Not yet covered, so do not rely on `access:` for these: the activity log and
-notifications, and creating a record that points nowhere. Writing follows reading: there is no separate rule for who may write.
+The history follows the record too: an activity entry is seen by whoever sees the record it is about, and nobody is sent a
+notification about a record they may not see, even when they hold the role it goes to. A notification is its recipient's alone.
+Both are written by the runtime only.
+
+Not yet covered, so do not rely on `access:` for this: creating a record that points nowhere. Writing follows reading: there is no separate rule for who may write.
 
 ### 12.6b `transitions[]` — a status Field's declared state model
 

@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"menata.app/internal/domain"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -139,5 +140,15 @@ func TestTransitionAllRefuses(t *testing.T) {
 	}
 	if got, _ := store.GetRecord(ctx, "mch_notification", rec.ID); got == nil || got.Values["fld_read"] != "unread" {
 		t.Error("a refused request moved a record")
+	}
+}
+
+// History and notifications are the runtime's own word: nobody writes one from outside, and a member has no raw screen
+// of them.
+func TestRuntimeWrittenRecordsAreNotMadeByHand(t *testing.T) {
+	for id, want := range map[string]bool{"mch_activity": true, "mch_notification": true, "mch_user": false, "mch_task": false} {
+		if got := (&domain.Machine{ID: id}).RuntimeWritten(); got != want {
+			t.Errorf("%s: RuntimeWritten = %v", id, got)
+		}
 	}
 }

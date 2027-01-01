@@ -270,4 +270,17 @@ steps:
     as: ben
     update: { ref: activity, values: { fld_worker: $cara } }
     expect: refused
+  # History and notifications are written by the runtime alone, and their raw screens are not a member's.
+  - id: nobody-writes-a-notification-by-hand
+    as: ben
+    create: { machine: mch_notification, values: { fld_recipient: $ana, fld_message: forged, fld_read: unread } }
+    expect: refused
+  - id: nobody-writes-history-by-hand
+    as: ben
+    create: { machine: mch_activity, values: { fld_machine_id: mch_house, fld_record_id: $house, fld_summary: forged } }
+    expect: refused
+  - id: a-member-has-no-raw-screen-of-history
+    as: ben
+    view: { path: /machines/mch_activity }
+    expect: refused
 

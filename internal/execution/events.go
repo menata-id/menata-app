@@ -94,6 +94,10 @@ func sendNotification(ctx context.Context, store *data.Store, machines map[strin
 		return
 	}
 	for _, recipientID := range recipients {
+		// A notification carries the record's words and a link to it: nobody is told of a record they may not see.
+		if !maySee(ctx, store, machines, machine, record.ID, recipientID) {
+			continue
+		}
 		notifyOne(ctx, store, machines, machine, record, notify, message, recipientID)
 	}
 	did(ctx, "told %d %s", len(recipients), map[bool]string{true: "person", false: "people"}[len(recipients) == 1])

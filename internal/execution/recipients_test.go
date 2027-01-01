@@ -100,6 +100,21 @@ func TestSendNotification_toARole(t *testing.T) {
 		t.Errorf("another Workspace was told: %d notifications", len(otherNotes))
 	}
 
+	// A role reaches across records; the notification does not: of the role's holders only those who may see this record
+	// are told of it.
+	limited := &domain.Machine{ID: "mch_role_limited", ApplicationID: "app_x",
+		Access: &domain.AccessRule{Read: []domain.AccessArm{{Person: "fld_owner"}}}}
+	kept, err := store.CreateRecord(wsCtx, limited.ID, map[string]any{"fld_owner": viaGroup})
+	if err != nil {
+		t.Fatal(err)
+	}
+	had := len(notes)
+	sendNotification(wsCtx, store, map[string]*domain.Machine{limited.ID: limited}, limited, kept, domain.Notify{RecipientRole: "koordinator", PreferenceKey: "assigned"}, "Terbatas")
+	notes, _ = store.ListRecords(wsCtx, "mch_notification")
+	if got := len(notes) - had; got != 1 {
+		t.Errorf("a restricted record's notification told %d people, want only the one who may see it", got)
+	}
+
 	// The same machinery tells a Group's members, and only that Workspace's Group.
 	before := len(notes)
 	gm := &domain.Machine{ID: "mch_group_fixture", ApplicationID: "app_x"}
