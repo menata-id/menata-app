@@ -18,6 +18,7 @@ import (
 	"menata.app/internal/data"
 	"menata.app/internal/domain"
 	"menata.app/internal/installer"
+	"menata.app/internal/limiter"
 	"menata.app/internal/registry"
 	"menata.app/internal/rendering"
 )
@@ -46,6 +47,9 @@ var runtimeActionRunners = map[string]actionRunner{
 	// data.SetGroupMembers takes a list and not a sequence of adds and removes.
 	"set_group_members":      runSetGroupMembers,
 	"remove_team_member":     runRemoveTeamMember,
+	"invite_team_member":     runInviteTeamMember,
+	"resend_team_invite":     runResendTeamInvite,
+	"cancel_team_invite":     runCancelTeamInvite,
 	"set_group_roles":        runSetGroupRoles,
 	"invite_member":          runInviteMember,
 	"set_member_access":      runSetMemberAccess,
@@ -89,8 +93,20 @@ var runtimeActionRunners = map[string]actionRunner{
 func gatedRuntimeAction(store *data.Store, cfg config.Config, reload func(slug string) error) http.HandlerFunc {
 	run := runtimeAction(store, cfg, reload)
 	admin := requireWorkspaceAdmin(store, cfg)(run)
+	// An invitation is an email somebody who is not an admin makes the Workspace send: ten, then one every two minutes.
+	invites := limiter.New(10, 2*time.Minute)
+	paid := paced(invites, "team invite", func(req *http.Request) (string, string) {
+		ws, _ := data.WorkspaceScope(req.Context())
+		return ws, currentActor(req, store, cfg).ID
+	}, run)
 	member := requireWorkspaceMember(store, cfg)(run)
+	inviting := requireWorkspaceMember(store, cfg)(paid)
 	return func(w http.ResponseWriter, req *http.Request) {
+		switch chi.URLParam(req, "action") {
+		case "invite_team_member", "resend_team_invite":
+			inviting.ServeHTTP(w, req)
+			return
+		}
 		if registry.RuntimeActions[chi.URLParam(req, "action")].Member {
 			member.ServeHTTP(w, req)
 			return
@@ -236,7 +252,7 @@ func runInviteMember(w http.ResponseWriter, req *http.Request, env actionEnv, _ 
 		serverError(w, err)
 		return "", false
 	}
-	sendInviteEmail(ctx, env.store, env.cfg, email, workspaceID)
+	sendInviteEmail(ctx, env.store, env.cfg, email, workspaceID, "")
 	return "", true
 }
 

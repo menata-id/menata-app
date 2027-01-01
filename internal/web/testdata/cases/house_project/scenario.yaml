@@ -235,6 +235,11 @@ steps:
     as: outsider
     view: { path: "/record-team?machine=mch_house&record=$house", shows: ["There is nothing here for you"], hides: ["Maple house", "remove_team_member"] }
     expect: ok
+  # Adding people is an invitation, and this house's team is a Group the Workspace made: nothing is offered.
+  - id: nobody-invites-to-a-workspace-group
+    as: ana
+    view: { path: "/record-team?machine=mch_house&record=$house", shows: ["Maple house"], hides: ["invite_team_member"] }
+    expect: ok
   - id: a-member-does-not-make-themself-owner
     as: ben
     update: { ref: house, values: { fld_owner: $ben } }

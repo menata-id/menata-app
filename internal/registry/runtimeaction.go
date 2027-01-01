@@ -146,6 +146,12 @@ var RuntimeActions = map[string]RuntimeAction{
 		Doc: "replaces a Group's membership with exactly the members ticked"},
 	"remove_team_member": {ID: "remove_team_member", Source: "record_team_members", Member: true,
 		Doc: "takes one person out of a record's team; only the record's manager or an admin may"},
+	"invite_team_member": {ID: "invite_team_member", Source: "record_team_invite", Member: true, Inputs: []ActionInput{{Name: "email", Label: "Email", Required: true}},
+		Doc: "invites an address to a record's team; it joins only when its owner confirms; only the record's manager or an admin may"},
+	"resend_team_invite": {ID: "resend_team_invite", Source: "record_team_members", Member: true,
+		Doc: "sends a waiting invitation to a record's team again"},
+	"cancel_team_invite": {ID: "cancel_team_invite", Source: "record_team_members", Member: true,
+		Doc: "withdraws a waiting invitation to a record's team"},
 	"edit_field": {ID: "edit_field", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
 		{Name: "name", Label: "Name", Required: true, Kind: ActionInputRecordLine, Field: "fld_name"},
 		{Name: "required", Label: "Must be filled in", Kind: ActionInputRecordFlag, Field: "fld_required"},

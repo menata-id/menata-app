@@ -357,6 +357,16 @@ func (s *Store) RemoveGroupMember(ctx context.Context, workspaceID, groupID, use
 	return nil
 }
 
+// JoinGroup adds one person to a Group of workspaceID; a Group that no longer exists is joined by nobody.
+func (s *Store) JoinGroup(ctx context.Context, workspaceID, groupID, userRecordID string) error {
+	_, err := s.q(ctx).Exec(ctx, `INSERT INTO workspace_group_members (group_id, user_record_id)
+		SELECT id, $3 FROM workspace_groups WHERE id = $1 AND workspace_id = $2 ON CONFLICT DO NOTHING`, groupID, workspaceID, userRecordID)
+	if err != nil {
+		return fmt.Errorf("join group: %w", err)
+	}
+	return nil
+}
+
 // listedTo is the condition ListGroups adds for the viewer ctx carries: nothing without one, or for one who sees everything.
 func listedTo(ctx context.Context, args *[]any) string {
 	policy, ok := ctx.Value(accessKey{}).(accessPolicy)

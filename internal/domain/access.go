@@ -23,6 +23,9 @@ type AccessArm struct {
 // MembershipRule (`membership: {group, manager}`) says a record of a Machine has people of its own: the Group that holds
 // them and the person who manages it. The runtime writes both when a record is made (execution.FoundTeam).
 type MembershipRule struct {
+	// Role is what someone invited to a record is given in the Application that owns it, when that Application declares
+	// roles and they hold none there: without one they could not open it.
+	Role string
 	// Group is a `group` Field of the record.
 	Group string
 	// Manager is a `person` Field of the record.

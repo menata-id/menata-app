@@ -21,7 +21,8 @@ import (
 // sendVerificationEmail's shape (verification.go), a 7-day validity since an invite commonly sits
 // unread over a weekend, longer than the other two tokens' shorter-lived, more time-sensitive
 // flows.
-func sendInviteEmail(ctx context.Context, store *data.Store, cfg config.Config, email, workspaceID string) {
+// record names what the invitation is to, when it is to one record's team rather than to the Workspace alone.
+func sendInviteEmail(ctx context.Context, store *data.Store, cfg config.Config, email, workspaceID, record string) {
 	token := authorization.NewInviteToken(cfg.SessionSecret, email, workspaceID)
 	link := cfg.AppBaseURL + "/accept-invite?token=" + url.QueryEscape(token)
 	name := rendering.CurrentWorkspaceName(ctx)
@@ -30,7 +31,11 @@ func sendInviteEmail(ctx context.Context, store *data.Store, cfg config.Config, 
 	if _, err := store.GetCredential(ctx, email); err == nil {
 		how = "Open the link and confirm with your password to accept"
 	}
-	body := fmt.Sprintf("You've been invited to join the %s workspace on Menata App. %s (link valid 7 days):\n\n%s\n\nNothing changes unless you accept. If you weren't expecting this, you can ignore this email.", name, how, link)
+	to := "the " + name + " workspace"
+	if record != "" {
+		to, name = record+" in the "+name+" workspace", record
+	}
+	body := fmt.Sprintf("You've been invited to join %s on Menata App. %s (link valid 7 days):\n\n%s\n\nNothing changes unless you accept. If you weren't expecting this, you can ignore this email.", to, how, link)
 	if _, err := store.EnqueueEmail(ctx, email, "You've been invited to "+name+" - Menata App", body, ""); err != nil {
 		logFault(ctx, slog.LevelWarn, fmt.Sprintf("failed to queue invite email to %s: %v", email, err))
 	}
@@ -54,12 +59,14 @@ func showAcceptInvite(store *data.Store, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
 		token := req.URL.Query().Get("token")
 		heading, needsName := acceptInviteNewCredentialHeading, true
-		if email, _, ok := authorization.VerifyInviteToken(cfg.SessionKeys(), token); ok {
+		var joining []string
+		if email, workspaceID, ok := authorization.VerifyInviteToken(cfg.SessionKeys(), token); ok {
+			joining = joinedNames(req.Context(), store, workspaceID, email)
 			if _, err := store.GetCredential(req.Context(), email); err == nil {
 				heading, needsName = acceptInviteExistingCredentialHeading, false
 			}
 		}
-		render(req.Context(), w, rendering.AcceptInvitePage(token, "", heading, needsName))
+		render(req.Context(), w, rendering.AcceptInvitePage(token, "", heading, needsName, joining))
 	}
 }
 
@@ -110,11 +117,14 @@ func submitAcceptInvite(userMachine *domain.Machine, store *data.Store, cfg conf
 			return
 		}
 		if errMsg != "" {
-			render(ctx, w, rendering.AcceptInvitePage(token, errMsg, heading, needsName))
+			render(ctx, w, rendering.AcceptInvitePage(token, errMsg, heading, needsName, joinedNames(ctx, store, workspaceID, email)))
 			return
 		}
 
-		if err := admitInvitedMember(ctx, userMachine, store, *invite); err != nil {
+		if err := admitInvitedMember(ctx, userMachine, store, *invite); errors.Is(err, errDeactivatedMember) {
+			http.Error(w, "this account is deactivated in this workspace: ask an admin", http.StatusForbidden)
+			return
+		} else if err != nil {
 			serverError(w, err)
 			return
 		}
@@ -186,22 +196,90 @@ func confirmInviteIdentity(ctx context.Context, store *data.Store, email, fullNa
 func admitInvitedMember(ctx context.Context, userMachine *domain.Machine, store *data.Store, invite data.PendingInvite) error {
 	scoped := data.WithWorkspaceScope(ctx, invite.WorkspaceID)
 
-	values := map[string]any{}
-	data.ApplyDefaults(userMachine, values)
-	if err := data.ValidateRecord(userMachine, values); err != nil {
-		return err
-	}
-	user, err := store.CreateRecord(scoped, domain.UserMachineID, values)
+	userID, err := memberRecord(scoped, userMachine, store, invite)
 	if err != nil {
 		return err
 	}
-	if err := store.AddMember(ctx, invite.WorkspaceID, user.ID, invite.Email, invite.WorkspaceRole, invite.AppRoles[legacyAppRoleApplicationID]); err != nil {
-		return err
-	}
-	for appID, role := range invite.AppRoles {
-		if err := store.SetMemberAppRole(ctx, invite.WorkspaceID, user.ID, appID, role); err != nil {
+	for _, group := range invite.Groups {
+		if err := store.JoinGroup(ctx, invite.WorkspaceID, group, userID); err != nil {
 			return err
 		}
 	}
 	return store.DeletePendingInvite(ctx, invite.WorkspaceID, invite.Email)
+}
+
+// memberRecord is the mch_user record the accepted invitation is about. Someone invited to a team may be a member already:
+// they get no second membership, and a role they hold in an Application is never replaced.
+func memberRecord(scoped context.Context, userMachine *domain.Machine, store *data.Store, invite data.PendingInvite) (string, error) {
+	// Deactivating is the admin's word, and an invitation does not undo it: no second membership is made beside the first.
+	if off, err := deactivated(scoped, store, invite.Email, invite.WorkspaceID); err != nil || off {
+		return "", errors.Join(err, errDeactivatedMember)
+	}
+	userID, member, err := resolveWorkspaceMembership(scoped, store, invite.Email, invite.WorkspaceID)
+	if err != nil {
+		return "", err
+	}
+	held := map[string]string{}
+	if member {
+		m, err := store.AppRolesOf(scoped, invite.WorkspaceID, userID)
+		if err != nil {
+			return "", err
+		}
+		held = m
+	} else {
+		values := map[string]any{}
+		data.ApplyDefaults(userMachine, values)
+		if err := data.ValidateRecord(userMachine, values); err != nil {
+			return "", err
+		}
+		user, err := store.CreateRecord(scoped, domain.UserMachineID, values)
+		if err != nil {
+			return "", err
+		}
+		userID = user.ID
+		if err := store.AddMember(scoped, invite.WorkspaceID, userID, invite.Email, invite.WorkspaceRole, invite.AppRoles[legacyAppRoleApplicationID]); err != nil {
+			return "", err
+		}
+	}
+	for appID, role := range invite.AppRoles {
+		if held[appID] != "" {
+			continue
+		}
+		if err := store.SetMemberAppRole(scoped, invite.WorkspaceID, userID, appID, role); err != nil {
+			return "", err
+		}
+	}
+	return userID, nil
+}
+
+// joinedNames are the teams accepting would put this person in, so that what is confirmed is said before it is. A name that
+// cannot be read is left out: the page must still let the invitation be accepted.
+func joinedNames(ctx context.Context, store *data.Store, workspaceID, email string) []string {
+	invite, err := store.GetPendingInvite(ctx, workspaceID, email)
+	if err != nil {
+		return nil
+	}
+	var names []string
+	for _, id := range invite.Groups {
+		if group, err := store.GetGroup(ctx, workspaceID, id); err == nil {
+			names = append(names, group.Name)
+		}
+	}
+	return names
+}
+
+var errDeactivatedMember = errors.New("this account is deactivated in this workspace")
+
+// deactivated says email holds a membership of workspaceID that an admin switched off.
+func deactivated(ctx context.Context, store *data.Store, email, workspaceID string) (bool, error) {
+	memberships, err := store.ListMemberships(ctx, email)
+	if err != nil {
+		return false, err
+	}
+	for _, m := range memberships {
+		if m.WorkspaceID == workspaceID && m.Deactivated {
+			return true, nil
+		}
+	}
+	return false, nil
 }

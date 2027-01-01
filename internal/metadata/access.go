@@ -113,3 +113,26 @@ func applicationDeclaresRole(apps []domain.Application, applicationID, role stri
 	}
 	return false
 }
+
+// validateMembershipRoles holds `membership: role:` to the roles of the Application that owns the Machine, and asks for it
+// wherever that Application declares roles: someone invited to a record holds no role yet.
+func validateMembershipRoles(apps []domain.Application, machines []*domain.Machine) error {
+	var issues []string
+	for _, m := range machines {
+		if m.Membership == nil {
+			continue
+		}
+		for _, a := range apps {
+			if !slices.Contains(a.Machines, m.ID) {
+				continue
+			}
+			if len(a.Roles) > 0 && !slices.Contains(a.Roles, m.Membership.Role) {
+				issues = append(issues, fmt.Sprintf("machine %q: membership: role: names one of %s's roles %v, not %q", m.ID, a.ID, a.Roles, m.Membership.Role))
+			}
+		}
+	}
+	if len(issues) > 0 {
+		return &ValidationError{Issues: issues}
+	}
+	return nil
+}

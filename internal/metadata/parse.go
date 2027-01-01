@@ -18,6 +18,7 @@ import (
 type membershipDoc struct {
 	Group   string `yaml:"group"`
 	Manager string `yaml:"manager"`
+	Role    string `yaml:"role"`
 }
 
 type machineDoc struct {
@@ -964,7 +965,7 @@ func Parse(data []byte) (*domain.Machine, error) {
 	m.AppendOnly = doc.AppendOnly
 	m.Access = accessRule(doc.Access)
 	if doc.Membership != nil {
-		m.Membership = &domain.MembershipRule{Group: doc.Membership.Group, Manager: doc.Membership.Manager}
+		m.Membership = &domain.MembershipRule{Group: doc.Membership.Group, Manager: doc.Membership.Manager, Role: doc.Membership.Role}
 	}
 	m.Runtime = doc.Runtime
 	for _, cf := range doc.CardFields {

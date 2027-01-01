@@ -14,6 +14,17 @@ page:
         - static: heading
           from: { text: title }
     - component: Collection
+      gap: tight
+      hide_empty: true
+      binding: { dataset: ds_runtime_record_team_invite, rows: records }
+      children:
+        - component: Disclosure
+          summary: "+ Add member"
+          children:
+            - component: Form
+              submit: Send invitation
+              binding: { write: action, action: invite_team_member }
+    - component: Collection
       heading: Members
       gap: tight
       divided: true
@@ -40,3 +51,14 @@ page:
                   when: { role: detail, is: "yes" }
                   confirm: Remove this person? They will no longer see this record.
                   binding: { write: action, action: remove_team_member }
+                - component: Button
+                  label: Resend
+                  variant: secondary
+                  when: { role: status, is: Invited }
+                  binding: { write: action, action: resend_team_invite }
+                - component: Button
+                  label: Cancel invitation
+                  variant: secondary
+                  when: { role: status, is: Invited }
+                  confirm: Cancel this invitation? Its link will no longer add them here.
+                  binding: { write: action, action: cancel_team_invite }

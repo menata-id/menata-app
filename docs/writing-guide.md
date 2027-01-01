@@ -2175,7 +2175,14 @@ is offered in group pickers only to its own members and to admins. `group:` name
 On an existing record only an admin changes the group Field, and only the current manager or an admin changes the manager.
 A screen of a view group whose scope is such a Machine shows **Members** beside the record's name: the manager and the
 team, for whoever may see the record. The manager and admins may remove a person from a team the runtime made; the people
-of any other Group are changed in the Workspace's Groups. Adding a person is not yet built. It has no assistant slot yet.
+of any other Group are changed in the Workspace's Groups.
+
+On the same screen the manager or an admin adds a person by email, to a team the runtime made. Nobody is added directly:
+the address gets an invitation naming the record, and its owner joins on confirming with their password, whether or not
+they already have an account or are in the Workspace. Until then they are listed as **Invited**, to the manager only, who
+may resend or cancel. An existing member keeps their roles. When the owning Application declares `roles:`,
+`membership:` also names the one a newcomer is given (`role: member`). An account an admin deactivated is not let back in
+this way. It has no assistant slot yet.
 
 **Every Machine answers for its record page.** Give it a page (`record_of:`), or write `record_page: none` in the Machine's
 file when its rows are only edited inside another record's page.

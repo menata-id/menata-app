@@ -24,6 +24,8 @@ type PendingInvite struct {
 	Email         string
 	WorkspaceRole string
 	AppRoles      map[string]string
+	// Groups are joined on acceptance: the teams a record's manager invited this person to.
+	Groups []string
 }
 
 // CreatePendingInvite records an invitation, replacing any earlier unaccepted one for the same
@@ -40,7 +42,9 @@ func (s *Store) CreatePendingInvite(ctx context.Context, inv PendingInvite) erro
 		VALUES ($1, $2, $3, $4)
 		ON CONFLICT (workspace_id, email)
 		DO UPDATE SET workspace_role = EXCLUDED.workspace_role,
-		              app_roles = EXCLUDED.app_roles,
+		              app_roles = CASE WHEN pending_invites.workspace_invited THEN EXCLUDED.app_roles
+		                               ELSE pending_invites.app_roles || EXCLUDED.app_roles END,
+		              workspace_invited = TRUE,
 		              created_at = NOW()
 	`, inv.WorkspaceID, inv.Email, inv.WorkspaceRole, appRoles)
 	if err != nil {
@@ -54,10 +58,10 @@ func (s *Store) GetPendingInvite(ctx context.Context, workspaceID, email string)
 	inv := &PendingInvite{WorkspaceID: workspaceID, Email: email}
 	readLogFrom(ctx).record("pending invite by email")
 	err := s.pool.QueryRow(ctx, `
-		SELECT workspace_role, app_roles
+		SELECT workspace_role, app_roles, groups
 		FROM pending_invites
 		WHERE workspace_id = $1 AND email = $2
-	`, workspaceID, email).Scan(&inv.WorkspaceRole, &inv.AppRoles)
+	`, workspaceID, email).Scan(&inv.WorkspaceRole, &inv.AppRoles, &inv.Groups)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, ErrPendingInviteNotFound
@@ -102,4 +106,48 @@ func (s *Store) DeletePendingInvite(ctx context.Context, workspaceID, email stri
 		return fmt.Errorf("delete pending invite: %w", err)
 	}
 	return nil
+}
+
+// InviteToGroup records that email is asked to join groupID. An invitation already waiting gains the Group, and keeps the
+// roles an admin chose for it.
+func (s *Store) InviteToGroup(ctx context.Context, workspaceID, email, groupID string, appRoles map[string]string) error {
+	if appRoles == nil {
+		appRoles = map[string]string{}
+	}
+	_, err := s.q(ctx).Exec(ctx, `
+		INSERT INTO pending_invites (workspace_id, email, workspace_role, app_roles, groups, workspace_invited)
+		VALUES ($1, $2, 'member', $3, ARRAY[$4], FALSE)
+		ON CONFLICT (workspace_id, email)
+		DO UPDATE SET app_roles = $3::jsonb || pending_invites.app_roles,
+		              groups = array_append(array_remove(pending_invites.groups, $4), $4),
+		              created_at = NOW()
+	`, workspaceID, email, appRoles, groupID)
+	if err != nil {
+		return fmt.Errorf("invite to group: %w", err)
+	}
+	return nil
+}
+
+// ListGroupInvites returns the addresses invited to groupID and not yet accepted.
+func (s *Store) ListGroupInvites(ctx context.Context, workspaceID, groupID string) ([]string, error) {
+	readLogFrom(ctx).record("pending invites of a group")
+	rows, err := s.q(ctx).Query(ctx, `SELECT email FROM pending_invites WHERE workspace_id = $1 AND $2 = ANY(groups) ORDER BY email`, workspaceID, groupID)
+	if err != nil {
+		return nil, fmt.Errorf("list group invites: %w", err)
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[string])
+}
+
+// CancelGroupInvite withdraws the invitation to one Group. An invitation that existed only for teams, and names none
+// any more, is removed with it.
+func (s *Store) CancelGroupInvite(ctx context.Context, workspaceID, email, groupID string) error {
+	return s.InTx(ctx, func(ctx context.Context) error {
+		if _, err := s.q(ctx).Exec(ctx, `UPDATE pending_invites SET groups = array_remove(groups, $3) WHERE workspace_id = $1 AND email = $2`, workspaceID, email, groupID); err != nil {
+			return fmt.Errorf("cancel group invite: %w", err)
+		}
+		if _, err := s.q(ctx).Exec(ctx, `DELETE FROM pending_invites WHERE workspace_id = $1 AND email = $2 AND groups = '{}' AND NOT workspace_invited`, workspaceID, email); err != nil {
+			return fmt.Errorf("cancel group invite: %w", err)
+		}
+		return nil
+	})
 }

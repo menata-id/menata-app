@@ -159,6 +159,11 @@ type Membership struct {
 	MemberCount   int
 }
 
+// AppRolesOf is one member's direct role in each Application.
+func (s *Store) AppRolesOf(ctx context.Context, workspaceID, userRecordID string) (map[string]string, error) {
+	return s.appRolesFor(ctx, workspaceID, userRecordID)
+}
+
 // appRolesFor reads the per-Application roles of one member.
 func (s *Store) appRolesFor(ctx context.Context, workspaceID, userRecordID string) (map[string]string, error) {
 	readLogFrom(ctx).recordFor("member app roles", userRecordID)

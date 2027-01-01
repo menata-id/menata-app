@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -105,5 +106,131 @@ func TestRecordTeamIsTheOwnersToTrim(t *testing.T) {
 	}
 	if code := remove("owner", "member"); code >= 400 || !slices.Equal(inTeam(), []string{people["owner"]}) {
 		t.Errorf("the owner removing a member = %d, team %v", code, inTeam())
+	}
+
+	// Inviting: only the owner, nobody joins before confirming, and confirming joins the team without a second membership.
+	post := func(who, action, record string, form url.Values) int {
+		req := httptest.NewRequest(http.MethodPost, "/runtime-actions/"+action+"?"+url.Values{"record": {record}}.Encode(), strings.NewReader(form.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		req.AddCookie(&http.Cookie{Name: authorization.SessionCookieName, Value: sessionCookieValueForTest(t, cfg, people[who], 0)})
+		req.AddCookie(&http.Cookie{Name: authorization.CSRFCookieName, Value: "t"})
+		req.Header.Set("X-CSRF-Token", "t")
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec.Code
+	}
+	target := "mch_house|" + house.ID
+	const newcomer, back = "team_new@example.com", "team_member@example.com"
+	t.Cleanup(func() {
+		_, _ = pool.Exec(ctx, `DELETE FROM credentials WHERE email = $1`, newcomer)
+		_, _ = pool.Exec(ctx, `DELETE FROM outbox_emails WHERE workspace_id = $1`, ws.ID)
+	})
+	waiting := func() []string {
+		out, err := store.ListGroupInvites(ctx, ws.ID, team)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	for _, who := range []string{"member", "outsider"} {
+		if code := post(who, "invite_team_member", target, url.Values{"email": {newcomer}}); code < 400 || len(waiting()) != 0 {
+			t.Errorf("%s inviting = %d, waiting %v", who, code, waiting())
+		}
+	}
+	for _, email := range []string{newcomer, back} {
+		if code := post("owner", "invite_team_member", target, url.Values{"email": {email}}); code >= 400 {
+			t.Fatalf("the owner inviting %s = %d", email, code)
+		}
+	}
+	if !slices.Equal(waiting(), []string{back, newcomer}) || !slices.Equal(inTeam(), []string{people["owner"]}) {
+		t.Fatalf("after inviting: waiting %v, team %v (nobody joins before confirming)", waiting(), inTeam())
+	}
+	if body := do("owner", http.MethodGet, page).Body.String(); !strings.Contains(body, newcomer) || !strings.Contains(body, "invite_team_member") || !strings.Contains(body, "cancel_team_invite") {
+		t.Error("the owner is not shown who is waiting, with its actions")
+	}
+	if body := do("member", http.MethodGet, page).Body.String(); strings.Contains(body, newcomer) {
+		t.Error("an invited address is shown to someone who does not manage the house")
+	}
+	row := composition.TeamRowID("mch_house", house.ID, newcomer)
+	if code := post("member", "cancel_team_invite", row, nil); code < 400 || len(waiting()) != 2 {
+		t.Errorf("a member cancelling = %d", code)
+	}
+	if code := post("owner", "resend_team_invite", row, nil); code >= 400 {
+		t.Errorf("resend = %d", code)
+	}
+	if code := post("owner", "cancel_team_invite", row, nil); code >= 400 || !slices.Equal(waiting(), []string{back}) {
+		t.Errorf("cancel = %d, waiting %v", code, waiting())
+	}
+	if _, err := store.GetPendingInvite(ctx, ws.ID, newcomer); err == nil {
+		t.Error("a cancelled invitation to one team is still an invitation")
+	}
+	// An existing member accepts: same record, their role kept, now in the team.
+	invite, err := store.GetPendingInvite(ctx, ws.ID, back)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.SetMemberAppRole(ctx, ws.ID, people["member"], installed.Applications[0].ID, "editor"); err != nil {
+		t.Fatal(err)
+	}
+	if names := joinedNames(ctx, store, ws.ID, back); !slices.Equal(names, []string{"Elm house"}) {
+		t.Errorf("the accept page names %v", names)
+	}
+	user := userMachineOf(t, app)
+	if err := admitInvitedMember(ctx, user, store, *invite); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(inTeam(), both) {
+		t.Errorf("an existing member accepting: team %v, want %v", inTeam(), both)
+	}
+	if roles, err := store.AppRolesOf(ctx, ws.ID, people["member"]); err != nil || roles[installed.Applications[0].ID] != "editor" {
+		t.Errorf("their role was replaced: %v %v", roles, err)
+	}
+	if members, err := store.ListMemberships(ctx, back); err != nil || len(members) != 1 {
+		t.Errorf("memberships = %d %v, want the one they had", len(members), err)
+	}
+	// Someone new accepts: a member, with the role `membership:` names, in this team and no other.
+	if code := post("owner", "invite_team_member", target, url.Values{"email": {newcomer}}); code >= 400 {
+		t.Fatalf("inviting again = %d", code)
+	}
+	if err := store.CreateCredential(ctx, newcomer, "New Person", "x", true); err != nil {
+		t.Fatal(err)
+	}
+	invite, err = store.GetPendingInvite(ctx, ws.ID, newcomer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := admitInvitedMember(ctx, user, store, *invite); err != nil {
+		t.Fatal(err)
+	}
+	joined, ok, err := resolveWorkspaceMembership(ctx, store, newcomer, ws.ID)
+	if err != nil || !ok || !slices.Contains(inTeam(), joined) {
+		t.Fatalf("the newcomer is not in the team: %v %v %v", joined, ok, err)
+	}
+	if roles, err := store.AppRolesOf(ctx, ws.ID, joined); err != nil || roles[installed.Applications[0].ID] != "member" {
+		t.Errorf("the newcomer's role = %v %v, want member", roles, err)
+	}
+	if _, err := store.GetPendingInvite(ctx, ws.ID, newcomer); err == nil {
+		t.Error("the accepted invitation is still waiting")
+	}
+
+	// A person an admin deactivated is not invited back by a house's owner, and an invitation already out does not let them in.
+	if code := post("owner", "remove_team_member", composition.TeamRowID("mch_house", house.ID, joined), nil); code >= 400 {
+		t.Fatalf("removing the newcomer = %d", code)
+	}
+	if code := post("owner", "invite_team_member", target, url.Values{"email": {newcomer}}); code >= 400 {
+		t.Fatalf("inviting them again = %d", code)
+	}
+	invite, err = store.GetPendingInvite(ctx, ws.ID, newcomer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `UPDATE workspace_members SET deactivated_at = now() WHERE workspace_id = $1 AND user_record_id = $2`, ws.ID, joined); err != nil {
+		t.Fatal(err)
+	}
+	if err := admitInvitedMember(ctx, user, store, *invite); !errors.Is(err, errDeactivatedMember) || slices.Contains(inTeam(), joined) {
+		t.Errorf("accepting while deactivated = %v, team %v", err, inTeam())
+	}
+	if code := post("owner", "resend_team_invite", row, nil); code < 400 {
+		t.Errorf("inviting a deactivated person = %d", code)
 	}
 }

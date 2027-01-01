@@ -7,7 +7,7 @@ access:
     - { group: fld_team }
     - { person: fld_owner }
 # Whoever makes a house owns it and gets a team for it.
-membership: { group: fld_team, manager: fld_owner }
+membership: { group: fld_team, manager: fld_owner, role: member }
 record_page: none
 fields:
   - { id: fld_name, name: Project name, type: text, required: true }

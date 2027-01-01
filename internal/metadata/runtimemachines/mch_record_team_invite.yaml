@@ -1,0 +1,11 @@
+# The record a manager may add people to (registry.RuntimeSources: record_team_invite); no row for anyone else.
+id: mch_record_team_invite
+name: Record
+runtime: record_team_invite
+fields:
+  - { id: fld_id, name: Id, type: text }
+  - { id: fld_title, name: Name, type: text, required: true }
+card_fields:
+  - { field: fld_title, role: title }
+datasets:
+  - { id: ds_runtime_record_team_invite, select: records, limit: 1 }

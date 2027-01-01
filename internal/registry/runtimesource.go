@@ -37,6 +37,8 @@ var RuntimeSources = map[string]RuntimeSource{
 		Doc: "the one record the request names (`machine`, `record`) of a Machine with `membership:`, when the viewer may see it"},
 	"record_team_members": {ID: "record_team_members", Provides: []string{"fld_id", "fld_title"}, Params: []string{"machine", "record"},
 		Doc: "the manager and the team of the record the request names, each removable by the manager or an admin; for whoever may see the record"},
+	"record_team_invite": {ID: "record_team_invite", Provides: []string{"fld_id", "fld_title"}, Params: []string{"machine", "record"},
+		Doc: "the record the request names, only for whoever may invite people to its team"},
 	"invites": {ID: "invites", Provides: []string{"fld_id", "fld_title"}, Params: []string{"q"},
 		Doc: "the invitations nobody has accepted yet, each with the roles it will become; `q` narrows by email; for the Workspace's admins"},
 	"settings_applications": {ID: "settings_applications", Provides: []string{"fld_id", "fld_title"},

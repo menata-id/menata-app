@@ -34,7 +34,7 @@ func TestInviteEmailFitsWhetherAnAccountExists(t *testing.T) {
 		{known, "confirm with your password", "Set your password"},
 		{stranger, "Set your password", "confirm with your password"},
 	} {
-		sendInviteEmail(wsCtx, store, config.Config{SessionSecret: "invite-mail-secret", AppBaseURL: "http://example.test"}, c.email, ws.ID)
+		sendInviteEmail(wsCtx, store, config.Config{SessionSecret: "invite-mail-secret", AppBaseURL: "http://example.test"}, c.email, ws.ID, "")
 		var subject, body string
 		if err := pool.QueryRow(ctx, `SELECT subject, body FROM outbox_emails WHERE recipient = $1`, c.email).Scan(&subject, &body); err != nil {
 			t.Fatal(err)

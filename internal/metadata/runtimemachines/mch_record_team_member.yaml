@@ -5,7 +5,7 @@ runtime: record_team_members
 fields:
   - { id: fld_id, name: Id, type: text }
   - { id: fld_title, name: Name, type: text, required: true }
-  - { id: fld_status, name: Role, type: status, options: [Owner, Member] }
+  - { id: fld_status, name: Role, type: status, options: [Owner, Member, Invited] }
   - { id: fld_removable, name: Removable, type: text }
 card_fields:
   - { field: fld_title, role: title }
