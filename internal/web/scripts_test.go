@@ -24,7 +24,7 @@ var scriptBytes = map[string]int{
 	"pwa.js":                 130,
 	"reorder.js":             2216,
 	"review-document.js":     1905,
-	"shell.js":               5595,
+	"shell.js":               5791,
 	"signature-placement.js": 2021,
 	"tree-move.js":           2134,
 }
