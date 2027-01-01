@@ -16,6 +16,9 @@ func FormRoute(machineID string) string {
 const (
 	FormThenParam  = "_then"
 	FormThenRecord = "record"
+	// FormThenScope, followed by a scope's query parameter, is sent by the form that makes one more record of a view
+	// group's scope: the create route answers by opening the screen it was sent from on the new record.
+	FormThenScope = "scope:"
 )
 
 // FormInput is one control of a create form, already decided: which Field it fills, what it is called, what

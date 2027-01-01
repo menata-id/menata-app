@@ -94,7 +94,7 @@ func TestCreateForm_marksRequiredFieldsAndStartsAStatusAtItsDefault(t *testing.T
 		{ID: "fld_note", Name: "Note", Type: domain.FieldTypeText},
 	}}
 	var b bytes.Buffer
-	if err := createForm(m, nil, nil, nil, "Create", false).Render(assignedNavFixture(), &b); err != nil {
+	if err := createForm(m, nil, nil, nil, "Create", false, "").Render(assignedNavFixture(), &b); err != nil {
 		t.Fatal(err)
 	}
 	out := b.String()

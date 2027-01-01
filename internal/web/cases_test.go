@@ -244,7 +244,7 @@ var caseRatchet = map[string]ratchetEntry{
 	"count_badge":          {Rejected: 0, Passed: 6, Steps: 6},
 	"show_when":            {Rejected: 0, Passed: 4, Steps: 4},
 	"list_layout":          {Rejected: 0, Passed: 4, Steps: 4},
-	"house_project":        {Rejected: 0, Passed: 64, Steps: 64, Red: []string{}},
+	"house_project":        {Rejected: 0, Passed: 67, Steps: 67, Red: []string{}},
 }
 
 var unreadKey = regexp.MustCompile(`line (\d+): "([^"]+)" is not a key`)

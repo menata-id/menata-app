@@ -178,6 +178,9 @@ type NavigationItem struct {
 	// header (title, summary, the switch between arrangements, the scope control) instead of its own heading, and the group's
 	// scope parameter is carried by every link between its members.
 	ViewGroup string
+	// ScopeOnly (`scope_of: vg_tasks`, which also sets ViewGroup) says the screen is about one record of that group's scope
+	// without being one of its arrangements: it draws the title and the scope control, and neither the counts nor the switch.
+	ScopeOnly bool
 	// SummaryCounts (`summary: counts`) says the group's header words this screen with the group's counts ("11 tasks · grouped
 	// by List · 2 complete") instead of its own Description, for the arrangements that show every record.
 	SummaryCounts bool

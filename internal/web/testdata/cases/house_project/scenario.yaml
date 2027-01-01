@@ -97,7 +97,7 @@ steps:
     expect: ok
   - id: the-notes-page-lists-it
     as: ana
-    view: { path: /pages/nav_notes, shows: ["Is the rebar joint right", "Add note"] }
+    view: { path: "/pages/nav_notes?house=$house", shows: ["Maple house", "Switch project", "Is the rebar joint right", "Add note"] }
     expect: ok
   # wished (a photo is drawn as a picture).
   - id: the-photo-is-a-picture
@@ -136,7 +136,7 @@ steps:
     expect: ok
   - id: learning-lists-only-published
     as: outsider
-    view: { path: /pages/nav_learn, shows: ["About ground beams", "Group"], hides: ["Secret draft"] }
+    view: { path: "/pages/nav_learn?house=$house", shows: ["About ground beams", "Group"], hides: ["Secret draft"] }
     expect: ok
   - id: the-settings-page-lists-the-content
     as: ana
@@ -181,7 +181,7 @@ steps:
     expect: refused
   - id: an-outsider-does-not-read-the-notes
     as: outsider
-    view: { path: /pages/nav_notes, hides: ["Is the rebar joint right"] }
+    view: { path: "/pages/nav_notes?house=$house", hides: ["Is the rebar joint right", "Maple house"] }
     expect: ok
   - id: an-outsider-does-not-list-the-houses
     as: outsider
@@ -283,4 +283,17 @@ steps:
     as: ben
     view: { path: /machines/mch_activity }
     expect: refused
+  # The notes and the reading are about the project named in their title: another house's page holds none of these notes.
+  - id: a-second-house-for-the-notes
+    as: ana
+    create: { machine: mch_house, values: { fld_name: Pine house } }
+    expect: ok
+  - id: the-notes-follow-the-chosen-project
+    as: ana
+    view: { path: "/pages/nav_notes?house=$a-second-house-for-the-notes", shows: ["Pine house", "Switch project", "Add note"], hides: ["Is the rebar joint right"] }
+    expect: ok
+  - id: the-reading-says-which-project-too
+    as: ana
+    view: { path: "/pages/nav_learn?house=$a-second-house-for-the-notes", shows: ["Pine house", "Switch project", "About ground beams"] }
+    expect: ok
 

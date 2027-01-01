@@ -154,7 +154,7 @@ templ addColumnTile(a domain.AddColumn, list *domain.Machine, canCreate bool) {
 	<div role="group" aria-label={ a.Label } class={ "flex w-37 shrink-0 flex-col", layoutGap(ctx, domain.GapXtight), radiusClass(ctx, domain.RadiusSurface), "border border-dashed p-2", borderClass(ctx, domain.BorderControl), backgroundClass(ctx, domain.BackgroundBase) }>
 		if list != nil && canCreate {
 			@popover(a.Label, a.Label, domain.PopoverTriggerSecondary, domain.PopoverAlignStart, domain.PopoverDensityRegular) {
-				@createForm(list, RelationOptions{}, GroupOptions{}, nil, a.Label, false)
+				@createForm(list, RelationOptions{}, GroupOptions{}, nil, a.Label, false, "")
 			}
 		} else {
 			<a href={ templ.URL(routeByID(ctx, a.To)) } class={ "flex items-center", layoutGap(ctx, domain.GapXtight), textClass(ctx, domain.RoleMeta), inkClass(ctx, domain.InkBody), inkHoverClass(ctx, domain.InkStrong) }>

@@ -117,6 +117,15 @@ func validateViewGroupShape(doc applicationDoc) []string {
 		if n.ViewGroup != "" && !declared[n.ViewGroup] {
 			issues = append(issues, fmt.Sprintf("application %q: navigation item %q: view_group %q is not declared in this application's view_groups", doc.ID, n.ID, n.ViewGroup))
 		}
+		if n.ScopeOf != "" {
+			i := slices.IndexFunc(doc.ViewGroups, func(g viewGroupDoc) bool { return g.ID == n.ScopeOf })
+			switch {
+			case i < 0 || doc.ViewGroups[i].Scope == nil:
+				issues = append(issues, fmt.Sprintf("application %q: navigation item %q: scope_of %q names a view group of this application that declares a scope", doc.ID, n.ID, n.ScopeOf))
+			case n.ViewGroup != "" || n.Summary != "" || n.Page == nil:
+				issues = append(issues, fmt.Sprintf("application %q: navigation item %q: scope_of is for a page: that is not an arrangement of the group, so it takes no view_group: and no summary:", doc.ID, n.ID))
+			}
+		}
 		if n.Summary != "" && n.Summary != domain.SummaryCounts {
 			issues = append(issues, fmt.Sprintf("application %q: navigation item %q: summary: is %q, and the only value is %s", doc.ID, n.ID, n.Summary, domain.SummaryCounts))
 		}
@@ -178,6 +187,7 @@ func validateViewGroups(applications []domain.Application, byID map[string]*doma
 					issues = append(issues, fmt.Sprintf("%s: figures.dataset %q takes the scope: the two measures the summary reads each carry an optional `%s equals $parameters.%s` comparison", where, ds.ID, g.Scope.Field, g.Scope.Parameter))
 				}
 			}
+			issues = append(issues, scopeOnlyPages(app, g, byID, datasets)...)
 			for _, item := range app.ViewGroupItems(g.ID) {
 				if item.Page == nil {
 					continue
@@ -194,6 +204,39 @@ func validateViewGroups(applications []domain.Application, byID map[string]*doma
 						issues = append(issues, fmt.Sprintf("%s: navigation item %q reads dataset %q, which does not take the group's scope -- add `{field: %s, op: equals, value: $parameters.%s, optional: true}` to its where: (to each measure's where: for an aggregate Dataset), at the top level and not inside any:", where, item.ID, id, g.Scope.Field, g.Scope.Parameter))
 					}
 				}
+			}
+		}
+	}
+	return issues
+}
+
+// scopeOnlyPages holds a `scope_of:` screen to what its title says: every records Dataset it reads of a Machine that points at
+// the scope's Machine is narrowed to the chosen one. A Machine that does not point there (shared reading matter) is shown whole.
+func scopeOnlyPages(app domain.Application, g domain.ViewGroup, byID map[string]*domain.Machine, datasets map[string]domain.Dataset) []string {
+	var issues []string
+	if g.Scope == nil {
+		return nil
+	}
+	for _, item := range app.AllNavigation {
+		if !item.ScopeOnly || item.ViewGroup != g.ID || item.Page == nil {
+			continue
+		}
+		for _, id := range boundDatasets(*item.Page) {
+			ds, ok := datasets[id]
+			m := byID[ds.Source]
+			if !ok || m == nil {
+				continue
+			}
+			i := slices.IndexFunc(m.Fields, func(f domain.Field) bool {
+				return f.Type == domain.FieldTypeRelation && f.RelatedMachine == g.Scope.Machine
+			})
+			if i < 0 {
+				continue
+			}
+			narrowed := *g.Scope
+			narrowed.Field = m.Fields[i].ID
+			if !carriesScopeEverywhere(ds, narrowed) {
+				issues = append(issues, fmt.Sprintf("application %q: navigation item %q reads dataset %q, which does not take the scope -- add `{field: %s, op: equals, value: $parameters.%s, optional: true}` to its where:, at the top level", app.ID, item.ID, id, narrowed.Field, narrowed.Parameter))
 			}
 		}
 	}

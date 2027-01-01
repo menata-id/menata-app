@@ -103,7 +103,7 @@ func (a Application) ViewGroupByID(id string) (ViewGroup, bool) {
 func (a Application) ViewGroupItems(id string) []NavigationItem {
 	var out []NavigationItem
 	for _, n := range a.AllNavigation {
-		if n.ViewGroup == id {
+		if n.ViewGroup == id && !n.ScopeOnly {
 			out = append(out, n)
 		}
 	}

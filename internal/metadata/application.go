@@ -1,6 +1,7 @@
 package metadata
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"maps"
@@ -435,7 +436,9 @@ type navItemDoc struct {
 	BackTo string `yaml:"back_to"`
 	// ViewGroup and Summary -- see domain.NavigationItem.ViewGroup and .SummaryCounts. Optional.
 	ViewGroup string `yaml:"view_group"`
-	Summary   string `yaml:"summary"`
+	// ScopeOf -- see domain.NavigationItem.ScopeOnly. Optional.
+	ScopeOf string `yaml:"scope_of"`
+	Summary string `yaml:"summary"`
 	// Parent -- see domain.NavigationItem.Parent.
 	Parent string `yaml:"parent"`
 	// VisibleTo -- see domain.NavigationItem.VisibleTo.
@@ -1104,7 +1107,8 @@ func toNavigationItems(docs []navItemDoc) []domain.NavigationItem {
 			RecordOf:          n.RecordOf,
 			BackTo:            n.BackTo,
 			OwnsHeading:       n.RecordOf != "",
-			ViewGroup:         n.ViewGroup,
+			ViewGroup:         cmp.Or(n.ViewGroup, n.ScopeOf),
+			ScopeOnly:         n.ScopeOf != "",
 			Parent:            n.Parent,
 			VisibleTo:         n.VisibleTo,
 			SummaryCounts:     n.Summary == domain.SummaryCounts,

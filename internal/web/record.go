@@ -61,12 +61,31 @@ func createRecordForm(store *data.Store, files *storage.Store, mailer mail.Maile
 			return
 		}
 
+		if param, ok := strings.CutPrefix(req.Form.Get(domain.FormThenParam), domain.FormThenScope); ok && param != "" {
+			if to := onRecord(req.Header.Get("HX-Current-URL"), param, record.ID); to != "" {
+				w.Header().Set("HX-Redirect", to)
+				return
+			}
+		}
+
 		if fromAnotherPage(req, machine) {
 			w.Header().Set("HX-Refresh", "true")
 			return
 		}
 		renderMachineBody(w, req, machines, machine, store, actor)
 	}
+}
+
+// onRecord is the address of the screen current names, with param set to id; "" when current names none. Only its path and
+// query are kept, so the answer never leaves this host whatever the header says.
+func onRecord(current, param, id string) string {
+	u, err := url.Parse(current)
+	if err != nil || !strings.HasPrefix(u.Path, "/") || strings.HasPrefix(u.Path, "//") {
+		return ""
+	}
+	q := u.Query()
+	q.Set(param, id)
+	return u.EscapedPath() + "?" + q.Encode()
 }
 
 // createFromValues is the generic create pipeline every form-driven create goes through: defaults, computed and

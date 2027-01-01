@@ -193,6 +193,7 @@ navigation:
                 - static: overline
                   from: { text: "created:label" }
   - id: nav_notes
+    scope_of: vg_activities
     label: Note
     title: Note
     description: The team's photos, writing and questions in one place.
@@ -218,6 +219,7 @@ navigation:
                   submit: Save
                   fields: [fld_house, fld_activity, fld_kind, fld_body]
                   binding: { dataset: ds_notes, write: create }
+                  values: { fld_house: $parameters.house }
         - component: Table
           label: Note
           empty: No notes yet.
@@ -229,6 +231,7 @@ navigation:
             - { header: Answer, field: fld_answer }
           binding: { dataset: ds_notes, rows: records }
   - id: nav_learn
+    scope_of: vg_activities
     label: Learn
     title: Learn
     route: /pages/nav_learn

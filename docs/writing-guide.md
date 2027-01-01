@@ -1346,6 +1346,7 @@ Navigation item keys:
 | `width` | `full` | Optional, default the shell's centred 1180px column. `full` draws the screen the whole width of the window, the top bar with it; the Application Builder's own screen is the first to ask, so its tree, preview and inspector have room. A runtime page takes it beside `open_to:` |
 | `in_menu` | bool | Optional, default `true`. `false` keeps the item out of the Application's menu while its route stays valid and `to:` still resolves it: a screen another screen opens, such as the "New contract" form behind a list's action |
 | `view_group` | `view_groups[].id` | Optional. Makes the screen one arrangement of that group: it draws the group's header (title, summary, the Board / Table / Calendar switch, the scope control) **instead of its own heading**, and keeps the group's scope choice on its links to the group's other screens. Items of a group are listed in the switch in the order they are declared |
+| `scope_of` | `view_groups[].id` of a group with a `scope:` | Optional, only on a `page:`. The screen is about one record of that scope without being an arrangement of it: it draws the record's name as its title with the Switch control, and neither counts nor the view switch. Every records Dataset it reads of a Machine that points at the scope Machine carries the scope comparison |
 | `summary` | `counts` | Optional, only beside `view_group`. Words the group's header with its counts ("11 tasks · grouped by List · 2 complete") instead of the item's own `description`, for the arrangements that show every record |
 
 **Icon names** (`domain.KnownIcons`, drawn by `internal/rendering/icons.templ`). A name, never a
@@ -1423,6 +1424,10 @@ on every screen of the group, found by the first request). A scope list cut at i
 whole, and a project past the cut is a real choice, not a stale one. The Board reads the same declaration. A parameter naming no record of the
 scope counts as no choice. Links between the group's screens (the switch, and a
 `to:` link on a page, week links included) keep the choice; any other link does not. A Workspace with no project yet shows only the form that makes one. **The AI assistant has no slot for `view_groups`** (it writes no `page:` either; `UnwritableByTheAssistant`'s
+
+A screen that is not an arrangement of the records, but is still about one of them, says `scope_of:` instead of `view_group:` (the notes of a house, the reading matter offered while it is built). It has the title and the Switch control of the group and keeps the choice with it. A Dataset of a Machine that points at the scope Machine is narrowed as above (`{field: fld_house, op: equals, value: $parameters.house, optional: true}`), and a create Form puts new records in the project with `values: { fld_house: $parameters.house }`. A Dataset of a Machine that does not point there is shown whole, and such a screen stays readable to someone who has no project yet.
+
+A project made from the menu of any of these screens opens that screen on it.
 `page` entry says so).
 
 `optional: true` on an **aggregate Measure's** `where:` is new with this (a count follows the same request parameter a list does); it is

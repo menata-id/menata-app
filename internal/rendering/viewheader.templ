@@ -68,6 +68,8 @@ type ScopeCreate struct {
 	Machine   *domain.Machine
 	Relations RelationOptions
 	Groups    GroupOptions
+	// Parameter is the query parameter naming the chosen record, so the new one can be opened.
+	Parameter string
 }
 
 // ViewScopeItem is one choice of the scope menu.
@@ -86,9 +88,6 @@ templ viewHeader(h ViewHeader) {
 				if h.Scope != nil {
 					@scopeMenu(*h.Scope)
 				}
-				if h.Team != "" {
-					<a href={ templ.SafeURL(h.Team) } class={ popoverTriggerClasses(ctx, domain.PopoverTriggerPill) }>Members</a>
-				}
 			}
 			if h.Summary != "" {
 				@staticText(domain.StaticMessage, h.Summary)
@@ -97,6 +96,10 @@ templ viewHeader(h ViewHeader) {
 		<div class={ "flex shrink-0 flex-wrap items-center", layoutGap(ctx, domain.GapDefault) }>
 			if len(h.Tabs) > 1 {
 				@segmentedTrack("View", h.Tabs)
+			}
+			// Beside the screen's actions, not the title: a phone has room there for the title and the switch alone.
+			if h.Team != "" {
+				<a href={ templ.SafeURL(h.Team) } class={ popoverTriggerClasses(ctx, domain.PopoverTriggerPill) }>Members</a>
 			}
 			{ children... }
 		</div>
@@ -153,6 +156,6 @@ func choosingScope(h *ViewHeader) bool { return h != nil && h.Choose != nil }
 // create route, which answers a form sent from another screen by refreshing it (the new choice is then in the menu).
 templ scopeCreate(c ScopeCreate, trigger domain.PopoverTrigger) {
 	@popover(c.Label, c.Label, trigger, domain.PopoverAlignStart, domain.PopoverDensityRegular) {
-		@createForm(c.Machine, c.Relations, c.Groups, nil, "Create", false)
+		@createForm(c.Machine, c.Relations, c.Groups, nil, "Create", false, domain.FormThenScope+c.Parameter)
 	}
 }

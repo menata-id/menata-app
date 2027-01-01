@@ -88,6 +88,14 @@ func ViewHeaderFor(ctx context.Context, l *Loader, app domain.Application, item 
 			}
 		}
 	}
+	// Shared reading matter that says which project it is read for is still readable by someone who has no project yet.
+	if item.ScopeOnly && scope != nil && len(scopeRecords) == 0 && !narrowedBy(l, item.Page, scope.Parameter) {
+		menu, err := scopeMenuOf(ctx, l, item, scope, scopeMachine, nil, nil, false, false, viewer)
+		if err != nil {
+			return nil, params, err
+		}
+		return &rendering.ViewHeader{Title: headingOf(item), Scope: menu}, out, nil
+	}
 	// A screen of a scoped group is always about one record of the scope. Until one is chosen it offers the choices and reads nothing.
 	if scope != nil && chosen == nil {
 		menu, err := scopeMenuOf(ctx, l, item, scope, scopeMachine, scopeRecords, nil, cut, false, viewer)
@@ -96,11 +104,14 @@ func ViewHeaderFor(ctx context.Context, l *Loader, app domain.Application, item 
 		}
 		return &rendering.ViewHeader{Title: headingOf(item), Choose: menu}, out, nil
 	}
-	agg, err := l.AggregateDataset(ctx, group.Figures.Dataset, expression.Context{Parameters: out, Today: now.Format("2006-01-02")})
-	if err != nil {
-		return nil, params, err
+	var total, complete int
+	if !item.ScopeOnly {
+		agg, err := l.AggregateDataset(ctx, group.Figures.Dataset, expression.Context{Parameters: out, Today: now.Format("2006-01-02")})
+		if err != nil {
+			return nil, params, err
+		}
+		total, complete = int(agg.Total[group.Figures.Total]), int(agg.Total[group.Figures.Complete])
 	}
-	total, complete := int(agg.Total[group.Figures.Total]), int(agg.Total[group.Figures.Complete])
 
 	h := &rendering.ViewHeader{Title: headingOf(item)}
 	var parts []string
@@ -125,11 +136,17 @@ func ViewHeaderFor(ctx context.Context, l *Loader, app domain.Application, item 
 		if scopeMachine.Membership != nil {
 			h.Team = "/record-team?" + url.Values{"machine": {scopeMachine.ID}, "record": {chosen.ID}}.Encode()
 		}
-		parts = append(parts, scope.Phrase(true, scopeCount))
+		if !item.ScopeOnly {
+			parts = append(parts, scope.Phrase(true, scopeCount))
+		}
 	}
 	h.Summary = strings.Join(parts, " · ")
 
-	for _, it := range app.ViewGroupItems(group.ID) {
+	tabs := app.ViewGroupItems(group.ID)
+	if item.ScopeOnly {
+		tabs = nil
+	}
+	for _, it := range tabs {
 		h.Tabs = append(h.Tabs, rendering.SegmentTab{Label: it.Label, Href: carryScope(group, out, it.Route), Current: it.ID == item.ID})
 	}
 	if scope != nil {
@@ -140,6 +157,28 @@ func ViewHeaderFor(ctx context.Context, l *Loader, app domain.Application, item 
 		h.Scope = menu
 	}
 	return h, out, nil
+}
+
+// narrowedBy says a page reads a Dataset that the scope parameter narrows.
+func narrowedBy(l *Loader, n *domain.PageNode, parameter string) bool {
+	if n == nil {
+		return false
+	}
+	if n.Binding != nil {
+		if ds, ok := l.Dataset(n.Binding.Dataset); ok {
+			for _, c := range ds.Where.Comparisons() {
+				if c.Value == expression.SentinelParameterPrefix+parameter {
+					return true
+				}
+			}
+		}
+	}
+	for i := range n.Children {
+		if narrowedBy(l, &n.Children[i], parameter) {
+			return true
+		}
+	}
+	return false
 }
 
 // headingOf is the title of a group's screen when no scope record names it.
@@ -163,7 +202,7 @@ func scopeMenuOf(ctx context.Context, l *Loader, item domain.NavigationItem, sco
 		if err != nil {
 			return nil, err
 		}
-		menu.Create = &rendering.ScopeCreate{Label: scope.New, Machine: machine, Relations: relations, Groups: groups}
+		menu.Create = &rendering.ScopeCreate{Label: scope.New, Machine: machine, Relations: relations, Groups: groups, Parameter: scope.Parameter}
 	}
 	label := machine.LabelField()
 	entry := func(r *data.Record) rendering.ViewScopeItem {

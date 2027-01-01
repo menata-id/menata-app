@@ -14,7 +14,7 @@ card_fields:
   - { field: fld_body, role: title }
 datasets:
   - { id: ds_activity_notes, select: records, where: { field: fld_activity, op: equals, value: $parameters.id }, limit: 100 }
-  - { id: ds_notes, select: records, limit: 200 }
+  - { id: ds_notes, select: records, where: { field: fld_house, op: equals, value: $parameters.house, optional: true }, limit: 200 }
   - id: ds_open_questions
     select: records
     where:
