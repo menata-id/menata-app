@@ -372,13 +372,16 @@ const (
 	// related record's, `parent:`) written one after another with a separator between -- "Dimas Prayoga — Week 2" from the
 	// contract's party and the instalment's label. A text Field, never a figure.
 	ComputeJoin ComputeOp = "join"
+	// ComputeRatio is a part of a whole written as words, "3/6": two figures, and nothing while the whole is zero, so a record with
+	// nothing to count says nothing. A text Field.
+	ComputeRatio ComputeOp = "ratio"
 )
 
 // KnownComputeOps is the closed set of operations a computed Field may declare.
 var KnownComputeOps = map[ComputeOp]bool{
 	ComputeSum: true, ComputeAddDays: true, ComputeSubtract: true, ComputeMultiply: true, ComputeDivide: true,
 	ComputeRound: true, ComputeMin: true, ComputeMax: true, ComputeAddMonths: true,
-	ComputeSumChildren: true, ComputeCountChildren: true, ComputeJoin: true,
+	ComputeSumChildren: true, ComputeCountChildren: true, ComputeJoin: true, ComputeRatio: true,
 }
 
 // DateLayout is how a date Field is stored: a calendar day, no time.
@@ -547,6 +550,16 @@ func (e ComputeExpr) Eval(values map[string]any, env ComputeEnv) (any, bool) {
 			total *= n
 		}
 		return total, len(e.Args) > 0
+	case ComputeRatio:
+		if len(e.Args) != 2 {
+			return nil, false
+		}
+		part, _ := figure(e.Args[0])
+		whole, ok := figure(e.Args[1])
+		if !ok || whole == 0 {
+			return nil, false
+		}
+		return strconv.FormatFloat(part, 'f', -1, 64) + "/" + strconv.FormatFloat(whole, 'f', -1, 64), true
 	case ComputeDivide:
 		if len(e.Args) != 2 {
 			return nil, false

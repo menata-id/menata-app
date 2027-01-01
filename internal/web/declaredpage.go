@@ -65,6 +65,8 @@ func showDeclaredPage(store *data.Store, cfg config.Config, files *storage.Store
 					for name, v := range recordParams(m, record.Values) {
 						params[name] = v
 					}
+					// Whose history a page may list (ds_record_activity): this record, never one a query string names.
+					params["machine"], params["record"] = m.ID, record.ID
 				}
 			}
 			actor := currentActor(req, store, cfg)

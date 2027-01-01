@@ -87,6 +87,9 @@ const (
 	// when it is a path inside the app (`SafeInAppPath`); a record with neither is a row that is neither picked up nor a place to drop.
 	CardFieldRoleMove CardFieldRole = "move"
 	CardFieldRoleOnto CardFieldRole = "onto"
+	// CardFieldRoleProgress is a text Field saying how far the record is ("3/6", a `ratio` of its children): a board card draws it
+	// beside its date, and nothing while it is empty.
+	CardFieldRoleProgress CardFieldRole = "progress"
 )
 
 // SafeInAppPath reports whether s is a route inside this app: one slash then something that is not a second slash or
@@ -165,6 +168,7 @@ var KnownCardFieldRoles = map[CardFieldRole]bool{
 	CardFieldRoleTint:      true,
 	CardFieldRoleMove:      true,
 	CardFieldRoleOnto:      true,
+	CardFieldRoleProgress:  true,
 }
 
 // CardField names one of this Machine's own Fields to project onto a composed card (Approval

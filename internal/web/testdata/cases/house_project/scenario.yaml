@@ -49,7 +49,7 @@ steps:
   # wished (one screen with both): the declared page draws the checklist as a checklist, with its count.
   - id: the-declared-page-draws-the-checklist
     as: ben
-    view: { path: /pages/nav_activity/$activity, shows: ["1 of 2"] }
+    view: { path: /pages/nav_activity/$activity, shows: ["1/2"] }
     expect: ok
   - id: the-board-groups-by-status
     as: ben
@@ -108,6 +108,19 @@ steps:
     update: { ref: a-question-with-a-photo, values: { fld_answer: Answered } }
     expect: ok
     record: { fld_answer: Answered }
+  - id: finishing-the-activity
+    as: ana
+    update: { ref: activity, values: { fld_status: Done } }
+    expect: ok
+  - id: the-activity-page-tells-its-history
+    as: ben
+    view: { path: /pages/nav_activity/$activity, shows: ["History", "Ground beam: In progress → Done"] }
+    expect: ok
+  # A query string cannot aim the page's history at another record.
+  - id: the-history-is-the-pages-own
+    as: ben
+    view: { path: "/pages/nav_activity/$activity?record=nothing&machine=mch_note", shows: ["Ground beam: In progress → Done"] }
+    expect: ok
   - id: a-published-article-needs-its-source
     as: ana
     create: { machine: mch_article, values: { fld_heading: No source, fld_group: Upkeep, fld_state: Published } }

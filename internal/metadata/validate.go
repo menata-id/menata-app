@@ -2103,6 +2103,8 @@ func validateCompute(f domain.Field, fieldsByID map[string]domain.Field) []strin
 	switch {
 	case kind == "date" && f.Type != domain.FieldTypeDate:
 		issues = append(issues, fmt.Sprintf("field %q: compute %s is only valid on a date field, got type %q", f.ID, tree.Op, f.Type))
+	case kind == "words" && f.Type != domain.FieldTypeText:
+		issues = append(issues, fmt.Sprintf("field %q: compute %s is only valid on a text field, got type %q", f.ID, tree.Op, f.Type))
 	case kind == "figure" && !f.Type.IsNumeric():
 		issues = append(issues, fmt.Sprintf("field %q: compute %s is only valid on a number or money field, got type %q", f.ID, tree.Op, f.Type))
 	}
@@ -2189,7 +2191,7 @@ func validateInherited(f domain.Field, tree domain.ComputeExpr, fieldsByID map[s
 	return issues
 }
 
-// computeKind is what an expression gives -- "figure" or "date" -- and what is wrong with it: each operation's operands
+// computeKind is what an expression gives -- "figure", "date" or "words" -- and what is wrong with it: each operation's operands
 // and their number, each Field it reads (one of this Machine's, never the Field itself), each relation a parent: goes
 // through. What a parent: or an aggregate reads on another Machine is validateComputeTargets' question.
 func computeKind(f domain.Field, e domain.ComputeExpr, fieldsByID map[string]domain.Field) (string, []string) {
@@ -2255,6 +2257,12 @@ func computeKind(f domain.Field, e domain.ComputeExpr, fieldsByID map[string]dom
 		arity(2, 0)
 	case domain.ComputeDivide:
 		arity(2, 2)
+	case domain.ComputeRatio:
+		if arity(2, 2) {
+			want(0, "figure")
+			want(1, "figure")
+		}
+		return "words", issues
 	case domain.ComputeRound:
 		if arity(1, 2) && len(e.Args) == 2 {
 			if d := e.Args[1].Number; d == nil || *d != math.Trunc(*d) || *d < 0 || *d > 10 {

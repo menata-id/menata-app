@@ -6,7 +6,7 @@
 **Describe an application in YAML, get a working web application.** Menata App is a runtime: it reads
 metadata (data models, rules, workflows, screens) and serves the application, with no per-model code.
 
-[Try the hosted instance at menata.app](https://menata.app) · [Run it yourself](docs/getting-started.md) · [Writing guide](docs/writing-guide.md)
+[Try the hosted instance at menata.app](https://menata.app) · [Features](docs/features.md) · [Run it yourself](docs/getting-started.md) · [Writing guide](docs/writing-guide.md)
 
 ![The overview screen of the Production Contracts example](docs/images/contracts-overview.png)
 
@@ -65,6 +65,7 @@ make run
 
 ## Documentation
 
+- [features.md](docs/features.md) — what you can build, and what you cannot yet.
 - [getting-started.md](docs/getting-started.md) — run it locally, define your first Machine.
 - [writing-guide.md](docs/writing-guide.md) — how to author Machines, Fields, Relations, Constraints,
   Events, Actions and Permissions in metadata.

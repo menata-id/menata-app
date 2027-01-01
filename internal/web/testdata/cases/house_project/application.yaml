@@ -90,7 +90,7 @@ navigation:
                           fields: [fld_title, fld_worker, fld_start, fld_due, fld_info]
                           binding: { write: update }
                 - static: link
-                  text: Files, worker and history
+                  text: All details
                   from: { href: details }
                 - static: overline
                   text: Worker
@@ -108,8 +108,12 @@ navigation:
                   text: About
                 - static: paragraph
                   from: { text: "field:fld_info" }
-        - static: subheading
-          text: Checklist
+                - layout: row
+                  children:
+                    - static: subheading
+                      text: Checklist
+                    - static: paragraph
+                      from: { text: "field:fld_progress" }
         - component: Table
           label: Checklist
           empty: No items yet.
@@ -173,6 +177,21 @@ navigation:
                   from: { text: "field:fld_body" }
                 - static: picture
                   from: { src: "filehref:fld_file", text: "file:fld_file" }
+        - static: subheading
+          text: History
+        - component: Collection
+          empty: Nothing has happened yet.
+          divided: true
+          gap: default
+          binding: { dataset: ds_record_activity, rows: records }
+          children:
+            - layout: stack
+              gap: tight
+              children:
+                - static: paragraph
+                  from: { text: title }
+                - static: overline
+                  from: { text: "created:label" }
   - id: nav_notes
     label: Note
     title: Note

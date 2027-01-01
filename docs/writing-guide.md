@@ -350,6 +350,7 @@ with its operands as a list, nested as deep as the value needs:
 | `add_days`, `add_months` | a date and a figure | a date |
 | `sum_children`, `count_children` | `{machine, via, field, where: {field, equals}}`: the records of `machine` whose relation `via` points here | a figure |
 | `join` | `{with: " — ", of: [fld_party, fld_term_label]}`: text or status Fields (or `parent:`) written one after another, empty ones skipped | text (on a `text` Field) |
+| `ratio` | exactly two figures, part then whole | text, "3/6", and nothing while the whole is 0 (on a `text` Field) |
 
 A **boolean** Field is a figure in an expression, **1 when ticked and 0 when not** (a record that never stored it has no value, like any
 operand), so a tick can switch a product on or off; a boolean cannot be locked (`locked_when:`), so a figure it scales is not frozen by a
@@ -2173,6 +2174,13 @@ already holds (a proof uploaded with the plan). The record id in `where: {field:
 $parameters.selected}` (`limit: 1`): the list alone shows no detail, and picking a row opens that record's panel below -- its
 fields and its edge Form ("Mark as paid", the proof uploaded in the same submit) -- while a pick that is no record opens
 nothing. No new key: the pattern is the row action, `pass:` and the request-parameter Dataset.
+
+**A record's history on its page.** A record page also sets `$parameters.machine` and `$parameters.record` to its own record
+(never from the query string), so a records `Collection` over `ds_record_activity` lists what happened to it. What is listed
+is what the Machine's `log_activity` events wrote.
+
+**How far along a record is.** A text Field computed as `ratio:` of two `count_children:` ("3/6"), given the card role
+`progress`, is drawn on the record's board card, and a page shows it as any Field.
 
 **A record page's own values (`$parameters.record.<field>`, K02e).** On a `record_of:` page the runtime sets the record's
 scalar Fields as request parameters named `record.<field id>` (a file or group Field is left out), and a `select: records` Dataset

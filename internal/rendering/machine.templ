@@ -993,8 +993,15 @@ templ boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove
 			>{ title }</a>
 		</span>
 		{{ person := cardRole(c, domain.CardFieldRolePerson) }}
-		if c.Date.Present || person != "" {
+		{{ progress := cardRole(c, domain.CardFieldRoleProgress) }}
+		if c.Date.Present || person != "" || progress != "" {
 			<span class={ "flex items-center justify-between", layoutGap(ctx, domain.GapTight) }>
+				if progress != "" {
+					<span class={ "inline-flex items-center", layoutGap(ctx, domain.GapMicro), textClass(ctx, domain.RoleCaption), inkClass(ctx, domain.InkSecondary) }>
+						@icon("check", "size-3")
+						{ progress }
+					</span>
+				}
 				if c.Date.Present {
 					<span class={ "inline-flex items-center", layoutGap(ctx, domain.GapMicro), "rounded px-1.5 py-0.5", textClass(ctx, domain.RoleCaption), toneClass(ctx, c.Date.Tone) }>
 						if c.Date.Done {

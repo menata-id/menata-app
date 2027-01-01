@@ -11,8 +11,16 @@ fields:
   - { id: fld_start, name: Start, type: date }
   - { id: fld_due, name: Due, type: date }
   - { id: fld_info, name: Description, type: long_text }
+  - id: fld_progress
+    name: Checklist done
+    type: text
+    compute:
+      ratio:
+        - count_children: { machine: mch_step, via: fld_activity, where: { field: fld_status, equals: "Yes" } }
+        - count_children: { machine: mch_step, via: fld_activity }
 completion: { field: fld_status, done: Done }
 card_fields:
+  - { field: fld_progress, role: progress }
   - { field: fld_title, role: title }
   - { field: fld_status, role: status }
   - { field: fld_due, role: date }
@@ -24,6 +32,17 @@ transitions:
 views:
   - { id: vw_board, name: Board, type: board, group_by: fld_status }
   - { id: vw_table, name: Table, type: table }
+events:
+  - id: evt_activity_created
+    on_create: true
+    then:
+      service: log_activity
+      summary: "{fld_title} created"
+  - id: evt_activity_status
+    on: fld_status
+    then:
+      service: log_activity
+      summary: "{fld_title}: {old} → {new}"
 datasets:
   - { id: ds_activity_one, select: records, where: { field: id, op: equals, value: $parameters.id }, limit: 1 }
   - id: ds_activity_figures

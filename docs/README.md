@@ -2,6 +2,7 @@
 
 | Start here | |
 |---|---|
+| [features.md](features.md) | What you can build, and what you cannot yet. |
 | [getting-started.md](getting-started.md) | Run it locally and open your first application. |
 | [writing-guide.md](writing-guide.md) | Write Machines, Fields, rules, workflows and screens in metadata. |
 | [capabilities.md](capabilities.md) | What the runtime can do today, with the test that proves each row. |
