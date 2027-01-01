@@ -121,9 +121,14 @@ func TestScriptAssetsAreStrippedAndCached(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "a.js"), []byte("// why\n\n\tvar a = 1; // kept\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	handler := scriptAssets(dir)
+	// An edit after the router is built is not served: the hash in a page's URL was computed from the file as it was.
+	if err := os.WriteFile(filepath.Join(dir, "a.js"), []byte("var edited;\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	get := func(path string) *httptest.ResponseRecorder {
 		w := httptest.NewRecorder()
-		scriptAssets(dir).ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+		handler.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
 		return w
 	}
 	w := get("/js/a.0123abcd.js")

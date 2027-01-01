@@ -121,17 +121,22 @@ func stripScript(src []byte) []byte {
 	return out.Bytes()
 }
 
-// scriptAssets serves dir's scripts at /js/, stripped, under the same two cache policies as staticAssets.
+// scriptAssets serves dir's scripts at /js/, stripped, under the same two cache policies as staticAssets. **They are read once, when the
+// router is built**: a script edited on disk is not served until the process restarts, so what a phone caches for a year under a hash is
+// always the file that hash was computed from.
 func scriptAssets(dir string) http.Handler {
+	sent := map[string][]byte{}
+	paths, _ := filepath.Glob(filepath.Join(dir, "*.js"))
+	for _, p := range paths {
+		if data, err := os.ReadFile(filepath.Clean(p)); err == nil {
+			sent[filepath.Base(p)] = stripScript(data)
+		}
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		name := strings.TrimPrefix(req.URL.Path, "/js/")
 		plain := fingerprintPattern.ReplaceAllString(name, "$1")
-		if plain != filepath.Base(plain) || !strings.HasSuffix(plain, ".js") {
-			http.NotFound(w, req)
-			return
-		}
-		data, err := os.ReadFile(filepath.Join(dir, plain))
-		if err != nil {
+		data, ok := sent[plain]
+		if !ok {
 			http.NotFound(w, req)
 			return
 		}
@@ -141,6 +146,6 @@ func scriptAssets(dir string) http.Handler {
 		}
 		w.Header().Set("Cache-Control", cache)
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
-		http.ServeContent(w, req, plain, time.Time{}, bytes.NewReader(stripScript(data)))
+		http.ServeContent(w, req, plain, time.Time{}, bytes.NewReader(data))
 	})
 }
