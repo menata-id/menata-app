@@ -87,7 +87,7 @@ navigation:
                       children:
                         - component: Form
                           submit: Save
-                          fields: [fld_title, fld_start, fld_due, fld_info]
+                          fields: [fld_title, fld_worker, fld_start, fld_due, fld_info]
                           binding: { write: update }
                 - static: link
                   text: Files, worker and history

@@ -399,6 +399,9 @@ type PageBinding struct {
 	Starts map[string]string
 	// FormFields is the Form's `fields:` (PageNode.FormFields), copied here at load like Starts.
 	FormFields []string
+	// EditAsks, on a records binding, is every Field the update Forms of its template name in `fields:`, copied here at load:
+	// the choices of a person, relation or group among them are read once, with the records.
+	EditAsks []string
 	// Extract is the Form's `extract:` (PageNode.Extract), copied here at load like Starts.
 	Extract *FormExtract
 	// Values is the Form's `values:` (PageNode.Values), copied here at load so the resolver that builds the form reads

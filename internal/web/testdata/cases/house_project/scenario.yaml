@@ -69,6 +69,10 @@ steps:
     as: ben
     view: { path: /pages/nav_activity/$activity, shows: ["Ground beam", "Checklist", "Rebar is clean", "+ Add step", "Reading for this activity", "Notes and files", "+ Note"] }
     expect: ok
+  - id: the-activity-form-can-change-the-worker
+    as: ana
+    view: { path: /pages/nav_activity/$activity, shows: ['name="fld_worker"'] }
+    expect: ok
   - id: the-board-offers-only-the-moves-allowed
     as: ana
     view: { path: "/machines/mch_activity_work?house=$house", shows: ['value="Not started" disabled', 'data-moves='] }

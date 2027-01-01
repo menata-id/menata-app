@@ -77,3 +77,26 @@ func TestCreateFormInputsLeaveOutWhatATransitionSetsAndSelectInputsPicksAndOrder
 		t.Errorf("no fields: must leave every control, got %d of %d", len(all), len(got))
 	}
 }
+
+// A person, relation or group Field is asked by an update form only when it is named.
+func TestEditFormInputsAskAReferenceOnlyWhenNamed(t *testing.T) {
+	m := &Machine{ID: "mch_x", Fields: []Field{
+		{ID: "fld_name", Name: "Name", Type: FieldTypeText},
+		{ID: "fld_worker", Name: "Worker", Type: FieldTypePerson, RelatedMachine: UserMachineID},
+		{ID: "fld_team", Name: "Team", Type: FieldTypeGroup},
+	}}
+	admin, values := Actor{WorkspaceRole: WorkspaceRoleAdmin}, map[string]any{"fld_worker": "rec_1", "fld_team": "grp_1"}
+	if got := m.EditFormInputs(values, admin); len(got) != 1 {
+		t.Fatalf("unnamed references were asked: %+v", got)
+	}
+	got := m.EditFormInputs(values, admin, "fld_worker", "fld_team")
+	if len(got) != 3 {
+		t.Fatalf("inputs = %+v, want name, worker and team", got)
+	}
+	if w := got[1]; w.Kind != InputSelect || w.Reference != UserMachineID || w.Default != "rec_1" {
+		t.Errorf("worker = %+v", w)
+	}
+	if g := got[2]; g.Kind != InputSelect || g.Reference != GroupReference || g.Default != "grp_1" {
+		t.Errorf("team = %+v", g)
+	}
+}

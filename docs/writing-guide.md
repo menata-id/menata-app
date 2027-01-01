@@ -2292,8 +2292,8 @@ submitted), a `values:`/`starts:` naming a Field that is not listed, and an `ext
 nothing is unchanged.
 
 **The same key narrows an edit Form** (`write: update` inside a records template): `fields: [fld_party_name, fld_value]` is
-what a person may edit there, in that order. An edit form already leaves out computed, stamped, numbered, file, group, boolean,
-reference and governed-status Fields; `fields:` also leaves out one a *rollup* writes (a contract's payment status, which the
+what a person may edit there, in that order. An edit form already leaves out computed, stamped, numbered, file
+and governed-status Fields, and a person, relation or group Field unless `fields:` names it; `fields:` also leaves out one a *rollup* writes (a contract's payment status, which the
 instalments keep) or one a person should not touch. A Field it leaves out needs no default -- the record holds its value. The loader refuses
 an unknown Field and one listed twice. Example Studio's two "Edit contract" forms say it.
 
@@ -2464,10 +2464,11 @@ Field; the controls are the Machine's own editable Fields, in declared order.
 
 Refused at load: `update` outside a records Collection's item template (there is no record to edit), `update` with a
 `dataset:` (it would be a second Collection, a join), and a Machine with nothing an edit form can ask for. **What an
-edit form leaves out, and why:** computed, stamped, file, group and reference Fields, a **status that `transitions:`
-names** (it moves only along those edges, through the Action that names one), and **checkboxes** --
-an unticked box sends nothing, and the route reads "nothing" as `false`, so a form that did not mean to touch a
-checkbox would clear it. A status **no** Transition names is an ordinary choice and is asked for as a select of its
+edit form leaves out, and why:** computed, stamped, numbered and file Fields, and a **status that `transitions:`
+names** (it moves only along those edges, through the Action that names one). A **boolean** is asked as a switch, which
+answers whether ticked or not. A **person, relation or group** Field is asked only when `fields:` names it, as a select of
+the members, records or Groups; a value the viewer cannot see stays selected as "(current)", so saving does not clear it.
+A status **no** Transition names is an ordinary choice and is asked for as a select of its
 options -- a Label's colour is the worked example. The route changes only the Fields the request names. **Who sees it** is decided per record
 (`edit` Permission evaluated against that record's values; an append-only Machine is never offered one), the route
 still enforces.

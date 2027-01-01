@@ -618,6 +618,7 @@ func (p pageNodeDoc) toDomain() domain.PageNode {
 		// A records template that reads a Field by id (`from: {text: "field:fld_x"}`, its `tone:` or its `steps:`)
 		// names it to the Data Plane the same way a Table's column does.
 		templates := append(slices.Clone(p.children), p.cellDocs()...)
+		out.Binding.EditAsks = templateEditFields(templates)
 		for _, id := range append(templateFieldRoles(templates), whenFieldRoles(templates)...) {
 			if !slices.Contains(out.Binding.Fields, id) {
 				out.Binding.Fields = append(out.Binding.Fields, id)
@@ -1028,13 +1029,13 @@ func updateBindingIssues(b domain.PageBinding, item *domain.Machine, where strin
 		return []string{fmt.Sprintf("%s: page: write: %s acts on a record, so it is valid only inside the item template of a Collection bound with rows: %s", where, domain.PageWriteUpdate, domain.PageRowsRecords)}
 	case b.Dataset != "":
 		return []string{fmt.Sprintf("%s: page: write: %s takes no dataset -- it edits the record of the Collection it sits in, and %q would be a second one (a join)", where, domain.PageWriteUpdate, b.Dataset)}
-	case len(item.EditFormInputs(nil, domain.Actor{WorkspaceRole: domain.WorkspaceRoleAdmin})) == 0:
-		return []string{fmt.Sprintf("%s: page: write: %s: machine %q has no Field an edit form can ask for (booleans, statuses, references, groups, files, computed and stamped Fields are not drawn)", where, domain.PageWriteUpdate, item.ID)}
+	case len(item.EditFormInputs(nil, domain.Actor{WorkspaceRole: domain.WorkspaceRoleAdmin}, b.FormFields...)) == 0:
+		return []string{fmt.Sprintf("%s: page: write: %s: machine %q has no Field an edit form can ask for (booleans, statuses, files, computed and stamped Fields are not drawn; a reference or group only when `fields:` names it)", where, domain.PageWriteUpdate, item.ID)}
 	}
 	// `fields:` names controls the edit form asks for, once each. A Field it leaves out needs no default: the record already holds a value.
 	var issues []string
 	asked := map[string]bool{}
-	for _, in := range item.EditFormInputs(nil, domain.Actor{WorkspaceRole: domain.WorkspaceRoleAdmin}) {
+	for _, in := range item.EditFormInputs(nil, domain.Actor{WorkspaceRole: domain.WorkspaceRoleAdmin}, b.FormFields...) {
 		asked[in.FieldID] = true
 	}
 	listed := map[string]bool{}
@@ -1486,6 +1487,18 @@ func fieldRolesOf(nodes []domain.PageNode) []string {
 	}
 	walk(nodes)
 	return sortedKeys(set)
+}
+
+// templateEditFields is every Field the update Forms anywhere in a records template name in `fields:`.
+func templateEditFields(docs []pageNodeDoc) []string {
+	var out []string
+	for _, d := range docs {
+		if d.binding != nil && d.binding.Write == domain.PageWriteUpdate {
+			out = append(out, d.formFields...)
+		}
+		out = append(out, templateEditFields(d.children)...)
+	}
+	return out
 }
 
 // templateFieldRoles is every Field a records template reads by id, in the order first read, not looking into a nested

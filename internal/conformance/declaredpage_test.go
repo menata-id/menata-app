@@ -272,6 +272,10 @@ func recordsBindingProblems(page domain.PageNode, owner map[string]*domain.Machi
 				out = append(out, groupProblems(n.Binding.Group, ds, m, len(n.Children))...)
 				out = append(out, eachProblems(n.Children, m)...)
 				for _, role := range fromRolesUnder(n.Children) {
+					// The record's own addresses are the runtime's, not a card_fields role.
+					if role == domain.PageRecordRole || role == domain.PageRecordDetailsRole {
+						continue
+					}
 					// A Field read by id (`field:`, `tone:`, `steps:`): a Field of the Machine, never a group or
 					// a file; a reference among them is read bounded, by the ids the listed records name.
 					if id, byField := domain.PageFieldOfRole(role); byField {
@@ -506,7 +510,7 @@ func TestEveryInstalledLinkNamesItsDestinationOnce(t *testing.T) {
 						}
 					case fromHref && n.To != "":
 						t.Errorf("%s: link names both to: %s and from: href", where, n.To)
-					case fromHref && role != domain.PageRecordRole && !strings.HasPrefix(role, "filehref:"):
+					case fromHref && role != domain.PageRecordRole && role != domain.PageRecordDetailsRole && !strings.HasPrefix(role, "filehref:"):
 						t.Errorf("%s: link takes href from %q; only the reserved %q or a file Field's address (filehref:) is one", where, role, domain.PageRecordRole)
 					case fromHref:
 						recordLinks++

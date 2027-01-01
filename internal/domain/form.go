@@ -1,5 +1,7 @@
 package domain
 
+import "slices"
+
 import "strconv"
 
 // FormRoute is the runtime's generic create route for a Machine (`POST /machines/{machineID}/records`). Like
@@ -218,15 +220,19 @@ func SelectInputs(inputs []FormInput, ids []string) []FormInput {
 //     edges and is reserved to the Action that names one -- a free select would offer moves the route refuses. A
 //     status no Transition names is unrestricted (`GovernsTransitions`), so it is an ordinary choice and is asked
 //     for, as a select of its options;
-//   - a reference or group Field is left out for the create form's reason (its options are another Machine's
+//   - a reference or group Field not named is left out for the create form's reason (its options are another Machine's
 //     records, 007 §20), and costs nothing here: a record that exists already holds its required values.
 //
 // Computed, stamped and file Fields are left out as they are there. A record's values arrive as stored (`any`).
-func (m *Machine) EditFormInputs(values map[string]any, actor Actor) []FormInput {
+//
+// A person, relation or group Field is asked only when named (a page's `fields:` lists it): its options are records or members
+// the caller has to read (FormInput.Choices), and a form that did not ask for one keeps reading nothing.
+func (m *Machine) EditFormInputs(values map[string]any, actor Actor, named ...string) []FormInput {
 	var inputs []FormInput
 	for _, f := range m.Fields {
-		if f.Compute != nil || f.Stamp != "" || f.Numbering != nil || f.Type == FieldTypeFile || f.Type == FieldTypeGroup ||
-			(f.Type == FieldTypeStatus && m.GovernsTransitions(f.ID)) || f.IsReference() {
+		picked := f.IsReference() || f.Type == FieldTypeGroup
+		if f.Compute != nil || f.Stamp != "" || f.Numbering != nil || f.Type == FieldTypeFile ||
+			(f.Type == FieldTypeStatus && m.GovernsTransitions(f.ID)) || (picked && !slices.Contains(named, f.ID)) {
 			continue
 		}
 		// A Field the Machine locks for this record (`locked_when:`, `set_once:`) is not asked: the route refuses a change.
@@ -234,6 +240,9 @@ func (m *Machine) EditFormInputs(values map[string]any, actor Actor) []FormInput
 			continue
 		}
 		in := formInputOf(f)
+		if f.Type == FieldTypeGroup {
+			in.Kind, in.Reference = InputSelect, GroupReference
+		}
 		switch v := values[f.ID].(type) {
 		case string:
 			in.Default = v
@@ -294,3 +303,6 @@ func formInputOf(f Field) FormInput {
 	}
 	return in
 }
+
+// GroupReference is what a group control's Reference holds: its choices are the Workspace's Groups, not a Machine's records.
+const GroupReference = "workspace_groups"

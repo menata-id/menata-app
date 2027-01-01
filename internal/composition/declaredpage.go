@@ -253,7 +253,17 @@ func extractSpec(ctx context.Context, l *Loader, viewer domain.Actor, params map
 // page's form offers what the generic create form offers. Nothing is read for a form with no reference Field.
 func fillChoices(ctx context.Context, l *Loader, src *domain.Machine, inputs []domain.FormInput) error {
 	needs := false
-	for _, in := range inputs {
+	for i, in := range inputs {
+		if in.Reference == domain.GroupReference {
+			groups, err := l.Groups(ctx)
+			if err != nil {
+				return err
+			}
+			for _, g := range groups {
+				inputs[i].Choices = append(inputs[i].Choices, domain.FormChoice{Value: g.ID, Label: g.Name})
+			}
+			continue
+		}
 		needs = needs || in.Reference != ""
 	}
 	if !needs {
@@ -264,7 +274,7 @@ func fillChoices(ctx context.Context, l *Loader, src *domain.Machine, inputs []d
 		return err
 	}
 	for i, in := range inputs {
-		if in.Reference == "" {
+		if in.Reference == "" || in.Reference == domain.GroupReference {
 			continue
 		}
 		for _, o := range options[in.Reference] {
@@ -272,6 +282,40 @@ func fillChoices(ctx context.Context, l *Loader, src *domain.Machine, inputs []d
 		}
 	}
 	return nil
+}
+
+// editChoices is the options of every person, relation or group Field among asks, by Field id; nil when asks names none, so a
+// list whose forms pick nothing reads nothing more.
+func editChoices(ctx context.Context, l *Loader, viewer domain.Actor, src *domain.Machine, asks []string) (map[string][]domain.FormChoice, error) {
+	if len(asks) == 0 {
+		return nil, nil
+	}
+	inputs := src.EditFormInputs(nil, viewer, asks...)
+	if err := fillChoices(ctx, l, src, inputs); err != nil {
+		return nil, err
+	}
+	out := map[string][]domain.FormChoice{}
+	for _, in := range inputs {
+		if in.Reference != "" {
+			out[in.FieldID] = in.Choices
+		}
+	}
+	return out, nil
+}
+
+// offerChoices gives a record's controls their options. A value the options do not hold (a record this viewer cannot see, a
+// person who left) stays one, marked as the current value, so saving the form does not clear it.
+func offerChoices(inputs []domain.FormInput, choices map[string][]domain.FormChoice) {
+	for i, in := range inputs {
+		if in.Reference == "" {
+			continue
+		}
+		options := choices[in.FieldID]
+		if in.Default != "" && !slices.ContainsFunc(options, func(c domain.FormChoice) bool { return c.Value == in.Default }) {
+			options = append(slices.Clone(options), domain.FormChoice{Value: in.Default, Label: "(current)"})
+		}
+		inputs[i].Choices = options
+	}
 }
 
 // bindingRecords is one records Binding: each record of the Dataset, as its Machine's own Projection roles,
@@ -309,6 +353,10 @@ func bindingRecords(ctx context.Context, l *Loader, viewer domain.Actor, params 
 		return ir.RecordSet{}, err
 	}
 	records := sel.Records
+	choices, err := editChoices(ctx, l, viewer, src, b.EditAsks)
+	if err != nil {
+		return ir.RecordSet{}, err
+	}
 	people, err := recordRelations(ctx, l, src, records, b.Fields...)
 	if err != nil {
 		return ir.RecordSet{}, err
@@ -351,7 +399,8 @@ func bindingRecords(ctx context.Context, l *Loader, viewer domain.Actor, params 
 		fillDerivedGroup(item, src, r, people)
 		fillDerivedPerson(item)
 		item[domain.PageTitleLeafRole] = titleLeaf(item[string(domain.CardFieldRoleTitle)])
-		edit, del := recordEditForm(src, r, viewer), recordDeleteAction(src, r, viewer)
+		edit, del := recordEditForm(src, r, viewer, b.EditAsks...), recordDeleteAction(src, r, viewer)
+		offerChoices(edit.Inputs, choices)
 		move, transition := recordMove(src, r, viewer, i > 0, i < len(records)-1 || sel.Truncated), recordTransition(src, r, viewer)
 		// What the routes would refuse for a reason outside the record itself is not offered either: a record frozen by
 		// its parent is not written at all, and one other records still point at (`on_parent_delete: restrict`) is not
@@ -709,13 +758,13 @@ func listedOptions(records []*data.Record, fields map[string]string, labels map[
 // reads a Field of the record answers per record. It is a courtesy -- the patch route runs the same check, the
 // state model, the write guards and the Events -- and an append-only Machine is never offered a form, because
 // its route refuses every write. It costs no query: the record is already in hand.
-func recordEditForm(src *domain.Machine, r *data.Record, viewer domain.Actor) ir.FormSpec {
+func recordEditForm(src *domain.Machine, r *data.Record, viewer domain.Actor, asks ...string) ir.FormSpec {
 	return ir.FormSpec{
 		Machine:   src.ID,
 		Route:     RecordRoute(src.ID, r.ID),
 		Method:    domain.FormMethodPatch,
 		Permitted: !src.AppendOnly && authorization.AllowsAction(src, domain.ActionEdit, r.Values, viewer),
-		Inputs:    src.EditFormInputs(r.Values, viewer),
+		Inputs:    src.EditFormInputs(r.Values, viewer, asks...),
 	}
 }
 
