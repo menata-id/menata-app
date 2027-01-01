@@ -24,8 +24,14 @@ import (
 func sendInviteEmail(ctx context.Context, store *data.Store, cfg config.Config, email, workspaceID string) {
 	token := authorization.NewInviteToken(cfg.SessionSecret, email, workspaceID)
 	link := cfg.AppBaseURL + "/accept-invite?token=" + url.QueryEscape(token)
-	body := fmt.Sprintf("You've been invited to join a Menata App workspace. Set your password to accept (link valid 7 days):\n\n%s\n\nIf you weren't expecting this, you can ignore this email.", link)
-	if _, err := store.EnqueueEmail(ctx, email, "You've been invited - Menata App", body, ""); err != nil {
+	name := rendering.CurrentWorkspaceName(ctx)
+	// What the link will ask for depends on whether an account exists, as the accept page itself does (showAcceptInvite).
+	how := "Set your password to accept"
+	if _, err := store.GetCredential(ctx, email); err == nil {
+		how = "Open the link and confirm with your password to accept"
+	}
+	body := fmt.Sprintf("You've been invited to join the %s workspace on Menata App. %s (link valid 7 days):\n\n%s\n\nNothing changes unless you accept. If you weren't expecting this, you can ignore this email.", name, how, link)
+	if _, err := store.EnqueueEmail(ctx, email, "You've been invited to "+name+" - Menata App", body, ""); err != nil {
 		logFault(ctx, slog.LevelWarn, fmt.Sprintf("failed to queue invite email to %s: %v", email, err))
 	}
 }

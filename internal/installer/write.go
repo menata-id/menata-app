@@ -249,6 +249,8 @@ type FullMachineCheckDoc struct {
 	FlowTemplateStep any    `yaml:"flow_template_step"`
 	SLAField         string `yaml:"sla_field"`
 	Completion       any    `yaml:"completion"`
+	// Membership is `membership:` (domain.MembershipRule).
+	Membership any `yaml:"membership"`
 	// RecordPage is `record_page:` (domain.Machine.NoRecordPage).
 	RecordPage string `yaml:"record_page"`
 	// Plural is domain.Machine.Plural, added in the same change.

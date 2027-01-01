@@ -2156,6 +2156,23 @@ the bound cut says so under its rows, with the count it was cut from ("Showing t
 when the bound bit. **`framed: true`** draws the table on a surface, the bordered card the designs put a list in. **`density: compact|regular|roomy`** (Apps Builder Fase 9) sets how close the rows sit; **`group_by: fld_x`** folds the rows into groups by the Field's value, in the order values first appear, each group a fold open to begin with and headed by its name and how many rows it holds (the Dataset's Machine must project the Field, as for a column); **`row_tone: date:tone|status:tone`** gives each row the wash of the tone its record already has (a task whose day has passed is red) -- a rule of colour is the Machine's own meaning, not a second one on the page, so the Machine needs the card_fields role it is derived from. The page never writes `groups` or `rowtones`; lowering does. **`stable`**: the
 Helpdesk's All tickets page declares one.
 
+**People of one record (`membership:`).** A Machine whose records have people of their own (a house, a project) names the
+Field that holds their Group and the Field that holds who manages them:
+
+```yaml
+membership: { group: fld_team, manager: fld_owner }
+access:
+  read:
+    - { group: fld_team }
+    - { person: fld_owner }
+```
+
+When a record is made, the manager is whoever the form named, else the creator, and a Group named after the record is made
+holding that person. A Group the form names is kept only when the creator belongs to it or is a Workspace admin. Such a team
+is offered in group pickers only to its own members and to admins. `group:` names a `group` Field that is not required,
+`manager:` a `person` Field. It does not by itself restrict who sees the record: that is `access:`. Adding and removing
+people of a team is done today by an admin in the Workspace's Groups. It has no assistant slot yet.
+
 **Every Machine answers for its record page.** Give it a page (`record_of:`), or write `record_page: none` in the Machine's
 file when its rows are only edited inside another record's page.
 

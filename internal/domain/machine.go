@@ -1009,6 +1009,8 @@ type Machine struct {
 	Name string
 	// Access -- see AccessRule. Nil: every record is seen by whoever may open the Application.
 	Access *AccessRule
+	// Membership -- see MembershipRule.
+	Membership *MembershipRule
 	// ApplicationID is the Application that claims this Machine, resolved once at load time from
 	// that Application's own `machines:` list (internal/metadata.stampApplicationIDs) rather than
 	// declared here -- the claim already exists in exactly one place and retyping it on the

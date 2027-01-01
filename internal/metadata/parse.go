@@ -15,6 +15,11 @@ import (
 // machineDoc, fieldDoc, and constraintDoc are the YAML serialization of a Machine
 // (004-runtime-metadata.md "Serialization Independence" -- YAML is one possible representation,
 // not the model itself).
+type membershipDoc struct {
+	Group   string `yaml:"group"`
+	Manager string `yaml:"manager"`
+}
+
 type machineDoc struct {
 	ID          string          `yaml:"id"`
 	Name        string          `yaml:"name"`
@@ -47,6 +52,8 @@ type machineDoc struct {
 	// Machine-level display: how these records look wherever they appear, read on screens that
 	// select no View at all (the detail page, composition's bespoke cards).
 	SLAField string `yaml:"sla_field"`
+	// Membership -- see domain.MembershipRule.
+	Membership *membershipDoc `yaml:"membership"`
 	// RecordPage -- see domain.Machine.NoRecordPage. `none` is its only value: a page is declared by an Application.
 	RecordPage string `yaml:"record_page"`
 	// Plural -- see domain.Machine.Plural.
@@ -956,6 +963,9 @@ func Parse(data []byte) (*domain.Machine, error) {
 	}
 	m.AppendOnly = doc.AppendOnly
 	m.Access = accessRule(doc.Access)
+	if doc.Membership != nil {
+		m.Membership = &domain.MembershipRule{Group: doc.Membership.Group, Manager: doc.Membership.Manager}
+	}
 	m.Runtime = doc.Runtime
 	for _, cf := range doc.CardFields {
 		m.CardFields = append(m.CardFields, domain.CardField{

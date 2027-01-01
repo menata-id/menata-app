@@ -108,8 +108,16 @@ func writeFromValues(w http.ResponseWriter, req *http.Request, store *data.Store
 		if !validRecord(w, req, store, machine, values) || !notFrozen(w, req, store, machine, "", values) || !withinBounds(w, req, store, machine, "", values) {
 			return false
 		}
-		var err error
-		if record, err = store.CreateRecord(req.Context(), machine.ID, values); err != nil {
+		// A record with people of its own gets its team in the same transaction as itself.
+		err := store.InTx(req.Context(), func(ctx context.Context) error {
+			if err := execution.FoundTeam(ctx, store, machine, values, actor); err != nil {
+				return err
+			}
+			var err error
+			record, err = store.CreateRecord(ctx, machine.ID, values)
+			return err
+		})
+		if err != nil {
 			serverError(w, err)
 			return false
 		}

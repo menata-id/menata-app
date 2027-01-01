@@ -61,14 +61,15 @@ func EffectiveRoles(direct map[string]string, groups []Group) map[string][]strin
 // ListGroups returns every Group in workspaceID, with its member count and grants.
 func (s *Store) ListGroups(ctx context.Context, workspaceID string) ([]Group, error) {
 	readLogFrom(ctx).record("workspace groups")
+	args := []any{workspaceID}
 	rows, err := s.pool.Query(ctx, `
 		SELECT g.id, g.name, count(m.user_record_id)
 		FROM workspace_groups g
 		LEFT JOIN workspace_group_members m ON m.group_id = g.id
-		WHERE g.workspace_id = $1
+		WHERE g.workspace_id = $1`+listedTo(ctx, &args)+`
 		GROUP BY g.id, g.name
 		ORDER BY g.name
-	`, workspaceID)
+	`, args...)
 	if err != nil {
 		return nil, fmt.Errorf("list groups: %w", err)
 	}
@@ -336,6 +337,40 @@ func (s *Store) CreateGroup(ctx context.Context, workspaceID, name string) (*Gro
 		return nil, fmt.Errorf("create group: %w", err)
 	}
 	return g, nil
+}
+
+// teamPrefix starts the id of a Group made for one record (CreateGroupOf). Its name is the record's, so it is listed only
+// to its own members and to whoever sees every record.
+const teamPrefix = "tem_"
+
+// listedTo is the condition ListGroups adds for the viewer ctx carries: nothing without one, or for one who sees everything.
+func listedTo(ctx context.Context, args *[]any) string {
+	policy, ok := ctx.Value(accessKey{}).(accessPolicy)
+	if !ok {
+		return ""
+	}
+	v := policy.viewer()
+	if v.All {
+		return ""
+	}
+	*args = append(*args, teamPrefix, v.Groups)
+	return fmt.Sprintf(" AND (NOT starts_with(g.id, $%d) OR g.id = ANY($%d))", len(*args)-1, len(*args))
+}
+
+// CreateGroupOf adds a Group holding one member and returns its id. It joins the transaction ctx carries, so a record and
+// the team made for it are written together or not at all.
+func (s *Store) CreateGroupOf(ctx context.Context, workspaceID, name, userRecordID string) (string, error) {
+	id := newID(teamPrefix)
+	err := s.InTx(ctx, func(ctx context.Context) error {
+		if _, err := s.q(ctx).Exec(ctx, `INSERT INTO workspace_groups (id, workspace_id, name) VALUES ($1, $2, $3)`, id, workspaceID, name); err != nil {
+			return fmt.Errorf("create group: %w", err)
+		}
+		if _, err := s.q(ctx).Exec(ctx, `INSERT INTO workspace_group_members (group_id, user_record_id) VALUES ($1, $2)`, id, userRecordID); err != nil {
+			return fmt.Errorf("add group member: %w", err)
+		}
+		return nil
+	})
+	return id, err
 }
 
 // DeleteGroup removes a Group. Its members and grants go with it via ON DELETE CASCADE, which is

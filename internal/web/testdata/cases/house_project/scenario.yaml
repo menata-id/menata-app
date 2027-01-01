@@ -4,6 +4,7 @@ title: A house being built, seen only by the people working on it
 actors:
   - { name: ana, role: member }
   - { name: ben, role: member }
+  - { name: cara, role: member }
   - { name: outsider, role: member }
 # The house has a team; `outsider` is not in it.
 groups:
@@ -202,3 +203,17 @@ steps:
     as: outsider
     create: { machine: mch_note, values: { fld_house: $house, fld_body: I am not a member } }
     expect: refused
+  # A member who has no house yet makes one with a name only: they own it, it gets a team of its own, and it stays theirs.
+  - id: a-member-makes-a-house-of-their-own
+    as: cara
+    create: { machine: mch_house, values: { fld_name: Oak house } }
+    expect: ok
+  - id: the-maker-sees-the-house
+    as: cara
+    view: { path: /machines/mch_activity_work, shows: ["Oak house"], hides: ["Maple house"] }
+    expect: ok
+  - id: another-team-does-not-see-it
+    as: ben
+    # Neither the house nor its team is named to them, the team pickers included.
+    view: { path: /machines/mch_activity_work, shows: ["Maple house"], hides: ["Oak house"] }
+    expect: ok

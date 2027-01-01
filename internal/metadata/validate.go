@@ -130,6 +130,9 @@ func (e *ValidationError) Error() string {
 // Validate checks a parsed Machine against the Domain Plane's structural rules: stable
 // identity, known field types, and no duplicate field identity within the Machine.
 func Validate(m *domain.Machine) error {
+	if err := validateMembership(m); err != nil {
+		return err
+	}
 	var issues []string
 
 	if !machineIDPattern.MatchString(m.ID) {
@@ -2821,4 +2824,30 @@ func runtimeMachineIssues(m *domain.Machine) []string {
 		issues = append(issues, fmt.Sprintf("machine %q: a runtime machine is read-only and declares no rule block, and this one declares %s", m.ID, strings.Join(blocks, ", ")))
 	}
 	return issues
+}
+
+// validateMembership holds `membership:` to a `group` Field the runtime writes and a `person` Field. A required group would
+// refuse every new record, since the team is made after the form is judged.
+func validateMembership(m *domain.Machine) error {
+	rule := m.Membership
+	if rule == nil {
+		return nil
+	}
+	var issues []string
+	for _, want := range []struct {
+		key, id string
+		typ     domain.FieldType
+	}{{"group", rule.Group, domain.FieldTypeGroup}, {"manager", rule.Manager, domain.FieldTypePerson}} {
+		f, ok := m.FieldByID(want.id)
+		switch {
+		case !ok || f.Type != want.typ:
+			issues = append(issues, fmt.Sprintf("machine %q: membership: %s: names a %s Field of this Machine, not %q", m.ID, want.key, want.typ, want.id))
+		case want.key == "group" && f.Required:
+			issues = append(issues, fmt.Sprintf("machine %q: membership: the group Field %q cannot be required: the runtime writes it", m.ID, want.id))
+		}
+	}
+	if len(issues) > 0 {
+		return &ValidationError{Issues: issues}
+	}
+	return nil
 }

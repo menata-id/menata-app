@@ -19,3 +19,12 @@ type AccessArm struct {
 	// AppRole is a role of the Application that claims the Machine: its holder sees every record.
 	AppRole string
 }
+
+// MembershipRule (`membership: {group, manager}`) says a record of a Machine has people of its own: the Group that holds
+// them and the person who manages it. The runtime writes both when a record is made (execution.FoundTeam).
+type MembershipRule struct {
+	// Group is a `group` Field of the record.
+	Group string
+	// Manager is a `person` Field of the record.
+	Manager string
+}
