@@ -1234,7 +1234,7 @@ func sameStoredValue(submitted, stored any) bool {
 // they are derived from the kept values. A Field sent unchanged is not judged, so a form that sends the record back whole
 // still saves. No read for a Machine that locks nothing.
 func keepsLockedFields(w http.ResponseWriter, req *http.Request, store *data.Store, machine *domain.Machine, id string, values map[string]any, actor domain.Actor) bool {
-	locks := false
+	locks := machine.Membership != nil
 	for _, f := range machine.Fields {
 		locks = locks || f.SetOnce || f.LockedWhen != nil || len(f.EditableBy) > 0
 	}

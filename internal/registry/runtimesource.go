@@ -33,6 +33,10 @@ type RuntimeSource struct {
 var RuntimeSources = map[string]RuntimeSource{
 	"members": {ID: "members", Provides: []string{"fld_id", "fld_title"}, RecordRoute: "/workspace-members/{id}/edit", Params: []string{"q"},
 		Doc: "the Workspace's members, each with the roles they hold, the Groups they belong to and whether they are active; `q` narrows by name or email; for the Workspace's admins"},
+	"record_team": {ID: "record_team", Provides: []string{"fld_id", "fld_title"}, Params: []string{"machine", "record"},
+		Doc: "the one record the request names (`machine`, `record`) of a Machine with `membership:`, when the viewer may see it"},
+	"record_team_members": {ID: "record_team_members", Provides: []string{"fld_id", "fld_title"}, Params: []string{"machine", "record"},
+		Doc: "the manager and the team of the record the request names, each removable by the manager or an admin; for whoever may see the record"},
 	"invites": {ID: "invites", Provides: []string{"fld_id", "fld_title"}, Params: []string{"q"},
 		Doc: "the invitations nobody has accepted yet, each with the roles it will become; `q` narrows by email; for the Workspace's admins"},
 	"settings_applications": {ID: "settings_applications", Provides: []string{"fld_id", "fld_title"},

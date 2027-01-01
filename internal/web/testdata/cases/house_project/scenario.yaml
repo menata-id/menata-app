@@ -217,3 +217,26 @@ steps:
     # Neither the house nor its team is named to them, the team pickers included.
     view: { path: /machines/mch_activity_work, shows: ["Maple house"], hides: ["Oak house"] }
     expect: ok
+  # The people of a house: a link on its screens, a list for whoever sees the house, Remove for its owner alone.
+  - id: the-house-screen-links-to-its-members
+    as: ben
+    view: { path: "/machines/mch_activity_work?house=$house", shows: ["/record-team?machine=mch_house"] }
+    expect: ok
+  # This house is kept by a Group the Workspace made, whose people are changed in Groups: nothing is removed here.
+  - id: the-owner-sees-who-is-on-the-house
+    as: ana
+    view: { path: "/record-team?machine=mch_house&record=$house", shows: ["Maple house", "Owner", "Member"], hides: ["remove_team_member"] }
+    expect: ok
+  - id: a-member-sees-the-list-and-removes-nobody
+    as: ben
+    view: { path: "/record-team?machine=mch_house&record=$house", shows: ["Maple house", "Owner"], hides: ["remove_team_member"] }
+    expect: ok
+  - id: an-outsider-sees-no-members
+    as: outsider
+    view: { path: "/record-team?machine=mch_house&record=$house", shows: ["There is nothing here for you"], hides: ["Maple house", "remove_team_member"] }
+    expect: ok
+  - id: a-member-does-not-make-themself-owner
+    as: ben
+    update: { ref: house, values: { fld_owner: $ben } }
+    expect: refused
+

@@ -122,6 +122,9 @@ func ViewHeaderFor(ctx context.Context, l *Loader, app domain.Application, item 
 	if scope != nil {
 		h.Preset = &rendering.ViewPreset{Field: scope.Field, Value: chosen.ID}
 		h.Title = DisplayString(chosen.Values[scopeMachine.LabelField()])
+		if scopeMachine.Membership != nil {
+			h.Team = "/record-team?" + url.Values{"machine": {scopeMachine.ID}, "record": {chosen.ID}}.Encode()
+		}
 		parts = append(parts, scope.Phrase(true, scopeCount))
 	}
 	h.Summary = strings.Join(parts, " · ")

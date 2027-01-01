@@ -25,7 +25,10 @@ type RuntimeAction struct {
 	// Admin says only a Workspace admin may perform it. Every action is, today; the field is here so a member-level
 	// action is a statement and not an absence.
 	Admin bool
-	Doc   string
+	// Member says any member of the Workspace may ask for it, and its runner decides whether this one may: the people of a
+	// record are its manager's to change.
+	Member bool
+	Doc    string
 }
 
 // ActionInput is one thing a Form action asks of the person.
@@ -141,6 +144,8 @@ var RuntimeActions = map[string]RuntimeAction{
 	"discard_file_draft": {ID: "discard_file_draft", Source: "workspace_files", Admin: true, Doc: "drops the viewer's draft of a file"},
 	"set_group_members": {ID: "set_group_members", Source: "groups", Admin: true, Inputs: []ActionInput{{Name: "member", Label: "Tick who belongs to this group", Kind: ActionInputMembers}},
 		Doc: "replaces a Group's membership with exactly the members ticked"},
+	"remove_team_member": {ID: "remove_team_member", Source: "record_team_members", Member: true,
+		Doc: "takes one person out of a record's team; only the record's manager or an admin may"},
 	"edit_field": {ID: "edit_field", Source: "builder_nodes", Admin: true, Inputs: []ActionInput{
 		{Name: "name", Label: "Name", Required: true, Kind: ActionInputRecordLine, Field: "fld_name"},
 		{Name: "required", Label: "Must be filled in", Kind: ActionInputRecordFlag, Field: "fld_required"},

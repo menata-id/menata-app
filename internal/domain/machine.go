@@ -237,6 +237,9 @@ func (m *Machine) LockedFieldFor(f Field, stored map[string]any, actor Actor) (b
 	if locked, why := m.LockedField(f, stored); locked {
 		return true, why
 	}
+	if why := m.membershipLock(f, stored, actor); why != "" {
+		return true, why
+	}
 	if len(f.EditableBy) == 0 || actor.WorkspaceRole == WorkspaceRoleAdmin {
 		return false, ""
 	}

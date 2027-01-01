@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -342,6 +343,19 @@ func (s *Store) CreateGroup(ctx context.Context, workspaceID, name string) (*Gro
 // teamPrefix starts the id of a Group made for one record (CreateGroupOf). Its name is the record's, so it is listed only
 // to its own members and to whoever sees every record.
 const teamPrefix = "tem_"
+
+// IsTeam says a Group was made for one record (CreateGroupOf).
+func IsTeam(groupID string) bool { return strings.HasPrefix(groupID, teamPrefix) }
+
+// RemoveGroupMember takes one person out of a Group of workspaceID.
+func (s *Store) RemoveGroupMember(ctx context.Context, workspaceID, groupID, userRecordID string) error {
+	_, err := s.q(ctx).Exec(ctx, `DELETE FROM workspace_group_members m USING workspace_groups g
+		WHERE m.group_id = g.id AND g.id = $1 AND g.workspace_id = $2 AND m.user_record_id = $3`, groupID, workspaceID, userRecordID)
+	if err != nil {
+		return fmt.Errorf("remove group member: %w", err)
+	}
+	return nil
+}
 
 // listedTo is the condition ListGroups adds for the viewer ctx carries: nothing without one, or for one who sees everything.
 func listedTo(ctx context.Context, args *[]any) string {

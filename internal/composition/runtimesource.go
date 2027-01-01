@@ -24,6 +24,8 @@ var runtimeProviders = map[string]RuntimeProvider{
 	"groups":                  groupsProvider,
 	"members":                 membersProvider,
 	"invites":                 invitesProvider,
+	"record_team":             recordTeamProvider,
+	"record_team_members":     recordTeamMembersProvider,
 	"settings_applications":   settingsApplicationsProvider,
 	"application_members":     applicationMembersProvider,
 	"application_suggestions": suggestionsProvider,

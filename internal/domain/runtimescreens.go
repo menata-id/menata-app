@@ -23,6 +23,8 @@ package domain
 // "All Machines" ("/") is absent: it is a real route, but no screen looks it up by id, and adding
 // a row nothing reads would just be the hand-maintained list this change removed.
 var RuntimeScreens = []NavigationItem{
+	// The people of one record (`membership:`), reached from the screen about that record; in no menu.
+	{ID: "nav_record_team", Label: "Members", Route: "/record-team", Description: "Who owns this record and who else is on its team."},
 	// Title/Description rather than Label alone, the same split an Application's own navigation
 	// items gained: "Home" is what a menu and a breadcrumb call this screen, and
 	// "Applications" is what the screen calls itself (design, board 03). The description

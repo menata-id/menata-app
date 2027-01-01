@@ -19,6 +19,8 @@ type ViewHeader struct {
 	Preset *ViewPreset
 	// Choose is set instead of Scope while no record of the scope is chosen: the screen offers the choices and draws nothing else.
 	Choose *ViewScopeMenu
+	// Team is the address of the screen listing the people of the record shown, empty when its Machine has no `membership:`.
+	Team string
 }
 
 // ViewPreset is one Field's starting value for a record made from a screen of a view group.
@@ -83,6 +85,9 @@ templ viewHeader(h ViewHeader) {
 				<h1 class={ "m-0 min-w-0 break-words", textClass(ctx, domain.RoleDisplay), weightClass(ctx, domain.WeightEmphasis) }>{ h.Title }</h1>
 				if h.Scope != nil {
 					@scopeMenu(*h.Scope)
+				}
+				if h.Team != "" {
+					<a href={ templ.SafeURL(h.Team) } class={ popoverTriggerClasses(ctx, domain.PopoverTriggerPill) }>Members</a>
 				}
 			}
 			if h.Summary != "" {

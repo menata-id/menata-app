@@ -1,0 +1,42 @@
+# The people of one record of a Machine with `membership:`. Open to every member: the sources give nothing to whoever may
+# not see the record, and only its manager or an admin is offered Remove.
+id: nav_record_team
+open_to: member
+page:
+  layout: stack
+  gap: comfortable
+  children:
+    - component: Collection
+      gap: tight
+      empty: There is nothing here for you.
+      binding: { dataset: ds_runtime_record_team, rows: records }
+      children:
+        - static: heading
+          from: { text: title }
+    - component: Collection
+      heading: Members
+      gap: tight
+      divided: true
+      block: true
+      binding: { dataset: ds_runtime_record_team_members, rows: records }
+      children:
+        - layout: row
+          gap: default
+          align: center
+          justify: spread
+          children:
+            - static: paragraph
+              from: { text: title }
+            - layout: row
+              gap: default
+              align: center
+              children:
+                - component: StatusBadge
+                  tone: neutral
+                  from: { label: status }
+                - component: Button
+                  label: Remove
+                  variant: secondary
+                  when: { role: detail, is: "yes" }
+                  confirm: Remove this person? They will no longer see this record.
+                  binding: { write: action, action: remove_team_member }

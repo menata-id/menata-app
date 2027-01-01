@@ -45,6 +45,7 @@ var runtimeActionRunners = map[string]actionRunner{
 	// A Group's membership is the whole set ticked: unticking everyone is a meaningful submission, which is why
 	// data.SetGroupMembers takes a list and not a sequence of adds and removes.
 	"set_group_members":      runSetGroupMembers,
+	"remove_team_member":     runRemoveTeamMember,
 	"set_group_roles":        runSetGroupRoles,
 	"invite_member":          runInviteMember,
 	"set_member_access":      runSetMemberAccess,
@@ -84,6 +85,20 @@ var runtimeActionRunners = map[string]actionRunner{
 	"set_permission_roles":   runSetPermissionRoles,
 }
 
+// gatedRuntimeAction puts each action behind its own gate: a Workspace admin's, unless it says a member may ask for it.
+func gatedRuntimeAction(store *data.Store, cfg config.Config, reload func(slug string) error) http.HandlerFunc {
+	run := runtimeAction(store, cfg, reload)
+	admin := requireWorkspaceAdmin(store, cfg)(run)
+	member := requireWorkspaceMember(store, cfg)(run)
+	return func(w http.ResponseWriter, req *http.Request) {
+		if registry.RuntimeActions[chi.URLParam(req, "action")].Member {
+			member.ServeHTTP(w, req)
+			return
+		}
+		admin.ServeHTTP(w, req)
+	}
+}
+
 // runtimeAction is `POST /runtime-actions/{action}[?record=<id>]`, the one route a runtime page's Form or Button for a
 // named operation posts to. It is registered under the Workspace-admin gate, which is every action's gate today: an action
 // that is not admin-only would need a route of its own rather than ride this one, so it fails closed here.
@@ -101,7 +116,7 @@ func runtimeAction(store *data.Store, cfg config.Config, reload func(slug string
 			http.Error(w, "unknown action", http.StatusNotFound)
 			return
 		}
-		if !a.Admin {
+		if !a.Admin && !a.Member {
 			http.Error(w, "forbidden", http.StatusForbidden)
 			return
 		}

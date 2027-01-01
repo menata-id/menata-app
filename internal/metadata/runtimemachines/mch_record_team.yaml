@@ -1,0 +1,11 @@
+# The one record whose people a membership screen is about (registry.RuntimeSources: record_team).
+id: mch_record_team
+name: Record
+runtime: record_team
+fields:
+  - { id: fld_id, name: Id, type: text }
+  - { id: fld_title, name: Name, type: text, required: true }
+card_fields:
+  - { field: fld_title, role: title }
+datasets:
+  - { id: ds_runtime_record_team, select: records, limit: 1 }

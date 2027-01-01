@@ -28,3 +28,26 @@ type MembershipRule struct {
 	// Manager is a `person` Field of the record.
 	Manager string
 }
+
+// ManagedBy says actor manages the people of a record of m whose values are stored: its manager, or a Workspace admin.
+func (m *Machine) ManagedBy(stored map[string]any, actor Actor) bool {
+	if actor.WorkspaceRole == WorkspaceRoleAdmin {
+		return true
+	}
+	return m.Membership != nil && actor.ID != "" && stored[m.Membership.Manager] == actor.ID
+}
+
+// membershipLock is why actor may not change a membership Field of an existing record, or "". Which team a record has is an
+// admin's to change; who manages it, the manager's too. A record not yet made (no stored values) locks neither.
+func (m *Machine) membershipLock(f Field, stored map[string]any, actor Actor) string {
+	r := m.Membership
+	switch {
+	case r == nil || len(stored) == 0 || actor.WorkspaceRole == WorkspaceRoleAdmin:
+		return ""
+	case f.ID == r.Group:
+		return f.Name + " can be changed only by an admin"
+	case f.ID == r.Manager && !m.ManagedBy(stored, actor):
+		return f.Name + " can be changed only by the current one or an admin"
+	}
+	return ""
+}

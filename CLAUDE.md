@@ -206,6 +206,7 @@ test's own doc comment is the authoritative explanation; read it before changing
   dispatch seam in `registry`, which imports only `domain`).
 - **Record teams** (`membership:`, `writing-guide.md`): `execution.FoundTeam` makes a new record's team in the transaction that
   inserts it; a team (id `tem_`) is listed only to its members and admins (`data.listedTo`).
+  Its screen is the runtime page `nav_record_team`; an action any member may ask for (`Member: true`) decides in its runner who may.
 - **Record access** (`access:`, `writing-guide.md` §12.6a): `TestEveryRecordStatementAppliesAccess` (a statement on `records` in
   `internal/data` applies `andAccess` or is listed with why not), `data.TestRecordAccessCoversEveryRead`.
 - **Reads & writes**: `TestGetRoutesDoNotWrite`; `TestNoGetRouteRepeatsAReadOrLeavesOneUnnamed` (cannot see an

@@ -1,0 +1,15 @@
+# The people of that record (registry.RuntimeSources: record_team_members).
+id: mch_record_team_member
+name: Person
+runtime: record_team_members
+fields:
+  - { id: fld_id, name: Id, type: text }
+  - { id: fld_title, name: Name, type: text, required: true }
+  - { id: fld_status, name: Role, type: status, options: [Owner, Member] }
+  - { id: fld_removable, name: Removable, type: text }
+card_fields:
+  - { field: fld_title, role: title }
+  - { field: fld_status, role: status }
+  - { field: fld_removable, role: detail }
+datasets:
+  - { id: ds_runtime_record_team_members, select: records, limit: 200 }

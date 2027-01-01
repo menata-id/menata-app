@@ -2170,8 +2170,12 @@ access:
 When a record is made, the manager is whoever the form named, else the creator, and a Group named after the record is made
 holding that person. A Group the form names is kept only when the creator belongs to it or is a Workspace admin. Such a team
 is offered in group pickers only to its own members and to admins. `group:` names a `group` Field that is not required,
-`manager:` a `person` Field. It does not by itself restrict who sees the record: that is `access:`. Adding and removing
-people of a team is done today by an admin in the Workspace's Groups. It has no assistant slot yet.
+`manager:` a `person` Field. It does not by itself restrict who sees the record: that is `access:`.
+
+On an existing record only an admin changes the group Field, and only the current manager or an admin changes the manager.
+A screen of a view group whose scope is such a Machine shows **Members** beside the record's name: the manager and the
+team, for whoever may see the record. The manager and admins may remove a person from a team the runtime made; the people
+of any other Group are changed in the Workspace's Groups. Adding a person is not yet built. It has no assistant slot yet.
 
 **Every Machine answers for its record page.** Give it a page (`record_of:`), or write `record_page: none` in the Machine's
 file when its rows are only edited inside another record's page.

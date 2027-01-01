@@ -343,6 +343,9 @@ func Routes(d Deps) http.Handler {
 		pr.Put("/machines/{machineID}/records/{id}/signature-placement", updateSignaturePlacement(d.Store, d.Cfg))
 		pr.Get("/machines/{machineID}/records/{id}/pdf-preview", servePDFPreview(d.Store, d.Files))
 
+		// Both gate themselves: an action by what it declares, the membership screen by its `open_to:`.
+		pr.Post("/runtime-actions/{action}", gatedRuntimeAction(d.Store, d.Cfg, d.ReloadMetadata))
+		pr.Get("/record-team", showRuntimePage(d.Store, d.Cfg, "nav_record_team").ServeHTTP)
 		pr.Group(func(ar chi.Router) {
 			ar.Use(requireWorkspaceAdmin(d.Store, d.Cfg))
 			// nav_workspace_settings (Flow 2 gap study Tahap 5) -- the Workspace-level Settings
@@ -384,7 +387,6 @@ func Routes(d Deps) http.Handler {
 			// only workspace admins add applications. POST for the write, so the listing stays a
 			// read (TestGetRoutesDoNotWrite).
 			ar.Get("/install-application", showRuntimePage(d.Store, d.Cfg, "nav_install_application").ServeHTTP)
-			ar.Post("/runtime-actions/{action}", runtimeAction(d.Store, d.Cfg, d.ReloadMetadata))
 			ar.Post("/workspace-settings/validate", submitValidateFiles(d.Store, d.Cfg))
 			ar.Get("/workspace-settings/files", showRuntimePage(d.Store, d.Cfg, "nav_workspace_files").ServeHTTP)
 			ar.Post("/workspace-settings/apply", submitApplyFiles(d.Store, d.Cfg, d.ReloadMetadata))
