@@ -54,29 +54,118 @@ navigation:
     back_to: nav_house_board
     page:
       layout: stack
+      gap: default
       children:
         - component: Collection
           gap: default
           binding: { dataset: ds_activity_one, rows: records }
           children:
             - layout: stack
+              gap: default
               children:
                 - static: heading
                   from: { text: "field:fld_title" }
                 - component: Stepper
                   label: Status
                   from: { steps: "steps:fld_status" }
-                - component: Button
-                  variant: primary
-                  from: { describes: title }
-                  binding: { write: transition, transition: trn_finish }
+                - layout: row
+                  children:
+                    - component: Button
+                      variant: primary
+                      from: { describes: title }
+                      binding: { write: transition, transition: trn_start }
+                    - component: Button
+                      variant: primary
+                      from: { describes: title }
+                      binding: { write: transition, transition: trn_finish }
+                    - component: Popover
+                      label: Edit
+                      title: Edit activity
+                      trigger: secondary
+                      align: end
+                      density: regular
+                      children:
+                        - component: Form
+                          submit: Save
+                          fields: [fld_title, fld_start, fld_due, fld_info]
+                          binding: { write: update }
+                - static: link
+                  text: Files, worker and history
+                  from: { href: details }
+                - static: overline
+                  text: Worker
+                - static: paragraph
+                  from: { text: "field:fld_worker" }
+                - static: overline
+                  text: Start
+                - static: paragraph
+                  from: { text: "field:fld_start" }
+                - static: overline
+                  text: Due
+                - static: paragraph
+                  from: { text: "field:fld_due" }
+                - static: overline
+                  text: About
+                - static: paragraph
+                  from: { text: "field:fld_info" }
+        - static: subheading
+          text: Checklist
         - component: Table
           label: Checklist
           empty: No items yet.
+          framed: true
+          group_by: fld_when
           columns:
+            - header: Done
+              hide_header: true
+              cell: { component: Toggle, from: { describes: title }, binding: { write: transition } }
             - { header: Step, field: fld_text }
-            - { header: Status, field: fld_status }
+            - header: Reading
+              field: fld_article
           binding: { dataset: ds_activity_steps, rows: records }
+        - component: Popover
+          label: "+ Add step"
+          title: New step
+          trigger: secondary
+          align: start
+          density: regular
+          children:
+            - component: Form
+              submit: Save
+              fields: [fld_activity, fld_text, fld_when, fld_article]
+              binding: { dataset: ds_activity_steps, write: create }
+              values: { fld_activity: $parameters.id }
+        - static: subheading
+          text: Reading for this activity
+        - component: Collection
+          gap: tight
+          empty: No reading for this activity.
+          binding: { dataset: ds_guide_reading, rows: records }
+          children:
+            - static: paragraph
+              from: { text: "field:fld_article" }
+        - static: subheading
+          text: Notes and files
+        - component: Popover
+          label: "+ Note"
+          title: + Note
+          trigger: secondary
+          align: start
+          density: regular
+          children:
+            - component: Form
+              submit: Save
+              fields: [fld_house, fld_activity, fld_kind, fld_body]
+              binding: { dataset: ds_activity_notes, write: create }
+              values: { fld_activity: $parameters.id, fld_house: $parameters.record.fld_house }
+        - component: Table
+          label: Notes and files
+          empty: No notes yet.
+          framed: true
+          columns:
+            - { header: Note, field: fld_body }
+            - { header: Kind, field: fld_kind }
+          binding: { dataset: ds_activity_notes, rows: records }
   - id: nav_notes
     label: Note
     title: Note

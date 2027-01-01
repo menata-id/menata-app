@@ -707,7 +707,7 @@ func PlaceholderResolver(navigation []domain.NavigationItem, datasets map[string
 			return ir.AllTransition{Route: domain.TransitionAllRoute("machine", b.Dataset, "x"), Count: 1}, nil
 		},
 		Records: func(b domain.PageBinding) (ir.RecordSet, error) {
-			rec := map[string]string{domain.PageRecordRole: "/x"}
+			rec := map[string]string{domain.PageRecordRole: "/x", domain.PageRecordDetailsRole: "/x"}
 			for role := range domain.KnownCardFieldRoles {
 				rec[string(role)] = "x"
 			}
@@ -1860,7 +1860,7 @@ func fromRoles(nodes []domain.PageNode) map[string]bool {
 			continue
 		}
 		for _, role := range n.From {
-			if _, byField := domain.PageFieldOfRole(role); role != domain.PageRecordRole && !domain.PageBucketRole(role) && !domain.PageDerivedRole(role) && !byField { // reserved: the record's route, a bucket's name, the derived roles and a Field read by id, not Projection roles
+			if _, byField := domain.PageFieldOfRole(role); role != domain.PageRecordRole && role != domain.PageRecordDetailsRole && !domain.PageBucketRole(role) && !domain.PageDerivedRole(role) && !byField { // reserved: the record's route, a bucket's name, the derived roles and a Field read by id, not Projection roles
 				out[role] = true
 			}
 		}

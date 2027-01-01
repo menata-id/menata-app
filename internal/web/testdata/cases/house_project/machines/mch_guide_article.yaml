@@ -3,3 +3,5 @@ name: Guide article
 fields:
   - { id: fld_guide, name: Panduan, type: relation, machine: mch_guide, required: true }
   - { id: fld_article, name: Article, type: relation, machine: mch_article, required: true }
+datasets:
+  - { id: ds_guide_reading, select: records, where: { field: fld_guide, op: equals, value: $parameters.record.fld_guide }, limit: 50 }

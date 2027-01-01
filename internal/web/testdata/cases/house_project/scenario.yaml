@@ -61,6 +61,14 @@ steps:
     expect: ok
   # wished (progress on a card).
   # A card is offered only the moves its status may take: a running activity cannot go back to not started.
+  - id: a-card-opens-the-activitys-own-page
+    as: ben
+    view: { path: "/machines/mch_activity_work?house=$house", shows: ["/pages/nav_activity/$activity"] }
+    expect: ok
+  - id: the-activity-page-holds-its-parts
+    as: ben
+    view: { path: /pages/nav_activity/$activity, shows: ["Ground beam", "Checklist", "Rebar is clean", "+ Add step", "Reading for this activity", "Notes and files", "+ Note"] }
+    expect: ok
   - id: the-board-offers-only-the-moves-allowed
     as: ana
     view: { path: "/machines/mch_activity_work?house=$house", shows: ['value="Not started" disabled', 'data-moves='] }

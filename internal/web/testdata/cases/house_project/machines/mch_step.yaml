@@ -5,6 +5,8 @@ fields:
   - { id: fld_activity, name: Activity, type: relation, machine: mch_activity_work, required: true }
   - { id: fld_text, name: Step, type: text, required: true }
   - { id: fld_status, name: Status, type: status, required: true, default: No, options: [No, Yes] }
+  - { id: fld_when, name: When, type: status, options: [Before the work, During the work, After the work] }
+  - { id: fld_article, name: Reading, type: relation, machine: mch_article }
 completion: { field: fld_status, done: Yes }
 card_fields:
   - { field: fld_text, role: title }

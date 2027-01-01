@@ -340,6 +340,9 @@ func bindingRecords(ctx context.Context, l *Loader, viewer domain.Actor, params 
 	for i, r := range records {
 		item := ProjectedByRole(src, r, people, number)
 		item[domain.PageRecordRole] = recordRouteOf(src, r.ID)
+		if src.Runtime == "" {
+			item[domain.PageRecordDetailsRole] = RecordRoute(src.ID, r.ID)
+		}
 		fillDerivedDate(item, src, r, now)
 		fillDerivedStatus(item, src, r)
 		fillFieldColumns(item, src, r, people, b.Fields, l.files, number)

@@ -2439,6 +2439,10 @@ shell's shared error notice says so and the form keeps what was typed; a success
 record appears in the list beside it. Not built: reference Fields (T4).
 **Installing copies**, so add the Form to your Workspace's own copy of the Application.
 
+**The whole record (`href: details`).** `href: record` opens the page the Application declares for that record (`record_of:`),
+so a link on that page itself would lead back to it. `from: {href: details}` opens the runtime's own page instead: every Field,
+files, and the history.
+
 **A form that edits the record beside it.** Inside the item template of a records `Collection`,
 a `Form` with `binding: {write: update}` and **no dataset** edits *that item's* record: it starts as the record's
 own values and PATCHes the runtime's generic route (`PATCH /machines/<id>/records/<rid>`), so the state model, write

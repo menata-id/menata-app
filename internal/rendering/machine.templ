@@ -605,7 +605,7 @@ func viewSegments(views []domain.View) string {
 templ cardsLayout(m *domain.Machine, cards []RecordCard) {
 	@gridLayout(domain.GapDefault, domain.GridCols1, domain.GridCols2) {
 		for _, c := range cards {
-			<a href={ templ.URL("/machines/" + m.ID + "/records/" + c.Record.ID) } class={ "flex flex-col gap-1.5", surfaceClasses(ctx), "p-4 " + inkClass(ctx, domain.InkStrong) + " " + accentEdgeHoverClass(ctx) }>
+			<a href={ templ.URL(recordHref(m, c.Record.ID)) } class={ "flex flex-col gap-1.5", surfaceClasses(ctx), "p-4 " + inkClass(ctx, domain.InkStrong) + " " + accentEdgeHoverClass(ctx) }>
 				<span class={ textClass(ctx, domain.RoleBody), weightClass(ctx, domain.WeightEmphasis) }>{ recordTitle(m, c.Record) }</span>
 				<span class={ "flex flex-wrap items-baseline gap-x-2 gap-y-1", textClass(ctx, domain.RoleMeta) }>
 					for _, f := range c.Fields {
@@ -986,7 +986,7 @@ templ boardCard(m *domain.Machine, c RecordCard, actor domain.Actor, mv CardMove
 				</details>
 			}
 			<a
-				href={ templ.URL("/machines/" + m.ID + "/records/" + c.Record.ID) }
+				href={ templ.URL(recordHref(m, c.Record.ID)) }
 				id={ cardTitleID(c) }
 				draggable="false"
 				class={ "block", textClass(ctx, domain.RoleBody), "leading-snug after:absolute after:inset-0", templ.KV(inkClass(ctx, domain.InkSecondary), done), templ.KV("group-hover/card:pl-7 group-hover/card:pr-6 group-focus-within/card:pl-7 group-focus-within/card:pr-6 pointer-coarse:pl-7", canEdit && c.Complete != nil), templ.KV("pointer-coarse:pr-6", canEdit), templ.KV("pl-7 pr-6", done && canEdit) }
@@ -1035,6 +1035,15 @@ func cardMoveGroup(mv CardMove) string {
 		return "list"
 	}
 	return mv.Group
+}
+
+// recordHref is where a card's title goes: the page the Application declares for this Machine's records (`record_of:`), else the
+// runtime's generic one.
+func recordHref(m *domain.Machine, id string) string {
+	if m.RecordPage != "" {
+		return m.RecordPage + "/" + id
+	}
+	return "/machines/" + m.ID + "/records/" + id
 }
 
 // cardPatchURL is the route a card's own writes go through.
@@ -1211,7 +1220,7 @@ templ RecordRow(m *domain.Machine, r *data.Record, relations RelationOptions, gr
 		for _, f := range m.Fields {
 			<td class={ tableCellClasses(ctx) }>
 				if f.ID == m.LabelField() {
-					<a class={ weightClass(ctx, domain.WeightEmphasis), inkClass(ctx, domain.InkAccent), accentHoverClass(ctx) } href={ templ.URL(fmt.Sprintf("/machines/%s/records/%s", m.ID, r.ID)) }>{ valueText(ctx, f, r.Values[f.ID]) }</a>
+					<a class={ weightClass(ctx, domain.WeightEmphasis), inkClass(ctx, domain.InkAccent), accentHoverClass(ctx) } href={ templ.URL(recordHref(m, r.ID)) }>{ valueText(ctx, f, r.Values[f.ID]) }</a>
 				} else if f.ID == m.SLAField {
 					@slaBadge(experience.ResolveRecordSLABadge(r.Values[f.ID], m.Finished(r.Values), now))
 				} else if f.Type == domain.FieldTypeFile {

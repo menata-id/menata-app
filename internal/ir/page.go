@@ -1001,7 +1001,7 @@ var errLinkNotDrawn = errors.New("ir: link into an Application not offered here"
 func lowerLink(n domain.PageNode, props map[string]string, r Resolver, path string, record map[string]string) (map[string]string, error) {
 	isLink := n.Kind == string(NodeStatic) && n.Type == string(domain.StaticLink)
 	for prop, role := range n.From {
-		if role == domain.PageRecordRole && !(isLink && prop == "href") {
+		if (role == domain.PageRecordRole || role == domain.PageRecordDetailsRole) && !(isLink && prop == "href") {
 			return nil, fmt.Errorf("%s: from: %s names %q, which is valid only as a link's href", path, prop, role)
 		}
 	}
@@ -1050,7 +1050,7 @@ func lowerLink(n domain.PageNode, props map[string]string, r Resolver, path stri
 		if n.To != "" {
 			return nil, fmt.Errorf("%s: a link has one destination, and this one names both to: %s and from: href", path, n.To)
 		}
-		if id, isFile := strings.CutPrefix(role, "filehref:"); role != domain.PageRecordRole && role != string(domain.CardFieldRoleLink) && !(isFile && id != "") {
+		if id, isFile := strings.CutPrefix(role, "filehref:"); role != domain.PageRecordRole && role != domain.PageRecordDetailsRole && role != string(domain.CardFieldRoleLink) && !(isFile && id != "") {
 			return nil, fmt.Errorf("%s: a link's href may be taken from %q (the record's own page), %q (the route the record leads to) or filehref:<file field> (a file it holds) only, not from the role %q", path, domain.PageRecordRole, domain.CardFieldRoleLink, role)
 		}
 		if _, hasText := props["text"]; !hasText {

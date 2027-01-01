@@ -506,6 +506,10 @@ var WritableComponents = map[ComponentType][]string{
 // link's `href`, so a record's route is never shown as text or handed to another property.
 const PageRecordRole = "record"
 
+// PageRecordDetailsRole (`from: {href: details}`) is the runtime's own page for the record, every Field with its history, even where
+// the Application declares a record page: such a page shows what it chose, and this is the way to the rest.
+const PageRecordDetailsRole = "details"
+
 // PageDateLabelRole and PageDateToneRole are the two `from:` roles that are *derived* from a Machine's `date`
 // card_fields role instead of projected from it: the short date a pill shows ("2 Jan"), and the tone it takes
 // (neutral while the date is ahead, bad once it has passed, good once the record is complete -- the Machine's own
