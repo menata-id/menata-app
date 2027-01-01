@@ -249,6 +249,8 @@ type FullMachineCheckDoc struct {
 	FlowTemplateStep any    `yaml:"flow_template_step"`
 	SLAField         string `yaml:"sla_field"`
 	Completion       any    `yaml:"completion"`
+	// RecordPage is `record_page:` (domain.Machine.NoRecordPage).
+	RecordPage string `yaml:"record_page"`
 	// Plural is domain.Machine.Plural, added in the same change.
 	Plural string `yaml:"plural"`
 	// StatusCategories is K-15's block (domain.StatusCategories), added in the same change.

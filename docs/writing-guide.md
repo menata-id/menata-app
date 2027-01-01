@@ -1194,7 +1194,8 @@ Only `on_create`. The rows are written together or not at all, just after the re
 then on: editing the template later leaves them. A new record with an empty `equals` Field gets none. Checked when it loads:
 both matching relations point at the same Machine, `via` points back, each copied pair is of one type (and the same options),
 and every required Field of `into` is filled. The runtime writes the rows itself: the rules a form is judged by are not
-applied to them. It has no assistant slot yet.
+applied to them. A template of more than 200 rows is not copied at all, and the rule's run history says so. It has no assistant
+slot yet.
 
 ## 11. Field defaults
 
@@ -2154,6 +2155,9 @@ window and claims nothing about completeness -- unless it says **`complete: true
 the bound cut says so under its rows, with the count it was cut from ("Showing the first 100 of 340"), which costs one count only
 when the bound bit. **`framed: true`** draws the table on a surface, the bordered card the designs put a list in. **`density: compact|regular|roomy`** (Apps Builder Fase 9) sets how close the rows sit; **`group_by: fld_x`** folds the rows into groups by the Field's value, in the order values first appear, each group a fold open to begin with and headed by its name and how many rows it holds (the Dataset's Machine must project the Field, as for a column); **`row_tone: date:tone|status:tone`** gives each row the wash of the tone its record already has (a task whose day has passed is red) -- a rule of colour is the Machine's own meaning, not a second one on the page, so the Machine needs the card_fields role it is derived from. The page never writes `groups` or `rowtones`; lowering does. **`stable`**: the
 Helpdesk's All tickets page declares one.
+
+**Every Machine answers for its record page.** Give it a page (`record_of:`), or write `record_page: none` in the Machine's
+file when its rows are only edited inside another record's page.
 
 **One record's page (`record_of:`, plan B1).** A navigation item with `record_of: mch_contract` and a `page:`
 is a contract's own page. The record is `$parameters.id`, which a Dataset selects with the record's own id,
@@ -3129,6 +3133,7 @@ no View at all, so putting them on one arrangement would have forced an arbitrar
 |---|---|---|
 | `sla_field` | `fld_*` | Must be a `date` field. Renders as OVERDUE / "N days left" |
 | `card_tags` | `{machine, via, tag}` | `machine` an installed join Machine; `via` a reference on it pointing back at this Machine; `tag` a reference on it naming the tag. The tag Machine needs `card_fields` with `title` and (for colour) `color` roles. Read by a board card's chips | Also drawn as chips under a record's own heading on its detail page. A Workspace that carries `mch_activity` and its `ds_record_activity` Dataset also gets a **History** section there (events naming this Machine and record, newest first, at most 50) — nothing to declare per Machine
+| `record_page` | `none` | Optional. Says a record of this Machine is never opened on a page of its own: its rows are added and edited inside another record's page or on a list screen. Without it, and without an Application's `record_of:` page for the Machine, a person who follows a link to a record is shown every Field of it, which nobody designed. A Machine with a record page cannot also say `none` |
 | `plural` | text, a word or two on one line (at most 40 characters) | What a board says of several of this Machine's records: `plural: tasks` -> "3 tasks", "Its 3 tasks move to Other". **Declared, never guessed** (an `s` makes "categorys"); a Machine that declares none is spoken of as "items". Singular is the Machine's name, lower-cased |
 | `completion` | `{field: fld_*, done: <option>}` | `field` must be a `status` field and `done` one of its options. Read by a board card's date pill (`composition.IsComplete`). A Machine that is a *child* of another (a relation to it) and declares this plus a `title` card field is drawn on the parent's detail page as a **checklist** — "2 of 4", a completion circle per item, an add-item input — rather than a table (`mch_checklist_item`); declare nothing else |
 | `status_categories` | `{field: fld_*, values: {<option>: start\|active\|attention\|done\|stopped}}` | `field` must be a `status` field; each key one of its options; each value one of the five categories. Every state a `transitions:` edge on that Field starts or ends in must be categorised, and where `completion:` is declared on the same Field its `done` option is the one marked `done`. Every status badge takes its tone from it (the list, a page's Table, the record's own page); the process map will read it too. Categories are business words, not colours |

@@ -2,6 +2,7 @@ id: mch_note
 name: Note
 plural: catatan
 access: { from: fld_house }
+record_page: none
 fields:
   - { id: fld_house, name: Project, type: relation, machine: mch_house, required: true }
   - { id: fld_activity, name: Activity, type: relation, machine: mch_activity_work }

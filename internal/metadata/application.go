@@ -811,6 +811,8 @@ func stampRecordPages(apps []domain.Application, machines []*domain.Machine) err
 				issues = append(issues, fmt.Sprintf("application %q: navigation item %q: record_of %q is not a Machine this Application claims", app.ID, item.ID, item.RecordOf))
 			case item.Page == nil || item.Route != "/pages/"+item.ID:
 				issues = append(issues, fmt.Sprintf("application %q: navigation item %q: a record page declares page: and the route /pages/%s", app.ID, item.ID, item.ID))
+			case m.NoRecordPage:
+				issues = append(issues, fmt.Sprintf("application %q: navigation item %q: machine %q says `record_page: none`", app.ID, item.ID, m.ID))
 			case m.RecordPage != "":
 				issues = append(issues, fmt.Sprintf("application %q: navigation item %q: machine %q already has a record page (%s)", app.ID, item.ID, m.ID, m.RecordPage))
 			default:

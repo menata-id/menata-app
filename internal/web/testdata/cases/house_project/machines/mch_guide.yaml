@@ -1,6 +1,7 @@
 id: mch_guide
 name: Activity guides
 plural: guide
+record_page: none
 fields:
   - { id: fld_name, name: Name, type: text, required: true }
 card_fields:

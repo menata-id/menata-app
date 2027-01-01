@@ -1077,6 +1077,9 @@ type Machine struct {
 	// than per-View because the record detail page renders it too, and a detail page selects no
 	// View.
 	SLAField string
+	// NoRecordPage (`record_page: none`) says a record of this Machine is never opened on a page of its own: its rows are
+	// added and edited inside another record's page, or on a list screen. It tells them apart from a page not designed yet.
+	NoRecordPage bool
 	// Plural is the name of several of this Machine's records ("tasks"), the word a board says of them: "3 tasks". It is
 	// declared and never guessed -- adding an s to a name says "categorys" and "statuss" -- so a Machine that declares none
 	// is spoken of as "items". Empty means none.

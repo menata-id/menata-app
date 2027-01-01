@@ -6,6 +6,7 @@ access:
   read:
     - { group: fld_team }
     - { person: fld_owner }
+record_page: none
 fields:
   - { id: fld_name, name: Project name, type: text, required: true }
   - { id: fld_location, name: Location, type: text }

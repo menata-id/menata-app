@@ -2,12 +2,16 @@ package execution
 
 import (
 	"context"
-	"log"
+	"fmt"
 	"time"
 
 	"menata.app/internal/data"
 	"menata.app/internal/domain"
 )
+
+// copyRowsLimit is the most rows one rule copies. They are written one by one inside the request that created the record, so a
+// larger template would hold that request; it is refused whole, since a list cut short looks like the complete one.
+const copyRowsLimit = 200
 
 // copyRecords writes a new record's starting rows from its template (domain.CopyRecords): all of them or none, then the new
 // record's totals once. Best-effort like every Service: the record itself is already written, so a failure is logged.
@@ -22,6 +26,9 @@ func copyRecords(ctx context.Context, in serviceInput, c domain.CopyRecords) {
 		rows, err := in.svc.Store.ListRecordsBy(ctx, c.From, c.Where, key)
 		if err != nil {
 			return err
+		}
+		if len(rows) > copyRowsLimit {
+			return fmt.Errorf("the template has %d rows, more than the %d a rule copies", len(rows), copyRowsLimit)
 		}
 		var last map[string]any
 		for _, row := range rows {
@@ -47,7 +54,7 @@ func copyRecords(ctx context.Context, in serviceInput, c domain.CopyRecords) {
 		return RecomputeParents(ctx, in.svc.Store, in.machines, into, last)
 	})
 	if err != nil {
-		log.Printf("copy_records for %s %s: %v", in.machine.ID, in.record.ID, err)
+		fail(ctx, "copy_records for %s %s: %v", in.machine.ID, in.record.ID, err)
 		return
 	}
 	if copied > 0 {

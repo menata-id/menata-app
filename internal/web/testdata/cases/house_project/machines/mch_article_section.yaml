@@ -1,5 +1,6 @@
 id: mch_article_section
 name: Article sections
+record_page: none
 fields:
   - { id: fld_article, name: Article, type: relation, machine: mch_article, required: true }
   - { id: fld_order, name: Order, type: number }

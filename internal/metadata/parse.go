@@ -47,6 +47,8 @@ type machineDoc struct {
 	// Machine-level display: how these records look wherever they appear, read on screens that
 	// select no View at all (the detail page, composition's bespoke cards).
 	SLAField string `yaml:"sla_field"`
+	// RecordPage -- see domain.Machine.NoRecordPage. `none` is its only value: a page is declared by an Application.
+	RecordPage string `yaml:"record_page"`
 	// Plural -- see domain.Machine.Plural.
 	Plural string `yaml:"plural"`
 	// Completion -- see domain.Completion.
@@ -932,6 +934,13 @@ func Parse(data []byte) (*domain.Machine, error) {
 
 	m.SLAField = doc.SLAField
 	m.Plural = strings.TrimSpace(doc.Plural)
+	switch doc.RecordPage {
+	case "":
+	case "none":
+		m.NoRecordPage = true
+	default:
+		return nil, fmt.Errorf("machine %s: record_page is %q; `none` is its only value (a record's page is declared by an Application's `record_of:`)", doc.ID, doc.RecordPage)
+	}
 	if doc.CardTags != nil {
 		m.CardTags = &domain.CardTags{Machine: doc.CardTags.Machine, Via: doc.CardTags.Via, Tag: doc.CardTags.Tag}
 	}

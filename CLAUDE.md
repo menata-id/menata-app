@@ -250,6 +250,8 @@ test's own doc comment is the authoritative explanation; read it before changing
   A link takes `from: {href: record}` (the declared record page) or `{href: details}` (the runtime's all-fields page);
   an update Form asks a person/relation/group, and a create Form a file, only when `fields:` names it; `static: picture`
   draws a record's own file (`from: {src: filehref:…, text: file:…}`).
+  Every Machine an Application claims has a record page or says `record_page: none`
+  (`TestEveryMachineHasADesignedRecordPageOrSaysItNeedsNone`, shrink-only).
   A record page lists its history with `ds_record_activity`; `compute: {ratio: [part, whole]}` with card role `progress`
   is "3/6" on a card.
   A record page's own values are `$parameters.record.<field>` (runtime-owned names); `related: rel_x.fld_y` shows a Field of the

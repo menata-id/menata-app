@@ -1,5 +1,6 @@
 id: mch_guide_step
 name: Guide step
+record_page: none
 fields:
   - { id: fld_guide, name: Panduan, type: relation, machine: mch_guide, required: true }
   - { id: fld_text, name: Step, type: text, required: true }

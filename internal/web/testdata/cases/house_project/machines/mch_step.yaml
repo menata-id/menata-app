@@ -1,6 +1,7 @@
 id: mch_step
 name: Checklist item
 access: { from: fld_activity }
+record_page: none
 fields:
   - { id: fld_activity, name: Activity, type: relation, machine: mch_activity_work, required: true }
   - { id: fld_text, name: Step, type: text, required: true }

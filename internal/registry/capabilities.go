@@ -59,6 +59,7 @@ var Capabilities = []Capability{
 	key("machineDoc", "permissions", "authorization", "behavior", true, ""),
 	key("machineDoc", "transitions", "behaviour", "behavior", true, ""),
 	key("machineDoc", "completion", "behaviour", "behavior", true, ""),
+	key("machineDoc", "record_page", "presentation", "experience", false, "says a Machine's records have no page of their own; the assistant declares no record page yet, so it has nothing to opt out of"),
 	key("machineDoc", "plural", "presentation", "experience", false, "the word a board says of several records; a generated Machine has no board, and without it a board says \"items\""),
 	key("machineDoc", "card_fields", "presentation", "experience", true, ""),
 	key("machineDoc", "views", "presentation", "experience", true, ""),
