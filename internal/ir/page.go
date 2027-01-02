@@ -1182,13 +1182,17 @@ func lowerListOf(n domain.PageNode, props map[string]string, r Resolver, path st
 }
 
 // omittedForWantOfDate: a node reading a derived date role (domain.PageDerivedRole) for a record that has no date is
-// not drawn. Only those two roles do this, so an empty title or container still draws the empty string it is.
+// not drawn. Only those roles do this, so an empty title or container still draws the empty string it is. A link to the
+// runtime's own page of a record is likewise not drawn where the viewer is not offered that page.
 func omittedForWantOfDate(n domain.PageNode, record map[string]string) bool {
 	if record == nil {
 		return false
 	}
 	for _, role := range n.From {
 		v, present := record[role]
+		if role == domain.PageRecordDetailsRole && !present {
+			return true
+		}
 		// A blocked: role is empty or absent when the record has no edge held back, and says nothing then.
 		if domain.PageBlockedRole(role) && v == "" {
 			return true

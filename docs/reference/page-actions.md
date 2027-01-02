@@ -23,7 +23,9 @@ In this file:
 #### One record's page
 
 **Every Machine answers for its record page.** Give it a page (`record_of:`), or write `record_page: none` in the Machine's
-file when its rows are only edited inside another record's page.
+file when its rows are only edited inside another record's page. The runtime's own page of a record (every Field, at
+`/machines/<machine>/records/<id>`) is for Workspace admins: anyone else who opens that address is taken to the designed
+page, or, for a row that says `none`, to the designed page of the record it belongs to. Where neither exists, it is still shown.
 
 **One record's page (`record_of:`).** A navigation item with `record_of: mch_contract` and a `page:`
 is a contract's own page. The record is `$parameters.id`, which a Dataset selects with the record's own id,
@@ -186,6 +188,9 @@ and is drawn as its words in a hidden input, not offered again. **`then: record`
 the request's value but leaves it a control the person may change; with a link's **`pass:`** reading the record's stored value
 (**`value:fld_x`**: a relation's record id, a money Field's bare number -- where `field:` is the words a person reads) it is
 **Copy**:
+
+A relation fixed this way also narrows the other choices: a select of a Machine that has one relation to the same Machine offers
+only that record's own (a note about one house offers that house's activities).
 
 ```yaml
 - static: link                    # on the contract's page
@@ -367,7 +372,7 @@ record appears in the list beside it. A group Field cannot be asked.
 
 **The whole record (`href: details`).** `href: record` opens the page the Application declares for that record (`record_of:`),
 so a link on that page itself would lead back to it. `from: {href: details}` opens the runtime's own page instead: every Field,
-files, and the history.
+files, and the history. Where a record has a designed page, this link is drawn for Workspace admins only.
 
 **A form that edits the record beside it.** Inside the item template of a records `Collection`,
 a `Form` with `binding: {write: update}` and **no dataset** edits *that item's* record: it starts as the record's

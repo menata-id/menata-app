@@ -26,6 +26,11 @@ steps:
     as: ana
     create: { machine: mch_activity_work, values: { fld_title: Ground beam, fld_house: $house, fld_guide: $guide, fld_worker: $ben, fld_status: In progress } }
     expect: ok
+  # A member who types the runtime's own address of a record lands on the page designed for it.
+  - id: a-member-gets-the-designed-page-not-the-raw-one
+    as: ben
+    view: { path: /machines/mch_activity_work/records/$activity, shows: ["Ground beam", "Add step"], hides: ["All details"] }
+    expect: ok
   # wished (copy from a guide): the new activity starts with the guide's steps.
   - id: activity-starts-with-the-guides-steps
     as: ana
@@ -35,13 +40,17 @@ steps:
     as: ben
     create: { machine: mch_step, values: { fld_activity: $activity, fld_text: Rebar is clean, fld_status: Yes } }
     expect: ok
+  - id: a-child-row-leads-to-its-parents-page
+    as: ben
+    view: { path: /machines/mch_step/records/$step-one, shows: ["Ground beam", "Add step"] }
+    expect: ok
   - id: step-two
     as: ben
     create: { machine: mch_step, values: { fld_activity: $activity, fld_text: Formwork is tight } }
     expect: ok
   - id: the-activity-shows-its-checklist
     as: ben
-    view: { path: /machines/mch_activity_work/records/$activity, shows: ["Formwork is tight", "1 of 3"] }
+    view: { path: /pages/nav_activity/$activity, shows: ["Formwork is tight", "1/3"] }
     expect: ok
   - id: a-declared-page-has-the-stepper-and-the-button
     as: ben
@@ -287,6 +296,15 @@ steps:
   - id: a-second-house-for-the-notes
     as: ana
     create: { machine: mch_house, values: { fld_name: Pine house } }
+    expect: ok
+  - id: the-second-house-has-its-own-activity
+    as: ana
+    create: { machine: mch_activity_work, values: { fld_title: Pine footing, fld_house: $a-second-house-for-the-notes, fld_status: Not started } }
+    expect: ok
+  # The form is about the house in the title: it offers that house's activities only.
+  - id: a-note-offers-the-activities-of-its-house
+    as: ana
+    view: { path: "/pages/nav_notes?house=$a-second-house-for-the-notes", shows: ["Pine footing"], hides: ["Ground beam", "Front fence", "Roof frame"] }
     expect: ok
   - id: the-notes-follow-the-chosen-project
     as: ana

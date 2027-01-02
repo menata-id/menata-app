@@ -169,6 +169,9 @@ func bindingForm(ctx context.Context, l *Loader, viewer domain.Actor, params map
 			}
 		}
 	}
+	if err := narrowToFixed(ctx, l, inputs); err != nil {
+		return ir.FormSpec{}, err
+	}
 	spec := ir.FormSpec{
 		Machine:   src.ID,
 		Route:     domain.FormRoute(src.ID),
@@ -182,6 +185,51 @@ func bindingForm(ctx context.Context, l *Loader, viewer domain.Actor, params map
 		}
 	}
 	return spec, nil
+}
+
+// narrowToFixed keeps a form's choices consistent with what is already fixed on it: with a relation fixed to one record, a
+// select of a Machine that relates to the same Machine offers only the records of that one (a note about one house offers that
+// house's activities). It derives this only where the target has exactly one such relation Field; with none or several the
+// choices stay whole. The records come from the read the options came from.
+func narrowToFixed(ctx context.Context, l *Loader, inputs []domain.FormInput) error {
+	for _, fixed := range inputs {
+		if !fixed.Fixed || fixed.Reference == "" || fixed.Reference == domain.GroupReference || fixed.Reference == domain.UserMachineID {
+			continue
+		}
+		for i, in := range inputs {
+			if in.Fixed || in.FieldID == fixed.FieldID || l.Machine(in.Reference) == nil {
+				continue
+			}
+			via := relationTo(l.Machine(in.Reference), fixed.Reference)
+			if via == "" {
+				continue
+			}
+			_, records, _, err := l.optionRecords(ctx, in.Reference)
+			if err != nil {
+				return err
+			}
+			within := map[string]bool{}
+			for _, r := range records {
+				within[r.ID] = DisplayString(r.Values[via]) == fixed.Default
+			}
+			inputs[i].Choices = slices.DeleteFunc(slices.Clone(in.Choices), func(c domain.FormChoice) bool { return !within[c.Value] })
+		}
+	}
+	return nil
+}
+
+// relationTo is the id of m's one relation Field naming target, or "" when m has none or several.
+func relationTo(m *domain.Machine, target string) string {
+	found := ""
+	for _, f := range m.Fields {
+		if f.Type == domain.FieldTypeRelation && f.RelatedMachine == target {
+			if found != "" {
+				return ""
+			}
+			found = f.ID
+		}
+	}
+	return found
 }
 
 // createPermitted is whether the viewer may create a record of m, asked the way the create route asks it: of the values about to be
@@ -391,8 +439,11 @@ func bindingRecords(ctx context.Context, l *Loader, viewer domain.Actor, params 
 	for i, r := range records {
 		item := ProjectedByRole(src, r, people, number)
 		item[domain.PageRecordRole] = recordRouteOf(src, r.ID)
+		// The runtime's own page is an admin's: a link to it is left out for anyone it would only send back.
 		if src.Runtime == "" {
-			item[domain.PageRecordDetailsRole] = RecordRoute(src.ID, r.ID)
+			if _, designed := ComposedPageOf(l.machines, src, r.ID, r.Values); !designed || viewer.WorkspaceRole == domain.WorkspaceRoleAdmin {
+				item[domain.PageRecordDetailsRole] = RecordRoute(src.ID, r.ID)
+			}
 		}
 		fillDerivedDate(item, src, r, now)
 		fillDerivedStatus(item, src, r)

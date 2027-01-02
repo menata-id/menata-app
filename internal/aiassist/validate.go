@@ -65,6 +65,8 @@ type ExistingNavItem struct {
 	Badge     string
 	// Priority is the item's `priority:`, which orders the menu ahead of the order it is declared in.
 	Priority int
+	// RecordOf is set on a record page, which is not a menu entry.
+	RecordOf string
 	// Page is the item's declared screen, nil for a bespoke one; it is read back as a list only when it is one the assistant wrote (listFromExisting).
 	Page *domain.PageNode
 }
@@ -100,7 +102,7 @@ func ExistingStateFrom(ws domain.Workspace) ExistingState {
 		}
 		nav := make([]ExistingNavItem, 0, len(app.AllNavigation))
 		for _, n := range app.AllNavigation {
-			nav = append(nav, ExistingNavItem{ID: n.ID, Label: n.Label, Route: n.Route, Parent: n.Parent, VisibleTo: slices.Clone(n.VisibleTo), Badge: n.Badge, Page: n.Page, Priority: n.Priority})
+			nav = append(nav, ExistingNavItem{ID: n.ID, Label: n.Label, Route: n.Route, Parent: n.Parent, VisibleTo: slices.Clone(n.VisibleTo), Badge: n.Badge, Page: n.Page, Priority: n.Priority, RecordOf: n.RecordOf})
 			state.NavIDs[n.ID] = true
 		}
 		// The menu is held in the order it is drawn: by priority, items of equal priority in the order they are declared. A position anywhere in an update
@@ -183,6 +185,11 @@ func validateNewApplication(change GeneratedChange, existing ExistingState) erro
 		issues = append(issues, at(AddressApplication, "an application needs at least one machine"))
 	}
 	issues = append(issues, validateMenu(app)...)
+	all := map[string]bool{}
+	for _, m := range app.Machines {
+		all[m.ID] = true
+	}
+	issues = append(issues, validateRecordPages(app, all)...)
 
 	// Machine ids must be new workspace-wide (Machines are workspace-level and unique by id, per
 	// domain.Workspace's own doc comment) and unique within this change too.

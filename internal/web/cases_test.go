@@ -125,6 +125,8 @@ type caseGroup struct {
 type caseActor struct {
 	Name string `yaml:"name"`
 	Role string `yaml:"role"`
+	// Admin makes the actor a Workspace admin; everyone else is a member.
+	Admin bool `yaml:"admin"`
 }
 
 type caseStep struct {
@@ -244,7 +246,7 @@ var caseRatchet = map[string]ratchetEntry{
 	"count_badge":          {Rejected: 0, Passed: 6, Steps: 6},
 	"show_when":            {Rejected: 0, Passed: 4, Steps: 4},
 	"list_layout":          {Rejected: 0, Passed: 4, Steps: 4},
-	"house_project":        {Rejected: 0, Passed: 67, Steps: 67, Red: []string{}},
+	"house_project":        {Rejected: 0, Passed: 71, Steps: 71, Red: []string{}},
 }
 
 var unreadKey = regexp.MustCompile(`line (\d+): "([^"]+)" is not a key`)
@@ -646,7 +648,11 @@ func runScenario(t *testing.T, app *metadata.App, sc caseScenario) (int, []strin
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := store.AddMember(ctx, ws.ID, u.ID, email, "member", ""); err != nil {
+		standing := "member"
+		if a.Admin {
+			standing = domain.WorkspaceRoleAdmin
+		}
+		if err := store.AddMember(ctx, ws.ID, u.ID, email, standing, ""); err != nil {
 			t.Fatal(err)
 		}
 		if err := store.SetMemberAppRole(ctx, ws.ID, u.ID, appID, a.Role); err != nil {
@@ -788,6 +794,13 @@ func runScenario(t *testing.T, app *metadata.App, sc caseScenario) (int, []strin
 			req.AddCookie(&http.Cookie{Name: authorization.SessionCookieName, Value: cookies[s.As]})
 			rec := httptest.NewRecorder()
 			h.ServeHTTP(rec, req)
+			// A redirect is followed, as a browser would.
+			for hops := 0; rec.Code == http.StatusSeeOther && hops < 3; hops++ {
+				req = httptest.NewRequest(http.MethodGet, rec.Header().Get("Location"), nil)
+				req.AddCookie(&http.Cookie{Name: authorization.SessionCookieName, Value: cookies[s.As]})
+				rec = httptest.NewRecorder()
+				h.ServeHTTP(rec, req)
+			}
 			if why := outcomeProblem(rec.Code, s.Expect); why != "" {
 				fail("%s %s", path, why)
 				continue

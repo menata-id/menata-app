@@ -117,6 +117,8 @@ type pageNodeDoc struct {
 	Binding     *pageBindingDoc   `yaml:"binding,omitempty"`
 	From        map[string]string `yaml:"from,omitempty"`
 	Children    []pageNodeDoc     `yaml:"children,omitempty"`
+	Fields      []string          `yaml:"fields,omitempty,flow"`
+	Values      map[string]string `yaml:"values,omitempty"`
 }
 
 // tableColumnDoc is one column of a Table: its header, the Field it shows, and, for the first, the record it links to.
@@ -127,10 +129,11 @@ type tableColumnDoc struct {
 }
 
 type pageBindingDoc struct {
-	Dataset string `yaml:"dataset,omitempty"`
-	Measure string `yaml:"measure,omitempty"`
-	Rows    string `yaml:"rows,omitempty"`
-	Write   string `yaml:"write,omitempty"`
+	Dataset    string `yaml:"dataset,omitempty"`
+	Measure    string `yaml:"measure,omitempty"`
+	Rows       string `yaml:"rows,omitempty"`
+	Write      string `yaml:"write,omitempty"`
+	Transition string `yaml:"transition,omitempty"`
 }
 
 // listed is one new menu entry that carries a list, with the ids the writer assigned it.

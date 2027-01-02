@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"gopkg.in/yaml.v3"
 
@@ -140,6 +141,7 @@ type machineDoc struct {
 	FrozenWhen       *frozenWhenDoc       `yaml:"frozen_when,omitempty"`
 	Events           []eventDoc           `yaml:"events,omitempty"`
 	Datasets         []datasetDoc         `yaml:"datasets,omitempty"`
+	RecordPage       string               `yaml:"record_page,omitempty"`
 }
 
 type fieldDoc struct {
@@ -313,6 +315,8 @@ type navItemDoc struct {
 	Label    string `yaml:"label"`
 	Route    string `yaml:"route"`
 	HomeCard bool   `yaml:"home_card"`
+	RecordOf string `yaml:"record_of,omitempty"`
+	BackTo   string `yaml:"back_to,omitempty"`
 	// Page is a menu entry's declared screen (a list, W5-a); its route is then /pages/<id>.
 	Page *pageNodeDoc `yaml:"page,omitempty"`
 }
@@ -330,6 +334,15 @@ func writeNewApplication(written *installer.WriteSet, workspaceManifestPath stri
 	menu := expandMenu(app.Navigation)
 	navIDs := assignNavIDs(app.ID, menu, nil, map[string]bool{}, true)
 	lists := listedItems(menu, navIDs, nil)
+	taken := map[string]bool{}
+	for _, id := range navIDs {
+		taken[id] = true
+	}
+	add := map[string]bool{}
+	for _, m := range app.Machines {
+		add[m.ID] = true
+	}
+	pages := planRecordPages(app, add, menu, navIDs, taken)
 
 	var machineRelPaths []string
 	for _, m := range app.Machines {
@@ -339,6 +352,8 @@ func writeNewApplication(written *installer.WriteSet, workspaceManifestPath stri
 				doc.Datasets = append(doc.Datasets, datasetsFor(l, m)...)
 			}
 		}
+
+		doc.Datasets = append(doc.Datasets, pages.datasets[m.ID]...)
 
 		filename := m.ID[len("mch_"):] + ".yaml"
 		absPath := filepath.Join(ownDir, filename)
@@ -382,6 +397,7 @@ func writeNewApplication(written *installer.WriteSet, workspaceManifestPath stri
 		}
 		appDoc.Navigation = append(appDoc.Navigation, nav)
 	}
+	appDoc.Navigation = append(appDoc.Navigation, pages.nav...)
 	appFilename := app.ID[len("app_"):] + ".yaml"
 	appAbsPath := filepath.Join(ownDir, "applications", appFilename)
 	if err := installer.RefuseIfExists(appAbsPath, "application "+app.ID); err != nil {
@@ -466,6 +482,13 @@ func toSlash(p string) string {
 // Application or is added to an installed one.
 func machineDocFor(m GeneratedMachine) machineDoc {
 	doc := machineDoc{ID: m.ID, Name: m.Name}
+	if m.RecordPage != nil && m.RecordPage.None {
+		doc.RecordPage = "none"
+	}
+	// A record page names its record by the card's title, so a designed page's title is one when the proposal chose no other.
+	if p := m.RecordPage; p != nil && !p.None && !slices.ContainsFunc(m.CardFields, func(c GeneratedCardField) bool { return c.Role == "title" }) {
+		doc.CardFields = append(doc.CardFields, cardFieldDoc{Field: p.Title, Role: "title"})
+	}
 	for _, f := range m.Fields {
 		fd := fieldDoc{
 			ID: f.ID, Name: f.Name, Type: f.Type, Required: f.Required,

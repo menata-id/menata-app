@@ -4,6 +4,7 @@ actors:
   - { name: sample, role: production_manager }
   - { name: fina, role: finance }
   - { name: ana, role: production_manager }
+  - { name: boss, role: production_manager, admin: true }
 # What the document reader answers for every document in this case: the contract and its three instalments, one value
 # inferred (the type) and one that is not an option of the Field (the category is spelled as the category record is).
 reading:
@@ -527,7 +528,7 @@ steps:
     api: true
     expect: refused
   - id: the-record-page-says-why-it-cannot-be-deleted
-    as: sample
+    as: boss
     view:
       path: /machines/mch_contract/records/$contract
       shows: ["Cannot delete: Instalment records point at it"]

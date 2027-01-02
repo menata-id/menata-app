@@ -189,6 +189,8 @@ type GeneratedMachine struct {
 	// FrozenWhen makes a record read-only while the record one of its relation Fields points at holds a status
 	// ("a voucher of a closed period"); see GeneratedFrozenWhen.
 	FrozenWhen *GeneratedFrozenWhen `json:"frozen_when,omitempty"`
+	// RecordPage is what the page of one record shows (see GeneratedRecordPage); asked of every Machine a change adds.
+	RecordPage *GeneratedRecordPage `json:"record_page,omitempty"`
 }
 
 // GeneratedFrozenWhen mirrors domain.FrozenWhen: while the record Via (a relation Field of this Machine) points at holds

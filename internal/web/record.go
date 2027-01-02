@@ -160,6 +160,26 @@ func writeFromValues(w http.ResponseWriter, req *http.Request, store *data.Store
 	return record, actor, true
 }
 
+// recordPageRedirect is where a browser asking for the runtime's page of a record is sent instead, "" to draw it. That page
+// is an admin's: anyone else is taken to the page designed for the record. Arriving from a list screen of this Workspace,
+// it keeps that address in its own (`back`), so it can return there.
+func recordPageRedirect(req *http.Request, machines map[string]*domain.Machine, machine *domain.Machine, record *data.Record, actor domain.Actor, cfg config.Config) string {
+	if page, ok := composition.ComposedPageOf(machines, machine, record.ID, record.Values); ok && !isWorkspaceAdmin(actor, cfg) {
+		return page
+	}
+	if _, has := backOf(req); !has {
+		if from, ok := openedFrom(req); ok {
+			return req.URL.Path + "?" + url.Values{backParam: {from}}.Encode()
+		}
+	}
+	return ""
+}
+
+// isWorkspaceAdmin is whether actor administers the Workspace, the bootstrap admin sign-in included.
+func isWorkspaceAdmin(actor domain.Actor, cfg config.Config) bool {
+	return actor.WorkspaceRole == domain.WorkspaceRoleAdmin || (actor.ID != "" && actor.ID == cfg.AdminUserID)
+}
+
 // recordPageRoute is where a record of machine opens: the page its Application declares (`record_of:`), else the
 // generic record route.
 func recordPageRoute(machine *domain.Machine, id string) string {
@@ -210,12 +230,9 @@ func showRecordRow(store *data.Store, files *storage.Store, cfg config.Config) h
 		actor := currentActor(req, store, cfg)
 
 		if req.Header.Get("HX-Request") != "true" {
-			// Arriving from a list screen of this Workspace, the page keeps that address in its own (`back`), so it can return there.
-			if _, has := backOf(req); !has {
-				if from, ok := openedFrom(req); ok {
-					http.Redirect(w, req, req.URL.Path+"?"+url.Values{backParam: {from}}.Encode(), http.StatusSeeOther)
-					return
-				}
+			if to := recordPageRedirect(req, machines, machine, record, actor, cfg); to != "" {
+				http.Redirect(w, req, to, http.StatusSeeOther)
+				return
 			}
 			children, err := ld.ChildSections(req.Context(), machine, record.ID)
 			if err != nil {

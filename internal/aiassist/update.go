@@ -94,8 +94,19 @@ func writeUpdate(written *installer.WriteSet, workspaceManifestPath string, chan
 			lists = append(lists, l)
 		}
 	}
+	add := map[string]bool{}
+	for _, m := range desired.Machines {
+		if _, exists := currentMachines[m.ID]; !exists {
+			add[m.ID] = true
+		}
+	}
+	pages := planRecordPages(&desired, add, desired.Navigation, navIDs, existing.NavIDs)
 	for _, m := range desired.Machines {
 		old, exists := currentMachines[m.ID]
+		// A record page is asked of an added machine only: on an installed one the answer changes nothing.
+		if exists {
+			m.RecordPage = old.RecordPage
+		}
 		if !exists {
 			path := filepath.Join(ownDir, strings.TrimPrefix(m.ID, "mch_")+".yaml")
 			if err := installer.RefuseIfExists(path, "machine "+m.ID); err != nil {
@@ -105,6 +116,7 @@ func writeUpdate(written *installer.WriteSet, workspaceManifestPath string, chan
 				return err
 			}
 			doc := machineDocFor(m)
+			doc.Datasets = append(doc.Datasets, pages.datasets[m.ID]...)
 			for _, l := range lists {
 				if l.Item.MachineID == m.ID {
 					doc.Datasets = append(doc.Datasets, datasetsFor(l, m)...)
@@ -134,6 +146,11 @@ func writeUpdate(written *installer.WriteSet, workspaceManifestPath string, chan
 
 	if err := rebuildMenu(ensureSeq(app, "navigation"), desired, navIDs, lists, relisted); err != nil {
 		return installer.Rejected(err)
+	}
+	for _, item := range pages.nav {
+		if err := appendEncoded(ensureSeq(app, "navigation"), item); err != nil {
+			return err
+		}
 	}
 
 	if err := writeYAMLDoc[installer.FullApplicationCheckDoc](written, appPath, app); err != nil {
@@ -433,6 +450,14 @@ func rebuildMenu(seq *yaml.Node, desired GeneratedApplication, ids []string, lis
 			}
 		}
 		rebuilt = append(rebuilt, node)
+	}
+	// A record page is not in the menu the model sees, so it is kept while its machine is.
+	for _, item := range seq.Content {
+		if v, of := mapValue(item, "id"), mapValue(item, "record_of"); v != nil && of != nil && byID[v.Value] != nil {
+			if _, kept := machines[of.Value]; kept {
+				rebuilt = append(rebuilt, item)
+			}
+		}
 	}
 	if len(rebuilt) > 0 && !anyHomeCard(rebuilt) {
 		setBool(rebuilt[0], "home_card", true)

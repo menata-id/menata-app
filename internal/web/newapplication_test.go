@@ -53,6 +53,7 @@ func validGeneratedChange(name string) *aiassist.GeneratedChange {
 				Transitions: []aiassist.GeneratedTransition{
 					{ID: "trn_approve", Name: "Approve", Field: "fld_status", From: "submitted", To: "approved"},
 				},
+				RecordPage: &aiassist.GeneratedRecordPage{Title: "fld_title"},
 			}},
 		},
 	}

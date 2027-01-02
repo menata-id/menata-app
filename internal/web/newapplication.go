@@ -174,7 +174,7 @@ func runAssistantTurn(ctx context.Context, store *data.Store, aiClient aiassist.
 		if reply.Change == nil {
 			return nil
 		}
-		problem := aiassist.Validate(*reply.Change, existing)
+		problem := aiassist.CheckProposal(*reply.Change, existing)
 		if problem == nil {
 			if attempt == 1 {
 				logAIReject(ctx, session.ID, "check", "recovered", 2, nil)

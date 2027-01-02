@@ -313,7 +313,7 @@ var generatedEventSchema = geminiSchema{
 }
 
 var generatedMachineSchema = geminiSchema{
-	PropertyOrdering: []string{"id", "name", "fields", "completion", "card_fields", "status_categories", "views", "permissions", "transitions", "events", "ensure", "frozen_when"},
+	PropertyOrdering: []string{"id", "name", "fields", "completion", "card_fields", "status_categories", "views", "permissions", "transitions", "events", "ensure", "frozen_when", "record_page"},
 	Type:             "OBJECT",
 	Required:         []string{"id", "name", "fields"},
 	Properties: map[string]geminiSchema{
@@ -353,6 +353,18 @@ var generatedMachineSchema = geminiSchema{
 		"permissions": {Type: "ARRAY", Items: &generatedPermissionSchema},
 		"transitions": {Type: "ARRAY", Items: &generatedTransitionSchema},
 		"ensure":      {Type: "ARRAY", Items: &generatedEnsureSchema},
+		"record_page": {Type: "OBJECT", PropertyOrdering: []string{"none", "title", "facts", "lists"},
+			Description: "Required for every machine you add: what the page of ONE of its records shows. Either {\"none\": true} (child rows read and edited on their parent's page) or a design: title, facts and child lists.",
+			Properties: map[string]geminiSchema{
+				"none":  {Type: "BOOLEAN"},
+				"title": {Type: "STRING", Description: "The field of this machine the page is headed by."},
+				"facts": {Type: "ARRAY", Items: &stringSchema, Description: "The other fields of this machine the page shows, in order."},
+				"lists": {Type: "ARRAY", Description: "Records of other machines of this change that belong to this one.", Items: &geminiSchema{Type: "OBJECT", Required: []string{"machine", "columns"}, PropertyOrdering: []string{"machine", "columns"},
+					Properties: map[string]geminiSchema{
+						"machine": {Type: "STRING", Description: "A machine of this change with exactly one relation field pointing back at this one."},
+						"columns": {Type: "ARRAY", Items: &stringSchema, Description: "Fields of that machine its table shows."},
+					}}},
+			}},
 		"frozen_when": {Type: "OBJECT", Required: []string{"via", "field", "equals"}, PropertyOrdering: []string{"via", "field", "equals"},
 			Description: "Freezes a record while the record it belongs to holds a status (e.g. a voucher of a closed period: not edited, not deleted, none added). via: a RELATION field of this machine; field: a STATUS field of the machine via points at; equals: one of its options.",
 			Properties:  map[string]geminiSchema{"via": stringSchema, "field": stringSchema, "equals": stringSchema}},

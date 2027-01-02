@@ -33,6 +33,10 @@ func DescribeApplication(id string, a ExistingApplicationState) GeneratedApplica
 		}
 	}
 	for _, n := range a.Navigation {
+		// A record page is reached from its record, not from the menu: the model neither renames nor drops it.
+		if n.RecordOf != "" {
+			continue
+		}
 		item := GeneratedMenuItem{ID: n.ID, Label: n.Label, MachineID: machineOfRoute(n.Route), Parent: n.Parent, VisibleTo: slices.Clone(n.VisibleTo), Badge: n.Badge}
 		// A list the assistant wrote is read back as the list, so it can be edited; any other screen stays a screen the model cannot name.
 		if machineID, list := listFromExisting(n.ID, n.Page, a.Machines); list != nil {
@@ -831,6 +835,13 @@ func validateUpdateApplication(change GeneratedChange, existing ExistingState) e
 			}
 		}
 	}
+	added := map[string]bool{}
+	for _, m := range desired.Machines {
+		if current.Machines[m.ID] == nil {
+			added[m.ID] = true
+		}
+	}
+	issues = append(issues, validateRecordPages(desired, added)...)
 	currentNav := map[string]bool{}
 	for _, n := range current.Navigation {
 		currentNav[n.ID] = true

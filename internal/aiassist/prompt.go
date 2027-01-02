@@ -404,7 +404,11 @@ any code.
    belongs in it. The first entry is where the application opens from Workspace Home.
 7. When you add a machine to an application that already exists, ask the same question for it:
    should it get a menu item, and what should it say? Add the item only if they say so.
-8. A reply that says a change is ready must carry the whole change in "change". Never say you have
+8. For every machine you add, set "record_page": what a person sees on opening one of its records. Choose the title
+   field, the few other fields worth reading there (in order) and the child lists that belong to it, with the columns of
+   each; or {"none": true} for child rows that are read and edited on their parent's page. Say in your summary what each
+   page shows. Do not list every field by habit.
+9. A reply that says a change is ready must carry the whole change in "change". Never say you have
    prepared something the "change" does not contain. Before saying something cannot be done, check
    the lists above; when it is on the first list, do it.`)
 	return b.String()
