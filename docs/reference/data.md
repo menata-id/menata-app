@@ -503,3 +503,24 @@ Always written as a YAML string, even for a `number` or `boolean` field (e.g. `d
 `default: "true"`) — the loader coerces it to the field's real storage type. An invalid default
 (not parseable as that type, or not one of a `status` field's own `options:`) fails at metadata
 load time, not silently at runtime.
+
+**A value known only when the record is made.** On a `date` field, `$today`, `$today+N` or `$today-N` is a day counted
+from today, in the Workspace's or the Application's `timezone`. On a `person` field, `$current_user` is whoever is
+signed in. The create form starts at it and the person may change it:
+
+```yaml
+- id: fld_date
+  type: date
+  required: true
+  default: $today
+- id: fld_due
+  type: date
+  default: $today+7
+- id: fld_owner
+  type: person
+  default: $current_user
+```
+
+**When the person may not change it**, use `stamp:` in place of `default:`: `stamp: today` (a date field) or
+`stamp: current_user` (a person field) is written by the runtime on create and is never asked
+([grammar](grammar.md)).
