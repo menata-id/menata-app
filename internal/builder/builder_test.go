@@ -334,7 +334,8 @@ func TestEveryKeyWithoutASlotHasAnEditor(t *testing.T) {
 
 // uncoveredFloor is how many writable keys no operation names yet. It only goes down: an operation for a key lowers it
 // (and the number here), a new writable key raises it and fails until someone decides.
-const uncoveredFloor = 10
+// Raised once, for machineDoc.record_page: the assistant designs a record's page, and no operation edits a page yet.
+const uncoveredFloor = 11
 
 func TestUncoveredWritableKeysOnlyShrink(t *testing.T) {
 	if got := len(Uncovered()); got != uncoveredFloor {
