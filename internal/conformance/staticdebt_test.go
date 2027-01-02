@@ -1,11 +1,13 @@
 package conformance
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -481,8 +483,20 @@ func isLiteralH9Button(tag string) bool {
 }
 
 // renderingTemplSources returns every hand-written `.templ` source under internal/rendering with comments removed.
+// The files are read once per test run: a gate asks for them per file it walks, and reading the whole directory each time
+// made single gates take seconds. The caller gets its own map.
+var renderingTemplCache = struct {
+	sync.Mutex
+	files map[string]string
+}{}
+
 func renderingTemplSources(t *testing.T) map[string]string {
 	t.Helper()
+	renderingTemplCache.Lock()
+	defer renderingTemplCache.Unlock()
+	if renderingTemplCache.files != nil {
+		return maps.Clone(renderingTemplCache.files)
+	}
 	dir := filepath.Join(repoRoot(), "internal", "rendering")
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -503,7 +517,8 @@ func renderingTemplSources(t *testing.T) map[string]string {
 	for path, src := range scriptSources(t) {
 		out[filepath.Base(path)] = stripTemplComments(src)
 	}
-	return out
+	renderingTemplCache.files = out
+	return maps.Clone(out)
 }
 
 // scriptSources is every script the runtime serves, by path: the other half of what internal/rendering draws.

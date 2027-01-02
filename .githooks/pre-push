@@ -8,6 +8,8 @@
 #   FULL_RACE=1 git push   -- also run `go test -race ./...` (everything, what CI runs)
 #   make test-race-core    -- -race on the packages with concurrency only, by hand, for a change to them
 #   SKIP_PREPUSH_FILTER=1  -- ignore the changed-files filter and run every check
+# This is the one full run: while developing use `make quick`. The database tests get DATABASE_URL from the
+# environment or .env; without either they are skipped, and the warning below says so.
 set -euo pipefail
 
 # shellcheck source=lib.sh
@@ -45,6 +47,9 @@ echo "==> pre-push: vet"
 timed pre-push vet make vet
 
 echo "==> pre-push: test (all packages, no -race)"
+if [ -z "${DATABASE_URL:-}" ] && ! grep -qs DATABASE_URL= .env; then
+	echo "==> pre-push: WARNING: no DATABASE_URL -- the database tests are SKIPPED, not passed"
+fi
 timed pre-push test-fast make test-fast
 
 if [ -n "${FULL_RACE:-}" ]; then

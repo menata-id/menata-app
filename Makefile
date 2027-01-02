@@ -11,7 +11,11 @@ TAILWIND_VERSION = v4.3.3
 TAILWIND_SHA256  = dc61b3ac6b8c9ca874c0cc4c57b2409791a64c5540404ca5f5367360babc313a
 TAILWIND         = bin/tailwindcss
 
-.PHONY: clean-cache hook-times test-fast test-race-core generate css build run test conformance threshold aieval vet tidy migrate-up migrate-down migrate-status check-generated install-hooks tokens audit
+# The tests that need a database skip without one, and a skip reads as a pass: these targets take .env's when the
+# environment (CI sets its own) has none. Exported rather than written on the command line, so make never prints it.
+quick test test-fast test-race-core threshold: export DATABASE_URL := $(or $(DATABASE_URL),$(DB_URL))
+
+.PHONY: quick clean-cache hook-times test-fast test-race-core generate css build run test conformance threshold aieval vet tidy migrate-up migrate-down migrate-status check-generated install-hooks tokens audit
 
 generate: css
 	$(TEMPL) generate
@@ -57,6 +61,10 @@ hook-times:
 # starts goroutines or holds locks, when CI's answer after the push would be too late.
 test-fast:
 	go test -timeout 30m ./...
+
+# The inner loop while developing: vet, then only the tests a change is likely to break. See scripts/quick.sh.
+quick:
+	./scripts/quick.sh
 
 # internal/rendering (assetFingerprints is an atomic.Pointer because tests render pages while a router is built) is
 # cheap under -race; internal/web is not, so only the tests that touch its locks run here (write lock, rate limiter).
@@ -111,7 +119,7 @@ install-hooks:
 # Without that step each run left the indexes permanently larger -- measured at 21 MB of indexes
 # over a 72 kB table before it was added.
 threshold:
-	DATABASE_URL="$(DB_URL)" go test -tags=threshold -run Threshold -v -timeout 10m ./internal/composition/
+	go test -tags=threshold -run Threshold -v -timeout 10m ./internal/composition/
 
 # aieval is the baseline measurement of the AI assistant against the real model (plan 2026-10-25, C1). It calls a
 # paid API and is not deterministic, so it is never part of `make test` or the pre-push hook. Results land in

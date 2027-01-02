@@ -7,8 +7,10 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 
 	"menata.app/internal/domain"
@@ -93,8 +95,19 @@ func (w declaredWorkspace) declaresSettingsHub(navID string) bool {
 // declaredWorkspaces loads every installed Workspace. The directory is scanned for the same reason the
 // loader scans it: dropping a manifest in installs a Workspace, so a gate naming one filename covers
 // whichever Workspace it happened to be written for.
+// They are loaded once per test run: many gates ask, and a load decodes every manifest. Callers only read what they get.
+var declaredCache struct {
+	sync.Mutex
+	workspaces []declaredWorkspace
+}
+
 func declaredWorkspaces(t *testing.T) []declaredWorkspace {
 	t.Helper()
+	declaredCache.Lock()
+	defer declaredCache.Unlock()
+	if declaredCache.workspaces != nil {
+		return slices.Clone(declaredCache.workspaces)
+	}
 	manifests, err := filepath.Glob(filepath.Join(repoRoot(), "metadata", "workspaces", "*.yaml"))
 	if err != nil {
 		t.Fatalf("scan metadata/workspaces: %v", err)
@@ -123,7 +136,8 @@ func declaredWorkspaces(t *testing.T) []declaredWorkspace {
 		}
 		out = append(out, w)
 	}
-	return out
+	declaredCache.workspaces = out
+	return slices.Clone(out)
 }
 
 func declaredNavRoutes(t *testing.T) []string {
