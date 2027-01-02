@@ -78,6 +78,19 @@ func TestCreateFormInputsLeaveOutWhatATransitionSetsAndSelectInputsPicksAndOrder
 	}
 }
 
+// A required Field with no other source is asked even when an edge also writes it: a new record does not take the edge,
+// so leaving it out made a form nobody could submit.
+func TestCreateFormInputsAskARequiredFieldATransitionAlsoSets(t *testing.T) {
+	m := &Machine{ID: "mch_declaration", Fields: []Field{
+		{ID: "fld_date", Name: "Date", Type: FieldTypeDate, Required: true},
+		{ID: "fld_status", Name: "Status", Type: FieldTypeStatus, Options: []string{"draft", "sent"}},
+	}, Transitions: []Transition{{Field: "fld_status", From: "draft", To: "sent", Sets: map[string]string{"fld_date": "today"}}}}
+	got, _ := m.CreateFormInputs()
+	if len(SelectInputs(got, []string{"fld_date"})) != 1 {
+		t.Errorf("the form does not ask for the required date: %+v", got)
+	}
+}
+
 // A person, relation or group Field is asked by an update form only when it is named.
 func TestEditFormInputsAskAReferenceOnlyWhenNamed(t *testing.T) {
 	m := &Machine{ID: "mch_x", Fields: []Field{

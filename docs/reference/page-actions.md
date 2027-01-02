@@ -206,7 +206,8 @@ starts: { fld_party_name: $parameters.fld_party_name, fld_category: $parameters.
 
 **Which controls a create Form asks for: `fields:`.** Without it a Form asks for every Field its Machine allows a form to
 ask for -- not a computed, stamped, numbered, file or group Field, not a governed status that has a default, and **not a Field a
-transition writes when it is taken** (`sets:`: an approval date, a payment date -- the runtime's, never typed). `fields: [fld_term,
+transition writes when it is taken** (`sets:`: an approval date, a payment date -- the runtime's, never typed). A **required**
+Field is asked even when a transition also writes it, since a new record has taken no transition yet. `fields: [fld_term,
 fld_plan_amount, fld_plan_date]` on the Form narrows that to the named controls, **in that order**. The loader refuses a Field the
 form would not ask for anyway, one listed twice, a required Field with no default that the list leaves out (no form could be
 submitted), a `values:`/`starts:` naming a Field that is not listed, and an `extract:` proposing one. An ordinary Form that says

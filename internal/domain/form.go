@@ -160,8 +160,9 @@ func (m *Machine) CreateFormInputs(named ...string) (inputs []FormInput, unsuppo
 		if f.Type == FieldTypeStatus && f.Default != nil && m.GovernsTransitions(f.ID) {
 			continue
 		}
-		// A Field an edge writes when it is taken (`sets:`: an approval date, a payment date) is the runtime's, never typed.
-		if m.SetByTransition(f.ID) {
+		// A Field an edge writes when it is taken (`sets:`: an approval date, a payment date) is the runtime's, never typed --
+		// unless it is required: a new record has taken no edge, so leaving it out would refuse every save.
+		if m.SetByTransition(f.ID) && !f.Required {
 			continue
 		}
 		if f.Type == FieldTypeGroup {
