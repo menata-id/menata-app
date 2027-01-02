@@ -4,11 +4,11 @@
 #
 #   - generate, when a .templ changed
 #   - gofmt on the changed Go files, then `go vet ./...` (compiles every package and every test)
-#   - the tests of the packages holding a changed file, and the conformance gates
+#   - the tests of the packages holding a changed file and of every package importing one, and the conformance gates
 #   - of internal/web, the slowest package: the case corpus and the tests declared in changed _test.go files
 #
 # T='TestName|Other' make quick adds tests of internal/web by name.
-# What it does not see: a change in one package that breaks the tests of another that imports it.
+# What it does not see: a test of internal/web outside the case corpus that the change breaks.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -56,6 +56,21 @@ while read -r f; do
 		;;
 	esac
 done <<<"$changed"
+
+# Whatever imports a changed package can be broken by it.
+module=$(go list -m)
+changed_imports=' '
+for p in "${!packages[@]}"; do
+	if [ "$p" != ./internal/conformance ]; then changed_imports+="$module/${p#./} "; fi
+done
+while read -r pkg deps; do
+	for d in $deps; do
+		if [[ $changed_imports == *" $d "* ]]; then
+			packages[./${pkg#"$module"/}]=1
+			break
+		fi
+	done
+done < <(go list -f '{{.ImportPath}} {{join .Deps " "}} {{join .TestImports " "}} {{join .XTestImports " "}}' ./...)
 
 web=${packages[./internal/web]:-}
 unset 'packages[./internal/web]'

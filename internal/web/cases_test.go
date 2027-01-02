@@ -1014,6 +1014,9 @@ func runScenario(t *testing.T, app *metadata.App, sc caseScenario) (int, []strin
 			lines = append(lines, "ok   "+s.ID)
 		}
 	}
+	if afterScenario != nil {
+		afterScenario(h, sc, cookies, subst)
+	}
 	return passed, lines
 }
 

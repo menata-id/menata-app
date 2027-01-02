@@ -52,11 +52,17 @@ if [ -z "${DATABASE_URL:-}" ] && ! grep -qs DATABASE_URL= .env; then
 fi
 timed pre-push test-fast make test-fast
 
+# The race detector is slow here, so it runs before the push only for a change that can race; CI runs it for all.
+if [ -z "${FULL_RACE:-}" ] && { [ "$unknown" = 1 ] || racy=$(printf '%s' "$changed" | scripts/touches-concurrency.sh); }; then
+	echo "==> pre-push: test (-race, core) -- concurrent code changed: ${racy:-unknown range}"
+	timed pre-push race-core make test-race-core
+fi
+
 if [ -n "${FULL_RACE:-}" ]; then
 	echo "==> pre-push: test (-race, all packages)"
 	timed pre-push test-race-full make test
 else
-	echo "==> pre-push: -race not run here (CI runs it on every push to main)"
+	echo "==> pre-push: the full -race run is CI's (it runs on every push to main)"
 fi
 
 if command -v golangci-lint >/dev/null 2>&1; then
@@ -67,5 +73,5 @@ else
 fi
 
 disk_note
-budget_note pre-push $((SECONDS - started)) "${HOOK_BUDGET_S:-480}"
+budget_note pre-push $((SECONDS - started)) "${HOOK_BUDGET_S:-200}"
 echo "==> pre-push: all checks passed"

@@ -37,5 +37,5 @@ fi
 # A host may add its own warn-only step in the git-ignored .githooks/local.sh (sourced by lib.sh).
 if declare -F local_pre_commit >/dev/null; then local_pre_commit; fi
 
-budget_note pre-commit $((SECONDS - started)) "${HOOK_BUDGET_S:-90}"
+budget_note pre-commit $((SECONDS - started)) "${HOOK_BUDGET_S:-45}"
 echo "==> pre-commit: all checks passed"
