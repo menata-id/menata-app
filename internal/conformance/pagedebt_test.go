@@ -147,7 +147,7 @@ func TestBespokeScreensOnlyShrink(t *testing.T) {
 //
 // **It fails in both directions, and the second direction is the part that matters.** The day the key
 // lands, this entry has to go -- and the moment it goes, `writing-guide.md`, `capabilities.md` and 007
-// §40 are required to describe the key. CLAUDE.md records a metadata key shipped without those documents
+// §40 (claim-status.md) are required to describe the key. CLAUDE.md records a metadata key shipped without those documents
 // once already (Theme), found only because the owner asked where it was written. Note what the gate does
 // *not* hold: `internal/installer`'s check-doc mirror carries navigation as `[]any`, so a new nav key
 // cannot break it -- measured by probe (a tolerated `page` key failed nothing but the
@@ -185,12 +185,14 @@ func TestPageBlockDeferralStaysTrueAndLandsDocumented(t *testing.T) {
 			pageBlockDeferral.reason, pageBlockDeferral.pointer)
 	}
 	// The capability exists: its documents must too (CLAUDE.md "a new metadata key is not done until...").
-	for _, doc := range []string{"writing-guide.md", "capabilities.md", "007-composable-runtime-architecture.md"} {
-		b, err := os.ReadFile(docFile(doc))
-		if err != nil {
-			t.Fatalf("read %s: %v", doc, err)
+	for _, doc := range []string{"writing-guide.md", "capabilities.md", "claim-status.md"} {
+		var b string
+		if doc == "writing-guide.md" {
+			b = writingGuide(t)
+		} else {
+			b = readFile(t, docFile(doc))
 		}
-		if !strings.Contains(string(b), "`page:`") {
+		if !strings.Contains(b, "`page:`") {
 			t.Errorf("`page:` is a declared navigation key but %s never mentions it -- a metadata key is not done until the document an author reads shows how to write it (writing-guide.md), the runtime inventory lists it (capabilities.md) and 007 §40 states its status", doc)
 		}
 	}

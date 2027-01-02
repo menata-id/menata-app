@@ -271,16 +271,16 @@ var statusTableHeader = []string{"Component", "Status", "What that rests on"}
 // `stable-ish` or `stable (for now)` is not `stable`.
 var statusTableRow = regexp.MustCompile("^\\| `([A-Za-z]+)` \\| (experimental|stable|deprecated) \\|")
 
-// writingGuideSection12_1a is the text of `### 12.1a` up to the next heading of any level outside a code fence: the
+// writingGuideSection12_1a is the text of the `page:` reference's component status section, up to the next heading of any level outside a code fence: the
 // section an author reads to write a `page:`. The first version stopped only at the next `### `, which made the "section"
 // 715 lines long and a row in a fence near its end count as the table.
 func writingGuideSection12_1a(t *testing.T) string {
 	t.Helper()
-	b, err := os.ReadFile(docFile("writing-guide.md"))
+	b, err := os.ReadFile(docFile("pages.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	return sectionAfterHeading(t, string(b), "### 12.1a ")
+	return sectionAfterHeading(t, string(b), "#### Components and their status")
 }
 
 // sectionAfterHeading returns the lines from the first one starting with heading to the next heading line (any level,

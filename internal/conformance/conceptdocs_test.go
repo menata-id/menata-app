@@ -8,31 +8,13 @@ import (
 	"testing"
 )
 
-// unportedUpstreamDocs are documents the concept docs cite that are not part of this repository, with the
-// reason each is still cited and what closing it requires.
-//
-// **Measured 18 citations across 5 documents, by grep; this gate counts 7, and the gate is right** -- it counts only backticked citations, where grep also caught prose mentions. Re-measuring a carried number is the rule this repo keeps relearning, and every one was a
-// pointer a reader of 001-007 could not follow -- the same class as the 141 dangling roadmap-phase citations fixed the same day, in the documents `CLAUDE.md` calls the normative target.
-//
-// `capability-lifecycle.md` was ported (D1) and the architecture map the same day (D2); the
-// §40 rewrite removed every citation of `capability-registry.md` and `runtime-metadata-schema.md`, and 002's
-// see-also list stopped naming upstream own roadmap. **What is left is two mentions that are
-// already retractions**, and the entry exists so the count cannot creep back up.
-//
-// Shrink-only on the usual terms: a higher count fails, a lower one fails until the entry is updated, and a
-// document that stops being cited fails too.
+// unportedUpstreamDocs are documents the concept docs cite that are not part of this repository, with the reason each is still
+// cited. Shrink-only: a higher count fails, a lower one fails until the entry is updated, and a document that stops being cited fails
+// too. It is empty, and stays declared.
 var unportedUpstreamDocs = map[string]struct {
 	Citations int
 	Reason    string
-}{
-	"composable-runtime-blueprint.md": {
-		Citations: 2,
-		Reason: "both remaining mentions are **retractions** -- 007's header and §40 preamble say outright " +
-			"that the document is not in this repository and name the three that fill its role " +
-			"(capability-lifecycle.md, capabilities.md, ROADMAP.md). Nothing to port; the entry exists so " +
-			"the count cannot creep back up",
-	},
-}
+}{}
 
 // TestConceptDocsCiteDocumentsThatExist is the document-level twin of TestCitedRoadmapAnchorsResolve:
 // 001-007 may not cite a `*.md` this repository does not have, except for the named, counted exceptions
@@ -59,11 +41,15 @@ func TestConceptDocsCiteDocumentsThatExist(t *testing.T) {
 		// `architecture-benchmark.md` as a markdown link to a file this repo does not have, and the gate
 		// could not see it -- found by hand, the day the gate was written, which is why the
 		// second pattern is here rather than waiting for the next reader to trip over it.
-		cites := regexp.MustCompile("`([0-9A-Za-z][0-9A-Za-z._-]*\\.md)`").FindAllStringSubmatch(string(body), -1)
+		cites := regexp.MustCompile("`([0-9A-Za-z][0-9A-Za-z._/-]*\\.md)`").FindAllStringSubmatch(string(body), -1)
 		cites = append(cites, regexp.MustCompile(`\]\(([0-9A-Za-z][0-9A-Za-z._-]*\.md)\)`).FindAllStringSubmatch(string(body), -1)...)
 		for _, m := range cites {
 			name := m[1]
-			if _, err := os.Stat(docFile(name)); err == nil {
+			file := docFile(name)
+			if strings.Contains(name, "/") {
+				file = filepath.Join(repoRoot(), name)
+			}
+			if _, err := os.Stat(file); err == nil {
 				continue // resolves, nothing to say
 			}
 			cited[name]++
@@ -96,7 +82,7 @@ func TestConceptDocsCiteDocumentsThatExist(t *testing.T) {
 	resolvable := 0
 	for _, path := range docs {
 		body, _ := os.ReadFile(path)
-		if strings.Contains(string(body), "`capability-lifecycle.md`") {
+		if strings.Contains(string(body), "capability-lifecycle.md`") {
 			resolvable++
 		}
 	}

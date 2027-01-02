@@ -4,17 +4,9 @@ Two ways to start: use the hosted instance (no install), or run it yourself.
 
 ## Easiest: use the hosted instance
 
-[menata.app](https://menata.app) is a free-hosted instance of this same runtime, already running
-— nothing to install. Go there, register (this creates your own Workspace), and you'll land on a
-Workspace Home with a couple of example applications from the top navigation, built during
-development to prove the runtime out on real, different kinds of business processes — not the
-limit of what it can do. Open one to see a real metadata-driven application in action.
-
-Today, every Workspace on the hosted instance runs the same example applications; defining your
-own Machine from full YAML (what [writing-guide.md](writing-guide.md) walks through) currently means running your
-own instance (below) and editing metadata files directly. A workspace admin on a hosted instance can
-already install a ready-made Application from the template library, or describe one to the AI
-Assistant and change an installed one the same way.
+[menata.app](https://menata.app) runs this runtime; there is nothing to install. Register, which creates your own
+Workspace. It starts empty: describe an application to the AI assistant, or install a ready-made template. You can then
+change its menus and screens in the browser. Writing the YAML yourself needs your own instance.
 
 ## Run it yourself
 
@@ -72,25 +64,16 @@ curl http://localhost:4000/ready    # alive and its database answers (503 while 
 
 Then open `http://localhost:4000/login` in a browser.
 
-## 5. Get in
+## 5. Create your workspace
 
-There are two ways in, and for normal use you want the second one:
+Go to `/register` and create a workspace with your email and password. Without `SMTP_HOST`, the verification link is
+written to the server's log instead of sent: search it for `[mail]`.
 
-- **Self-registration** (the real path): go to `/register` and create a workspace with your own
-  email and password. This is exactly how a real user gets in — it does not require the
-  `ADMIN_USERNAME`/`ADMIN_PASSWORD` bootstrap credential at all. If `SMTP_HOST` isn't configured,
-  find the verification link in the server's own stdout/log output (search for `[mail]`) instead
-  of a real inbox.
-- **The bootstrap admin credential** (`ADMIN_USERNAME`/`ADMIN_PASSWORD` from `.env`): a fallback
-  identity that predates per-user accounts. It still works, but self-registration is the path
-  that exercises the real Workspace/membership model — prefer it unless you specifically need the
-  fallback.
+The new workspace is empty. Install a template or describe an application to get your first screens.
 
-Once you're in, you land on the Workspace Home and can open the pre-declared applications from
-the top navigation.
+(`ADMIN_USERNAME`/`ADMIN_PASSWORD` from `.env` is a fallback sign-in; you do not need it.)
 
 ## Next
 
-The Machines you see (Task, Project, Document, ...) are declared entirely in
-`metadata/*.yaml` — no Go code defines them. To add your own data model, see
-[writing-guide.md](writing-guide.md).
+Applications are declared in YAML: the templates are in `metadata/`, and each workspace keeps its own copy in
+`metadata/workspaces/`. To write your own, see [writing-guide.md](../writing-guide.md).

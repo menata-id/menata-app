@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// Where the browser has a facility, the runtime uses it and does not write its own (docs/client-scripts.md, "The browser
+// Where the browser has a facility, the runtime uses it and does not write its own (docs/contributing/client-scripts.md, "The browser
 // first"). Closing on Escape or on a tap outside, opening one menu at a time, keeping focus inside a dialog and dimming the
 // page are what `popover` and `<dialog>` do; the shell once did each by hand, and each copy behaved a little differently.
 //

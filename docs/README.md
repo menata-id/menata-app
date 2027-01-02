@@ -1,28 +1,47 @@
 # Documentation
 
-| Start here | |
+## Using Menata
+
+| | |
 |---|---|
-| [features.md](features.md) | What you can build, and what you cannot yet. |
-| [getting-started.md](getting-started.md) | Run it locally and open your first application. |
-| [writing-guide.md](writing-guide.md) | Write Machines, Fields, rules, workflows and screens in metadata. |
-| [capabilities.md](capabilities.md) | What the runtime can do today, with the test that proves each row. |
-| [client-scripts.md](client-scripts.md) | When the browser runs script, each file, and what it cannot do. |
+| [Features](guide/features.md) | What you can build, and what you cannot yet |
+| [Getting started](guide/getting-started.md) | Use the hosted instance, or run your own |
+
+## Writing an application
+
+| | |
+|---|---|
+| [Writing guide](writing-guide.md) | Start here: your first Machine, and where each topic is |
+| [Records and fields](reference/data.md) | Field types, calculated values, relations |
+| [Views and cards](reference/views.md) | Tables, boards, badges |
+| [Actions, permissions and rules](reference/rules.md) | Who may do what, status moves, events |
+| [Screens](reference/pages.md) | Declaring a page; [record pages and forms](reference/page-actions.md) |
+| [Grammar](reference/grammar.md) | Every key a file may hold |
+| [Limits](reference/limits.md) | What is built in, and what you cannot express |
+
+## Working on the runtime
+
+Start with [Contributing](../CONTRIBUTING.md).
+
+| | |
+|---|---|
+| [Capabilities](contributing/capabilities.md) | What the runtime does today, with the test that proves each row |
+| [Claim status](contributing/claim-status.md) | Which architecture claims are built |
+| [Capability lifecycle](contributing/capability-lifecycle.md) | How a new capability is admitted, and what "done" means |
+| [Client scripts](contributing/client-scripts.md) | When the browser runs script, each file, and what it cannot do |
 
 ## Concepts
 
-Read in order. They describe what the runtime is, and what it is meant to become.
+What the runtime is, and what it is meant to become. Read in order.
 
-1. [001-design-principles.md](concepts/001-design-principles.md)
-2. [002-architecture.md](concepts/002-architecture.md)
-3. [003-runtime-language.md](concepts/003-runtime-language.md)
-4. [004-runtime-metadata.md](concepts/004-runtime-metadata.md)
-5. [005-runtime-lifecycle.md](concepts/005-runtime-lifecycle.md)
-6. [006-runtime-model.md](concepts/006-runtime-model.md)
-7. [007-composable-runtime-architecture.md](concepts/007-composable-runtime-architecture.md)
+1. [Design principles](concepts/001-design-principles.md)
+2. [Architecture](concepts/002-architecture.md)
+3. [Runtime language](concepts/003-runtime-language.md)
+4. [Runtime metadata](concepts/004-runtime-metadata.md)
+5. [Runtime lifecycle](concepts/005-runtime-lifecycle.md)
+6. [Runtime model](concepts/006-runtime-model.md)
+7. [Composable runtime architecture](concepts/007-composable-runtime-architecture.md)
 
-Two companions: [composable-runtime-architecture-map.md](concepts/composable-runtime-architecture-map.md) says which
-document wins when two overlap, and [capability-lifecycle.md](concepts/capability-lifecycle.md) says how a new
-capability is admitted and what "done" means.
+The [architecture map](concepts/composable-runtime-architecture-map.md) says which document wins when two overlap.
 
-The release plan is [ROADMAP.md](../ROADMAP.md) and the security policy is [SECURITY.md](../SECURITY.md), both at the
-top of the repository where GitHub looks for them.
+The release plan is [ROADMAP.md](../ROADMAP.md) and the security policy is [SECURITY.md](../SECURITY.md).

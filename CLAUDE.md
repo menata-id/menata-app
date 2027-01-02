@@ -13,7 +13,7 @@ So hand-writing something metadata could express is a **regression** against the
 express this?" before "let me just write the code".
 
 Read `docs/concepts/001-design-principles.md` … `007-composable-runtime-architecture.md` before any architectural decision
-(a route, a field, a UI element — anything that isn't a pure bugfix). `writing-guide.md` and `capabilities.md` (both in `docs/`)
+(a route, a field, a UI element — anything that isn't a pure bugfix). `writing-guide.md` and `capabilities.md` (the guide continues in `docs/reference/`; capabilities is in `docs/contributing/`)
 are the practical/current-state companions.
 
 **Read them as a destination first, and only then as a constraint list.**
@@ -117,7 +117,7 @@ For any literal that looks like application behaviour (route, label, Machine/Fie
 2. **Metadata can't express it yet?** Allowed only if the site (a) says so in a comment naming the missing
    capability, (b) cites a forward-checkable pointer — a 007 section, a stage of top-level
    roadmap (never a `ROADMAP.md` phase), and (c) is listed in
-   `writing-guide.md`'s "What comes free vs. what's hardcoded today" table.
+   `docs/reference/limits.md`'s "What comes free vs. what's hardcoded today" table.
 3. **Needed a second time?** Run it through decomposition criteria before a third:
    `workflow-behavior-decomposition-criteria.md` (B1–B5) or `ui-composition-decomposition-criteria.md` (Q1–Q5).
 4. **Exceptions expire.** At each roadmap stage close, re-check standing exceptions against *current* capability.
@@ -207,7 +207,7 @@ test's own doc comment is the authoritative explanation; read it before changing
 - **Record teams** (`membership:`, `writing-guide.md`): `execution.FoundTeam` makes a new record's team in the transaction that
   inserts it; a team (id `tem_`) is listed only to its members and admins (`data.listedTo`).
   Its screen is the runtime page `nav_record_team`; an action any member may ask for (`Member: true`) decides in its runner who may.
-- **Record access** (`access:`, `writing-guide.md` §12.6a): `TestEveryRecordStatementAppliesAccess` (a statement on `records` in
+- **Record access** (`access:`, `docs/reference/grammar.md` §12.6a): `TestEveryRecordStatementAppliesAccess` (a statement on `records` in
   `internal/data` applies `andAccess` or is listed with why not), `data.TestRecordAccessCoversEveryRead`.
 - **Reads & writes**: `TestGetRoutesDoNotWrite`; `TestNoGetRouteRepeatsAReadOrLeavesOneUnnamed` (cannot see an
   N+1 — use the flat-cost shape of `TestSwitchWorkspaceCostIsFlatInWorkspaceCount`);
@@ -230,7 +230,7 @@ test's own doc comment is the authoritative explanation; read it before changing
   `aiassist.TestComposableSurfaceRendersEveryFieldType` (naming ≠ truth; read `aiassist.GeneratedEvent`'s shape).
   A fault the assistant's checks find is an `aiassist.Issue` (address = a part of the builder's tree, plus what would have been
   accepted), made only by `at`/`atf`/`Plan.refuse`: `aiassist.TestEveryIssueIsMadeWithAnAddress` (reads the sources).
-- **`page:` block** (007 §12.4/§15, `writing-guide.md` §12.1a; validated by `metadata.validatePages`, lowered by
+- **`page:` block** (007 §12.4/§15, `docs/reference/pages.md` §12.1a; validated by `metadata.validatePages`, lowered by
   `composition.DeclaredPage`, drawn by `web.showDeclaredPage` → `rendering.DeclaredScreen`):
   `TestBespokeScreensOnlyShrink` (directive ratchet over `templ …Page(`), `TestPageBlockDeferralStaysTrueAndLandsDocumented`,
   `TestEveryInstalledPageLowersAndValidates`, `TestDeclaredPagePipelineHasNoPerScreenBranch`,
@@ -259,8 +259,8 @@ test's own doc comment is the authoritative explanation; read it before changing
   is "3/6" on a card.
   A record page's own values are `$parameters.record.<field>` (runtime-owned names); `related: rel_x.fld_y` shows a Field of the
   first related record; a Button `write: print` prints the page (`@media print` leaves the chrome and the buttons off the paper); a create Form's `fields:` picks (and orders) the controls it asks for, its `extract:` fills it from a document an AI reads (`composition.ExtractProposal`, `/pages/<nav>/extract` then `/extract/save`, one transaction, nothing written until a person saves); `write: pdf` downloads it as a PDF (`/pages/<nav>[/<id>]/pdf`, `web.showDeclaredPagePDF` draws the page again and `pdf.Printer` prints it; no browser, no button).
-  **The browser first** (`docs/client-scripts.md`): a menu is `popover`, a form over the page is `<dialog>`; `TestTheBrowsersOwnDismissalIsNotWrittenAgain` fails a hand-written close or shade, and every script is one closed function (`TestEveryScriptKeepsItsNamesToItself`).
-  **Client behaviour is HTML/CSS, then htmx**, then plain script only as a file in `static/js` listed in `docs/client-scripts.md` with its
+  **The browser first** (`docs/contributing/client-scripts.md`): a menu is `popover`, a form over the page is `<dialog>`; `TestTheBrowsersOwnDismissalIsNotWrittenAgain` fails a hand-written close or shade, and every script is one closed function (`TestEveryScriptKeepsItsNamesToItself`).
+  **Client behaviour is HTML/CSS, then htmx**, then plain script only as a file in `static/js` listed in `docs/contributing/client-scripts.md` with its
   limitations (the script does the gesture; htmx sends the write); no other library, no inline `<script>`.
   Money is written everywhere in the Workspace's `number_format:` (`international` 1,234.50 or `indonesian` 1.234,50), always two decimals (`domain.FormatMoney`; read from ctx with `composition.NumberFormatOf`/`rendering.CurrentWorkspace(ctx).Number`); never format money in a handler or a `.templ` by hand. **Script is the exception** (`writing-guide.md` "Script is the exception"): the shell's money control (`data-money`, forms only) is the one that formats input; display is always the server's, and a new script exception is added to that list in the same change. A Popover with `density: regular` is a **dialog** (Cancel, a close mark and Escape close it, never a tap outside; its Form's Cancel and submit are pinned in sight), and a transition nothing leads back from takes `confirm:` and is named for what it does (**Cancel contract**, never a bare **Cancel**). A numbered Field (`numbering: {pattern, codes}`, `execution.AssignNumbers`) is a number the runtime writes on create, under a
   lock, per prefix, from a counter that only goes up (a deleted record's number is not reused); never typed, never edited. An inherited Field is `compute: {parent: fld_via.fld_x}` alone (the parent's value, any type; followed down by

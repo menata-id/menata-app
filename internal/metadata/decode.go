@@ -53,7 +53,7 @@ func readableKeyError(err error, what string) error {
 	msg := unknownFieldMessage.ReplaceAllString(err.Error(),
 		fmt.Sprintf("%q is not a key %s declares", "$1", what))
 	if strings.Contains(msg, "is not a key") {
-		msg += "\n    (see writing-guide.md §12 for every key this runtime reads; a retired or misspelled one used to be ignored, which is why it is refused here)"
+		msg += "\n    (see docs/reference/grammar.md (§12) for every key this runtime reads; a retired or misspelled one used to be ignored, which is why it is refused here)"
 	}
 	return fmt.Errorf("%s", msg)
 }

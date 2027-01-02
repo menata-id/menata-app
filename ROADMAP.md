@@ -3,7 +3,7 @@
 What Menata App can do today, what is being built now, and what comes next. It is kept at the feature level on
 purpose. Menata App is a runtime: an application is described in metadata (YAML), and the runtime turns that
 description into a working product, without per-application code. The target architecture is described in the
-concept documents (001–007) at the root of this repository.
+concept documents (001–007) in `docs/concepts/`.
 
 ## Shipped
 
@@ -23,7 +23,7 @@ concept documents (001–007) at the root of this repository.
 
 **Workspaces and people**
 - Accounts with registration, email verification, login and password reset.
-- Workspaces with members, invitations, roles per application, groups, archive and restore; a model can limit who sees its records (a group, a named person, a role), with its child records and files; an application can be switched off and on again without losing its data.
+- Workspaces with members, invitations, roles per application, groups, archive and restore; a model can limit who sees its records (a group, a named person, a role), with its child records and files; an application can be switched off and on again without losing its data. A record can have its own team, invited by email; history and notifications follow who may see the record.
 - Applications are installed into a Workspace as its own copy, so each Workspace can change its applications
   without affecting another. A broken Workspace no longer stops the others.
 - Notifications in the app and by email; scheduled reminders.
@@ -47,7 +47,7 @@ concept documents (001–007) at the root of this repository.
 
 ## In progress
 
-- **Bringing the documentation up to date with what has shipped.**
+- **Making the documentation easier to read.**
 
 ## Planned
 
@@ -70,12 +70,12 @@ In order. Each stage is broken into small, finished steps.
 - Done means: a new data model appears on every generic screen with no code change.
 
 **3. More business rules in metadata**
-- Access rules for the activity log and notifications, and rules for writing that differ from reading.
+- Rules for writing a record that differ from the rules for reading it.
 - Multi-level approval for any application.
 - A transition from several statuses; date-and-time fields (SLA by the hour); calculated money, numbering, currency.
 - Editing a document limited to its submitter; deleting a field without leaving orphaned data.
 
-**4. Remaining mockup screens**
+**4. Remaining screens**
 - A mobile bottom bar, an account menu and page.
 - Account deletion with a grace period, deactivating an application, notification settings per application,
   card actions.

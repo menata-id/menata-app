@@ -3,9 +3,7 @@
 > **How a new capability earns its way into this runtime**: how to test whether it deserves admission,
 > what makes it whole, and how the runtime grows to absorb it without bloating the core.
 >
-> Adapted from a general capability-lifecycle model: every reference points at an artifact that exists in this
-> repository, and where the model names a mechanism this runtime does not have, that is stated rather
-> than quietly carried. It is cited by `001`, `002`, `003` and `007` (four citations from §7 alone).
+> It is cited by `001`, `002`, `003` and `007`.
 >
 > `007-composable-runtime-architecture.md` §14 defers to this document's §4 for the registry-seam
 > discipline, and §40 defers to §2 for its PROPOSED/PROVEN admission language.
@@ -33,12 +31,12 @@ PROPOSED ──admission test──► ADMITTED ──implementation──► IN
 **Two states this runtime does not implement the way the general model describes, stated rather than carried:**
 
 - **Incubating has no feature flag.** The general model activates an incubating capability per workspace so
-  schema iteration cannot break stable tenants. Measured 2026-10-02: this repo has **no feature-flag
+  schema iteration cannot break stable tenants. This repo has **no feature-flag
   mechanism at all**. What it has instead is Workspace isolation — an Application is *installed into* a
   Workspace and copied, so one Workspace can carry a changing Application while others do not
   (`CLAUDE.md`, "One manifest per Workspace"). That is a narrower guarantee: it isolates *which
   Workspaces have the capability*, not *which schema version they interpret*.
-- **Deprecated has no cycle.** The general model requires flag → warn → sunset. Measured: this repo has no
+- **Deprecated has no cycle.** The general model requires flag → warn → sunset. This repo has no
   deprecation mechanism and no metadata `version:` key, so "old metadata must keep loading" is today a
   review obligation, not an enforced one. See §4's rules 1 and 2.
 
@@ -56,19 +54,19 @@ All five must hold. Any failure leaves the capability Proposed, with the failing
 | A4 | **Non-composability** | Cannot be built by composing existing supported capabilities. This is the criterion 007 §27's Q1–Q3 ask in more detail, and the one most often answered too fast. |
 | A5 | **Business language exists** | A domain expert can say it. If only an engineer can phrase it, it belongs to the runtime's internals, not to metadata. |
 
-**What this test does *not* govern, and getting that wrong cost three phases of progress** (2026-09-30):
+**What this test does *not* govern**:
 it governs **new capabilities**. It does not govern executing architecture `001`–`007` already agreed.
 007 §27 says so in its own first line — *"Before adding a **new** capability"* — and `007 §40`'s
 `PROPOSED` is an anti-overclaim device (*"A PROPOSED row is not admitted by appearing here"*), not
 permission withheld. UI IR, Data IR and the Composable Execution Planner were named here as agreed
-architecture awaiting sequencing, not proposals awaiting evidence. **UI IR shipped on 2026-10-03**
+architecture awaiting sequencing, not proposals awaiting evidence. **UI IR is built**
 (`ir.UINode`, §15.3's five rejections, two consumers) and the record of what delayed it is instructive: it was
 held back one commit by my own remaining context dressed as the architectural claim "Stage 3 cannot be split
 honestly", which one word in 007 §24 refutes (*"progressively* lower them to generic primitives"). Data IR and
 the planner remain correctly deferred — §34 marks the planner PROPOSED and says naming a boundary admits no
 capability, so building its input is still the wrong order.
 
-**The asymmetry A1 depends on, added 2026-10-03 after it failed four times.** A grep over this tree is sound
+**The asymmetry A1 depends on, stated because it is easy to miss.** A grep over this tree is sound
 evidence that something *is* used and worthless as evidence that it is *not*. The absence of a class string is
 not the absence of a meaning, so a count may admit a capability and may never reject one. Four rejections were
 made this way and all four were wrong: `row` and `grid` ("not primitives in this corpus" — class strings
@@ -92,7 +90,7 @@ So before A1 is used to leave something Proposed:
 A capability is a **column through every layer**, not a feature in one. Each layer is implemented or
 *explicitly deferred with a reason* — silence is not a decision.
 
-| Layer | Deliverable in this repo | Worked example: declared Relation (007 §7.5, shipped 2026-09-29) |
+| Layer | Deliverable in this repo | Worked example: declared Relation (007 §7.5) |
 |---|---|---|
 | 1. Concept | The normative docs say what it is | 007 §7.5, 004's Data Plane |
 | 2. Metadata shape | A declarable block, and a doc comment saying where its value comes from | `relations:` on a Dataset |
@@ -138,7 +136,7 @@ sentence in the document: at ~90 capabilities, a system built on it still dispat
 through ordinary `switch` statements, and *"the predicted migration triggers fired without the migration
 happening."* A seam named and not built is worse than a switch, because the name suggests otherwise.
 
-| Seam | State in this repo (measured 2026-10-02) |
+| Seam | State in this repo |
 |---|---|
 | **Services** | **Built.** `internal/registry.Services` maps each name to its contract and validator; `internal/execution` holds the executors; `TestServiceRegistryAndExecutorsAgree` binds the two. Replaced one validating `switch` and three dispatching ones |
 | **Workflow engines** | **Built.** `registry.KnownWorkflowEngines` with each role's cast and the derivations it owes |
@@ -156,9 +154,7 @@ belongs in `internal/registry`. `internal/registry` may import `internal/domain`
 `internal/metadata`) must both import it — which is why a `Service` carries its validator and never its
 executor.
 
-## Four rules that keep this honest — and three of them this repo does not yet have
-
-Measured 2026-10-02, stated plainly because a ported rule that does not apply is worse than an absent one:
+## Four rules that keep this honest — three of them are not met yet
 
 1. **Versioned metadata schema.** ❌ **Absent.** No metadata file declares `version:` and the loader
    applies no per-version interpretation. Every manifest is interpreted by whatever binary reads it.
@@ -218,6 +214,5 @@ menata-app/ROADMAP.md  ## Shipped       → what a reader of the product sees
 commit message / pull request          → why, measured, and how it was verified
 ```
 
-own README defines which document holds what, and `CLAUDE.md`'s "Where a write-up
-goes" carries the operational form. This section is the lifecycle view of the same split and deliberately
+[docs/README.md](../README.md) says which document holds what. This section is the lifecycle view of the same split and
 does not restate it (001 #8).

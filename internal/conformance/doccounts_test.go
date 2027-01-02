@@ -29,7 +29,7 @@ import (
 // covers only claims with one fixed wording. A third becomes worth adding the day it goes stale too.
 func TestDocumentedDesignSystemCountsMatchTheCode(t *testing.T) {
 	root := repoRoot()
-	docs := []string{"writing-guide.md", "capabilities.md", "CLAUDE.md", "006-runtime-model.md", "007-composable-runtime-architecture.md"}
+	docs := []string{"writing-guide.md", "capabilities.md", "CLAUDE.md", "006-runtime-model.md", "007-composable-runtime-architecture.md", "claim-status.md", "limits.md", "grammar.md"}
 
 	categories := themeCategoryCount(t, filepath.Join(root, "internal", "domain", "theme.go"))
 	components := len(registry.Components)

@@ -6,11 +6,11 @@ You describe an application in YAML files, and the runtime turns them into a wor
 **Machine** is one kind of record with its rules, such as a task, a contract or a document.
 
 For how to write each feature, follow the link under its heading. For technical detail, see
-[capabilities.md](capabilities.md).
+[capabilities.md](../contributing/capabilities.md).
 
 ## Data
 
-[How to write it](writing-guide.md#3-field-types)
+[How to write it](../reference/data.md#3-field-types)
 
 | Feature | What you get |
 |---|---|
@@ -22,7 +22,7 @@ For how to write each feature, follow the link under its heading. For technical 
 
 ## Rules and workflow
 
-[How to write it](writing-guide.md#81-transitions-which-moves-of-a-status-field-exist-and-who-performs-them)
+[How to write it](../reference/rules.md#81-transitions-which-moves-of-a-status-field-exist-and-who-performs-them)
 
 | Feature | What you get |
 |---|---|
@@ -35,7 +35,7 @@ For how to write each feature, follow the link under its heading. For technical 
 
 ## Users and access
 
-[How to write it](writing-guide.md#8-actions-and-permissions--read-this-before-you-assume-something-works)
+[How to write it](../reference/rules.md#8-actions-and-permissions--read-this-before-you-assume-something-works)
 
 | Feature | What you get |
 |---|---|
@@ -43,11 +43,12 @@ For how to write each feature, follow the link under its heading. For technical 
 | Accounts | Registration, invitations, email verification, password reset |
 | Roles and groups | Decide who may open an application, and who may create, edit, delete or approve |
 | Field protection | Limit which roles may change a field |
-| Record visibility | Show a record only to its team, its owner or a role |
+| Record visibility | Show a record only to its team, its owner or a role; its files, history and notifications follow it |
+| Record teams | A record, such as a project, can have its own team; its manager invites people by email |
 
 ## Screens
 
-[How to write it](writing-guide.md#121a-page--declaring-a-screens-body)
+[How to write it](../reference/pages.md#121a-page--declaring-a-screens-body)
 
 | Feature | What you get |
 |---|---|
@@ -87,10 +88,9 @@ visibility rules or approval workflows.
 - Rich text
 - Hiding a single field from a role
 - Separate rules for who may see a record and who may change it
-- Record visibility rules on the activity log and notifications
 - Automatic data migration when you remove or rename a field
 
 **Size:** the runtime loads all records of a Machine to build a page. This works well past 10,000 records per Machine
 and becomes noticeably slower somewhere between 10,000 and 50,000.
 
-Plans are in the [roadmap](../ROADMAP.md).
+Plans are in the [roadmap](../../ROADMAP.md).

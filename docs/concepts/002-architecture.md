@@ -132,8 +132,6 @@ Runtime Metadata may be produced by:
 
 The runtime never depends on how Runtime Metadata is created.
 
-See `benchmarks/018-menata-apps-builder-concept.md` for an early page-concept exploration of what a Menata Apps Builder could contain — exploratory only, no runtime dependency implied.
-
 ---
 
 ## Runtime Metadata
@@ -334,9 +332,7 @@ Business Knowledge remains the long-term organizational asset.
 
 ---
 
-# Related Research
-
-The layered architecture above was informed by studying architecture patterns from other world-class systems — browser engines, Kubernetes, Terraform, the browser DOM, React, the Eclipse Modeling Framework and VS Code. The full comparison is research provenance rather than architecture this runtime carries, and it is not part of this repository; the one design implication that is normative here is VS Code's small-core lesson, which `capability-lifecycle.md` §4 states directly.
+# Related documents
 
 For the composable architecture specifically, see `007-composable-runtime-architecture.md` and
 `composable-runtime-architecture-map.md`. Implementation order lives in `ROADMAP.md`.

@@ -37,10 +37,10 @@ var inlineHandlers = map[string]int{
 	"filter.templ":    1, // apply a filter as it is chosen
 }
 
-// Script is the exception (docs/client-scripts.md): every script is a file under static/js that the list there names,
+// Script is the exception (docs/contributing/client-scripts.md): every script is a file under static/js that the list there names,
 // no template carries a script of its own, and what a phone downloads is counted.
 func TestScriptsAreSmallAndListed(t *testing.T) {
-	list, err := os.ReadFile("../../docs/client-scripts.md")
+	list, err := os.ReadFile("../../docs/contributing/client-scripts.md")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,7 +63,7 @@ func TestScriptsAreSmallAndListed(t *testing.T) {
 		name, sent := filepath.Base(p), stripScript(src)
 		seen[name] = true
 		if !strings.Contains(section, "`"+name+"`") {
-			t.Errorf("static/js/%s is not named in the list in docs/client-scripts.md", name)
+			t.Errorf("static/js/%s is not named in the list in docs/contributing/client-scripts.md", name)
 		}
 		if bytes.ContainsRune(sent, '`') || bytes.Contains(sent, []byte("/*")) {
 			t.Errorf("static/js/%s has a template literal or a block comment, which stripScript does not read", name)

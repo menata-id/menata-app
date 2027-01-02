@@ -271,12 +271,31 @@ func repoRoot() string { return filepath.Join("..", "..") }
 // concept documents (001-007 and their companions) are under docs/concepts, and the guides under docs. A name that is
 // kept nowhere answers its root path, so a reader that opens it fails, and a Stat says it is not there.
 func docFile(name string) string {
-	for _, dir := range []string{"", "docs", filepath.Join("docs", "concepts")} {
+	for _, dir := range []string{"", "docs", filepath.Join("docs", "concepts"), filepath.Join("docs", "contributing"), filepath.Join("docs", "guide"), filepath.Join("docs", "reference")} {
 		if p := filepath.Join(repoRoot(), dir, name); fileExists(p) {
 			return p
 		}
 	}
 	return filepath.Join(repoRoot(), name)
+}
+
+// writingGuide is the whole guide: its front page and every file of docs/reference.
+func writingGuide(t *testing.T) string {
+	t.Helper()
+	files, err := filepath.Glob(filepath.Join(repoRoot(), "docs", "reference", "*.md"))
+	if err != nil || len(files) == 0 {
+		t.Fatalf("no reference files found (err %v)", err)
+	}
+	var all strings.Builder
+	for _, f := range append([]string{docFile("writing-guide.md")}, files...) {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatalf("read %s: %v", f, err)
+		}
+		all.Write(b)
+		all.WriteString("\n")
+	}
+	return all.String()
 }
 
 func fileExists(p string) bool { _, err := os.Stat(p); return err == nil }

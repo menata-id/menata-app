@@ -1,11 +1,11 @@
 # Ubuntu (vendored)
 
-The typeface the retired mockups' boards are designed in, self-hosted rather than loaded
+The interface typeface, self-hosted rather than loaded
 from Google Fonts — the same reason htmx and Tailwind are vendored here:
 `secureheaders.go`'s CSP is `default-src 'self'`, and `font-src` falls back to it, so a
 cross-origin font would simply be refused.
 
-Six files, not the design's own eighteen: weights 400/500/700 × the `latin` and `latin-ext`
+Six files: weights 400/500/700 × the `latin` and `latin-ext`
 unicode ranges. The remaining twelve cover cyrillic, cyrillic-ext, greek and greek-ext, which
 nothing in this app renders. The `@font-face` rules that point at these files, including the
 `unicode-range` each one is scoped to, live in `static/css/input.css`.

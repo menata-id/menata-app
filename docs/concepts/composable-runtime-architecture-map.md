@@ -3,16 +3,6 @@
 > **How this repository's documents relate**: which one wins when two overlap, what each is responsible
 > for, and the rules that keep a new composable capability from being recorded in the wrong place.
 >
-> Ported into `menata-app` 2026-10-02 from upstream own
-> `composable-runtime-architecture-map.md` (488 lines), and **only §2, §12 and §13 of it**. Cited by
-> `001` (§109, §272), `002` (§157, §341) and `003` (§129) — four backticked citations that pointed at a
-> file nobody in this repo could open, which is what made the port necessary rather than tidy.
->
-> **What was deliberately left behind, and why**: §1 Canonical Terminology, §3–§11 (realization pipeline,
-> composition model, view lowering, component/data/context contracts, CEP boundary, security ordering) and
-> §14–§16 are all covered normatively by `007-composable-runtime-architecture.md` itself. Porting them
-> would create a second statement of the same contracts, which is 001 #8 and exactly what §13's own rules
-> exist to prevent. §11 "Current Implementation Reality" described upstream tree.
 
 ---
 
@@ -52,8 +42,7 @@ The practical meaning:
 
 1. The numbered documents define stable concepts and architectural constraints.
 2. `007` defines the target composable architecture and its normative rules.
-3. This map resolves cross-document relationships. **It must not contradict `007`**, and where it looked
-   like it might, the section was not ported (see the note above).
+3. This map resolves cross-document relationships. **It must not contradict `007`.**
 4. `capability-lifecycle.md` governs *how* something earns admission; it does not define architecture.
 5. `capabilities.md` carries evidence and status. **It does not silently redefine architecture** — a Built
    row describes what exists, and if it conflicts with `007` then one of the two is wrong and that is a
@@ -64,9 +53,7 @@ The practical meaning:
    `conformance.TestClaimMatrixCitesRealArtifacts` holds its citations to artifacts that exist.
 
 **One ordering consequence worth stating, because it was violated.** A document lower in this list may not
-be used to *establish* something higher. 007 §40 cited another repository's capability registry as
-evidence for its own PROVEN claims — evidence flowing upward from a document that does not exist here, and
-the result was a normative document claiming CEL evaluation in a runtime that has none.
+be used to *establish* something higher, and a claim marked PROVEN in 007 §40 cites this repository only.
 
 ---
 

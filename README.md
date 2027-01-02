@@ -8,7 +8,7 @@
 Menata App is a runtime for business applications. You describe your records, rules, workflows and screens, and it
 serves a working web application. No code is written or generated for your application.
 
-[Try it at menata.app](https://menata.app) · [Features](docs/features.md) · [Run it yourself](docs/getting-started.md)
+[Try it at menata.app](https://menata.app) · [Features](docs/guide/features.md) · [Run it yourself](docs/guide/getting-started.md)
 
 ## What you can build
 
@@ -26,7 +26,7 @@ Applications where people record things, follow rules and move work forward, suc
 3. **Use** it right away, on desktop and phone.
 4. **Change** it as your process changes.
 
-The AI assistant covers less than YAML does: see [what it cannot design yet](docs/features.md#building-and-changing-applications).
+The AI assistant covers less than YAML does: see [what it cannot design yet](docs/guide/features.md#building-and-changing-applications).
 
 ## What comes built in
 
@@ -36,7 +36,7 @@ The AI assistant covers less than YAML does: see [what it cannot design yet](doc
 - **Screens:** lists, boards, calendars, your own pages, themes
 - **Output:** printable documents, PDF, JSON API
 
-See the [full feature list](docs/features.md), including what is not available yet.
+See the [full feature list](docs/guide/features.md), including what is not available yet.
 
 ## Get started
 
@@ -52,20 +52,21 @@ make migrate-up
 make run
 ```
 
-[getting-started.md](docs/getting-started.md) explains each step.
+[getting-started.md](docs/guide/getting-started.md) explains each step.
 
 ## Documentation
 
-- [features.md](docs/features.md): what you can build, and what you cannot yet
+- [features.md](docs/guide/features.md): what you can build, and what you cannot yet
 - [writing-guide.md](docs/writing-guide.md): how to write an application in YAML. The Production Contracts
   [example](metadata/applications/production-contracts.yaml) shows a complete one.
 - [All documentation](docs/README.md), including the concepts behind the runtime
+- [Contributing](CONTRIBUTING.md): working on the runtime itself
 - [Roadmap](ROADMAP.md)
 
 ## Tech stack
 
 Go, PostgreSQL and server-rendered HTML with HTMX, in a single binary. No client-side framework: the browser runs
-script only [where nothing else can do the job](docs/client-scripts.md).
+script only [where nothing else can do the job](docs/contributing/client-scripts.md).
 
 ## Security
 
