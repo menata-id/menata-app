@@ -545,16 +545,30 @@ var capabilityGapSchema = geminiSchema{
 	},
 }
 
+var requirementSchema = geminiSchema{
+	PropertyOrdering: []string{"asked", "status", "how", "parts", "gap_key"},
+	Type:             "OBJECT",
+	Required:         []string{"asked", "status", "how"},
+	Properties: map[string]geminiSchema{
+		"asked":   {Type: "STRING", Description: "One thing the person asked for, briefly, in their language."},
+		"status":  {Type: "STRING", Enum: []string{RequirementBuilt, RequirementPartial, RequirementMissing}, Description: "built: the change does all of it; partial: some of it; missing: none."},
+		"how":     {Type: "STRING", Description: "One sentence: what in the change does it, and what is left out."},
+		"parts":   {Type: "ARRAY", Items: &stringSchema, Description: "Ids in the change that do it: a machine id, \"machine_id.field_id\", an event or transition id."},
+		"gap_key": {Type: "STRING", Description: "For partial or missing: the capability_key of its capability_gaps entry."},
+	},
+}
+
 // replySchema is the whole response shape (see Reply) -- message is always required; change and
 // capability_gaps are optional and may appear together (a reply can propose most of an application
 // and still name what it left out).
 var replySchema = geminiSchema{
-	PropertyOrdering: []string{"message", "capability_gaps", "change"},
+	PropertyOrdering: []string{"message", "capability_gaps", "change", "requirements"},
 	Type:             "OBJECT",
 	Required:         []string{"message"},
 	Properties: map[string]geminiSchema{
 		"message":         stringSchema,
 		"change":          generatedChangeSchema,
+		"requirements":    {Type: "ARRAY", Items: &requirementSchema, Description: "With a change: every thing the person asked for, one entry each, the unbuilt ones too."},
 		"capability_gaps": {Type: "ARRAY", Items: &capabilityGapSchema, Description: "Every part of the request you could not satisfy, one entry each. Empty or absent when nothing was left out."},
 	},
 }

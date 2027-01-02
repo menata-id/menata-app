@@ -19,7 +19,7 @@ func TestNewApplicationReviewPage_draftBadgeKeepsItsContentWidth(t *testing.T) {
 	ctx := WithCurrentWorkspace(context.Background(), domain.Workspace{}, "Test Workspace", false)
 	change := aiassist.GeneratedChange{Kind: aiassist.KindNewApplication, Application: &aiassist.GeneratedApplication{Name: "Acme"}}
 	var buf bytes.Buffer
-	if err := NewApplicationReviewPage(change, aiassist.Plan{}, GeneratedFilesView{}, AccessView{}, nil, "s1", "Acme", Viewer{Initials: "AN"}, "").Render(ctx, &buf); err != nil {
+	if err := NewApplicationReviewPage(change, aiassist.Plan{}, GeneratedFilesView{}, AccessView{}, RequestReview{}, "s1", "Acme", Viewer{Initials: "AN"}, "").Render(ctx, &buf); err != nil {
 		t.Fatalf("Render() error = %v", err)
 	}
 	html := resolveColourRoles(t, ctx, buf.String())
@@ -51,7 +51,7 @@ func TestUpdateReview_aRemovalThatNeedsConfirmationCarriesOneCheckboxForThePubli
 		{Op: "remove", What: "Option Gone"},
 	}}
 	var buf bytes.Buffer
-	if err := NewApplicationReviewPage(change, plan, GeneratedFilesView{}, AccessView{}, nil, "s1", "Acme", Viewer{Initials: "AN"}, "").Render(ctx, &buf); err != nil {
+	if err := NewApplicationReviewPage(change, plan, GeneratedFilesView{}, AccessView{}, RequestReview{}, "s1", "Acme", Viewer{Initials: "AN"}, "").Render(ctx, &buf); err != nil {
 		t.Fatal(err)
 	}
 	html := buf.String()
@@ -74,7 +74,7 @@ func TestGeneratedFilesPanel_showsTheWritersDiffOrItsRefusalAndNothingWhenThereI
 	change := aiassist.GeneratedChange{Kind: aiassist.KindNewApplication}
 	render := func(v GeneratedFilesView) string {
 		var buf bytes.Buffer
-		if err := NewApplicationReviewPage(change, aiassist.Plan{}, v, AccessView{}, nil, "s1", "Acme", Viewer{Initials: "AN"}, "").Render(ctx, &buf); err != nil {
+		if err := NewApplicationReviewPage(change, aiassist.Plan{}, v, AccessView{}, RequestReview{}, "s1", "Acme", Viewer{Initials: "AN"}, "").Render(ctx, &buf); err != nil {
 			t.Fatal(err)
 		}
 		return resolveColourRoles(t, ctx, buf.String())
@@ -104,7 +104,7 @@ func TestReviewAsksWhoCanOpenANewApplicationWithRoles(t *testing.T) {
 	ctx := WithCurrentWorkspace(context.Background(), domain.Workspace{}, "Test Workspace", false)
 	render := func(change aiassist.GeneratedChange, access AccessView) string {
 		var buf bytes.Buffer
-		if err := NewApplicationReviewPage(change, aiassist.Plan{}, GeneratedFilesView{}, access, nil, "s1", "Acme", Viewer{Initials: "AN"}, "").Render(ctx, &buf); err != nil {
+		if err := NewApplicationReviewPage(change, aiassist.Plan{}, GeneratedFilesView{}, access, RequestReview{}, "s1", "Acme", Viewer{Initials: "AN"}, "").Render(ctx, &buf); err != nil {
 			t.Fatal(err)
 		}
 		return buf.String()
@@ -139,7 +139,7 @@ func TestUnsupportedBlockIsOnTheConversationAndTheReview(t *testing.T) {
 		t.Fatal(err)
 	}
 	change := aiassist.GeneratedChange{Kind: aiassist.KindNewApplication, Application: &aiassist.GeneratedApplication{Name: "Laporan"}}
-	if err := NewApplicationReviewPage(change, aiassist.Plan{}, GeneratedFilesView{}, AccessView{}, view.Unsupported, "s1", "Acme", Viewer{Initials: "AN"}, "").Render(ctx, &review); err != nil {
+	if err := NewApplicationReviewPage(change, aiassist.Plan{}, GeneratedFilesView{}, AccessView{}, RequestReview{Unsupported: view.Unsupported}, "s1", "Acme", Viewer{Initials: "AN"}, "").Render(ctx, &review); err != nil {
 		t.Fatal(err)
 	}
 	for name, body := range map[string]string{"conversation": conv.String(), "review": review.String()} {
@@ -165,7 +165,7 @@ func TestReviewOpensWithTheScreensItBuilt(t *testing.T) {
 	render := func(change aiassist.GeneratedChange) string {
 		var buf bytes.Buffer
 		access := AccessView{Roles: []string{"staf", "lihat"}, DefaultRole: "lihat"}
-		if err := NewApplicationReviewPage(change, aiassist.Plan{}, GeneratedFilesView{}, access, nil, "s1", "Acme", Viewer{Initials: "AN"}, "").Render(ctx, &buf); err != nil {
+		if err := NewApplicationReviewPage(change, aiassist.Plan{}, GeneratedFilesView{}, access, RequestReview{}, "s1", "Acme", Viewer{Initials: "AN"}, "").Render(ctx, &buf); err != nil {
 			t.Fatal(err)
 		}
 		return buf.String()
@@ -191,5 +191,29 @@ func TestReviewOpensWithTheScreensItBuilt(t *testing.T) {
 	update := aiassist.GeneratedChange{Kind: aiassist.KindUpdateApplication, TargetAppID: "app_x", Application: fresh.Application}
 	if strings.Contains(render(update), "Screens it built") {
 		t.Error("an update lists screens")
+	}
+}
+
+// The review says of each thing asked for whether it was built, and never "Built" for parts that are not there.
+func TestReviewSaysWhatOfTheRequestWasBuilt(t *testing.T) {
+	var buf bytes.Buffer
+	request := RequestReview{Items: []aiassist.CheckedRequirement{
+		{Requirement: aiassist.Requirement{Asked: "a daily date", Status: aiassist.RequirementBuilt}, PartsFound: true},
+		{Requirement: aiassist.Requirement{Asked: "a streak", Status: aiassist.RequirementBuilt}},
+		{Requirement: aiassist.Requirement{Asked: "holidays", Status: aiassist.RequirementMissing}},
+	}}
+	change := aiassist.GeneratedChange{Kind: aiassist.KindNewApplication, Application: &aiassist.GeneratedApplication{Name: "Health"}}
+	ctx := context.Background()
+	if err := NewApplicationReviewPage(change, aiassist.Plan{}, GeneratedFilesView{}, AccessView{}, request, "s1", "Acme", Viewer{Initials: "AN"}, "").Render(ctx, &buf); err != nil {
+		t.Fatal(err)
+	}
+	html := buf.String()
+	for _, want := range []string{"What you asked for", "a daily date", "Built", "Not confirmed", "Not built", "checked only that the parts"} {
+		if !strings.Contains(html, want) {
+			t.Errorf("review does not say %q", want)
+		}
+	}
+	if n := strings.Count(html, ">Built<") + strings.Count(html, " Built "); n > 1 {
+		t.Errorf("%d items say Built, want 1", n)
 	}
 }

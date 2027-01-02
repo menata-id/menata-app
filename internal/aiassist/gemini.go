@@ -45,6 +45,8 @@ type Reply struct {
 	// a database), per the kajian's "the model names the gap, the code decides nothing about what
 	// counts as one".
 	CapabilityGaps []CapabilityGap `json:"capability_gaps,omitempty"`
+	// Requirements is the request split into what was asked, each with what became of it; asked for with every Change.
+	Requirements []Requirement `json:"requirements,omitempty"`
 	// LegacyCapabilityGap is the single gap older replies stored under "capability_gap", before WG. It is read back only so a stored conversation still decodes; nothing writes it.
 	LegacyCapabilityGap *CapabilityGap `json:"capability_gap,omitempty"`
 }
@@ -98,6 +100,7 @@ func (r Reply) Gaps() []CapabilityGap {
 	if r.LegacyCapabilityGap != nil {
 		all = append(all, *r.LegacyCapabilityGap)
 	}
+	all = append(all, requirementGaps(r.Requirements, all)...)
 	for i := range all {
 		if all[i].Kind != GapRuntime && all[i].Kind != GapAssistant {
 			all[i].Kind = GapUnclassified

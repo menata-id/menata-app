@@ -285,7 +285,7 @@ func showNewApplicationReview(store *data.Store, cfg config.Config) http.Handler
 		}
 		actorID := currentActor(req, store, cfg).ID
 		_, switchHref := viewerWorkspaceContext(ctx, store, actorID)
-		render(ctx, w, rendering.NewApplicationReviewPage(*change, reviewPlan(*change, ws), generatedFiles(ctx, store, cfg, *change), reviewAccess(ctx, store, *change), unsupportedOf(session), session.ID, chrome.WorkspaceName, chrome.Viewer(), switchHref))
+		render(ctx, w, rendering.NewApplicationReviewPage(*change, reviewPlan(*change, ws), generatedFiles(ctx, store, cfg, *change), reviewAccess(ctx, store, *change), requestReview(session, *change, ws), session.ID, chrome.WorkspaceName, chrome.Viewer(), switchHref))
 	}
 }
 
@@ -636,6 +636,35 @@ func confirmRemovals(w http.ResponseWriter, req *http.Request, change *aiassist.
 
 // unsupportedOf is every capability gap the assistant named across a conversation, once each and in the order they came: what the person asked for
 // that Menata cannot build yet. It reads the same stored replies the gap log is written from, so the screen and the log cannot disagree.
+// requestReview is what the review says about the request: each thing asked for, as the assistant's latest change reports it
+// and the runtime could check it, and the gaps no entry of that list points at.
+func requestReview(session *data.AISession, change aiassist.GeneratedChange, ws domain.Workspace) rendering.RequestReview {
+	var reqs []aiassist.Requirement
+	covered := map[string]bool{}
+	for _, t := range session.Turns {
+		var reply aiassist.Reply
+		if t.Role != "model" || json.Unmarshal([]byte(t.Content), &reply) != nil || reply.Change == nil {
+			continue
+		}
+		reqs = reply.Requirements
+	}
+	for _, r := range reqs {
+		if r.Status != aiassist.RequirementBuilt {
+			covered[strings.ToLower(strings.TrimSpace(r.Asked))] = true
+		}
+		if key := aiassist.GapSlug(r.GapKey); key != "" {
+			covered[key] = true
+		}
+	}
+	out := rendering.RequestReview{Items: aiassist.CheckRequirements(reqs, change, ws.Machines)}
+	for _, asked := range unsupportedOf(session) {
+		if !covered[strings.ToLower(asked)] && !covered[aiassist.GapSlug(asked)] {
+			out.Unsupported = append(out.Unsupported, asked)
+		}
+	}
+	return out
+}
+
 func unsupportedOf(session *data.AISession) []string {
 	var out []string
 	seen := map[string]bool{}

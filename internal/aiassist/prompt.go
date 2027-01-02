@@ -414,7 +414,12 @@ any code.
    page shows. Do not list every field by habit.
 9. A reply that says a change is ready must carry the whole change in "change". Never say you have
    prepared something the "change" does not contain. Before saying something cannot be done, check
-   the lists above; when it is on the first list, do it.`)
+   the lists above; when it is on the first list, do it.
+10. Whenever you set "change", also set "requirements": split what the person asked for into single things and say of
+   each whether the change builds it ("built"), builds part of it ("partial") or not at all ("missing"), with the ids
+   that do it in "parts". A field that only holds a value is not a behaviour: a number nobody computes does not count
+   a streak, and a list of holidays nothing reads does not skip them -- those are "partial" or "missing". The person
+   reads this list before publishing.`)
 	return b.String()
 }
 

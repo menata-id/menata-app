@@ -265,7 +265,7 @@ templ generatedFiles(v GeneratedFilesView) {
 // NewApplicationReviewPage is NewAppReview.dc.html's shape: what will be built, and -- for
 // new_application only, the design's own scope -- who gets access before publishing. An
 // update_application review shows its plan instead: what is added, changed and removed.
-templ NewApplicationReviewPage(change aiassist.GeneratedChange, plan aiassist.Plan, files GeneratedFilesView, access AccessView, unsupported []string, sessionID, workspaceName string, viewer Viewer, switchWorkspaceHref string) {
+templ NewApplicationReviewPage(change aiassist.GeneratedChange, plan aiassist.Plan, files GeneratedFilesView, access AccessView, request RequestReview, sessionID, workspaceName string, viewer Viewer, switchWorkspaceHref string) {
 	@appShell("Review new application", workspaceName, viewer, switchWorkspaceHref) {
 		<a href={ templ.SafeURL("/new-application?session=" + sessionID) } class={ "text-xs", inkClass(ctx, domain.InkAccent), accentHoverClass(ctx) }>← Back to conversation</a>
 		<div class={ "flex flex-col", layoutGap(ctx, domain.GapTight) }>
@@ -283,13 +283,13 @@ templ NewApplicationReviewPage(change aiassist.GeneratedChange, plan aiassist.Pl
 		@splitLayout(domain.GapLoose, domain.SplitAsideEnd, domain.AsideWide) {
 			@panelLayout(domain.PanelRegular, "") {
 				if change.Kind == aiassist.KindUpdateApplication {
-					@unsupportedBlock(unsupported)
+					@requestBlock(request)
 					@updatePlan(plan)
 					@generatedFiles(files)
 				} else {
 					// N02 opens with the one thing that is new at this step, the screens it built; the rest was agreed in step 1 and is folded, not removed.
 					@screensBuilt(change)
-					@unsupportedBlock(unsupported)
+					@requestBlock(request)
 					@disclosure("More about what was built") {
 						@changeSummary(change)
 						@generatedFiles(files)
@@ -420,6 +420,28 @@ func peopleChoices(people []AccessPerson) string {
 		lines = append(lines, p.ID+"="+p.Label)
 	}
 	return strings.Join(lines, domain.InputOptionsSep)
+}
+
+// requestBlock is the request as the review reads it: each thing asked for with what became of it, then what else cannot be
+// done. It says what was checked, so "built" is not read as tried.
+templ requestBlock(r RequestReview) {
+	if len(r.Items) > 0 {
+		@stackLayout(domain.GapTight) {
+			@staticText(domain.StaticOverline, "What you asked for")
+			for _, it := range r.Items {
+				@stackLayout(domain.GapXtight) {
+					@rowLayout(domain.GapTight, domain.RowAlignCenter, domain.RowJustifyStart) {
+						{{ label, tone := requirementBadge(it) }}
+						@statusBadge(label, tone, domain.BadgeRegular)
+						<span class={ textClass(ctx, domain.RoleBody), inkClass(ctx, domain.InkStrong) }>{ it.Asked }</span>
+					}
+					<div class={ textClass(ctx, domain.RoleMeta), inkClass(ctx, domain.InkSecondary) }>{ it.How }</div>
+				}
+			}
+			<div class={ textClass(ctx, domain.RoleCaption), inkClass(ctx, domain.InkSecondary) }>The assistant wrote this list. Menata checked only that the parts it names exist, not that they behave as described.</div>
+		}
+	}
+	@unsupportedBlock(r.Unsupported)
 }
 
 // unsupportedBlock is "what it can't do yet": the requests the conversation named that Menata cannot build, said before the person publishes and not
