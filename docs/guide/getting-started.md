@@ -30,7 +30,7 @@ Open `.env` and set the values `.env.example` marks `CHANGE_ME`:
 | Variable | What it's for |
 |---|---|
 | `DATABASE_URL` | Postgres connection string. Use a dedicated role that owns only this database, not a superuser. |
-| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | A bootstrap credential the process refuses to start without (see below — you likely won't use it day to day). |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | A bootstrap sign-in; the server refuses to start without it. It opens the Default Workspace (step 5). Choose a strong password. |
 | `SESSION_SECRET` | Signs session cookies and the invite, password-reset and email-verification links. A random string of at least 32 characters (`openssl rand -hex 32`); the process refuses to start with it unset, shorter, or left as `CHANGE_ME`. |
 | `SESSION_SECRET_PREVIOUS` | Optional, comma-separated. Keys that no longer sign but still verify: to rotate, move the old `SESSION_SECRET` here, set a new one, restart; remove the old key after 30 days (a session cookie's lifetime). |
 
@@ -64,16 +64,23 @@ curl http://localhost:4000/ready    # alive and its database answers (503 while 
 
 Then open `http://localhost:4000/login` in a browser.
 
-## 5. Create your workspace
+## 5. Sign in
 
-Go to `/register` and create a workspace with your email and password. Without `SMTP_HOST`, the verification link is
-written to the server's log instead of sent: search it for `[mail]`.
+Two ways in, and they show different things.
 
-The new workspace is empty. Install a template or describe an application to get your first screens.
+**See the example applications.** Sign in with `ADMIN_USERNAME` and `ADMIN_PASSWORD` from your `.env`. This opens the
+**Default Workspace**, which the installation comes with: ready-made example applications for approvals, projects,
+contracts, a helpdesk, a warehouse and more. Use it to explore; do not put real work in it.
 
-(`ADMIN_USERNAME`/`ADMIN_PASSWORD` from `.env` is a fallback sign-in; you do not need it.)
+**Start your own.** Go to `/register` and create a workspace with your email and password. Without `SMTP_HOST`, the
+verification link is written to the server's log instead of sent: search it for `[mail]`. Use an address on a real-looking
+domain: addresses on reserved ones such as `example.com` are never sent to, so no link appears.
+
+Your own workspace starts empty. From Home you can describe an application to the AI assistant (this needs
+`GEMINI_API_KEY` in `.env`), or install one of the templates: Document Approval, Project Management, Production Contracts,
+and Instalments & Payments.
 
 ## Next
 
-Applications are declared in YAML: the templates are in `metadata/`, and each workspace keeps its own copy in
-`metadata/workspaces/`. To write your own, see [writing-guide.md](../writing-guide.md).
+Applications are declared in YAML. The templates are in `metadata/applications/`; each workspace keeps its own copy in
+`metadata/workspaces/`. To write your own, see the [writing guide](../writing-guide.md).

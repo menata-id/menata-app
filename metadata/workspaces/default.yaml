@@ -1,35 +1,15 @@
-# Default Workspace's own installation manifest.
-# One file per Workspace, discovered by scanning this directory (internal/metadata.LoadWorkspaces):
-# dropping a file in here is what *installs* a set of Applications into a Workspace, and removing
-# it leaves that Workspace with none. This replaced the single process-wide metadata/app.yaml on, which made every Workspace show the same Applications no matter which one you were
-# looking at -- a Workspace row scoped records and membership, but not what the Workspace *is*.
-# `workspace:` names its target by **slug**, not by the `ws_...` id. The id is generated when a
-# Workspace is created through the UI (Add workspace), so it is not something a person can write
-# down here; the slug is already unique in the `workspaces` table and is what a human can actually
-# type. The runtime matches it at load time.
-# The Workspace's *name* is deliberately absent: it lives in the `workspaces` row, written when the
-# Workspace was created, and restating it here would be the duplication 001 Principle #8 rules out.
+# The Default Workspace: the one every installation comes with, holding the example applications.
+# One file per Workspace in this directory. A file installs its Applications into that Workspace; removing the file leaves it
+# with none.
+# `workspace:` names the Workspace by **slug**: its `ws_...` id is generated and cannot be written down here. Its name is kept
+# in the database, not repeated here.
 workspace: default
 
-# machines: every Machine available in this Workspace, unique by id here. An Application's own
-# `machines:` selects from this set by id.
+# machines: every Machine available in this Workspace, unique by id here. An Application's `machines:` selects from this set.
 #
-# Two kinds of path, and the split is the whole point (Workspace isolation):
-#
-#   default/*.yaml  -- this Workspace's **own copies**, made when its Applications were installed.
-#                      They started byte-identical to the templates in metadata/, and editing one
-#                      changes this Workspace alone. That is what "installed into a Workspace"
-#                      means now: copied, not pointed at. Before this, every Workspace referenced
-#                      the same file, so a second Workspace installing Document Approval shared
-#                      one mch_document with this one -- and a generated Application that happened
-#                      to pick that id overwrote it outright (ROADMAP.md).../*.yaml       -- the three runtime-level Machines, claimed by no Application and deliberately
-#                      still shared. mch_user is the one that genuinely crosses Workspaces (a
-#                      membership points at one of its records, so one identity has one per
-#                      Workspace it belongs to); mch_activity and mch_notification are runtime
-#                      chrome every Workspace has, whose records are already Workspace-scoped.
-#
-# All three are listed explicitly rather than assumed by the runtime. Assuming them would mean
-# hardcoding file paths in Go, and this is metadata's own question to answer.
+#   default/*.yaml -- this Workspace's own copies. Editing one changes this Workspace alone.
+#   ../*.yaml      -- the Machines every Workspace shares (mch_user, mch_activity, mch_notification); no Application claims
+#                     them. Their records are kept per Workspace.
 machines:
   - ../user.yaml
   - ../activity.yaml
@@ -63,9 +43,8 @@ machines:
   - default/payment_plan.yaml
   - default/purchase_order.yaml
 
-# applications: which Applications are installed here. Paths are resolved relative to this file,
-# and these are this Workspace's own copies too -- metadata/applications/ holds the templates they
-# were installed from, which several Workspaces may each install *a copy of*, never share.
+# applications: what is installed here, relative to this file. These are this Workspace's own copies;
+# metadata/applications/ holds the templates.
 applications:
   - default/applications/document-approval.yaml
   - default/applications/project-management.yaml
@@ -75,8 +54,7 @@ applications:
   - default/applications/maintenance.yaml
   - default/applications/lending.yaml
   - default/applications/accounting.yaml
-  # Example Studio's two Applications (copied from example-studio), for the owner to try here as well. Copied
-  # into this Workspace rather than installed from the library: the second relates to the first's Machines (K-6).
+  # Contracts and payment plans: the second relates to the first's Machines, so the two are installed together.
   - default/applications/production-contracts.yaml
   - default/applications/instalments-payments.yaml
 
@@ -154,11 +132,7 @@ navigation:
             dataset: ds_helpdesk_helpdesk_ticket_mine_list
             rows: records
 
-# suggested_applications: Workspace Home's own "Add an application" chips (Flow 2 canvas
-# re-audit, ROADMAP.md) -- example prompts for the AI Metadata Assistant, declared
-# per-Workspace rather than as literals in internal/rendering (instruction):
-# these three are the design's own examples, plausible defaults for any Workspace, not a fixed
-# global list -- a different Workspace's manifest may declare its own or none at all.
+# suggested_applications: example prompts for the AI assistant, shown on Home. Each Workspace declares its own, or none.
 suggested_applications:
   - label: "Leave & permits"
     prompt: "Leave requests approved by a supervisor, then HR"

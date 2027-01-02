@@ -21,11 +21,12 @@ do with it today and what we plan next.
 - Install ready-made applications; each workspace has its own copy.
 - Switch an application off without losing its data.
 
-**Ready-made examples**
+**Ready to install**
 - Document approval, with signatures on the PDF.
 - Project management, with boards, a calendar and checklists.
 - Contracts with instalments and payment plans.
-- Helpdesk, accounting, maintenance and lending.
+
+A new installation also shows examples of a helpdesk, maintenance, lending, accounting and more in its default workspace.
 
 **AI assistant**
 - Describe an application in plain words, review what it built, and publish it.
