@@ -192,6 +192,9 @@ the request's value but leaves it a control the person may change; with a link's
   to: nav_new_contract
   text: Copy
   pass: { fld_party_name: "value:fld_party_name", fld_category: "value:fld_category", fld_value: "value:fld_value" }
+```
+
+```yaml
 # nav_new_contract's Form
 starts: { fld_party_name: $parameters.fld_party_name, fld_category: $parameters.fld_category, fld_value: $parameters.fld_value }
 ```
@@ -359,7 +362,7 @@ is one a form cannot ask yet (a reference to another Machine, a group). An *opti
 left out. **Who sees it:** a viewer without the Machine's `create` Permission gets no Form at all (nothing is hidden
 by CSS), and the route still refuses a forged post. **When a post is refused** (validation 422, permission 403) the
 shell's shared error notice says so and the form keeps what was typed; a success refreshes the page, so the new
-record appears in the list beside it. Not built: reference Fields.
+record appears in the list beside it. A group Field cannot be asked.
 **Installing copies**, so add the Form to your Workspace's own copy of the Application.
 
 **The whole record (`href: details`).** `href: record` opens the page the Application declares for that record (`record_of:`),
@@ -625,7 +628,9 @@ datasets:
     limit: 200
     relations:
       - {id: rel_label_cards, machine: mch_card_label, via: fld_label}
+```
 
+```yaml
 # the page
 - component: Collection
   binding: {dataset: ds_labels_with_cards, rows: records}

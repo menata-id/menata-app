@@ -35,7 +35,7 @@ Creating a Workspace through the UI writes this file for you, with the three sha
 | `machines[]` | file paths | Load order; each file is one Machine, and this Workspace's own. A path under `<slug>/` is its own copy; a path outside is one of the three runtime-level Machines every Workspace shares |
 | `navigation[]` | list of items | Destinations belonging to no single Application (Home, All Machines, Members, Groups) |
 | `applications[]` | file paths | One file per Application; declaration order is launcher/Workspace Home order |
-| `suggested_applications[]` | list of `{label, prompt}` | Workspace Home's "Add an application" chips; both required. Display text and a conversation-starter prompt for `/new-application?idea=`, not an identifier anything else references — a Workspace with none declared simply shows no chips |
+| `suggested_applications[]` | list of `{label, prompt}` | `label:` and `prompt:`, for Workspace Home's "Add an application" chips; both required. Display text and a conversation-starter prompt for `/new-application?idea=`, not an identifier anything else references — a Workspace with none declared simply shows no chips |
 | `number_format` | `international` \| `indonesian` | How **every** screen of this Workspace writes a figure: the mark between thousands and the mark before the decimals. `international` is `1,234.50` and is what a manifest that says nothing uses; `indonesian` is `1.234,50`. One choice for the whole Workspace, not per Application or per Field: a figure reads the same wherever it is met. Applies to money in tables, totals, metrics, a record's page, a printed PDF, the money control of a form, and the figures a document reader proposes. An unknown name is refused when the manifest loads. A plain `number` Field is not affected (it is written as stored). Not writable by the AI assistant yet |
 
 **One Application file** (`applications/<name>.yaml`)
@@ -47,9 +47,9 @@ Creating a Workspace through the UI writes this file for you, with the three sha
 | `summary_machine` | `mch_*` | Whose record count the card reports; must be a Machine this Application claims |
 | `companion_of` | `app_*` | Library only: this template is installed *together with* the named one, never on its own. The library lists the named Application once; installing it puts both into the Workspace as two Applications. Use it when this Application's Machines relate to the other's (Instalments & Payments to Production Contracts), so it cannot load alone. A companion's own roles are its own; the person installing holds the same role there when it declares it, otherwise `member`. The AI assistant has no slot |
 | `inactive` | `true` | Switches the Application off in this Workspace: it leaves the menu, the launcher and Home, every route it owns answers 404 (an admin too), and its Machines, records and files stay as they are. Written by the Workspace admin's deactivate/reactivate actions, which remove the key again; a snapshot restores it. Absent means active. A generated update never sets it. |
-| `show_nav` | bool | `false` suppresses this Application's menu chrome only — every route stays reachable, and the launcher never reads it to decide *whether* an Application appears |
+| `show_nav` | bool | Still accepted; changes nothing on screen |
 | `machines[]` | `mch_*` ids | Selected from the Workspace's set, never file paths. At most one Application may claim a given Machine |
-| `roles[]` | strings | This Application's own role vocabulary; optional. Captions the Members list — not yet an authorization input |
+| `roles[]` | strings | This Application's own role vocabulary; optional. Used by `permissions:` (§12.6), `visible_to:` and the Members list |
 | `navigation[]` | list of items | This Application's own menu |
 | `view_groups[]` | list | Optional. Screens that are **arrangements of one Machine's records** and share one header -- see **View groups** below |
 | `workflow` | `{engine, roles{}}` | Optional — which runtime workflow engine this Application runs on, and which of its own Machines plays each role in it. See below |
@@ -447,6 +447,9 @@ permissions:
     roles: [role, role]                 # any ONE of this Application's declared roles
     workspace_role: admin               # the Workspace namespace; admin is the only value
     actor_field: fld_*                  # a person/relation field on this Machine
+    actor_type_field: fld_*             # these three: the record says whether a person or a group acts
+    actor_user_field: fld_*             # used when actor_type_field holds User
+    actor_group_field: fld_*            # used when it holds Group; anything else falls back to actor_field
 ```
 
 Reads as: *someone holding one of `roles`, and the Workspace role if one is named, who is also

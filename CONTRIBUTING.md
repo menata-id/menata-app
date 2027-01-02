@@ -31,7 +31,10 @@ make install-hooks
   in Go. The [design principles](docs/concepts/001-design-principles.md) explain why.
 - **A new capability** has to earn its place: see [capability lifecycle](docs/contributing/capability-lifecycle.md).
 - **Write the failing test first**, then the code.
-- **Update the documents** the change makes untrue, in the same change. Several are checked by tests.
+- **Update the documents** the change makes untrue, in the same change. A new metadata key must appear in the writing guide,
+  and its examples must load; tests check both. Also reread what [limits](docs/reference/limits.md) and
+  [capabilities](docs/contributing/capabilities.md) say is not possible.
+- [ROADMAP.md](ROADMAP.md) is written for users: one plain line for a finished feature, nothing about how it was built.
 
 Much of the architecture is held by tests in `internal/conformance`. When one fails, read its comment: it says what it
 protects and why.

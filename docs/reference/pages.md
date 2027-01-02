@@ -45,8 +45,8 @@ Application's page resolves against its own menu. And **who opens it is the item
 `admin`, is Workspace admins only, as before; `member` admits any member of the Workspace. **The shell no longer offers a Workspace page:** the Workspace's name is a link to Home and the menu it used to open is gone, so a Workspace page is reached by a `to:` link from another page or by its route; nothing lists it. A person with no membership in the Workspace is refused either way (403, the answer a
 Workspace screen gives), and so is an unknown page id for anyone who is not an admin. No Application role gates a Workspace page,
 so `open_to: member` is the author's statement that what the page reads is for every member: bind it to a Dataset that is the
-viewer's own (`viewer_scoped: true`, as `default.yaml`'s My work does) or to figures you are content for every member to see; who
-may read which record is not built (D5). `open_to:` is valid only on a Workspace page, never on an Application's item, and takes
+viewer's own (`viewer_scoped: true`, as `default.yaml`'s My work does) or to figures you are content for every member to see; to limit
+who may read a record, declare `access:` on its Machine. `open_to:` is valid only on a Workspace page, never on an Application's item, and takes
 `admin` or `member` and nothing else. A node's `when: {viewer: ...}` (below) decides what a viewer sees inside a page they
 may open; `open_to:` decides who may open it. The loader checks
 a Workspace page by the same rules as an Application's, so a dataset nobody declares, a link to a missing item or a route that
@@ -713,8 +713,8 @@ in one statement per related Machine. A Field the Machine does not have, and a `
 by role or by Field, takes the tone `status_categories:` gives its option** (neutral without), the same tone the generic list and the
 record's own page draw; `from: {label: status, tone: "status:tone"}` gives a Collection's `StatusBadge` that tone too. `href: record` is the only address a
 cell may take and makes it a link to the record's own page. There are up to twelve columns. The cells are produced for you, so a Table's cells are produced from its columns
-(its `children:` are its row actions, below), and `headers` and `aligns` are never written. A Table is bound with `rows: records`
-only: a table of several Measures per Dimension (the Dashboard's shape) is not built and is refused by name. It reads `limit:` as a
+(its `children:` are its row actions, below), and `headers` and `aligns` are never written. A Table is bound with `rows: records`,
+or with `rows: dimension` for one row per group (`row:label`, `measure:<id>`). It reads `limit:` as a
 window and claims nothing about completeness -- unless it says **`complete: true`** (as a Collection may): then a list
 the bound cut says so under its rows, with the count it was cut from ("Showing the first 100 of 340"), which costs one count only
 when the bound bit. **`framed: true`** draws the table on a surface, the bordered card the designs put a list in. **`density: compact|regular|roomy`** sets how close the rows sit; **`group_by: fld_x`** folds the rows into groups by the Field's value, in the order values first appear, each group a fold open to begin with and headed by its name and how many rows it holds (the Dataset's Machine must project the Field, as for a column); **`row_tone: date:tone|status:tone`** gives each row the wash of the tone its record already has (a task whose day has passed is red) -- a rule of colour is the Machine's own meaning, not a second one on the page, so the Machine needs the card_fields role it is derived from. The page never writes `groups` or `rowtones`; lowering does. **`stable`**: the

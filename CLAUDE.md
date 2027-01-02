@@ -314,7 +314,11 @@ test's own doc comment is the authoritative explanation; read it before changing
 - **No development history in the public tree**: `TestNoDevelopmentHistoryInThePublicTree` (comments, `capabilities.md`,
   `writing-guide.md`: say what it does and why, never when, who asked, or which design screen).
 - **Docs**: `TestCapabilitiesMachinesTableMatchesMetadata`, `...ComponentsTableMatchesTempl`,
-  `TestClaimMatrixCitesRealArtifacts`, `TestConceptDocsCiteDocumentsThatExist`, `TestRoadmapStaysAReleasePlan`.
+  `TestClaimMatrixCitesRealArtifacts`, `TestConceptDocsCiteDocumentsThatExist`. The writing guide is held to the loader:
+  `TestEveryLoaderKeyIsInTheWritingGuide`, `TestWritingGuideExamplesLoad`, `TestGuideLimitsDoNotSpread` (a new limit goes in
+  `docs/reference/limits.md`). **After changing what something can do, reread the sentences that say it cannot.**
+- **`ROADMAP.md` is public** (`TestRoadmapIsWrittenForThePublic`): short plain lines for someone choosing the product; no code,
+  file names, dates or development words. Anything else about the plan does not go there.
 
 If you re-explain the same rule twice in commits, consider whether it should be a conformance test.
 

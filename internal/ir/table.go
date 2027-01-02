@@ -32,8 +32,7 @@ const (
 // StatusBadge, a record's own link as a `link`, anything else as a paragraph -- so the Table Component decides nothing
 // about a value and the renderer reads no record.
 //
-// What a Table does not take, refused by name: a dimension binding (`BindableComponents` lists records only: several
-// Measures per row is the next case, not built), a measure, a group, children (the cells are produced, not written), `from:`, `to:` and `param:`, and any property that
+// What a Table does not take, refused by name: a dimension binding a measure or a group in its binding, children (the cells are produced, not written), `from:`, `to:` and `param:`, and any property that
 // speaks of a Collection's list.
 func lowerTable(n domain.PageNode, r Resolver, path string) ([]UINode, error) {
 	b := n.Binding
