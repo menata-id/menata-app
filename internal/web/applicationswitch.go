@@ -90,7 +90,7 @@ func workspaceApplicationsProvider() composition.RuntimeProvider {
 			}
 			if at, ok := origins[app.ID]; ok && now.Sub(at) <= domain.PublishUndoWindow {
 				undo = "Undo"
-				detail += ". Published by the assistant just now: you can take it back until " + at.Add(domain.PublishUndoWindow).Local().Format("15:04") + "."
+				detail += ". Published by the assistant just now: you can take it back until " + domain.LocalTime(at.Add(domain.PublishUndoWindow), rendering.CurrentWorkspace(ctx).Zone).Format("15:04") + "."
 			}
 			out = append(out, &data.Record{ID: app.ID, MachineID: "mch_workspace_application", WorkspaceID: workspaceID,
 				Values: map[string]any{"fld_id": app.ID, "fld_title": app.Name, "fld_detail": detail, "fld_state": state, "fld_undo": undo, "fld_open": builderPreviewRoute(app, l.SourceParam("workspace_applications", "as"), l.SourceParam("workspace_applications", "node"))}})

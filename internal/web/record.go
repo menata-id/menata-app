@@ -251,7 +251,7 @@ func showRecordRow(store *data.Store, files *storage.Store, cfg config.Config) h
 				serverError(w, err)
 				return
 			}
-			render(req.Context(), w, rendering.RecordDetailPage(machine, record, relations, groups, children, actor, sigPlacement, workspaceName, viewer, switchHref, extras, time.Now()))
+			render(req.Context(), w, rendering.RecordDetailPage(machine, record, relations, groups, children, actor, sigPlacement, workspaceName, viewer, switchHref, extras, machine.LocalTime(time.Now())))
 			return
 		}
 		if isDetailContext(req) {
@@ -267,10 +267,10 @@ func showRecordRow(store *data.Store, files *storage.Store, cfg config.Config) h
 				return
 			}
 			extras.Back, _ = backOf(req)
-			render(req.Context(), w, rendering.RecordDetailView(machine, record, relations, groups, children, actor, sigPlacement, extras, time.Now()))
+			render(req.Context(), w, rendering.RecordDetailView(machine, record, relations, groups, children, actor, sigPlacement, extras, machine.LocalTime(time.Now())))
 			return
 		}
-		render(req.Context(), w, rendering.RecordRow(machine, record, relations, groups, actor, time.Now()))
+		render(req.Context(), w, rendering.RecordRow(machine, record, relations, groups, actor, machine.LocalTime(time.Now())))
 	}
 }
 
@@ -1013,10 +1013,10 @@ func renderRecord(w http.ResponseWriter, req *http.Request, machines map[string]
 			serverError(w, err)
 			return
 		}
-		render(req.Context(), w, rendering.RecordDetailView(machine, record, relations, groups, children, actor, sigPlacement, extras, time.Now()))
+		render(req.Context(), w, rendering.RecordDetailView(machine, record, relations, groups, children, actor, sigPlacement, extras, machine.LocalTime(time.Now())))
 		return
 	}
-	render(req.Context(), w, rendering.RecordRow(machine, record, relations, groups, actor, time.Now()))
+	render(req.Context(), w, rendering.RecordRow(machine, record, relations, groups, actor, machine.LocalTime(time.Now())))
 }
 
 // deleteLocked is the delete both routes share: the permission and freeze check and the delete itself, in one transaction

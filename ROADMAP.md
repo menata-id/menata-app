@@ -12,6 +12,7 @@ do with it today and what we plan next.
 - Move records through statuses, with approvals.
 - Calculate totals and numbers automatically.
 - Send notifications and reminders, in the app and by email.
+- Choose your time zone, for a workspace or a single application.
 - Design your own screens, including printable and PDF pages.
 - Fill a form from a document that an AI reads and you check.
 

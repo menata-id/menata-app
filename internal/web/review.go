@@ -66,7 +66,7 @@ func showReviewDocument(store *data.Store, files *storage.Store, cfg config.Conf
 		}
 		view, err := composition.ReviewDocument(ctx, ld,
 			machineForStep(ctx), machineForDocument(ctx), approvalMachine(ctx, domain.WorkflowRoleSignature), step, actor,
-			documentPageCount(ctx, ld, files, step), hasSignature, time.Now())
+			documentPageCount(ctx, ld, files, step), hasSignature, domain.LocalTime(time.Now(), rendering.CurrentWorkspace(ctx).Zone))
 		if err != nil {
 			serverError(w, err)
 			return

@@ -1027,6 +1027,9 @@ type Machine struct {
 	// carry a role-bearing Permission, which internal/metadata refuses at load rather than
 	// letting it silently deny everyone.
 	ApplicationID string
+	// Zone is the timezone its dates are taken in, stamped at load: the claiming Application's, or else the Workspace's.
+	// Nil is UTC.
+	Zone *time.Location
 	// WorkflowEngine and WorkflowRole are this Machine's part in its Application's declared
 	// workflow binding (Application.Workflow), resolved once at load time from that one
 	// declaration (internal/metadata.stampWorkflowRoles) rather than declared here -- the same

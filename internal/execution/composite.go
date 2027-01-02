@@ -75,7 +75,7 @@ func compositeSignedDocument(ctx context.Context, svc Services, machines map[str
 			Sequence:     int(numberValue(step, f.Order)),
 			Total:        len(steps),
 			ApproverName: approverName(ctx, svc.Store, step, machine, f),
-			ApprovedAt:   step.UpdatedAt,
+			ApprovedAt:   machine.LocalTime(step.UpdatedAt),
 		})
 		image, err := signatureImageForStep(ctx, svc, machines, machine, step, f)
 		if err != nil {

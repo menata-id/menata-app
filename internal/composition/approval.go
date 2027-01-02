@@ -316,7 +316,7 @@ func buildInbox(sel Selection, names map[string]string, userID string, now time.
 			SubmittedAt:  submittedAt,
 			Status:       DisplayString(doc.Values[f.DocumentStatus]),
 			SLA:          experience.ResolveSLABadge(doc.Values["fld_due_date"], now),
-			Approvers:    stepStates(seq, doc, stepsByDoc[docID], names, "", f),
+			Approvers:    stepStates(seq, doc, stepsByDoc[docID], names, "", f, stepMachine.Zone),
 			Href:         fmt.Sprintf("/machines/%s/records/%s/review", stepMachine.ID, s.ID),
 			Action:       "Review →",
 			CardFields:   cardFields,
@@ -368,7 +368,7 @@ func buildInbox(sel Selection, names map[string]string, userID string, now time.
 			SubmittedAt:  mineSubmittedAt,
 			Status:       status,
 			SLA:          experience.ResolveSLABadge(d.Values["fld_due_date"], now),
-			Approvers:    stepStates(seq, d, stepsByDoc[d.ID], names, userID, f),
+			Approvers:    stepStates(seq, d, stepsByDoc[d.ID], names, userID, f, stepMachine.Zone),
 			Href:         reviewHref(docMachine.ID, d.ID, len(stepsByDoc[d.ID]), status),
 			Action:       mineAction(status),
 		})
@@ -441,7 +441,7 @@ func submissionsOf(documents []*data.Record, submitterField string) map[string]s
 //
 // viewer is the actor whose own step gets StepApprover.IsYou; pass "" when nobody is viewing in
 // particular, as the inbox does -- every card there is already the viewer's own.
-func stepStates(seq *domain.Sequencing, parent *data.Record, steps []*data.Record, names map[string]string, viewer string, f action.EngineFields) []rendering.StepApprover {
+func stepStates(seq *domain.Sequencing, parent *data.Record, steps []*data.Record, names map[string]string, viewer string, f action.EngineFields, zone *time.Location) []rendering.StepApprover {
 	ordered := orderedBySequence(steps, f)
 	approvers := make([]rendering.StepApprover, len(ordered))
 	for i, s := range ordered {
@@ -466,7 +466,7 @@ func stepStates(seq *domain.Sequencing, parent *data.Record, steps []*data.Recor
 		// signature marker was last dragged, which would read as a decision that never happened.
 		decided := ""
 		if state == "done" || state == "rejected" {
-			decided = s.UpdatedAt.Format("15:04")
+			decided = domain.LocalTime(s.UpdatedAt, zone).Format("15:04")
 		}
 		approvers[i] = rendering.StepApprover{
 			Name:     name,

@@ -30,6 +30,7 @@ func Numbered(m *domain.Machine) bool {
 // transaction -- it takes the Field's lock and takes the next number under the same prefix (the Store's counter, which never goes back, so a deleted record's number is not handed out again), so two creates never write one
 // number. now is the clock the pattern's `{year}` reads.
 func AssignNumbers(ctx context.Context, store *data.Store, m *domain.Machine, values map[string]any, now time.Time) error {
+	now = m.LocalTime(now)
 	workspaceID, _ := data.WorkspaceScope(ctx)
 	for _, f := range m.Fields {
 		if f.Numbering == nil {

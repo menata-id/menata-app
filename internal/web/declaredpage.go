@@ -80,7 +80,7 @@ func showDeclaredPage(store *data.Store, cfg config.Config, files *storage.Store
 			if redirected {
 				return
 			}
-			body, err := composition.DeclaredPageCarrying(ctx, loader, actor, params, time.Now(), targets, navID, *item.Page, carry)
+			body, err := composition.DeclaredPageCarrying(ctx, loader, actor, params, domain.LocalTime(time.Now(), app.Zone), targets, navID, *item.Page, carry)
 			if err != nil {
 				serverError(w, err)
 				return
@@ -109,7 +109,7 @@ func viewGroupOf(w http.ResponseWriter, req *http.Request, cfg config.Config, lo
 	for name, v := range scopeParams(req, group, viewer.ID) {
 		params[name] = v
 	}
-	header, out, err = composition.ViewHeaderFor(req.Context(), loader, app, item, group, viewer, params, time.Now())
+	header, out, err = composition.ViewHeaderFor(req.Context(), loader, app, item, group, viewer, params, domain.LocalTime(time.Now(), app.Zone))
 	if err != nil {
 		return nil, nil, params, false, err
 	}
@@ -183,7 +183,7 @@ func gatedPage(store *data.Store, cfg config.Config, navID string, runtime bool,
 			if item.SettingsCurrent != "" {
 				current = item.SettingsCurrent
 			}
-			body, err := composition.DeclaredPageFor(ctx, loader, actor, params, time.Now(), ws.LinkTargets(), current, *item.Page)
+			body, err := composition.DeclaredPageFor(ctx, loader, actor, params, domain.LocalTime(time.Now(), ws.Zone), ws.LinkTargets(), current, *item.Page)
 			if err != nil {
 				serverError(w, err)
 				return

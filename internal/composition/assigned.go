@@ -148,10 +148,10 @@ func buildAssigned(sel Selection, names, myGroupNames map[string]string, viewerI
 		}
 		requestedAt := ""
 		if !sub.at.IsZero() {
-			requestedAt = sub.at.Format("2 Jan 2006")
+			requestedAt = docMachine.LocalTime(sub.at).Format("2 Jan 2006")
 		}
 
-		key, label := assignedDecision(seq, doc, s, siblings, f)
+		key, label := assignedDecision(seq, doc, s, siblings, f, stepMachine.Zone)
 		switch key {
 		case AssignedWaiting:
 			out.WaitingCount++
@@ -231,16 +231,16 @@ func stepBelongsTo(s *data.Record, viewerID string, myGroups map[string]string, 
 // on every Group row whatever its state (board 07b). Approved/rejected read the step's own fld_decision directly; a still-pending step
 // asks the same question the Inbox's own decision bar asks (behavior.CanAct) to tell "waiting for
 // you" from "waiting on someone earlier in the chain".
-func assignedDecision(seq *domain.Sequencing, doc, step *data.Record, siblings []*data.Record, f action.EngineFields) (key, label string) {
+func assignedDecision(seq *domain.Sequencing, doc, step *data.Record, siblings []*data.Record, f action.EngineFields, zone *time.Location) (key, label string) {
 	switch DisplayString(step.Values[f.Decision]) {
 	case action.DecisionApproved:
 		if at := step.UpdatedAt; !at.IsZero() {
-			return AssignedApproved, "You approved " + at.Format("2 Jan 2006")
+			return AssignedApproved, "You approved " + domain.LocalTime(at, zone).Format("2 Jan 2006")
 		}
 		return AssignedApproved, "You approved this step"
 	case action.DecisionRejected:
 		if at := step.UpdatedAt; !at.IsZero() {
-			return AssignedRejected, "You rejected " + at.Format("2 Jan 2006")
+			return AssignedRejected, "You rejected " + domain.LocalTime(at, zone).Format("2 Jan 2006")
 		}
 		return AssignedRejected, "You rejected this step"
 	}

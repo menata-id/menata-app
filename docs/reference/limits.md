@@ -252,6 +252,9 @@ Honest current limits, not a roadmap — some of these may change over time:
   installed or published, when a snapshot is restored, and when a workspace admin presses Reload in
   Workspace Settings (`POST /reload-workspace`); the other Workspaces are not touched, and a manifest that
   does not load changes nothing live and names its file. A process restart re-reads everything.
+- **A timezone is a fixed offset.** `timezone:` says hours from UTC, so a place with daylight saving needs the setting
+  changed twice a year. It is set for a Workspace or an Application, not per record (a branch with its own time), and not
+  detected from a person's browser. The date a Workspace was archived is shown in UTC.
 - **Installing a template renames a colliding Machine or Application id; other collisions are refused.**
   Installing copies the template into the Workspace's own directory, and two Machines cannot share an id
   inside one Workspace, so `mch_document` becomes `mch_document_approval` when the Workspace already has

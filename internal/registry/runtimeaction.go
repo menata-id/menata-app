@@ -64,6 +64,10 @@ const (
 	// ActionInputMemberAppRole is one select of the roles of the Application a member-in-an-Application record belongs to,
 	// starting as the role that member holds there directly. The record id says both (`<hub id>:<user record id>`).
 	ActionInputMemberAppRole = "member_app_role"
+	// ActionInputWorkspaceTimezone and ActionInputApplicationTimezone are a select of hours from UTC, starting as what is
+	// declared now; left empty the key is removed.
+	ActionInputWorkspaceTimezone   = "workspace_timezone"
+	ActionInputApplicationTimezone = "application_timezone"
 	// ActionInputTemplateRoles is one select of the roles a library template declares, starting as its first, so the admin who
 	// installs an Application holds a role in it at once (without one they would be locked out of what they just installed).
 	// A template that declares none asks nothing.
@@ -123,6 +127,10 @@ var RuntimeActions = map[string]RuntimeAction{
 	"invite_member": {ID: "invite_member", Admin: true, Inputs: []ActionInput{{Name: "email", Label: "Email", Required: true}, {Name: "roles", Label: "Application roles", Kind: ActionInputAppRoles}},
 		Doc: "records an invitation with the roles it will become and emails its link; the invitee states their own name when they accept"},
 	"revoke_invite": {ID: "revoke_invite", Source: "invites", Admin: true, Doc: "withdraws an invitation nobody has accepted; its emailed link stops working"},
+	"set_workspace_timezone": {ID: "set_workspace_timezone", Admin: true, Inputs: []ActionInput{{Name: "timezone", Label: "Hours from UTC", Kind: ActionInputWorkspaceTimezone}},
+		Doc: "writes the Workspace's `timezone:` (removed when left empty) and reloads it; saved first and load-verified"},
+	"set_application_timezone": {ID: "set_application_timezone", Source: "workspace_applications", Admin: true, Inputs: []ActionInput{{Name: "timezone", Label: "Hours from UTC", Kind: ActionInputApplicationTimezone}},
+		Doc: "writes one Application's `timezone:`, which wins over the Workspace's (removed when left empty), and reloads"},
 	"set_member_access": {ID: "set_member_access", Source: "members", Admin: true, Inputs: []ActionInput{
 		{Name: "workspace_role", Label: "Workspace role", Required: true, Kind: ActionInputWorkspaceRole}, {Name: "roles", Label: "Application access", Kind: ActionInputAppRoles}},
 		Doc: "sets a member's Workspace role and their direct role in each Application, from that Application's own declared roles"},

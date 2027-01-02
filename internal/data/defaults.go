@@ -21,6 +21,7 @@ func ApplyDefaults(m *domain.Machine, values map[string]any) {
 // the clock. A Field declaring default_from takes today plus the days its watched Field's value maps to; a value
 // with no entry derives nothing.
 func ApplyDefaultsAt(m *domain.Machine, values map[string]any, now time.Time) {
+	now = m.LocalTime(now)
 	empty := func(id string) bool {
 		v, present := values[id]
 		return !present || v == nil || v == ""

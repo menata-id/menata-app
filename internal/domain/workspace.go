@@ -19,6 +19,9 @@ type Workspace struct {
 	// Number is how every screen of this Workspace writes a figure (`number_format:` in its manifest): the mark between
 	// thousands and the mark before the decimals. The zero value is the international format (NumberFormat.Or).
 	Number NumberFormat
+	// Zone is its `timezone:`; nil is UTC. Timezone is the text it declares, for the settings screen.
+	Zone     *time.Location
+	Timezone string
 	// Slug names which Workspace this manifest installs into, matched against the `workspaces`
 	// table's own slug column at load time (metadata/workspaces/<slug>.yaml).
 	//
@@ -190,6 +193,10 @@ var KnownApplicationColors = map[string]bool{
 // Application is an independently realizable business solution within a Workspace
 // (004-runtime-metadata.md "Application").
 type Application struct {
+	// Timezone is the `timezone:` its own file declares, empty when it follows the Workspace.
+	Timezone string
+	// Zone is the timezone its screens and records use: its own `timezone:`, or else the Workspace's. Nil is UTC.
+	Zone *time.Location
 	ID   string
 	Name string
 	// WorkspaceSlug is the Workspace whose manifest installed this Application -- the slug, since

@@ -203,6 +203,7 @@ type WorkspaceManifestCheckDoc struct {
 	Theme any `yaml:"theme"`
 	// NumberFormat is how the Workspace writes a figure (`number_format:`): the fourth key this mirror had to learn.
 	NumberFormat string `yaml:"number_format"`
+	Timezone     string `yaml:"timezone"`
 }
 
 // FullMachineCheckDoc/FullApplicationCheckDoc mirror internal/metadata's own real machineDoc/
@@ -277,6 +278,7 @@ type FullApplicationCheckDoc struct {
 	SummaryMachine string   `yaml:"summary_machine"`
 	CompanionOf    string   `yaml:"companion_of"`
 	Inactive       bool     `yaml:"inactive"`
+	Timezone       string   `yaml:"timezone"`
 	ShowNav        *bool    `yaml:"show_nav"`
 	Navigation     []any    `yaml:"navigation"`
 	// ViewGroups -- the header the Board, Table and Calendar of one Machine share (domain.ViewGroup).

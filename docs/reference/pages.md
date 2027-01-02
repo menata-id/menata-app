@@ -213,7 +213,7 @@ percentage -- and is the first as a whole percentage of the second, rounded down
 ```
 
 A Measure's `where:` takes the same one-level `all:` conjunction a records Dataset does, and two sentinels:
-`$today` (the request's date, against a date Field; `$today+7` / `$today-30` are whole days from it, so "the next
+`$today` (the request's date in the Application's `timezone`, against a date Field; `$today+7` / `$today-30` are whole days from it, so "the next
 week" is `gte $today` and `lte $today+7` rather than a date typed into the file) and **`$done`** -- whatever the Machine's own `completion:`
 block names as finished, so "finished" is declared once, there, and never retyped as `done` or `closed`. `$done`
 is accepted only as `equals`/`not_equals` against the completion Field itself, and a Machine with no `completion:`
@@ -277,7 +277,7 @@ Machine already said about its shape. Rules, all checked at load:
   fail closed -- an absent value is an ordinary request, not "everyone"), so write `empty:` words that serve both
   that and a value matching nothing; the value is compared as data;
 - a `where:` may also order a **number or date** Field with `lt`/`lte`/`gt`/`gte`, and `value: $today` is the request's
-  date (`YYYY-MM-DD`, from the clock the handler reads and injected, never read by the evaluator). `$today` is valid
+  date (`YYYY-MM-DD`, from the clock the handler reads, in the `timezone` that applies, and injected, never read by the evaluator). `$today` is valid
   only against a `date` Field and only in a records Dataset's `where:` -- a `Measure.Where` refuses every
   `$`-value. A record with no value for the Field, or an empty one, satisfies none of the four; a number Field
   compares as a number ("10" is above "9"). **`$week`** is the Monday of the week the request's `?week=N` selects

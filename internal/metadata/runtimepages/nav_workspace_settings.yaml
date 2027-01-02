@@ -51,6 +51,17 @@ page:
                   binding: { write: action, action: restore_snapshot }
     - layout: section
       gap: default
+      anchor: timezone
+      children:
+        - static: panel-heading
+          text: Time zone
+        - static: caption
+          text: Decides which date "today" is and how times read. Choose hours from UTC, such as +7. Left empty it is UTC. An application can have its own, below.
+        - component: Form
+          submit: Save time zone
+          binding: { write: action, action: set_workspace_timezone }
+    - layout: section
+      gap: default
       anchor: applications
       children:
         - static: panel-heading
@@ -82,6 +93,16 @@ page:
                   children:
                     - component: StatusBadge
                       from: { label: status, tone: "status:tone" }
+                    - component: Popover
+                      label: Time zone
+                      title: Time zone
+                      trigger: link
+                      density: regular
+                      align: end
+                      children:
+                        - component: Form
+                          submit: Save time zone
+                          binding: { write: action, action: set_application_timezone }
                     - static: link
                       text: Open in builder
                       from: { href: record }

@@ -677,7 +677,7 @@ datasets:
 ```
 
 Two context values resolve: `$done` (the child Machine's own `completion:` value -- never type the status) and
-`$today` (the request's date). Anything else (`$current_user`, `$parameters.*`) is a load error, because a Relation is
+`$today` (the request's date, in the `timezone` that applies). Anything else (`$current_user`, `$parameters.*`) is a load error, because a Relation is
 read once per page with no viewer to answer it. A field the child lacks, an option it does not declare, or `$done` on a
 child with no `completion:` is a load error too. Relations over the same child Machine and `via:` share one read.
 `$today` resolves only on a declared `page:` (the one reader that supplies the request's date); a Dataset also read by

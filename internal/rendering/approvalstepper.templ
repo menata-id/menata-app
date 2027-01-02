@@ -1,6 +1,7 @@
 package rendering
 
 import (
+	"time"
 	"fmt"
 	"sort"
 	"strings"
@@ -26,12 +27,12 @@ templ approvalStepper(m *domain.Machine, seq *domain.Sequencing, parent *data.Re
 	{{ personField, hasPersonField := personFieldID(m) }}
 	<ul class={ "m-0 flex list-none flex-col", surfaceClasses(ctx), "p-2" }>
 		for _, s := range ordered {
-			@approvalStepRow(seq, parent, s, ordered, relations, personField, hasPersonField)
+			@approvalStepRow(seq, parent, s, ordered, relations, personField, hasPersonField, m.Zone)
 		}
 	</ul>
 }
 
-templ approvalStepRow(seq *domain.Sequencing, parent *data.Record, s *data.Record, siblings []*data.Record, relations RelationOptions, personField string, hasPersonField bool) {
+templ approvalStepRow(seq *domain.Sequencing, parent *data.Record, s *data.Record, siblings []*data.Record, relations RelationOptions, personField string, hasPersonField bool, zone *time.Location) {
 	{{ decision := fmt.Sprint(s.Values[seq.StateField]) }}
 	{{ done := decision != seq.OpenValue }}
 	{{ assignee := "" }}
@@ -45,7 +46,7 @@ templ approvalStepRow(seq *domain.Sequencing, parent *data.Record, s *data.Recor
 			<span class={ "flex size-7 shrink-0 items-center justify-center rounded-full text-xs", weightClass(ctx, domain.WeightEmphasis), markGoodFill(), onFillClass(ctx) }>✓</span>
 			<span class="flex flex-col">
 				<span class={ textClass(ctx, domain.RoleBody), weightClass(ctx, domain.WeightEmphasis), inkClass(ctx, domain.InkStrong) }>{ assignee }</span>
-				<span class={ textClass(ctx, domain.RoleMeta), inkClass(ctx, domain.InkSecondary) }>{ capitalize(decision) } · { s.UpdatedAt.Format("15:04") }</span>
+				<span class={ textClass(ctx, domain.RoleMeta), inkClass(ctx, domain.InkSecondary) }>{ capitalize(decision) } · { domain.LocalTime(s.UpdatedAt, zone).Format("15:04") }</span>
 			</span>
 		} else if behavior.CanAct(seq, parent, s, siblings) {
 			<span class={ "flex size-7 shrink-0 items-center justify-center rounded-full text-xs", weightClass(ctx, domain.WeightEmphasis), inkFillClass(ctx, domain.InkAccent), onFillClass(ctx) }>{ seqLabel }</span>

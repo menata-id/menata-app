@@ -371,7 +371,7 @@ func RunScheduledEvents(ctx context.Context, store *data.Store, mailer mail.Mail
 		}
 
 		for _, record := range records {
-			matched := behavior.MatchedScheduleEvents(machine, record, now)
+			matched := behavior.MatchedScheduleEvents(machine, record, machine.LocalTime(now))
 			if len(matched) == 0 {
 				continue
 			}

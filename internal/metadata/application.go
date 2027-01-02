@@ -9,7 +9,9 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
+	"time"
 
 	"menata.app/internal/domain"
 	"menata.app/internal/experience"
@@ -356,6 +358,8 @@ type workspaceDoc struct {
 	// NumberFormat is how this Workspace writes a figure: "international" (1,234.50) or "indonesian" (1.234,50). One for
 	// every Application in it; empty is international.
 	NumberFormat string `yaml:"number_format"`
+	// Timezone is hours from UTC ("+7", "-3", "+5:30") for every Application that declares none; empty is UTC.
+	Timezone string `yaml:"timezone"`
 }
 
 // suggestedApplicationDoc is the YAML serialization of a domain.ApplicationSuggestion.
@@ -382,6 +386,8 @@ type applicationDoc struct {
 	CompanionOf string `yaml:"companion_of"`
 	// Inactive -- see domain.Application.Inactive. Absent means active.
 	Inactive bool `yaml:"inactive"`
+	// Timezone overrides the Workspace's `timezone:` for this Application.
+	Timezone string `yaml:"timezone"`
 	// ShowNav defaults to *true* when the key is absent, which is why it is a *bool here: an
 	// Application that says nothing about its menu keeps it (the old design's own
 	// convention -- Project Management has no showNav field and keeps both bars). A plain bool would default
@@ -604,6 +610,8 @@ func LoadApplication(path string) (*App, error) {
 			issues = append(issues, fmt.Sprintf("workspace %q: number_format %q is not one this runtime writes (%s)", doc.Workspace, doc.NumberFormat, strings.Join(slices.Sorted(maps.Keys(domain.KnownNumberFormats)), ", ")))
 		}
 	}
+	zone, zoneIssue := declaredTimezone("workspace "+strconv.Quote(doc.Workspace), doc.Timezone)
+	issues = append(issues, zoneIssue...)
 	if len(issues) > 0 {
 		return nil, &ValidationError{Issues: issues}
 	}
@@ -645,6 +653,8 @@ func LoadApplication(path string) (*App, error) {
 			SuggestedApplications: suggestions,
 			Theme:                 theme,
 			Number:                number,
+			Zone:                  zone,
+			Timezone:              doc.Timezone,
 		},
 	}
 
@@ -682,6 +692,7 @@ func LoadApplication(path string) (*App, error) {
 	// Machine's ApplicationID is only unambiguous once "claimed by at most one Application" has
 	// been established.
 	stampApplicationIDs(app.Workspace.Applications, app.Machines)
+	stampTimezones(zone, app.Workspace.Applications, app.Machines)
 	stampWorkflowRoles(app.Workspace.Applications, app.Machines)
 	if err := stampRecordPages(app.Workspace.Applications, app.Machines); err != nil {
 		return nil, err
@@ -944,7 +955,14 @@ func loadApplicationFile(path, workspaceSlug string) (*domain.Application, error
 		workflow = &domain.Workflow{Engine: doc.Workflow.Engine, Roles: roles}
 	}
 
+	zone, zoneIssue := declaredTimezone("application "+strconv.Quote(doc.ID), doc.Timezone)
+	if len(zoneIssue) > 0 {
+		return nil, &ValidationError{Issues: zoneIssue}
+	}
+
 	return &domain.Application{
+		Zone:            zone,
+		Timezone:        doc.Timezone,
 		ID:              doc.ID,
 		Name:            doc.Name,
 		WorkspaceSlug:   workspaceSlug,
@@ -1647,4 +1665,33 @@ func validateCopyTargets(machines []*domain.Machine) error {
 		return fmt.Errorf("invalid metadata:\n  - %s", strings.Join(issues, "\n  - "))
 	}
 	return nil
+}
+
+// declaredTimezone reads a `timezone:` value; empty declares none.
+func declaredTimezone(where, value string) (*time.Location, []string) {
+	if value == "" {
+		return nil, nil
+	}
+	zone, ok := domain.ParseTimezone(value)
+	if !ok {
+		return nil, []string{fmt.Sprintf("%s: timezone %q is not hours from UTC between -12 and +14, such as +7, -3 or +5:30", where, value)}
+	}
+	return zone, nil
+}
+
+// stampTimezones gives every Application and Machine the timezone that applies to it: the Application's own, or else the
+// Workspace's.
+func stampTimezones(workspace *time.Location, apps []domain.Application, machines []*domain.Machine) {
+	own := map[string]*time.Location{}
+	for i := range apps {
+		if apps[i].Zone == nil {
+			apps[i].Zone = workspace
+		}
+		own[apps[i].ID] = apps[i].Zone
+	}
+	for _, m := range machines {
+		if m.Zone = own[m.ApplicationID]; m.Zone == nil {
+			m.Zone = workspace
+		}
+	}
 }

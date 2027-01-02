@@ -147,7 +147,7 @@ func showMachinePage(store *data.Store, cfg config.Config) http.HandlerFunc {
 			serverError(w, err)
 			return
 		}
-		render(req.Context(), w, rendering.MachinePage(machine, v, p.records, p.relations, p.groups, p.boardColumns, p.cards, actor, workspaceName, viewer, switchHref, time.Now(), p.header))
+		render(req.Context(), w, rendering.MachinePage(machine, v, p.records, p.relations, p.groups, p.boardColumns, p.cards, actor, workspaceName, viewer, switchHref, machine.LocalTime(time.Now()), p.header))
 	}
 }
 
@@ -162,7 +162,7 @@ func renderMachineBody(w http.ResponseWriter, req *http.Request, machines map[st
 		return
 	}
 	p.boardColumns = columnAbilities(req.Context(), store, p.boardColumns, actor)
-	render(req.Context(), w, rendering.MachineBody(machine, v, p.records, p.relations, p.groups, p.boardColumns, p.cards, actor, time.Now(), p.header))
+	render(req.Context(), w, rendering.MachineBody(machine, v, p.records, p.relations, p.groups, p.boardColumns, p.cards, actor, machine.LocalTime(time.Now()), p.header))
 }
 
 // columnAbilities asks, for each column that is a record of another Machine (a List), what this viewer may do to it -- the question the routes
@@ -210,7 +210,7 @@ func readMachineView(req *http.Request, machines map[string]*domain.Machine, mac
 	if app, ok := rendering.CurrentApplication(req.Context()); ok {
 		if item, group, ok := composition.ViewGroupItem(app, machine.ID, ""); ok {
 			var params map[string]string
-			if header, params, err = composition.ViewHeaderFor(req.Context(), ld, app, item, group, actor, scopeParams(req, group, actor.ID), time.Now()); err != nil {
+			if header, params, err = composition.ViewHeaderFor(req.Context(), ld, app, item, group, actor, scopeParams(req, group, actor.ID), machine.LocalTime(time.Now())); err != nil {
 				return machineViewReads{}, err
 			}
 			records = composition.ScopeRecords(group, params, records)

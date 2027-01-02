@@ -17,6 +17,7 @@ import (
 // A rule that runs on a change cannot be asked "did it happen?" of a record that is not changing, so it is asked "if it did": the line says when the rule runs and where this record
 // stands against that. A rule that runs on a date is judged against now.
 func DryRun(ctx context.Context, store *data.Store, machines map[string]*domain.Machine, machine *domain.Machine, record *data.Record, event domain.Event, now time.Time) []string {
+	now = machine.LocalTime(now)
 	name := func(id string) string {
 		if f, ok := machine.FieldByID(id); ok {
 			return f.Name

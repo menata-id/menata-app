@@ -19,6 +19,7 @@ import (
 // projects a list whose role-compatible Fields hold the same value on every row, so the primitive
 // could run without any of its output varying; here the projection is the card.
 func RecordCards(m *domain.Machine, v domain.View, records []*data.Record, relations rendering.RelationOptions, tags map[string][]rendering.CardTag, now time.Time, nf domain.NumberFormat) []rendering.RecordCard {
+	now = m.LocalTime(now)
 	if t := v.EffectiveType(); t != domain.ViewCards && t != domain.ViewBoard {
 		return nil
 	}

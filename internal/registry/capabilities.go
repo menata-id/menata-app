@@ -151,6 +151,7 @@ var Capabilities = []Capability{
 	// applicationDoc (an Application's own file): a page's arrangement is declared, not generated -- the assistant writes no `page:` either.
 	key("applicationDoc", "view_groups", "presentation", "experience", false, "screens that are arrangements of one Machine's records sharing a header, a switch and a scope; like `page:` (UnwritableByTheAssistant) it is authored, and a generated Application has no Board, Table or Calendar of one Machine to group"),
 	key("applicationDoc", "companion_of", "structure", "experience", false, "ties a template to the one it is installed with; it is about the library's own packaging, which a generated Application is never part of"),
+	key("applicationDoc", "timezone", "behaviour", "runtime", false, "where the people using it are is a fact the admin sets on Workspace settings, not something a proposal should guess"),
 	key("applicationDoc", "inactive", "structure", "runtime", false, "the Workspace admin's switch for an Application (the deactivate/reactivate runtime actions write it); not part of what a proposal describes, and a generated update must not switch an Application off"),
 	// A menu item the assistant and the builder write: its label, its place in the order, its removal (an item that opens a Machine), and a new item
 	// opening a Machine. Group, badge and who may open it (OpenTo) wait for their slots with the menu editor's next slices.

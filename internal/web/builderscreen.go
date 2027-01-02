@@ -277,7 +277,7 @@ func builderNodesProvider(store *data.Store, cfg config.Config) composition.Runt
 					for _, e := range m.Events {
 						last := "never ran"
 						if r, ok := latest[m.ID+"/"+e.ID]; ok {
-							last = "last " + r.Outcome + " " + r.RanAt.Format("2006-01-02 15:04")
+							last = "last " + r.Outcome + " " + domain.LocalTime(r.RanAt, rendering.CurrentWorkspace(ctx).Zone).Format("2006-01-02 15:04")
 						}
 						state := "on"
 						if e.Disabled {
@@ -895,7 +895,7 @@ func builderRunsProvider(store *data.Store) composition.RuntimeProvider {
 			outcome := strings.ToUpper(r.Outcome[:1]) + r.Outcome[1:]
 			id := selected + "#" + strconv.Itoa(i)
 			out = append(out, &data.Record{ID: id, MachineID: "mch_builder_run", WorkspaceID: workspaceID, Values: map[string]any{
-				"fld_id": id, "fld_node": selected, "fld_title": r.RanAt.Format("2006-01-02 15:04"), "fld_outcome": outcome, "fld_record": "record " + r.RecordID, "fld_detail": r.Detail,
+				"fld_id": id, "fld_node": selected, "fld_title": domain.LocalTime(r.RanAt, rendering.CurrentWorkspace(ctx).Zone).Format("2006-01-02 15:04"), "fld_outcome": outcome, "fld_record": "record " + r.RecordID, "fld_detail": r.Detail,
 			}})
 		}
 		return out, nil

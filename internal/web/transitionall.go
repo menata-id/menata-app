@@ -47,7 +47,7 @@ func transitionAll(store *data.Store, files *storage.Store, mailer mail.Mailer, 
 			return
 		}
 		actor := currentActor(req, store, cfg)
-		src, target, records, err := composition.AllTransitionRecords(ctx, loader, actor, map[string]string{}, time.Now(), datasetID, to)
+		src, target, records, err := composition.AllTransitionRecords(ctx, loader, actor, map[string]string{}, machine.LocalTime(time.Now()), datasetID, to)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusUnprocessableEntity)
 			return

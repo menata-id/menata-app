@@ -108,6 +108,7 @@ func MovedTransitions(m *domain.Machine, current, next map[string]any) []domain.
 // overriding what the form carried: the date a task was completed is the day it was. It changes nothing for a write that
 // takes no such edge, so an edit that leaves the status alone cannot rewrite a completion date.
 func ApplyTransitionSets(m *domain.Machine, current, next map[string]any, now time.Time) {
+	now = m.LocalTime(now)
 	for _, t := range MovedTransitions(m, current, next) {
 		for fieldID, source := range t.Sets {
 			if source == domain.TransitionSourceToday {
@@ -163,6 +164,7 @@ type GeneratedBatch struct {
 // remainder so the shares add up exactly. A count that is not a whole number from 1 to MaxGeneratedRecords, or an amount
 // that is not a number, is an error: refusing is better than writing a schedule nobody asked for.
 func PlanGenerated(m *domain.Machine, recordID string, current, next map[string]any, now time.Time) (*GeneratedBatch, error) {
+	now = m.LocalTime(now)
 	for _, t := range MovedTransitions(m, current, next) {
 		g := t.Generates
 		if g == nil {

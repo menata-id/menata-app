@@ -117,7 +117,7 @@ func buildReview(step, document *data.Record, siblings []*data.Record, names map
 		Title:        DisplayString(document.Values["fld_title"]),
 		DocumentType: DisplayString(document.Values["fld_document_type"]),
 		Status:       DisplayString(document.Values[f.DocumentStatus]),
-		Steps:        stepStates(seq, document, siblings, names, viewer.ID, f),
+		Steps:        stepStates(seq, document, siblings, names, viewer.ID, f, stepMachine.Zone),
 		StepLabel:    names[DisplayString(step.Values[f.Actor])],
 		Decision:     decision,
 		PDFPages:     pdfPages,
@@ -157,7 +157,7 @@ func buildReview(step, document *data.Record, siblings []*data.Record, names map
 
 	if s, ok := submissionsOf([]*data.Record{document}, f.Submitter)[document.ID]; ok {
 		v.SubmittedBy = names[s.actor]
-		v.SubmittedAt = s.at.Format("2 Jan 2006")
+		v.SubmittedAt = docMachine.LocalTime(s.at).Format("2 Jan 2006")
 	}
 
 	// Day-scale wording, deliberately: board 10 writes "Breached · 4 hours ago" but fld_due_date is

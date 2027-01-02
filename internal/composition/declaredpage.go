@@ -1047,7 +1047,11 @@ func rowMeasures(agg Aggregation, key string) map[string]string {
 // what a page may be handed is only a route inside the app (domain.SafeInAppPath): anything else is cut to "" here, so a
 // stored value can never become a link that leaves the app, whatever wrote it.
 func fillCreatedAndLink(item map[string]string, src *domain.Machine, r *data.Record) {
-	item[domain.PageCreatedLabelRole] = r.CreatedAt.Format("2 Jan 2006 15:04")
+	created := r.CreatedAt
+	if src != nil {
+		created = src.LocalTime(created)
+	}
+	item[domain.PageCreatedLabelRole] = created.Format("2 Jan 2006 15:04")
 	if _, has := item[string(domain.CardFieldRoleLink)]; has && !domain.SafeInAppPath(item[string(domain.CardFieldRoleLink)]) {
 		item[string(domain.CardFieldRoleLink)] = ""
 	}
@@ -1695,6 +1699,17 @@ func bindingAction(ctx context.Context, l *Loader, viewer domain.Actor, b domain
 				}
 			}
 			spec.Inputs = append(spec.Inputs, domain.FormInput{FieldID: in.Name, Label: in.Label, Kind: domain.InputSelect, Options: app.Roles, Default: direct})
+		case registry.ActionInputWorkspaceTimezone, registry.ActionInputApplicationTimezone:
+			current := rendering.CurrentWorkspace(ctx).Timezone
+			if in.Kind == registry.ActionInputApplicationTimezone {
+				current = ""
+				for _, app := range rendering.CurrentWorkspace(ctx).Applications {
+					if app.ID == recordID {
+						current = app.Timezone
+					}
+				}
+			}
+			spec.Inputs = append(spec.Inputs, domain.FormInput{FieldID: in.Name, Label: in.Label, Kind: domain.InputSelect, Options: domain.TimezoneChoices, Default: current})
 		case registry.ActionInputWorkspaceRole:
 			members, err := l.Members(ctx)
 			if err != nil {

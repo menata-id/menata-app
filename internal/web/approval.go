@@ -94,7 +94,7 @@ func showApprovalInbox(store *data.Store, cfg config.Config) http.HandlerFunc {
 // composition.SplitDrafts' own partition of that narrowed list (Flow 2 gap study Tahap 4) -- so an active status chip still narrows what lands in either half, e.g. the Draft
 // chip active leaves mine (Submitted) empty.
 func pendingTabContent(ctx context.Context, store *data.Store, machines map[string]*domain.Machine, userID, filterKey, mineStatusKey, q string) (pending, drafts, mine []rendering.PendingApprovalCard, filters, mineFilters []rendering.FilterChip, truncated rendering.Truncation, err error) {
-	inbox, err := composition.ApprovalInbox(ctx, composition.NewLoader(store, machines), userID, time.Now(), machineForStep(ctx), machineForDocument(ctx))
+	inbox, err := composition.ApprovalInbox(ctx, composition.NewLoader(store, machines), userID, domain.LocalTime(time.Now(), rendering.CurrentWorkspace(ctx).Zone), machineForStep(ctx), machineForDocument(ctx))
 	if err != nil {
 		return nil, nil, nil, nil, nil, rendering.Truncation{}, err
 	}
@@ -135,7 +135,7 @@ func assignedTabContent(ctx context.Context, store *data.Store, machines map[str
 	if membership != nil {
 		viewerGroups = membership.Groups
 	}
-	assigned, err := composition.AssignedToMe(ctx, composition.NewLoader(store, machines), userID, viewerGroups, time.Now(), machineForStep(ctx), machineForDocument(ctx))
+	assigned, err := composition.AssignedToMe(ctx, composition.NewLoader(store, machines), userID, viewerGroups, domain.LocalTime(time.Now(), rendering.CurrentWorkspace(ctx).Zone), machineForStep(ctx), machineForDocument(ctx))
 	if err != nil {
 		return nil, nil, rendering.Truncation{}, err
 	}
@@ -610,7 +610,7 @@ func showNavBadge(store *data.Store, cfg config.Config) http.HandlerFunc {
 					return
 				}
 				l := composition.NewLoader(store, machinesFor(req.Context()))
-				n, err := l.CountSelected(req.Context(), item.Badge, expression.Context{CurrentUser: actor.ID, Today: time.Now().Format("2006-01-02")})
+				n, err := l.CountSelected(req.Context(), item.Badge, expression.Context{CurrentUser: actor.ID, Today: domain.LocalTime(time.Now(), app.Zone).Format(domain.DateLayout)})
 				if err != nil {
 					serverError(w, err)
 					return
