@@ -47,12 +47,16 @@ func TestPublish_anUpdateWritesAnAIUpdateLineWithTheApplicationsAge(t *testing.T
 		t.Fatal(err)
 	}
 
-	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "user.yaml"), []byte("id: mch_user\nname: User\nfields:\n  - id: fld_name\n    name: Name\n    type: text\n"), 0o644); err != nil {
+	root := t.TempDir()
+	dir := filepath.Join(root, "workspaces")
+	if err := os.Mkdir(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "user.yaml"), []byte("id: mch_user\nname: User\nfields:\n  - id: fld_name\n    name: Name\n    type: text\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	manifest := filepath.Join(dir, ws.Slug+".yaml")
-	if err := os.WriteFile(manifest, []byte("workspace: "+ws.Slug+"\nmachines:\n  - user.yaml\napplications: []\n"), 0o644); err != nil {
+	if err := os.WriteFile(manifest, []byte("workspace: "+ws.Slug+"\nmachines:\n  - ../user.yaml\napplications: []\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	cfg := config.Config{SessionSecret: "ai-update-test-secret", MetadataPath: dir}

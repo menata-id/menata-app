@@ -72,7 +72,7 @@ For how to write each feature, follow the link under its heading. For technical 
 | Feature | What you get |
 |---|---|
 | Templates | Install Document Approval, Project Management or Production Contracts |
-| AI assistant | Describe an application or a change in plain words, then review it before publishing |
+| AI assistant | Describe an application or a change in plain words, then review it before publishing. It is tried first: one that cannot save a record or open a screen is not published |
 | Builder | Change an installed application's menus and screens in the browser |
 | Snapshots | Restore an earlier version of a Workspace's application files |
 | Document reading | Fill a form from an uploaded document, then check it before saving |

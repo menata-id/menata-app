@@ -360,6 +360,10 @@ func publishNewApplication(store *data.Store, aiClient aiassist.Client, cfg conf
 		if !ok {
 			return
 		}
+		if err := trialPublish(ctx, store, cfg, manifestPath, *change, currentActor(req, store, cfg).ID); err != nil {
+			failPublish(ctx, w, req, store, aiClient, cfg, session, err)
+			return
+		}
 		plan, isUpdate := publishedPlan(*change, existingStateFor(ws))
 		snapshotBeforeWrite(cfg, manifestPath)
 		newAppID, err := writePublishedChange(manifestPath, *change, existingStateFor(ws))
