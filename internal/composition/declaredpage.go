@@ -6,13 +6,14 @@ import (
 	"errors"
 	"fmt"
 	"maps"
-	"menata.app/internal/pageprops"
 	"net/url"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
+
+	"menata.app/internal/pageprops"
 
 	"menata.app/internal/action"
 	"menata.app/internal/authorization"
@@ -149,6 +150,7 @@ func bindingForm(ctx context.Context, l *Loader, viewer domain.Actor, params map
 	}
 	inputs, _ := src.CreateFormInputs(b.FormFields...)
 	inputs = domain.SelectInputs(inputs, b.FormFields)
+	src.ResolveInputDefaults(inputs, time.Now(), viewer.ID)
 	if err := fillChoices(ctx, l, src, inputs); err != nil {
 		return ir.FormSpec{}, err
 	}
@@ -238,7 +240,7 @@ func relationTo(m *domain.Machine, target string) string {
 // the route lets in. It stays a courtesy: the route decides on the real values.
 func createPermitted(m *domain.Machine, viewer domain.Actor) bool {
 	values := map[string]any{}
-	data.ApplyDefaults(m, values)
+	data.ApplyDefaults(m, values, viewer.ID)
 	data.ApplyStamps(m, values, viewer.ID)
 	return authorization.AllowsAction(m, domain.ActionCreate, values, viewer)
 }

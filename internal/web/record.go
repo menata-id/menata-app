@@ -109,10 +109,10 @@ func writeFromValues(w http.ResponseWriter, req *http.Request, store *data.Store
 		http.Error(w, "the runtime writes these records", http.StatusForbidden)
 		return nil, domain.Actor{}, false
 	}
-	data.ApplyDefaults(machine, values)
+	actor := currentActor(req, store, cfg)
+	data.ApplyDefaults(machine, values, actor.ID)
 	execution.ApplyComputed(req.Context(), store, machine, "", values)
 
-	actor := currentActor(req, store, cfg)
 	data.ApplyStamps(machine, values, actor.ID)
 	if !allowsRecordCreate(w, req, store, machine, values, actor) {
 		return nil, actor, false
@@ -805,7 +805,7 @@ func planGenerated(w http.ResponseWriter, req *http.Request, store *data.Store, 
 		return nil, false
 	}
 	for _, row := range batch.Rows {
-		data.ApplyDefaults(target, row)
+		data.ApplyDefaults(target, row, "")
 		if err := data.ValidateRecord(target, row); err != nil {
 			http.Error(w, "the schedule cannot be generated: "+err.Error(), http.StatusUnprocessableEntity)
 			return nil, false

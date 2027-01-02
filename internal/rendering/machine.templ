@@ -1176,10 +1176,10 @@ templ createForm(m *domain.Machine, relations RelationOptions, groups GroupOptio
 			<input type="hidden" name={ domain.FormThenParam } value={ then }/>
 		}
 		for _, f := range m.Fields {
-			if f.Compute == nil && f.Numbering == nil && f.Type != domain.FieldTypeFile {
+			if f.Compute == nil && f.Numbering == nil && f.Stamp == "" && f.Type != domain.FieldTypeFile {
 				<label class={ formLabelClasses(ctx) }>
 					{ f.Name }
-					@fieldInput(f, createValue(preset, f), relations, groups, f.Required)
+					@fieldInput(f, createValue(ctx, m, preset, f), relations, groups, f.Required)
 				</label>
 			}
 		}
@@ -1195,7 +1195,9 @@ templ createFormRow(m *domain.Machine, relations RelationOptions, groups GroupOp
 	<tr>
 		for _, f := range m.Fields {
 			<td class={ "border-b", borderClass(ctx, domain.BorderDivider), "px-3 pt-3 pb-2 align-middle" }>
-				@fieldInput(f, f.Default, relations, groups, f.Required)
+				if f.Stamp == "" {
+					@fieldInput(f, createDefault(ctx, m, f), relations, groups, f.Required)
+				}
 			</td>
 		}
 		<td class={ "border-b", borderClass(ctx, domain.BorderDivider), "px-3 pt-3 pb-2 align-middle whitespace-nowrap" }>

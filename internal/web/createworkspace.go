@@ -76,7 +76,7 @@ func submitCreateWorkspace(userMachine *domain.Machine, store *data.Store, cfg c
 		// record carries only Workspace-scoped values (metadata/user.yaml), and this identity's
 		// name and email already exist on its credential.
 		values := data.ValuesFromForm(userMachine, req.Form)
-		data.ApplyDefaults(userMachine, values)
+		data.ApplyDefaults(userMachine, values, "")
 		if err := data.ValidateRecord(userMachine, values); err != nil {
 			render(ctx, w, rendering.CreateWorkspacePage(err.Error()))
 			return

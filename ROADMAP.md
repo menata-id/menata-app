@@ -15,6 +15,7 @@ do with it today and what we plan next.
 - Choose your time zone, for a workspace or a single application.
 - Design your own screens, including printable and PDF pages.
 - Fill a form from a document that an AI reads and you check.
+- Start a form at today or at yourself, and keep the day something was filed.
 
 **Work with other people**
 - Create workspaces, invite members, and organise them in roles and groups.

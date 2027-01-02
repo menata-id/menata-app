@@ -8,7 +8,11 @@ package rendering
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-import "menata.app/internal/domain"
+import (
+	"context"
+
+	"menata.app/internal/domain"
+)
 
 // ViewHeader is the header a view group's screens share (domain.ViewGroup; designs): which records these
 // are, how many, the switch between the arrangements, and the scope control. It arrives **already resolved** -- composition counts and
@@ -44,11 +48,11 @@ func presetValue(p *ViewPreset, field string) any {
 
 // createValue is what a create form's control starts at: the screen's preset for the Field when it has one (the project being shown),
 // else the Field's declared default -- the value the route would give it anyway, now visible before it is sent.
-func createValue(p *ViewPreset, f domain.Field) any {
+func createValue(ctx context.Context, m *domain.Machine, p *ViewPreset, f domain.Field) any {
 	if v := presetValue(p, f.ID); v != nil {
 		return v
 	}
-	return f.Default
+	return createDefault(ctx, m, f)
 }
 
 // headerPreset is a screen's header's preset, nil when it draws no group header.
@@ -180,7 +184,7 @@ func viewHeader(h ViewHeader) templ.Component {
 				var templ_7745c5c3_Var8 string
 				templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(h.Title)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/viewheader.templ`, Line: 87, Col: 130}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/viewheader.templ`, Line: 91, Col: 130}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 				if templ_7745c5c3_Err != nil {
@@ -253,7 +257,7 @@ func viewHeader(h ViewHeader) templ.Component {
 				var templ_7745c5c3_Var12 templ.SafeURL
 				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL(h.Team))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/viewheader.templ`, Line: 102, Col: 35}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/rendering/viewheader.templ`, Line: 106, Col: 35}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 				if templ_7745c5c3_Err != nil {

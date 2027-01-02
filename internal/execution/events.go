@@ -49,7 +49,7 @@ const (
 // (a caller with no Workspace set, or a fixture); the write still happens, undefaulted, as before.
 func createDeclared(ctx context.Context, store *data.Store, machines map[string]*domain.Machine, machineID string, values map[string]any) (*data.Record, error) {
 	if m := machines[machineID]; m != nil {
-		data.ApplyDefaults(m, values)
+		data.ApplyDefaults(m, values, "")
 	}
 	return store.CreateRecord(ctx, machineID, values)
 }

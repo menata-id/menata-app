@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	"menata.app/internal/aiassist"
 	"menata.app/internal/domain"
@@ -25,6 +26,8 @@ func (l *Loader) WithReader(available bool) *Loader {
 // choices filled (a relation's records by label).
 func extractInputs(ctx context.Context, l *Loader, m *domain.Machine, ids []string) ([]domain.FormInput, error) {
 	all, _ := m.CreateFormInputs()
+	// The day is known here; who is saving is the create route's to fill.
+	m.ResolveInputDefaults(all, time.Now(), "")
 	if err := fillChoices(ctx, l, m, all); err != nil {
 		return nil, err
 	}

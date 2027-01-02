@@ -182,6 +182,7 @@ func Validate(m *domain.Machine) error {
 		issues = append(issues, validateCompute(f, fieldsByID)...)
 		issues = append(issues, validateNumbering(f, fieldsByID)...)
 		issues = append(issues, validateStamp(f)...)
+		issues = append(issues, validateDynamicDefault(f)...)
 		issues = append(issues, validateRequiredWhen(f, fieldsByID)...)
 		issues = append(issues, validateShowWhen(m, f, fieldsByID)...)
 		issues = append(issues, validateLocks(f, fieldsByID)...)
@@ -2009,6 +2010,9 @@ func validateStamp(f domain.Field) []string {
 	if !domain.KnownFieldStamps[f.Stamp] {
 		issues = append(issues, fmt.Sprintf("field %q: stamp %q is not one of %v", f.ID, f.Stamp, sortedFieldStamps()))
 	}
+	if f.Stamp == domain.FieldStampToday && f.Type != domain.FieldTypeDate {
+		issues = append(issues, fmt.Sprintf("field %q: stamp: today is only valid on a date field, got type %q", f.ID, f.Type))
+	}
 	if f.Stamp == domain.FieldStampCurrentUser && f.Type != domain.FieldTypePerson {
 		issues = append(issues, fmt.Sprintf("field %q: stamp: current_user is only valid on a person field, got type %q", f.ID, f.Type))
 	}
@@ -2019,6 +2023,26 @@ func validateStamp(f domain.Field) []string {
 		issues = append(issues, fmt.Sprintf("field %q: a field cannot be both computed and stamped", f.ID))
 	}
 	return issues
+}
+
+// validateDynamicDefault refuses a default that reads like a token and would be stored as the text itself.
+func validateDynamicDefault(f domain.Field) []string {
+	s, ok := f.Default.(string)
+	if !ok {
+		return nil
+	}
+	_, day := domain.DayOffset(s)
+	switch {
+	case f.Type == domain.FieldTypeDate && strings.HasPrefix(s, "$") && !day:
+		return []string{fmt.Sprintf("field %q: default %q on a date field: write a date, $today, $today+N or $today-N", f.ID, s)}
+	case f.Type == domain.FieldTypePerson && strings.HasPrefix(s, "$") && s != domain.DefaultCurrentUserToken:
+		return []string{fmt.Sprintf("field %q: default %q on a person field: the one token is $current_user", f.ID, s)}
+	case f.Type != domain.FieldTypeDate && day:
+		return []string{fmt.Sprintf("field %q: default %q is only valid on a date field, got type %q", f.ID, s, f.Type)}
+	case f.Type != domain.FieldTypePerson && s == domain.DefaultCurrentUserToken:
+		return []string{fmt.Sprintf("field %q: default $current_user is only valid on a person field, got type %q", f.ID, f.Type)}
+	}
+	return nil
 }
 
 func sortedFieldStamps() []string {

@@ -38,7 +38,7 @@ func copyRecords(ctx context.Context, in serviceInput, c domain.CopyRecords) {
 					values[to] = v
 				}
 			}
-			data.ApplyDefaults(into, values)
+			data.ApplyDefaults(into, values, in.actorID)
 			if err := AssignNumbers(ctx, in.svc.Store, into, values, time.Now()); err != nil {
 				return err
 			}

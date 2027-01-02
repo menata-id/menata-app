@@ -25,7 +25,7 @@ var clockReadsOutsideTheTimezone = map[string]int{
 
 func TestClockReadingsThatReachADateUseTheTimezone(t *testing.T) {
 	// Functions that convert the reading themselves, from the Machine they are given.
-	converts := regexp.MustCompile(`LocalTime\(time\.Now\(\)|(AssignNumbers|ApplyTransitionSets|PlanGenerated|DryRun|RecordCards)\(.*time\.Now\(\)`)
+	converts := regexp.MustCompile(`LocalTime\(time\.Now\(\)|(AssignNumbers|ApplyTransitionSets|PlanGenerated|DryRun|RecordCards|ResolveInputDefaults|WithViewer)\(.*time\.Now\(\)`)
 	got := map[string]int{}
 	for _, dir := range []string{"web", "composition"} {
 		files, err := filepath.Glob(filepath.Join("..", dir, "*.go"))

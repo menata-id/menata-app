@@ -1,0 +1,19 @@
+id: app_daily_report
+name: Daily Report
+machines:
+  - mch_report
+roles:
+  - staff
+  - lead
+description: A short report each person files for a day.
+icon: board
+color: blue
+summary_machine: mch_report
+navigation:
+  - id: nav_report
+    label: Reports
+    title: Reports
+    description: What was done, by day.
+    route: /machines/mch_report
+    priority: 1
+    icon: board

@@ -1,0 +1,30 @@
+# A report a person files: the form starts at today and at whoever is signed in, and the runtime keeps the day it was filed.
+id: mch_report
+name: Report
+record_page: none
+fields:
+  - id: fld_summary
+    name: Summary
+    type: text
+    required: true
+  # The day reported on: today unless the person says otherwise.
+  - id: fld_day
+    name: Day
+    type: date
+    required: true
+    default: $today
+  - id: fld_follow_up
+    name: Follow up
+    type: date
+    default: $today+3
+  # Who it is about: the person filing, unless they file for somebody else.
+  - id: fld_person
+    name: Person
+    type: person
+    required: true
+    default: $current_user
+  # The day it was filed: the runtime's, never typed.
+  - id: fld_filed_on
+    name: Filed on
+    type: date
+    stamp: today

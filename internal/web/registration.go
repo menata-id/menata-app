@@ -55,7 +55,7 @@ func submitRegistration(userMachine *domain.Machine, store *data.Store, cfg conf
 		// (metadata/user.yaml). The chain stays generic rather than being replaced by an empty
 		// map, so a Workspace-scoped Field added to that Machine later flows through unchanged.
 		values := data.ValuesFromForm(userMachine, req.Form)
-		data.ApplyDefaults(userMachine, values)
+		data.ApplyDefaults(userMachine, values, "")
 		if err := data.ValidateRecord(userMachine, values); err != nil {
 			rejectRegistration(w, req, err.Error())
 			return

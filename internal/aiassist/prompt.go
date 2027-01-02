@@ -51,8 +51,12 @@ func composableSurface() string {
   number or money fields of the same machine every time a record is saved, and it is never an input. Operations:
   ` + strings.Join(computeOpEnum(), ", ") + `. Use it for totals rather than asking people to type one.
 - A starting value for a field ("default", as text; a status field's must be one of its options, e.g. the
-  first, so new records begin at "new"). A person field the runtime fills with whoever created the record
-  ("stamp": "current_user" -- use it for "Requester"; it is never typed in, and it takes no default).
+  first, so new records begin at "new"). On a date field "$today", "$today+7" or "$today-1" starts at a day
+  counted from today (use it for "Date"), and on a person field "$current_user" starts at whoever is signed in;
+  both may be changed by the person filling the form.
+- A field the runtime alone writes when the record is created, never typed in and with no default:
+  "stamp": "current_user" on a person field (use it for "Requester"), or "stamp": "today" on a date field
+  (use it for "Submitted on" when it must not be chosen).
 - A field required only under a condition ("required_when": {field, equals}: it must be filled while a STATUS
   field of the same machine holds that option, e.g. a reference file when the format is a banner; "required"
   stays false). A date that starts as today plus some days chosen by a status field's value ("default_from":

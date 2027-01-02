@@ -232,6 +232,7 @@ type ratchetEntry struct {
 var caseRatchet = map[string]ratchetEntry{
 	"design_request":       {Rejected: 0, Passed: 13, Steps: 13, Red: nil},
 	"leave_request":        {Rejected: 0, Passed: 10, Steps: 10},
+	"daily_report":         {Rejected: 0, Passed: 3, Steps: 3},
 	"helpdesk":             {Rejected: 0, Passed: 15, Steps: 15},
 	"project_tasks":        {Rejected: 0, Passed: 54, Steps: 54},
 	"maintenance":          {Rejected: 0, Passed: 6, Steps: 6},

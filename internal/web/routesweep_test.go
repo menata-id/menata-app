@@ -363,7 +363,7 @@ func seedRecordForEveryMachine(t *testing.T, ctx context.Context, store *data.St
 				blocked = append(blocked, m)
 				continue
 			}
-			data.ApplyDefaults(m, values)
+			data.ApplyDefaults(m, values, actorID)
 			rec, err := store.CreateRecord(ctx, m.ID, values)
 			if err != nil {
 				t.Fatalf("seed %s: %v (values %v)", m.ID, err, values)

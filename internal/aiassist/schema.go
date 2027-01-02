@@ -83,8 +83,8 @@ var generatedFieldSchema = geminiSchema{
 			Type:        "STRING",
 			Description: "Required when type is \"relation\": the id of a machine in this same change, or of any machine already installed in this workspace -- including one another application owns.",
 		},
-		"default": {Type: "STRING", Description: "The value a new record starts with, as text (\"5\", \"true\"); for a status field, one of its own options (e.g. the first). Never on a computed, stamped or file field."},
-		"stamp":   {Type: "STRING", Enum: fieldStampEnum(), Description: "Only on a person field the runtime should fill with who created the record (e.g. \"Requester\"); it is never an input. Do not also give it a default."},
+		"default": {Type: "STRING", Description: "The value a new record starts with, as text (\"5\", \"true\"); for a status field, one of its own options (e.g. the first); on a date field also \"$today\", \"$today+N\" or \"$today-N\"; on a person field \"$current_user\". Never on a computed, stamped or file field."},
+		"stamp":   {Type: "STRING", Enum: fieldStampEnum(), Description: "What the runtime alone writes when the record is created: \"current_user\" on a person field (e.g. \"Requester\"), \"today\" on a date field (e.g. \"Submitted on\"). It is never an input. Do not also give it a default."},
 		"required_when": {
 			Type:             "OBJECT",
 			Description:      "Only on a field that must be filled when another field has one value (e.g. a reference file required when the format is a banner). Then \"required\" must be false. The other field is a status field of this same machine; \"equals\" is one of its options.",

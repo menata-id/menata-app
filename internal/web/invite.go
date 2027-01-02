@@ -228,7 +228,7 @@ func memberRecord(scoped context.Context, userMachine *domain.Machine, store *da
 		held = m
 	} else {
 		values := map[string]any{}
-		data.ApplyDefaults(userMachine, values)
+		data.ApplyDefaults(userMachine, values, "")
 		if err := data.ValidateRecord(userMachine, values); err != nil {
 			return "", err
 		}

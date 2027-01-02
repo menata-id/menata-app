@@ -336,10 +336,12 @@ const (
 	// FieldStampCurrentUser is the acting user's own record id (007 §9.2's `current_user`). Only a person
 	// Field can hold one.
 	FieldStampCurrentUser FieldStamp = "current_user"
+	// FieldStampToday is the day the record was made, in the Machine's time zone. Only a date Field may declare it.
+	FieldStampToday FieldStamp = "today"
 )
 
 // KnownFieldStamps is the closed set of sources a stamped Field may declare.
-var KnownFieldStamps = map[FieldStamp]bool{FieldStampCurrentUser: true}
+var KnownFieldStamps = map[FieldStamp]bool{FieldStampCurrentUser: true, FieldStampToday: true}
 
 // ComputeOp is one operation a computed Field may declare. A closed registry, like KnownAggregates: an operation is
 // added here, with its evaluation in ComputeExpr.Eval, when a real case needs it (plan A1: a contract's net,

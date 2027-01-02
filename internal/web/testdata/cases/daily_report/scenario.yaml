@@ -1,0 +1,23 @@
+case: 20
+title: Daily Report
+actors:
+  - { name: sari, role: staff }
+  - { name: budi, role: lead }
+steps:
+  - id: left-blank
+    as: sari
+    create: { machine: mch_report, values: { fld_summary: Cor lantai } }
+    expect: ok
+    record: { fld_day: $today, fld_follow_up: $today+3, fld_person: $sari, fld_filed_on: $today }
+
+  - id: chosen
+    as: budi
+    create: { machine: mch_report, values: { fld_summary: Susulan, fld_day: "2026-10-01", fld_follow_up: "2026-10-02", fld_person: $sari, fld_filed_on: "2020-01-01" } }
+    expect: ok
+    record: { fld_day: "2026-10-01", fld_follow_up: "2026-10-02", fld_person: $sari, fld_filed_on: $today }
+
+  - id: edit-keeps-the-filing-day
+    as: budi
+    update: { ref: chosen, values: { fld_summary: Susulan diperbarui, fld_filed_on: "2020-01-01" } }
+    expect: ok
+    record: { fld_filed_on: $today }

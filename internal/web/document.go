@@ -607,7 +607,7 @@ func createApprovalSteps(w http.ResponseWriter, req *http.Request, store *data.S
 		}
 		values := stepRowValues(f, f.Parent, documentID, i, row)
 		values[f.Decision] = action.DecisionPending
-		data.ApplyDefaults(stepMachine, values)
+		data.ApplyDefaults(stepMachine, values, "")
 		if !validRecord(w, req, store, stepMachine, values) {
 			return false
 		}
@@ -712,7 +712,7 @@ func saveApprovalFlowTemplate(ctx context.Context, store *data.Store, templateMa
 			}
 		}
 	} else {
-		data.ApplyDefaults(templateMachine, templateValues)
+		data.ApplyDefaults(templateMachine, templateValues, "")
 		created, err := store.CreateRecord(ctx, templateMachine.ID, templateValues)
 		if err != nil {
 			return err
@@ -729,7 +729,7 @@ func saveApprovalFlowTemplate(ctx context.Context, store *data.Store, templateMa
 		// `decide` Permission, no actor gate and no `sequencing:` -- nothing decides a template -- so
 		// every id it returns is empty and the rows would have been written under the empty key.
 		values := stepRowValues(rowFields, rowFields.Parent, templateID, i, row)
-		data.ApplyDefaults(templateStepMachine, values)
+		data.ApplyDefaults(templateStepMachine, values, "")
 		if _, err := store.CreateRecord(ctx, templateStepMachine.ID, values); err != nil {
 			return err
 		}

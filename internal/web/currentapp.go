@@ -4,6 +4,9 @@ import (
 	"log"
 	"net/http"
 	"strings"
+	"time"
+
+	"menata.app/internal/authorization"
 
 	"menata.app/internal/composition"
 	"menata.app/internal/config"
@@ -42,6 +45,8 @@ func currentWorkspace(store *data.Store, workspaces map[string]domain.Workspace,
 					ws = late.get(cfg, row.Slug)
 				}
 				ctx = rendering.WithCurrentWorkspace(ctx, ws, row.Name, row.Archived)
+				viewerID, _ := authorization.CurrentUserID(req, cfg.SessionKeys())
+				ctx = rendering.WithViewer(ctx, viewerID, time.Now())
 				req = req.WithContext(ctx)
 				data.NoteWorkspace(ctx, row.Slug)
 			}
