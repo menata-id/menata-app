@@ -93,7 +93,11 @@ func currentApplication() func(http.Handler) http.Handler {
 // applicationForPath is currentApplication's pure half, so the derivation is testable without a
 // server.
 func applicationForPath(ws domain.Workspace, path string) (domain.Application, bool) {
-	if machineID, ok := machineIDFromPath(path); ok {
+	machineID, ok := machineIDFromPath(path)
+	if !ok {
+		machineID, ok = machineIDFromUploadPath(path)
+	}
+	if ok {
 		if app, found := ws.ApplicationForMachine(machineID); found {
 			return app, true
 		}
@@ -156,6 +160,19 @@ func machineIDFromPath(path string) (string, bool) {
 		return "", false
 	}
 	return id, true
+}
+
+// machineIDFromUploadPath extracts the Machine id from /uploads/{machineID}/{fieldID}/{file}, the shape storage.Store.Save
+// gives a key. A file is part of its record, so its download is inside that Machine's Application: closed to a viewer with no
+// role there, and gone while the Application is switched off. serveUpload checks that a record of this Machine holds the
+// exact key, so naming another Machine in the address finds nothing.
+func machineIDFromUploadPath(path string) (string, bool) {
+	rest, ok := strings.CutPrefix(path, "/uploads/")
+	if !ok {
+		return "", false
+	}
+	id, _, _ := strings.Cut(rest, "/")
+	return id, id != ""
 }
 
 // requireApplicationAccess refuses a request that is inside an Application the viewer holds no

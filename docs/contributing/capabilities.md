@@ -421,7 +421,7 @@ Each Workspace loads its own set of Machines, and a request resolves them from i
 | `GET /workspace-settings` | The Workspace settings hub (admins). |
 | `GET /workspace-members`, `POST /workspace-members/invite`, `POST /workspace-members/revoke-invite`, `GET`/`POST /workspace-members/{id}/edit`, `POST /workspace-members/{id}/deactivate`, `POST /workspace-members/{id}/reactivate` | Members and invitations (admins). An invitation is not a membership until accepted; a member can be deactivated and reactivated. |
 | `GET /workspace-groups`, `POST /workspace-groups`, `GET /workspace-groups/{id}`, `POST /workspace-groups/{id}/members`, `POST /workspace-groups/{id}/roles`, `POST /workspace-groups/{id}/delete` | Groups administration, same `requireWorkspaceAdmin` gate. |
-| `GET /uploads/*` | Download an uploaded file |
+| `GET /uploads/*` | Download an uploaded file. Refused where its record is: no role in the Application (403), Application switched off (404). |
 | `GET /api/machines`, `GET /api/machines/{id}/records`, `POST /api/machines/{id}/records`, `PUT /api/machines/{id}/records/{id}`, `DELETE /api/machines/{id}/records/{id}` | JSON API — full CRUD parity with the HTML routes, including update and delete |
 
 All routes except `/health`, `/ready` through `/choose-workspace` above sit inside the `requireAuth` group.
